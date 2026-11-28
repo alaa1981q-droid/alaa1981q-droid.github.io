@@ -472,15 +472,15 @@ function end(win,ratio){
 
 /* ===================== أصوات الحرب (تُصنع بالمتصفح، بلا ملفات) ===================== */
 const SND=(()=>{
-  let A=null,M=null,on=true,nb=null,drumT=0,clashT=0,arrT=0,horseT=0,roar=null;
-  try{on=localStorage.getItem('maydan_snd')!=='0'}catch(e){}
+  let A=null,M=null,on=true,lvl=1,nb=null,drumT=0,clashT=0,arrT=0,horseT=0,roar=null;
+  const VOL=[0,.55,1.1];try{const v=localStorage.getItem('maydan_vol');lvl=v!=null?+v:(localStorage.getItem('maydan_snd')==='0'?0:1);on=lvl>0}catch(e){} // مستوى الصوت: 0 مكتوم، 1 واطي (الافتراضي)، 2 عالي
   function init(){ if(A){if(A.state==='suspended')A.resume();return}
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     try{A=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
     if(A.state==='suspended')A.resume();
     // ضاغط حتى يرتفع الصوت بسماعة الموبايل بلا تشويش
     const C=A.createDynamicsCompressor();C.threshold.value=-18;C.knee.value=10;C.ratio.value=6;C.attack.value=.003;C.release.value=.15;C.connect(A.destination);
-    M=A.createGain();M.gain.value=on?1.6:0;M.connect(C);
+    M=A.createGain();M.gain.value=VOL[lvl];M.connect(C);
     // في الآيفون: تشغيل صوت صامت يفتح الصوت حتى لو كان الجهاز على الصامت
     try{const au=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');au.play().catch(()=>{})}catch(e){}
     nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -496,18 +496,18 @@ const SND=(()=>{
   const hoof=t=>{for(const d of [0,.09,.17]){tone(t+d,230,.45,.08,'triangle',120);noise(t+d,1200,1,.25,.05)}};
   return{
     init,
-    get on(){return on},
-    toggle(){on=!on;try{localStorage.setItem('maydan_snd',on?'1':'0')}catch(e){}init();if(M)M.gain.value=on?1.6:0;if(on)this.test();return on},
+    get on(){return on},get lvl(){return lvl},
+    toggle(){lvl=(lvl+1)%3;on=lvl>0;try{localStorage.setItem('maydan_vol',lvl)}catch(e){}init();if(M)M.gain.value=VOL[lvl];if(on)this.test();return lvl},
     test(){if(!A)return;const t=A.currentTime+.05;drum(t,true);drum(t+.25,false);clash(t+.5)},
-    start(){if(!A)return;const t=A.currentTime;for(let i=0;i<6;i++)drum(t+i*.32,i%2===0);roar.gain.cancelScheduledValues(t);roar.gain.setValueAtTime(roar.gain.value,t);roar.gain.linearRampToValueAtTime(.45,t+1.5);roar.gain.linearRampToValueAtTime(.2,t+4)},
+    start(){if(!A)return;const t=A.currentTime;for(let i=0;i<4;i++)drum(t+i*.4,i%2===0);roar.gain.cancelScheduledValues(t);roar.gain.setValueAtTime(roar.gain.value,t);roar.gain.linearRampToValueAtTime(.25,t+1.5);roar.gain.linearRampToValueAtTime(.1,t+4)},
     stop(){if(!A||!roar)return;const t=A.currentTime;roar.gain.cancelScheduledValues(t);roar.gain.setValueAtTime(roar.gain.value,t);roar.gain.linearRampToValueAtTime(0,t+.6)},
     tick(dt,G){ if(!A||!on||G.phase!=='battle'||G.paused)return; const t=A.currentTime;
-      drumT-=dt;if(drumT<=0){drum(t,true);drum(t+.3,false);drumT=1.4}
+      drumT-=dt;if(drumT<=0){drum(t,true);drum(t+.3,false);drumT=2.6}
       const eng=G.units.filter(u=>u.eng&&u.st==='ok').length;
-      clashT-=dt;if(eng&&clashT<=0){clash(t);clashT=.5/Math.min(eng,6)+Math.random()*.25}
+      clashT-=dt;if(eng&&clashT<=0){clash(t);clashT=1/Math.min(eng,3)+Math.random()*.4}
       arrT-=dt;if(arrT<=0&&G.units.some(u=>u.kind==='arc'&&u.aim&&u.st==='ok')){arrow(t);arrT=.5+Math.random()*.5}
       horseT-=dt;if(horseT<=0&&G.units.some(u=>u.kind==='cav'&&u.st!=='gone'&&Math.hypot(u.tx-u.x,u.ty-u.y)>10)){hoof(t);horseT=.3}
-      if(roar)roar.gain.value=.15+Math.min(.35,eng*.06);
+      if(roar)roar.gain.value=.08+Math.min(.14,eng*.03);
     },
     win(){if(!A||!on)return;this.stop();const t=A.currentTime;[392,494,587,784].forEach((f,i)=>{tone(t+i*.18,f,.5,.6,'triangle');tone(t+i*.18,f/2,.3,.6,'triangle')});drum(t,true);drum(t+.72,true)},
     lose(){if(!A||!on)return;this.stop();const t=A.currentTime;[392,349,311,262].forEach((f,i)=>tone(t+i*.35,f,.45,.8,'triangle'));drum(t+1.4,true)}
@@ -693,7 +693,7 @@ const R3=(()=>{
     clear();$('cv').style.display='none';R.domElement.style.display='block';lab.style.display='';camBtn.style.display='';
     world=new T3.Group();S.add(world);
     // السماء والضباب
-    S.background=C(0xcfe0ea);S.fog=new T3.Fog(0xe3cfa6,230,620);
+    S.background=C(0xcfe0ea);S.fog=new T3.Fog(0xe3cfa6,150,420);
     const sky=new T3.Mesh(new T3.SphereGeometry(600,24,12),new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,uniforms:{},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=clamp(p.y/600.,0.,1.);vec3 a=vec3(.89,.81,.65),b=vec3(.36,.56,.8);gl_FragColor=vec4(mix(a,b,pow(h,.45)),1.);}'}));
     world.add(sky);sky.userData.sky=1;
     world.add(new T3.HemisphereLight(0xfff1d6,0x7a5a36,.55));
@@ -703,7 +703,7 @@ const R3=(()=>{
      const ct=new T3.CanvasTexture(cc);for(let i=0;i<9;i++){const s=new T3.Sprite(new T3.SpriteMaterial({map:ct,transparent:true,opacity:.75,depthWrite:false,fog:false}));const a=i/9*Math.PI*2+.3;s.position.set(Math.cos(a)*260,95+Math.sin(i*2.3)*25,Math.sin(a)*260);s.scale.set(120,48,1);world.add(s)}}
     sun=new T3.DirectionalLight(0xffe2b8,1.05);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=sc.bottom=-55;sc.right=sc.top=55;sc.near=10;sc.far=260;sun.shadow.bias=-.0008;world.add(sun,sun.target);
     // الأرض
-    const g=new T3.PlaneGeometry(220,230,176,184);g.rotateX(-Math.PI/2);
+    const g=new T3.PlaneGeometry(320,330,210,216);g.rotateX(-Math.PI/2);
     const pos=g.attributes.position,col=new Float32Array(pos.count*3);
     for(let i=0;i<pos.count;i++){const X=pos.getX(i),Z=pos.getZ(i),x=sx(X),y=sy(Z),h=hS(x,y);pos.setY(i,h);
       const n=fbm(x/40,y/40),n2=vn(x/9,y/9);let r=.8,gg=.69,b=.5;
@@ -901,17 +901,19 @@ const R3=(()=>{
   /* الكاميرا */
   function home(anim){
     const r=$('stage').getBoundingClientRect(),asp=r.width/Math.max(1,r.height);
-    const to={x:0,z:bid==='uhud'?-2:9,r:Math.min(110,70/Math.sqrt(Math.min(1,asp))),phi:.84,th:0};
+    const to={x:0,z:bid==='uhud'?-2:9,r:Math.min(98,70/Math.sqrt(Math.min(1,asp))),phi:.84,th:0};
     if(anim)fly={...to,s:0,from:{x:tgt.x,z:tgt.z,r:sph.r,phi:sph.phi,th:sph.th}};else{tgt.set(to.x,0,to.z);Object.assign(sph,to)}
   }
   function flyTo(x,z,r,phi){fly={x,z,r,phi:phi??sph.phi,th:sph.th,s:0,from:{x:tgt.x,z:tgt.z,r:sph.r,phi:sph.phi,th:sph.th}}}
   function camUpd(dt){
     if(fly){fly.s=Math.min(1,fly.s+dt/(fly.dur||1.3));const q=Math.max(0,fly.s),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,F=fly.from;
       tgt.x=F.x+(fly.x-F.x)*e;tgt.z=F.z+(fly.z-F.z)*e;sph.r=F.r+(fly.r-F.r)*e;sph.phi=F.phi+(fly.phi-F.phi)*e;sph.th=F.th+(fly.th-F.th)*e;if(fly.s>=1)fly=null}
-    tgt.x=Math.max(-50,Math.min(50,tgt.x));tgt.z=Math.max(-65,Math.min(65,tgt.z));
-    sph.r=Math.max(11,Math.min(175,sph.r));sph.phi=Math.max(.28,Math.min(1.3,sph.phi));
+    tgt.x=Math.max(-40,Math.min(40,tgt.x));tgt.z=Math.max(-52,Math.min(52,tgt.z));
+    sph.r=Math.max(11,Math.min(100,sph.r));sph.phi=Math.max(.28,Math.min(1.3,sph.phi));
     tgt.y=hW(tgt.x,tgt.z)*.5;
-    cam.position.set(tgt.x+sph.r*Math.sin(sph.phi)*Math.sin(sph.th),tgt.y+sph.r*Math.cos(sph.phi),tgt.z+sph.r*Math.sin(sph.phi)*Math.cos(sph.th));
+    {const ox=sph.r*Math.sin(sph.phi)*Math.sin(sph.th),oz=sph.r*Math.sin(sph.phi)*Math.cos(sph.th); // (v9) الكاميرا نفسها تبقى فوق الميدان، فلا يُرى طرف الخريطة
+     const cx0=Math.max(-55,Math.min(55,tgt.x+ox)),cz0=Math.max(-72,Math.min(72,tgt.z+oz));tgt.x=Math.max(-40,Math.min(40,cx0-ox));tgt.z=Math.max(-52,Math.min(52,cz0-oz));tgt.y=hW(tgt.x,tgt.z)*.5;
+     cam.position.set(tgt.x+ox,tgt.y+sph.r*Math.cos(sph.phi),tgt.z+oz)}
     const gh=hW(cam.position.x,cam.position.z)+2;if(cam.position.y<gh)cam.position.y=gh;
     cam.lookAt(tgt);
     sun.position.set(tgt.x+45,95,tgt.z+35);sun.target.position.copy(tgt);
@@ -939,7 +941,7 @@ const R3=(()=>{
     for(const o of units3){const u=o.u;if(u.st==='gone'||(side&&u.side!==side)||!o.f.length)continue;const p=proj(pv.set(wx(u.x),hW(wx(u.x),wz(u.y))+1,wz(u.y)));const d=Math.hypot(p.x-(cx-r.left),p.y-(cy-r.top));const rad=Math.max(48,Math.sqrt(o.f.length)*1.2*900/sph.r*.35);if(d<rad&&d<bd+rad-48){bd=d;best=u}}return best}
   function bindInput(){
     const el=R.domElement;
-    el.addEventListener('pointerdown',e=>{if(!G)return;el.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    el.addEventListener("pointerdown",e=>{if(!G)return;try{el.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(ptr.size===1){fly=null;const u=G.over?null:unitAt(e.clientX,e.clientY,'m');tap={x:e.clientX,y:e.clientY,u,pan:false,btn:e.button};
         if(u&&u.st==='ok'&&!u.locked){G.sel=u;updSel()}}
       else{tap=null;const [a,b]=[...ptr.values()];g2={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),my:(a.y+b.y)/2}}});
@@ -1060,8 +1062,8 @@ $('bPic').onclick=()=>{if(!G)return;const w=G.paused;modal('📍 مكان غزو
 $('bPause').onclick=()=>{if(G.over)return;G.paused=!G.paused;G.paused?SND.stop():SND.start();$('bPause').textContent=G.paused?'▶️':'⏸'};
 $('bFast').onclick=()=>{G.speed=G.speed===1?2:1;$('bFast').style.setProperty('--c',G.speed===2?'#f1c96a':'')};
 $('bBack').onclick=()=>{SND.stop();G=null;menu()};
-$('bSnd').textContent=SND.on?'🔊':'🔇';
-$('bSnd').onclick=()=>{$('bSnd').textContent=SND.toggle()?'🔊':'🔇'};
+const SNI=['🔇','🔉','🔊'];$('bSnd').textContent=SNI[SND.lvl];
+$('bSnd').onclick=()=>{const l=SND.toggle();$('bSnd').textContent=SNI[l];tip(['🔇 الصوت مكتوم','🔉 صوت واطي','🔊 صوت عالي'][l])};
 for(const ev of ['pointerup','touchend','click','keydown'])document.addEventListener(ev,()=>{if(SND.on)SND.init()},{passive:true});
 function modal(title,ps,btns,extra='',plain){
   $('modalIn').innerHTML=`<h3>${title}</h3>${extra}${ps.map(p=>`<p>${p}</p>`).join('')}${plain?'':'<div class="fn">الأحداث مأخوذة من كتب السيرة، والأعداد تقريبية.</div>'}<div class="nav">${btns.map((b,i)=>`<button class="bt ${b[1]}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
