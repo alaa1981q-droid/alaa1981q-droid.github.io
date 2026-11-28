@@ -434,7 +434,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="37";
+const APP_VER="38";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",bus:"أجور الخط",x:"الرسوم"};
 const dueQ=(st,c)=>(st.fee!=null&&st.fee!==""?Number(st.fee):Number(c.fee||0))+Number(st.prev||0);
@@ -730,7 +730,6 @@ function staffV(){
       <span class="rem"><div class="meta">استلم ${cnt} من ١٢ شهرًا</div><div class="out">${money(pd)}</div></span></button>`}).join("");
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">${k==="t"?"المعلّمون":"العاملون"}</h2></div>
   ${status()}
-  <div class="tabs"><button class="tab ${k==="t"?"on":""}" data-act="go" data-v="staff" data-k="t">👨‍🏫 المعلّمون</button><button class="tab ${k==="w"?"on":""}" data-act="go" data-v="staff" data-k="w">🧹 العاملون</button></div>
   <div class="board"><div><div class="l">العدد</div><div class="v"><span class="num">${list.length}</span></div></div>
     <div><div class="l">مجموع الرواتب الشهرية</div><div class="v">${money(monthTot)}</div></div>
     <div><div class="l">المصروف رواتب هذه السنة</div><div class="v ch">${money(paidTot)}</div></div></div>
