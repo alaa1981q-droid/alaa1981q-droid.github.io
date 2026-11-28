@@ -90,6 +90,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .u3l i{display:block;width:30px;height:4px;border-radius:3px;background:rgba(0,0,0,.4);overflow:hidden}
 .u3l i s{display:block;height:100%;background:#4cc287}
 .u3l.q i s{background:#e2665a}
+.u3l.p b{background:rgba(110,80,40,.85)}.u3l.p i{display:none}
+.cert{background:linear-gradient(#fffaf0,#f6e7c3);border:4px double #c9962b;border-radius:18px;padding:14px 12px;text-align:center;line-height:1.9;color:#3b2a14}
+.cert .t{display:block;font-family:var(--fd);font-size:27px;color:var(--green2)}.cert .nm{font-family:var(--fd);font-size:32px;color:#8a5a00;line-height:1.4}.cert p{margin:4px 0;font-size:14px;font-weight:700}.cert small{font-weight:800;color:#6b5332}
 .u3l.duel b{font-size:11px;background:rgba(201,150,43,.95);color:#2a1a08}
 .u3l.duel.q b{background:rgba(90,21,16,.9);color:#fff}
 .t3l{font:700 13px var(--fd);color:#4a3418;text-shadow:0 0 6px #f5e7c6,0 0 2px #f5e7c6;opacity:.9}
@@ -268,11 +271,17 @@ const FROMAPP=/from=app/.test(location.search)||document.referrer.indexOf('/usoo
 /* بطاقات الأبطال: بلا وجوه، رمز فقط. النصوص من السيرة، يراجعها الشيخ */
 const HEROES={
   hubab:['💡','الحُباب بن المنذر','صاحب الرأي: أشار يوم بدر أن ينزل المسلمون عند أقرب ماء من القوم، فأُخذ برأيه.'],
-  ali:['⚔️','عليّ بن أبي طالب','خرج للمبارزة يوم بدر فغلب، وثبت يوم أُحُد يدافع عن النبيّ ﷺ.'],
+  ali:['⚔️','عليّ بن أبي طالب','خرج للمبارزة يوم بدر فغلب، وثبت يوم أُحُد يدافع عن النبيّ ﷺ، وغلب عمرو بن عبد ودّ يوم الخندق.'],
   ubayda:['🛡️','عُبيدة بن الحارث','أحد الثلاثة الذين خرجوا للمبارزة يوم بدر، وجُرح فيها.'],
   hamza:['🦁','حمزة بن عبد المطلب','عمّ النبيّ ﷺ وأسد الله، بارز يوم بدر، واستُشهد يوم أُحُد فسُمّي سيّد الشهداء.'],
-  jubayr:['🏹','عبد الله بن جُبير','قائد الرماة يوم أُحُد، ثبت على أمر النبيّ ﷺ مع قلّة بقيت معه.']
+  jubayr:['🏹','عبد الله بن جُبير','قائد الرماة يوم أُحُد، ثبت على أمر النبيّ ﷺ مع قلّة بقيت معه.'],
+  salman:['⛏️','سلمان الفارسي','جاء من بلاد فارس يبحث عن الحق حتى أسلم، وأشار يوم الأحزاب بحفر الخندق، وقال فيه النبيّ ﷺ: «سلمان منّا أهل البيت».'],
+  hudhayfa:['🌙','حُذيفة بن اليمان','أرسله النبيّ ﷺ في ليلة باردة مظلمة ليعرف خبر الأحزاب، فرجع بخبر رحيلهم بعد الريح.'],
+  bilal:['📢','بلال بن رباح','مؤذّن النبيّ ﷺ، صبر على العذاب في مكة، ويوم الفتح صعد فوق الكعبة فأذّن.']
 };
+function certHTML(p){return `<div class="cert"><div style="font-size:46px;line-height:1.2">🏅</div><b class="t">شهادة «قائد الرحمة»</b><p>تشهد «ميادين النصر» أنّ</p><div class="nm">${esc(p.nm)}</div>
+  <p>سار في رحلة غزوات النبيّ ﷺ حتى فتح مكة، فتعلّم الشورى والطاعة والتعاون والثبات، وختمها بالرحمة والعفو كما عفا النبيّ ﷺ عن أهل مكة: «اذهبوا فأنتم الطلقاء».</p>
+  <small>⭐ ${AR(pStars(p))} ${(n=>n===1?"نجمة":n===2?"نجمتان":n<=10?"نجوم":"نجمة")(pStars(p))} · ${new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'})}</small></div>`}
 function album(){const c=(me()||{}).c||{},ids=Object.keys(HEROES),n=ids.filter(k=>c[k]).length;
   modal('🃏 بطاقات الأبطال',[`جمعت ${AR(n)} من ${AR(ids.length)}. كل غزوة تنتصر فيها أو تثبت فيها تعطيك بطاقات جديدة.`],[['رجوع','gold',()=>{}]],
     `<div class="cardsg">${ids.map(k=>{const h=HEROES[k];return c[k]?`<div class="hc"><i>${h[0]}</i><b>${h[1]}</b><small>${h[2]}</small></div>`:`<div class="hc no"><i>❔</i><b>بطاقة مخفية</b><small>العب الغزوات لتكشفها</small></div>`}).join('')}</div>`,true)}
@@ -281,7 +290,8 @@ const W=900,H=1200;
 const KIND={
   inf:{sp:34,pow:1,r:34,ico:'🛡️',nm:'مشاة'},
   arc:{sp:32,pow:.55,r:32,rng:190,ico:'🏹',nm:'رماة'},
-  cav:{sp:78,pow:1.5,r:34,ico:'🐎',nm:'فرسان'}
+  cav:{sp:78,pow:1.5,r:34,ico:'🐎',nm:'فرسان'},
+  ppl:{sp:26,pow:0,r:30,ico:'👪',nm:'أهل مكة'}
 };
 
 /* ===================== المعارك ===================== */
@@ -325,13 +335,49 @@ const BATTLES=[
   ],
   hill:{x:215,y:560,r:70}
  },
- {id:'khandaq',name:'الخندق',year:'السنة الخامسة للهجرة',lock:1},
+ {id:'khandaq',name:'الخندق',year:'السنة الخامسة للهجرة',m:3000,q:'نحو ١٠٠٠٠',qLab:'الأحزاب',qShort:'الأحزاب',
+  story:['في السنة الخامسة للهجرة تجمّعت قبائل كثيرة من العرب مع قريش، نحو عشرة آلاف مقاتل، يريدون أن يقضوا على المسلمين في المدينة المنوّرة، فسُمّوا «الأحزاب».',
+         'فاستشار النبيّ ﷺ أصحابه، فأشار سلمان الفارسي أن يحفروا خندقًا من جهة الشمال حيث الأرض مفتوحة، أمّا الجهات الأخرى فتحميها الحِرار (صخور سوداء بركانية) والبيوت والنخيل. فحفر المسلمون الخندق معًا، وكان النبيّ ﷺ يحفر معهم وينقل التراب.'],
+  goals:['⛏️ احفر الخندق كلّه قبل أن يصل الأحزاب: اسحب إصبعك على خطّ الخندق ذهابًا وإيابًا.','🛡️ ضع جيشك عند الثغرات 🔴 والأماكن الضيّقة ⚠️، فالخيل تبحث عن مكان تعبر منه.','🤲 اصبر واحرس الخندق حتى يأتي نصر الله.'],
+  more:'وفي أثناء الحصار نقضت بنو قريظة عهدها مع المسلمين، فاشتدّ الخوف، واشتدّ البرد والجوع حتى ربط بعضهم الحجر على بطنه، وصبر المؤمنون. ثم جاء نُعيم بن مسعود وقد أسلم سرًّا، ففرّق بين الأحزاب وبني قريظة بحيلة، فلم يعد يثق بعضهم ببعض.',
+  where:'شمال المدينة المنوّرة، عند جبل سَلْع، حيث «المساجد السبعة» اليوم',
+  heroes:['salman','hudhayfa'],val:'التعاون: حفرتَ الخندق كاملًا',
+  trench:{y:560,x0:200,sw:50,n:10,narrow:[3,7]},
+  deployMaxY:520,
+  units:[
+   ['m','inf','المهاجرون',300,410,110],['m','inf','الأنصار',600,410,110],['m','inf','القلب',450,380,100],['m','arc','الرماة',450,310,60],['m','inf','الحرس',200,380,80],
+   ['q','inf','قريش',300,770,300],['q','inf','غطفان',620,770,280],['q','inf','بنو سُليم وأسد',460,900,240],['q','arc','رماة الأحزاب',460,690,40],
+   ['q','cav','خيل عمرو بن عبد ودّ',300,1010,40,{wave:6,amr:1}],['q','cav','خيّالة قريش',150,1060,90,{wave:34}],['q','cav','خيّالة غطفان',760,1060,90,{wave:58}],['q','cav','خيّالة الأحزاب',460,1110,100,{wave:80}]
+  ],
+  quiz:[['من أشار على النبيّ ﷺ بحفر الخندق؟',['سلمان الفارسي','الحُباب بن المنذر','عبد الله بن جُبير']],
+        ['لماذا سُمّيت غزوة الخندق «غزوة الأحزاب»؟',['لأن قبائل كثيرة تجمّعت معًا على المسلمين','لأنها كانت عند جبل أُحُد','لأن المسلمين كانوا متفرّقين']],
+        ['كيف انتهى حصار الأحزاب للمدينة؟',['أرسل الله عليهم ريحًا شديدة فرحلوا','دخلوا المدينة','بقوا فيها سنة كاملة']]]
+ },
  {id:'khaybar',name:'خيبر',year:'السنة السابعة للهجرة',lock:1},
  {id:'hunayn',name:'حُنَين',year:'السنة الثامنة للهجرة',lock:1},
- {id:'fath',name:'فتح مكة',year:'السنة الثامنة للهجرة',lock:1,peace:1}
+ {id:'fath',name:'فتح مكة',year:'السنة الثامنة للهجرة',peace:1,m:10000,q:'🕊️',qLab:'دخولٌ بالرحمة بلا قتال',
+  story:['في السنة الثامنة للهجرة نقضت قريش صلح الحُديبية، فأعانت حلفاءها على قبيلة خُزاعة حليفة المسلمين. فخرج النبيّ ﷺ بنحو عشرة آلاف من المسلمين إلى مكة.',
+         'وأراد النبيّ ﷺ أن يدخلها بلا قتال، فجعل الجيش كتائب تدخل من جهاتها الأربع، ونادى: «من دخل المسجد فهو آمن، ومن دخل دار أبي سفيان فهو آمن، ومن أغلق عليه بابه فهو آمن».'],
+  goals:['🕊️ ادخل مكة بكتائبك الأربع من جهاتها الأربع، ولا قتال اليوم.','🏠 اقترب من أهل مكة 👪 لتطمئنهم، فيذهبون إلى أماكن الأمان.','🕋 بعدها اجمع الكتائب الأربع عند المسجد الحرام.'],
+  more:'وفي الطريق أسلم أبو سفيان بن حرب زعيم قريش. ولمّا دخل المسلمون مكة لم يقع إلا قتالٌ قليل في جهة الخندمة، حين اعترض نفرٌ من أهل مكة كتيبةَ خالد بن الوليد، ثم دخل الجميع في الأمان. وطاف النبيّ ﷺ بالكعبة، وأزال الأصنام من حولها، وصعد بلال فوق الكعبة فأذّن.',
+  where:'مكّة المكرّمة، حول المسجد الحرام والكعبة المشرّفة',
+  heroes:['bilal'],val:'الرحمة: «اليوم يوم المرحمة»',
+  masjid:{x:450,y:600,r:115},darAS:{x:650,y:430,r:60},shib:{x:450,y:600,r:115},
+  units:[
+   ['m','inf','الكتيبة الخضراء',450,50,120],['m','cav','كتيبة الزبير',50,600,80],['m','inf','كتيبة خالد',850,600,90],['m','inf','كتيبة أبي عبيدة',450,1150,90],
+   ['p','ppl','أسرة',260,360,40,{dest:'m'}],['p','ppl','أهل السوق',640,300,50,{dest:'d'}],['p','ppl','شيوخ مكة',240,830,40,{dest:'b'}],['p','ppl','تجّار',690,860,40,{dest:'m'}],
+   ['p','ppl','أمهات وأطفال',340,1010,40,{dest:'m'}],['p','ppl','رعاة الغنم',560,190,40,{dest:'b'}],['p','ppl','سقاة الماء',190,580,30,{dest:'m'}],['p','ppl','أهل الحيّ',730,720,40,{dest:'d'}]
+  ],
+  quiz:[['في أيّ سنة كان فتح مكة؟',['السنة الثامنة للهجرة','السنة الثانية للهجرة','السنة الخامسة للهجرة']],
+        ['ماذا قال النبيّ ﷺ لأهل مكة بعد الفتح؟',['اذهبوا فأنتم الطلقاء','سنعاقبكم على ما فعلتم','اخرجوا من مكة']],
+        ['أين جعل النبيّ ﷺ الأمان لأهل مكة يوم الفتح؟',['في المسجد، ودار أبي سفيان، ومن أغلق بابه','في السوق فقط','خارج مكة فقط']]]
+ }
 ];
+BATTLES[0].val='الشورى: النزول عند الآبار';BATTLES[1].val='الطاعة: الرماة فوق الجبل في البداية';
 const PLAY=BATTLES.filter(b=>!b.lock);
-const isOpen=b=>{const i=BATTLES.indexOf(b);return !b.lock&&(i===0||(save[BATTLES[i-1].id]||0)>=1)};
+const prevPlay=b=>{const i=BATTLES.indexOf(b);for(let j=i-1;j>=0;j--)if(!BATTLES[j].lock)return BATTLES[j];return null};
+const isOpen=b=>{if(b.lock)return false;const p=prevPlay(b);return !p||(save[p.id]||0)>=1};
+const nextPlay=b=>BATTLES.slice(BATTLES.indexOf(b)+1).find(x=>!x.lock);
 
 /* ===================== القائمة ===================== */
 function menu(){
@@ -347,14 +393,15 @@ function menu(){
     $('cards').innerHTML='';return}
   const c=p.c||{},nc=Object.keys(HEROES).filter(k=>c[k]).length,hardOk=p.age>=13;
   $('meExtra').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt plain" id="bAlbum" style="flex:1">🃏 أبطالي ${AR(nc)}/${AR(Object.keys(HEROES).length)}</button>
-    ${hardOk?`<button class="bt ${p.hard?'red':'plain'}" id="bHard" style="flex:1">${p.hard?'⚔️ وضع القائد: مُفعّل':'⚔️ وضع القائد (أصعب)'}</button>`:''}</div>${appBtn}`;
-  $('bAlbum').onclick=album;if($('bApp'))$('bApp').onclick=()=>{location.href='https://alaa1981q-droid.github.io/usool-deeni/'};
+    ${hardOk?`<button class="bt ${p.hard?'red':'plain'}" id="bHard" style="flex:1">${p.hard?'⚔️ وضع القائد: مُفعّل':'⚔️ وضع القائد (أصعب)'}</button>`:''}
+    ${save.fath>=1?`<button class="bt gold" id="bCert" style="flex:1">🏅 شهادتي</button>`:''}</div>${appBtn}`;
+  $('bAlbum').onclick=album;if($('bCert'))$('bCert').onclick=()=>modal('🏅 شهادتك',[],[['رجوع','gold',()=>{}]],certHTML(p),true);if($('bApp'))$('bApp').onclick=()=>{location.href='https://alaa1981q-droid.github.io/usool-deeni/'};
   if($('bHard'))$('bHard').onclick=()=>{p.hard=!p.hard;store();menu();tip0(p.hard?'وضع القائد: العدو أقوى، والتلميحات أقل 💪':'رجعت إلى الوضع العادي')};
   const firstOpen=BATTLES.find(b=>isOpen(b)&&!(save[b.id]>=1));
   $('cards').innerHTML=BATTLES.map((b,i)=>{
-    const s=save[b.id]||0,open=isOpen(b),prev=BATTLES[i-1];
-    const sub=b.lock?(b.peace?'آخر الرحلة: نصرٌ بلا قتال، وعفوٌ عن الناس 🕊️ — قريبًا':'قريبًا إن شاء الله'):open?(AR(b.m)+' مسلم أمام '+b.q):`🔒 اربح نجمة في غزوة ${prev.name} لتفتحها`;
-    return `<button class="card ${open?'':'lock'} ${b===firstOpen?'now':''}" data-id="${b.id}"><span class="nod">${open?(s?'✅':'⚔️'):'🔒'}</span><span>
+    const s=save[b.id]||0,open=isOpen(b),prev=prevPlay(b);
+    const sub=b.lock?'قريبًا إن شاء الله':!open?`🔒 اربح نجمة في غزوة ${prev.name} لتفتحها`:b.peace?'آخر الرحلة: '+AR(b.m)+' مسلم يدخلون مكة بالرحمة بلا قتال 🕊️':(AR(b.m)+' مسلم أمام '+b.q);
+    return `<button class="card ${open?'':'lock'} ${b===firstOpen?'now':''}" data-id="${b.id}"><span class="nod">${open?(s?'✅':b.peace?'🕊️':'⚔️'):'🔒'}</span><span>
       <span class="yr">المحطة ${AR(i+1)} — ${b.year}</span><b>${b.peace?'':'غزوة '}${b.name}</b>
       <small>${sub}</small>
       ${open?`<span class="st">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</span>`:''}</span></button>`}).join('');
@@ -363,10 +410,10 @@ function menu(){
 function tip0(t){const d=document.createElement('div');d.className='gtoast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
 function brief(b){
   show('brief');
-  $('briefIn').innerHTML=`<p class="sub" style="color:var(--gold2)">${b.year}</p><h2>غزوة ${b.name}</h2>
-   ${picsHTML(b)}<div class="where">📍 ${b.where}</div>
+  $('briefIn').innerHTML=`<p class="sub" style="color:var(--gold2)">${b.year}</p><h2>${b.peace?'':'غزوة '}${b.name}</h2>
+   ${b.pics?picsHTML(b):''}<div class="where">📍 ${b.where}</div>
    <div class="nums"><div class="num" style="--c:var(--green);--d:var(--green2)"><b>${AR(b.m)}</b><span>جيش المسلمين تقريبًا</span></div>
-   <div class="num" style="--c:var(--red);--d:var(--red2)"><b>${b.q}</b><span>جيش قريش</span></div></div>
+   <div class="num" style="--c:${b.peace?'var(--gold)':'var(--red)'};--d:${b.peace?'var(--gold2)':'var(--red2)'}"><b>${b.q}</b><span>${b.qLab||'جيش قريش'}</span></div></div>
    <div class="note">${b.story.map(t=>`<p>${t}</p>`).join('')}</div>
    ${(me()||{}).age>=13&&b.more?`<details class="note"><summary style="font-weight:800;cursor:pointer">📜 للكبار: تفاصيل أكثر</summary><p>${b.more}</p></details>`:''}
    <div class="note">${b.goals.map(g=>`<div class="goal">${g}</div>`).join('')}</div>
@@ -386,13 +433,27 @@ function start(b){
   let id=0;
   G={b,t:0,phase:'deploy',speed:1,paused:false,sel:null,ev:{},over:false,
      diff:P.hard?'hard':P.age<=11?'easy':'normal',
-     units:b.units.map(u=>{const k=KIND[u[1]];return{id:id++,side:u[0],kind:u[1],name:u[2],x:u[3],y:u[4],tx:u[3],ty:u[4],n:u[5],max:u[5],face:u[0]==='m'?1:-1,st:'ok',hold:u[0]==='q',ai:0,hit:0,...k}})};
-  G.home={x:450,y:b.id==='uhud'?230:150};
-  show('game');resize();$('bGo').textContent='⚔️ ابدأ المعركة';$('bVolley').classList.remove('on');
+     units:b.units.map(u=>{const k=KIND[u[1]];return{id:id++,side:u[0],kind:u[1],name:u[2],x:u[3],y:u[4],tx:u[3],ty:u[4],n:u[5],max:u[5],face:u[0]==='m'?1:-1,st:'ok',hold:u[0]==='q',ai:0,hit:0,...k,...(u[6]||{}),hx:u[3],hy:u[4]}})};
+  G.home={x:450,y:{uhud:230,khandaq:250}[b.id]||150};
+  if(b.trench){G.dig=new Array(b.trench.n).fill(0);for(const u of G.units)if(u.side==='q'){u.st='gone';u.away=1}}
+  show('game');resize();$('bGo').textContent=b.peace?'🕊️ ادخلوا مكة':'⚔️ ابدأ المعركة';$('bVolley').classList.remove('on');
+  $('ord').querySelector('[data-o=atk]').hidden=!!b.peace;$('bPic').hidden=!b.pics;
   if(R3.ok){try{R3.build()}catch(e){console.error(e)}}
   $('bGo').hidden=false;$('bPause').textContent='⏸';
   updSel();
-  if(b.id==='badr'){ // لحظة قرار: مشورة الحُباب
+  if(b.id==='khandaq'){ // مشورة سلمان: نحفر الخندق
+    $('bGo').hidden=true;
+    setTimeout(()=>{if(!G||G.b!==b||G.phase!=='deploy')return;
+      modal('مشورة سلمان 💡',['جاءت الأحزاب بنحو عشرة آلاف مقاتل، فأشار سلمان الفارسي: كنّا في بلاد فارس إذا حوصرنا حفرنا خندقًا حولنا.','ماذا يفعل المسلمون؟'],
+        [['⛏️ نحفر الخندق','gold',startDig],
+         ['نخرج لقتالهم في الصحراء','',()=>modal('فكّر جيّدًا 🤔',['عدد الأحزاب أكثر من ثلاثة أضعاف المسلمين! والخندق فكرة ذكية تمنع خيلهم من الوصول إلى المدينة، فأخذ النبيّ ﷺ برأي سلمان.'],[['⛏️ نحفر الخندق','gold',startDig]],'',true)]],'',true)},2400);
+  }else if(b.id==='fath'){ // لحظة قرار: يوم المرحمة
+    $('bGo').hidden=true;
+    setTimeout(()=>{if(!G||G.b!==b||G.phase!=='deploy')return;
+      modal('راية الأنصار 🚩',['كان سعد بن عبادة يحمل راية الأنصار، فلمّا اقتربوا من مكة قال: «اليوم يوم الملحمة» (يعني يوم القتال).','وأنت القائد: ماذا تريد لهذا اليوم؟'],
+        [['🕊️ اليوم يوم المرحمة','gold',()=>{G.ev.rahma=1;gift('fath_rahma',10,'اخترتَ الرحمة: «اليوم يوم المرحمة» 🕊️');setupBattle()}],
+         ['⚔️ اليوم يوم الملحمة','',()=>modal('بل اليوم يوم المرحمة 🕊️',['لمّا سمع النبيّ ﷺ كلمة سعد قال: «اليوم يوم المرحمة»، وأمر أن تؤخذ الراية من سعد.','فالفاتح الحقيقي يرحم الناس، ولا يريد الانتقام.'],[['🕊️ ندخل مكة بالرحمة','gold',setupBattle]],'',true)]],'',true)},2400);
+  }else if(b.id==='badr'){ // لحظة قرار: مشورة الحُباب
     setTimeout(()=>{if(!G||G.b!==b||G.phase!=='deploy')return;
       modal('مشورة الحُباب 💡',['جاء الحُباب بن المنذر وأشار: ننزل عند أقرب ماء من القوم، فيكون الماء لنا ولا يشربون منه.','ماذا يفعل الجيش؟'],
         [['💧 نأخذ بالمشورة','gold',()=>{const u=G.units[0];u.tx=b.wells.x;u.ty=b.wells.y;G.ev.shuraOk=1;tip('أحسنت! الشورى خير 💧 «القلب» يتحرّك إلى الآبار');updSel()}],
@@ -403,11 +464,90 @@ const mUnits=()=>G.units.filter(u=>u.side==='m');
 const qUnits=()=>G.units.filter(u=>u.side==='q'&&u.st!=='gone');
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const inC=(u,c)=>c&&Math.hypot(u.x-c.x,u.y-c.y)<c.r;
+/* الخندق: ١٠ أجزاء، والجزءان الضيّقان أرضهما صخرية فلا يُحفران أكثر من ٦٠٪ */
+const segX=i=>{const T=G.b.trench;return T.x0+T.sw*(i+.5)};
+const segAt=x=>{const T=G.b.trench;return Math.floor((x-T.x0)/T.sw)};
+const digCap=i=>G.b.trench.narrow.includes(i)?.6:1;
+const weakSeg=i=>{const T=G.b.trench;if(i<0||i>=T.n)return false;return T.narrow.includes(i)||G.dig[i]<.95};
+function startDig(){
+  const b=G.b,T=b.trench;G.phase='dig';G.digMax=G.digT=G.diff==='easy'?48:G.diff==='hard'?34:40;$('bGo').hidden=false;$('bGo').textContent='✅ انتهى الحفر';
+  const xs=[230,340,450,560,670];mUnits().forEach((u,i)=>{u.tx=xs[i%5];u.ty=T.y-70;u.dig=1});
+  if(R3.ok)R3.look(450,T.y-20,100,.42,0);
+  tip('⛏️ اسحب إصبعك على خطّ الخندق ذهابًا وإيابًا لتحفر');
+}
+let digTipT=0;
+function digAt(p,q){
+  const T=G.b.trench;if(!G||G.phase!=='dig'||G.paused||!p||!q)return;
+  if(Math.abs(q.y-T.y)>75)return;
+  const i=segAt(q.x);if(i<0||i>=T.n)return;
+  const mv=Math.hypot(q.x-p.x,q.y-p.y);if(mv<1)return;
+  const cap=digCap(i),was=G.dig[i];
+  G.dig[i]=Math.min(cap,was+Math.min(.03,mv*.0013)*(G.diff==='easy'?1.3:1));
+  if(R3.ok)R3.dirt(q);
+  if(was<cap&&G.dig[i]>=cap){try{SND.splash()}catch(e){}
+    if(cap<1&&G.t>digTipT){digTipT=G.t+4;tip('⚠️ الأرض صخرية هنا، فصار الخندق أضيق… احرسه جيّدًا')}}
+  if(G.dig.every((d,k)=>d>=digCap(k))&&!G.ev.digAll){G.ev.digAll=1;tip('🎉 اكتمل الخندق! اضغط «انتهى الحفر»')}
+}
+function endDig(){
+  if(!G||G.phase!=='dig')return;const b=G.b,T=b.trench;G.phase='deploy';$('bGo').textContent='🛡️ ابدأ الدفاع';
+  let s=0,k=0;G.dig.forEach((d,i)=>{if(!T.narrow.includes(i)){s+=d;k++}});const pc=s/k;G.ev.dig=pc>=.9?1:0;
+  mUnits().forEach(u=>{u.dig=0;u.tx=u.hx;u.ty=u.hy}); // رجع الحفّارون إلى المعسكر عند جبل سلع
+  if(G.ev.dig)gift('khandaq_dig',10,'تعاونتَ مع المسلمين في حفر الخندق ⛏️');
+  if(R3.ok)R3.home();
+  const gaps=G.dig.filter((d,i)=>!T.narrow.includes(i)&&d<.95).length;
+  modal('وصل الأحزاب! 🐎',[G.ev.dig?'أحسنتم! حفرتم الخندق معًا ⛏️ فتعجّب الأحزاب، فالعرب لم تعرف الخندق في حروبها من قبل.':`حفرتم ${AR(pc*100)}٪ من الخندق، وبقيت فيه ${AR(gaps)} ثغرة (الدوائر الحمراء 🔴). احرسها جيّدًا!`,
+    'وفي الخندق مكانان ضيّقان ⚠️ لأن الأرض صخرية هناك، والخيل ستحاول أن تعبر منها.','ضع مجموعاتك قرب الثغرات والأماكن الضيّقة، ثم اضغط «ابدأ الدفاع».'],
+    [['🛡️ رتّب جيشك','gold',()=>{for(const u of G.units)if(u.side==='q'&&u.away){u.away=0;u.st='ok';u.y=H-25}tip('ضع مجموعاتك قرب الثغرات 🔴 والأماكن الضيّقة ⚠️')}]]);
+}
+/* خيل الأحزاب: تبحث عن ثغرة في الخندق، فإن كان عميقًا وقفت ورجعت تبحث عن غيره */
+function pickSeg(u){const T=G.b.trench;let best=0,bs=1e9;
+  for(let i=0;i<T.n;i++){if(!weakSeg(i))continue;const taken=G.units.some(o=>o!==u&&o.seg===i&&o.st==='ok');
+    const s=G.dig[i]+Math.random()*.35+Math.abs(segX(i)-u.x)/1800+(taken?.35:0)+(i===u.lastSeg?.5:0);if(s<bs){bs=s;best=i}}
+  return best}
+function kAI(u){
+  const T=G.b.trench;if(G.t<u.wait)return;
+  if(u.seg==null){u.seg=u.amr?T.narrow[0]:pickSeg(u);if(!u.told){u.told=1;tip(`🐎 «${u.name}» تبحث عن ثغرة في الخندق!`)}}
+  const X=segX(u.seg);
+  if(u.y>T.y-60){
+    if(u.y<T.y+42&&u.y>T.y+28&&!weakSeg(u.seg)&&Math.abs(u.x-X)<30){u.lastSeg=u.seg;u.seg=null;u.tries=(u.tries||0)+1;u.tx=u.x;u.ty=T.y+130;
+      if(u.tries===1)tip('🐎 الخيل وقفت عند الخندق العميق، ولم تقدر أن تعبره!');
+      if(u.tries>3){u.st='rout';u.tx=u.x;u.ty=H+120;tip(`«${u.name}» يئست من عبور الخندق فرجعت`)}return}
+    u.tx=X;u.ty=T.y-95;return}
+  if(!u.crossed){u.crossed=1;if(!u.amr){G.breach=(G.breach||0)+1; // عبرت الخندق من ثغرة لم يحرسها أحد
+    tip(G.breach>=2?'😟 عبرت الخيل الخندق مرّة ثانية!':'⚠️ عبرت خيل الخندق من ثغرة لم يحرسها أحد! ضع جيشك عند الثغرات')}}
+  u.tx=450;u.ty=100;
+  if(u.y<215){u.st='rout';u.tx=X;u.ty=H+120;tip('رجعت الخيل خائبة من أطراف المدينة')}
+}
+function wind(){
+  G.wind=1;G.windT=G.t;$('bVolley').classList.remove('on');
+  modal('الريح 🌪️',['طال الحصار نحو شهر، واشتدّ البرد والجوع، وصبر المؤمنون ودعوا الله.','ثم أرسل الله على الأحزاب في ليلة باردة مظلمة ريحًا شديدة، فقلبت قدورهم، وأطفأت نيرانهم، واقتلعت خيامهم.','وأرسل النبيّ ﷺ حُذيفة بن اليمان ليعرف خبرهم، فسمع أبا سفيان يقول لقومه: ارحلوا.'],
+    [['🌪️ انظر!','gold',()=>{for(const u of G.units)if(u.side==='q'&&u.st!=='gone'){u.st='rout';u.eng=null;u.tx=u.x;u.ty=H+150}tip('🌪️ الريح تقتلع خيام الأحزاب، وهم يرحلون!')}]]);
+}
+/* فتح مكة: من تقترب منهم كتيبة يطمئنّون ويذهبون إلى مكان الأمان */
+function guide(){
+  const b=G.b;
+  for(const p of G.units){if(p.side!=='p'||p.st==='gone'||p.safe)continue;
+    if(!p.guide){const m=mUnits().find(m=>m.st==='ok'&&dist(m,p)<150);
+      if(m){p.guide=1;try{SND.chime()}catch(e){}
+        if(p.dest==='b'){p.tx=p.x;p.ty=p.y;p.goneAt=G.t+2.4;tip(`🚪 «${p.name}» أغلقوا عليهم أبوابهم، فهم آمنون`)}
+        else{const c=p.dest==='m'?b.masjid:b.darAS,a=Math.random()*6.28,r=Math.random()*c.r*.45;p.tx=c.x+Math.cos(a)*r;p.ty=c.y+Math.sin(a)*r;
+          tip(`🕊️ «${m.name}» طمأنت «${p.name}»: ${p.dest==='m'?'من دخل المسجد فهو آمن':'من دخل دار أبي سفيان فهو آمن'}`)}}
+      else{p.wt=(p.wt||0)-G.dt;if(p.wt<=0){p.wt=2.5+Math.random()*2;p.tx=p.hx+(Math.random()-.5)*70;p.ty=p.hy+(Math.random()-.5)*70}}}
+    else if(p.goneAt){if(G.t>p.goneAt){p.safe=1;p.st='gone'}}
+    else if(inC(p,p.dest==='m'?b.masjid:b.darAS)){p.safe=1;p.tx=p.x;p.ty=p.y}}
+}
+function afw(){
+  if(G.afw)return;G.afw=1;
+  modal('عند باب الكعبة 🕋',['دخل النبيّ ﷺ مكة متواضعًا لله، مطأطئًا رأسه على ناقته.','وطاف بالكعبة، واجتمع عنده أهل مكة الذين آذوه وأخرجوه من بلده، فقال لهم: «ما تظنّون أنّي فاعلٌ بكم؟» قالوا: خيرًا، أخٌ كريم وابنُ أخٍ كريم.','فقال ﷺ: «اذهبوا فأنتم الطلقاء».'],
+    [['🤲 ما أعظم العفو!','gold',()=>end('peace')]]);
+}
 
 /* ===================== المحاكاة ===================== */
 function step(dt){
   const b=G.b;G.t+=dt;
   const us=G.units;G.dt=dt;
+  if(G.phase==='dig'){G.digT-=dt;if(G.digT<=0){G.digT=0;endDig()}}
+  if(b.peace&&G.phase==='battle')guide();
   // ذكاء العدو
   if(G.phase==='battle'){
     for(const u of us){ if(u.side!=='q'||u.st!=='ok')continue;
@@ -429,6 +569,7 @@ function step(dt){
     for(const a of us){ if(a.st==='gone'||a.side!=='m')continue;
       for(const e of us){ if(e.side!=='q'||e.st==='gone')continue;
         if(a.st!=='ok'||e.st!=='ok')continue;
+        if(b.trench&&(a.y<b.trench.y)!==(e.y<b.trench.y))continue; // الخندق بينهما
         if(dist(a,e)<a.r+e.r+6){ if(a.st==='ok')a.eng=e; if(e.st==='ok')e.eng=a; }
       }}
     for(const u of us){ if(u.st!=='ok'||!u.eng)continue;
@@ -451,7 +592,8 @@ function step(dt){
         if(u.st==='ok'&&u.n<u.max*.28){u.st='tired';u.rests=(u.rests||0)+1;u.tx=G.home.x+(u.id%3-1)*60;u.ty=G.home.y;if(G.sel===u)G.sel=null;tip(`«${u.name}» تعب، فرجع إلى المعسكر${u.rests>3?'، ولن يعود بعد هذه المرّة 🤕':' ليستريح ثم يعود 💪'}`)}
         if(u.st==='tired'){ if(u.rests<=3&&dist(u,G.home)<170){u.n=Math.min(u.max,u.n+u.max*.07*dt); if(u.n>=u.max*.6){u.st='ok';tip(`«${u.name}» استراح، وهو جاهز من جديد`)}} }
       } else {
-        if(u.st==='ok'&&u.n<u.max*(G.t>300?.4:.25)){u.st='rout';u.tx=u.x+(u.x<450?-80:80);u.ty=H+120}
+        if(u.side==='p')continue;
+        if(u.st==='ok'&&u.n<u.max*(b.trench&&u.kind==='cav'?.6:G.t>300?.4:.25)){u.st='rout';u.tx=u.x+(u.x<450?-80:80);u.ty=H+120}
         if(u.st==='rout'&&u.y>H+60)u.st='gone';
       }
     }
@@ -465,7 +607,11 @@ function step(dt){
       if(b.id==='badr'&&u.side==='q'&&G.rain&&u.y>620)sp*=.6;
       if(b.id==='uhud'&&u.side==='q'&&u.kind==='cav'&&inC(u,{x:b.hill.x,y:b.hill.y,r:b.hill.r+40})&&G.archOn&&G.archOn())sp*=.5;
       if(u.slow>G.t)sp*=.25;                 // رشقة التحذير أوقفت الخيل
-      const s=Math.min(d,sp*dt);u.x+=dx/d*s;u.y+=dy/d*s;u.face=dy>=0?1:-1;}
+      const T=b.trench;if(T&&u.side==='q'&&Math.abs(u.y-T.y)<45)sp*=.35; // النزول في الخندق والصعود منه بطيء
+      const y0=u.y,s=Math.min(d,sp*dt);u.x+=dx/d*s;u.y+=dy/d*s;u.face=dy>=0?1:-1;
+      if(T){ // الخندق: المسلمون خلفه، وخيل الأحزاب لا تعبر إلا من الثغرات والأماكن الضيّقة
+        if(u.side==='m'&&y0<=T.y-35&&u.y>T.y-35)u.y=T.y-35;
+        if(u.side==='q'&&u.st==='ok'&&y0>=T.y+35&&u.y<T.y+35&&(u.kind!=='cav'||!weakSeg(segAt(u.x))))u.y=T.y+35}}
   }
   // تباعد المجموعات من نفس الجهة
   for(let i=0;i<us.length;i++)for(let j=i+1;j<us.length;j++){const a=us[i],c=us[j];
@@ -477,7 +623,7 @@ function step(dt){
 function mult(u,e){
   let m=1; const b=G.b;
   if(u.side==='m'){
-    m*=b.id==='badr'?2.0:2.5;              // ثبات الإيمان والصبر
+    m*=b.id==='badr'?2.0:b.id==='khandaq'?2.2:2.5;              // ثبات الإيمان والصبر
     m*=G.diff==='easy'?1.15:G.diff==='hard'?.85:1; // حسب العمر / وضع القائد
     const near=G.units.some(o=>o!==u&&o.side==='m'&&o.st==='ok'&&dist(o,u)<160);
     if(near)m*=1.2;                          // الصفوف المتراصّة
@@ -485,6 +631,7 @@ function mult(u,e){
   }else{
     if(b.id==='badr'&&!G.wells)m*=1.45;
     if(b.id==='badr'&&G.wells)m*=.8;        // العطش
+    if(b.id==='khandaq')m*=.7;              // الخندق والتراب يحميان المسلمين
     if(b.id==='uhud'&&e.kind==='arc'&&inC(e,b.hill))m*=.5;
     if(b.id==='uhud'&&u.kind==='cav'&&G.behind&&u.y<e.y)m*=1.6;  // الالتفاف من الخلف
   }
@@ -502,6 +649,14 @@ function rules(dt){
     const show=!G.regroup&&G.archOn&&G.archOn()&&G.units.some(u=>u.side==='q'&&u.kind==='cav'&&u.st==='ok'&&dist(u,b.hill)<340)&&!(G.volT>G.t);
     $('bVolley').classList.toggle('on',!!show);
   }
+  if(b.id==='khandaq'&&!G.wind){
+    const T=b.trench,bt=G.t-G.t0,amr=G.units.find(u=>u.amr);
+    if(amr&&!G.ev.amr&&(amr.st==='rout'||(amr.st==='ok'&&amr.y<T.y-25))){G.ev.amr=1;amr.st='rout';amr.eng=null;amr.tx=segX(T.narrow[0]);amr.ty=H+120;
+      modal('عمرو بن عبد ودّ 🐎',['عبر عمرو بن عبد ودّ، وهو من أشهر فرسان العرب، مع بعض الفرسان من مكان ضيّق في الخندق، ونادى: من يبارز؟','فخرج إليه عليّ بن أبي طالب فغلبه، وقال النبيّ ﷺ يومها: «برز الإيمان كلّه إلى الشرك كلّه».','فرجع من كان معه هاربين إلى معسكرهم.'],
+        [['🛡️ نحرس الخندق','gold',()=>tip('ستأتي خيل أخرى… احرس الثغرات والأماكن الضيّقة')]])}
+    const cavOk=G.units.some(u=>u.side==='q'&&u.kind==='cav'&&u.st==='ok');
+    if((bt>95&&!cavOk)||bt>170)wind();
+  }
 }
 function setupBattle(){
   const b=G.b;
@@ -510,6 +665,11 @@ function setupBattle(){
     const night=()=>modal('ليلة بدر',['ونزل المطر تلك الليلة، فثبتت الأرض تحت أقدام المسلمين، وصارت أرض قريش موحلة يمشون فيها ببطء.','وبدأت المعركة بالمبارزة: خرج من المسلمين عليّ بن أبي طالب وحمزة بن عبد المطلب وعُبيدة بن الحارث، فغلبوا من خرج لهم من قريش.'],[['⚔️ إلى الميدان','gold',()=>R3.ok?R3.duel(go):go()]]);
     if(G.wells){gift('badr_shura',10,'عملتَ بالشورى، فنزلتَ عند الآبار 💧');bucket(night)}
     else modal('ليلة بدر',['لم تنزل عند الآبار، فصار الماء لقريش وهم أقوى الآن. انتبه للمرة القادمة!'],[['متابعة','gold',night]]);
+  }else if(b.id==='khandaq'){
+    for(const u of G.units)if(u.side==='q'){u.hold=true;u.script=u.kind==='cav'?kAI:()=>{};if(u.kind==='cav')u.wait=G.t+(u.wave||0)}
+    go();tip('🛡️ احرس الخندق! الخيل ستبحث عن ثغرة');
+  }else if(b.peace){
+    G.phase='battle';G.t0=G.t;G.limit=G.diff==='easy'?300:G.diff==='hard'?200:250;G.paused=false;$('bGo').hidden=true;SND.init();updSel();tip('🕊️ ادخلوا مكة: اختر كتيبة ثم المس أهل مكة 👪 لتطمئنهم');
   }else{
     G.archOn=()=>{const a=mUnits().find(u=>u.kind==='arc');return a&&a.st==='ok'&&inC(a,b.hill)};
     const on=G.archOn();G.ev.arch=on?1:0;
@@ -517,7 +677,7 @@ function setupBattle(){
     if(on)gift('uhud_arch',10,'وضعتَ الرماة حيث أمر النبيّ ﷺ 🏹');
     modal('صباح أُحُد',[on?'الرماة فوق الجبل، يحمون ظهر الجيش. أمرهم النبيّ ﷺ: لا تتركوا الجبل مهما حدث.':'الرماة ليسوا على الجبل! خيل قريش ستحاول أن تلتفّ من خلفكم. أسرِع وضعهم فوق الجبل.'],[['⚔️ إلى الميدان','gold',go]]);
   }
-  function go(){SND.init();SND.start();G.phase='battle';G.paused=false;$('bGo').hidden=true;updSel();tip('المس مجموعة، ثم المس المكان أو العدو')}
+  function go(){SND.init();SND.start();G.phase='battle';G.t0=G.t;G.paused=false;$('bGo').hidden=true;updSel();tip('المس مجموعة، ثم المس المكان أو العدو')}
 }
 /* لعبة صغيرة في بدر: املأ الأحواض قبل أن تصل قريش */
 function bucket(done){
@@ -576,6 +736,18 @@ function checkEnd(){
   const qn=qa.reduce((s,u)=>s+u.n,0),qmax=G.units.filter(u=>u.side==='q').reduce((s,u)=>s+u.max,0);
   const mn=mUnits().reduce((s,u)=>s+u.n,0),mmax=mUnits().reduce((s,u)=>s+u.max,0);
   G.allT=mOk.length===0?(G.allT||0)+G.dt:0;
+  if(b.peace){ // فتح مكة: بلا قتال. النجاح أن يأمن أهل مكة كلّهم ثم تجتمع الكتائب عند المسجد الحرام
+    const P=G.units.filter(u=>u.side==='p');
+    if(!G.meet&&P.every(u=>u.safe)){G.meet=1;G.regroup=1;G.meetT=G.t;G.sel='all';updSel();if(R3.ok)R3.look(450,600,70,.9);
+      modal('🕊️ كل أهل مكة في أمان!',['لم يُرعَب أحد، ودخل الناس أماكن الأمان كما أمر النبيّ ﷺ.','مهمّتك الآن: اجمع الكتائب الأربع عند المسجد الحرام (الدائرة الذهبية حول الكعبة).'],
+        [['🕋 هيّا','gold',()=>tip('«الكل» مختار: المس الدائرة الذهبية عند الكعبة 🕋')]])}
+    if(G.meet&&G.t-G.meetT>3&&mUnits().every(u=>inC(u,b.shib)))return afw();
+    if(G.t-G.t0>G.limit)return end('lose');
+    return}
+  if(b.id==='khandaq'){ // الخندق: لا معركة كبيرة. النجاح أن تحرس الخندق حتى تأتي الريح
+    if((G.breach||0)>=2||mn<mmax*.15)return end('lose');
+    if(G.wind&&(qUnits().length===0||G.t-G.windT>15))return end('win');
+    return}
   if(b.id==='uhud'){ // أحد: لا نصر فيها، النجاح أن تثبت وتجمع الجيش في الشِّعب
     if(mn<mmax*.12)return end('lose');
     if(G.regroup){const alive=mUnits().filter(u=>u.st!=='gone'&&u.n>0);
@@ -591,15 +763,20 @@ function end(res){
   G.over=true;G.paused=true;res==='lose'?SND.lose():SND.win();$('bVolley').classList.remove('on');
   const b=G.b,nm=me()?esc(me().nm):'';
   if(res==='lose'){
-    modal('لم تنجح هذه المرّة',[`لا بأس يا ${nm||'بطل'}، ${b.id==='uhud'?'اجمع جيشك أسرع واصعد به إلى شِعب الجبل.':'رتّب جيشك من جديد، وتذكّر الشورى والصفوف المتراصّة.'}`,'كل قائد يتعلّم من المحاولة 💪'],
+    modal(b.peace?'انتهى الوقت ⏱️':'لم تنجح هذه المرّة',[`لا بأس يا ${nm||'بطل'}، ${{uhud:'اجمع جيشك أسرع واصعد به إلى شِعب الجبل.',khandaq:'احفر الخندق كاملًا، وضع جيشك عند الثغرات والأماكن الضيّقة قبل أن تصل الخيل.',fath:'حرّك كتائبك الأربع معًا نحو أهل مكة لتطمئنهم أسرع، ثم اجمعها عند المسجد الحرام.'}[b.id]||'رتّب جيشك من جديد، وتذكّر الشورى والصفوف المتراصّة.'}`,'كل قائد يتعلّم من المحاولة 💪'],
       [['🔁 حاول مرّة أخرى','gold',()=>start(b)],['🗺️ الرحلة','',menu]]);return}
   const hist={
     badr:['انسحبت قريش، وانتصر المسلمون في بدر نصرًا عظيمًا مع قلّة عددهم، وسمّاها الله يوم الفرقان لأنها فرّقت بين الحق والباطل.','الدرس: القلّة مع الإيمان والصبر والشورى وحسن التدبير تغلب الكثرة.'],
-    uhud:['لم ينتصر المسلمون في أُحُد، لأن أكثر الرماة نزلوا للغنائم وتركوا أمر النبيّ ﷺ، فالتفّت خيل قريش من الخلف، واستُشهد سبعون من الصحابة منهم حمزة سيّد الشهداء.','لكنّ الثابتين جمعوا الجيش وصعدوا إلى الجبل، فرجعت قريش إلى مكة. ومن عجائب السيرة أنّ خالد بن الوليد الذي قاد خيل قريش يومها أسلم بعد ذلك، وصار من قادة المسلمين.','الدرس: طاعة أمر النبيّ ﷺ سبب النصر، وحبّ الدنيا يُضيّع النصر، والثبات بعد الخطأ يحفظ الجماعة.']
+    uhud:['لم ينتصر المسلمون في أُحُد، لأن أكثر الرماة نزلوا للغنائم وتركوا أمر النبيّ ﷺ، فالتفّت خيل قريش من الخلف، واستُشهد سبعون من الصحابة منهم حمزة سيّد الشهداء.','لكنّ الثابتين جمعوا الجيش وصعدوا إلى الجبل، فرجعت قريش إلى مكة. ومن عجائب السيرة أنّ خالد بن الوليد الذي قاد خيل قريش يومها أسلم بعد ذلك، وصار من قادة المسلمين.','الدرس: طاعة أمر النبيّ ﷺ سبب النصر، وحبّ الدنيا يُضيّع النصر، والثبات بعد الخطأ يحفظ الجماعة.'],
+    khandaq:['رحل الأحزاب بعد حصار نحو شهر بلا معركة كبيرة، فقد أرسل الله عليهم ريحًا شديدة باردة، فانتصر المسلمون.','وقال النبيّ ﷺ بعدها: «الآن نغزوهم ولا يغزوننا»، فلم تأتِ قريش إلى المدينة بعدها أبدًا.','الدرس: التعاون والتخطيط والصبر، والأخذ برأي أهل الخبرة ولو جاء من بلد بعيد كسلمان الفارسي.'],
+    fath:['هكذا فُتحت مكة بلا قتال يُذكر، وعفا النبيّ ﷺ عن أهلها، فأسلم كثير منهم، وصعد بلال فوق الكعبة فأذّن.','الدرس: القوّة الحقيقية في الرحمة والعفو، والقائد العظيم يعفو عمّن آذاه.']
   }[b.id];
-  if(res==='win')gift('badr_win',20,'نصرٌ في بدر بالصبر وحسن التدبير ⚔️');
-  else gift('uhud_held',20,'ثبتَّ مع المؤمنين في أُحُد 🛡️');
-  modal(res==='win'?'نصرٌ من الله 🌟':'ثبتَّ مع المؤمنين 🤲',[res==='win'?`أحسنت يا ${nm||'قائد'}! قُدتَ جيشك بحكمة.`:`أحسنت يا ${nm||'بطل'}! جمعتَ الجيش وثبتَّ.`,...hist],
+  if(b.id==='badr')gift('badr_win',20,'نصرٌ في بدر بالصبر وحسن التدبير ⚔️');
+  else if(b.id==='uhud')gift('uhud_held',20,'ثبتَّ مع المؤمنين في أُحُد 🛡️');
+  else if(b.id==='khandaq')gift('khandaq_win',20,'صبرتَ وحرستَ الخندق يوم الأحزاب 🌪️');
+  else gift('fath_aman',20,'أدخلتَ أهل مكة في الأمان 🕋');
+  const head={win:b.id==='khandaq'?`أحسنت يا ${nm||'قائد'}! حفرتَ وحرستَ وصبرتَ حتى جاء نصر الله.`:`أحسنت يا ${nm||'قائد'}! قُدتَ جيشك بحكمة.`,held:`أحسنت يا ${nm||'بطل'}! جمعتَ الجيش وثبتَّ.`,peace:`أحسنت يا ${nm||'قائد'}! دخلتَ مكة بالرحمة، وأمِن الناس كلّهم.`}[res];
+  modal({win:'نصرٌ من الله 🌟',held:'ثبتَّ مع المؤمنين 🤲',peace:'فتحُ مكّة بالرحمة 🕊️'}[res],[head,...hist],
     [['📖 أسئلة الدرس (نجمة إضافية)','gold',()=>quiz(b,res)]]);
 }
 function quiz(b,res){
@@ -612,19 +789,20 @@ function quiz(b,res){
       $('modalIn').querySelectorAll('.qz .bt').forEach((y,k)=>{if(q.o[k].ok)y.classList.add('ok')});if(!o.ok)x.classList.add('no');else{good++;try{SND.chime()}catch(e){}}
       setTimeout(()=>{i++;if(i<Q.length)ask();else finish()},o.ok?800:1600)})};
   const finish=()=>{
-    const P=me(),k1=b.id==='badr'?!!G.wells:!!G.ev.arch,k2=good>=2;
+    const P=me(),k1=!!{badr:G.wells,uhud:G.ev.arch,khandaq:G.ev.dig,fath:G.ev.rahma}[b.id],k2=good>=2;
     const s=1+(k1?1:0)+(k2?1:0),prev=save[b.id]||0;
     if(k2)gift(b.id+'_quiz',10,'تعلّمتَ سيرة نبيّك ﷺ 📖');
     if(s>prev){save[b.id]=s;store()}
     P.c=P.c||{};const nw=b.heroes.filter(h=>!P.c[h]);nw.forEach(h=>P.c[h]=1);store();
-    const nx=BATTLES[BATTLES.indexOf(b)+1],unl=prev<1&&nx;
-    const why=[`⭐ ${res==='win'?'النصر':'الثبات وجمع الجيش'}`,`${k1?'⭐':'☆'} ${b.id==='badr'?'الشورى: النزول عند الآبار':'الطاعة: الرماة فوق الجبل في البداية'}`,`${k2?'⭐':'☆'} فهم الدرس (${AR(good)} من ${AR(Q.length)})`];
-    modal('نجومك في '+(b.id==='badr'?'بدر':'أُحُد'),why,
+    const nx=BATTLES[BATTLES.indexOf(b)+1],np=nextPlay(b),unl=prev<1&&nx;
+    const why=[`⭐ ${{win:'النصر',held:'الثبات وجمع الجيش',peace:'كل أهل مكة في أمان'}[res]}`,`${k1?'⭐':'☆'} ${b.val}`,`${k2?'⭐':'☆'} فهم الدرس (${AR(good)} من ${AR(Q.length)})`];
+    modal('نجومك في '+b.name,b.peace?[]:why,
       [['🗺️ أكمل الرحلة','gold',menu],['🔁 أعد','',()=>start(b)]],
       `<div class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</div>
        ${nw.length?`<div class="qn">🃏 بطاقات جديدة: ${nw.map(h=>HEROES[h][0]+' '+HEROES[h][1]).join('، ')}</div>`:''}
-       ${unl?`<div class="note" style="text-align:center;font-weight:800">${nx.lock?`🔜 المحطة التالية «${nx.name}» قريبًا إن شاء الله`:`🔓 انفتحت المحطة التالية: غزوة ${nx.name}!`}</div>`:''}
-       <div class="note" style="font-size:13px">🌱 طلب العلم عملٌ صالح، وتعلّمك سيرة نبيّك ﷺ يبني بيتك في الجنة. طبّق ما تعلّمته في حياتك: الشورى، والطاعة، والثبات.</div>`,true);
+       ${unl?`<div class="note" style="text-align:center;font-weight:800">${np?`🔓 انفتحت محطة «${np.name}»!${nx!==np?` (و«${nx.name}» قريبًا إن شاء الله)`:''}`:`🔜 المحطة التالية «${nx.name}» قريبًا إن شاء الله`}</div>`:''}
+       ${b.peace?why.map(t=>`<p>${t}</p>`).join("")+certHTML(P):''}
+       <div class="note" style="font-size:13px">🌱 طلب العلم عملٌ صالح، وتعلّمك سيرة نبيّك ﷺ يبني بيتك في الجنة. طبّق ما تعلّمته في حياتك: الشورى، والطاعة، والتعاون، والثبات، والرحمة.</div>`,true);
     try{SND.win()}catch(e){}
   };
   ask();
@@ -664,6 +842,7 @@ const SND=(()=>{
     start(){if(!A)return;const t=A.currentTime;for(let i=0;i<4;i++)drum(t+i*.4,i%2===0);roar.gain.cancelScheduledValues(t);roar.gain.setValueAtTime(roar.gain.value,t);roar.gain.linearRampToValueAtTime(.25,t+1.5);roar.gain.linearRampToValueAtTime(.1,t+4)},
     stop(){if(!A||!roar)return;const t=A.currentTime;roar.gain.cancelScheduledValues(t);roar.gain.setValueAtTime(roar.gain.value,t);roar.gain.linearRampToValueAtTime(0,t+.6)},
     tick(dt,G){ if(!A||!on||G.phase!=='battle'||G.paused)return; const t=A.currentTime;
+      if(G.b.peace||G.wind){if(roar)roar.gain.value=G.wind?.12:.03;return} // فتح مكة: لا طبول حرب
       drumT-=dt;if(drumT<=0){drum(t,true);drum(t+.3,false);drumT=2.6}
       const eng=G.units.filter(u=>u.eng&&u.st==='ok').length;
       clashT-=dt;if(eng&&clashT<=0){clash(t);clashT=1/Math.min(eng,3)+Math.random()*.4}
@@ -705,6 +884,16 @@ function terrain(){
     label('العدوة الدنيا',450,70,30);label('العدوة القصوى',450,1170,30);
     label('نحو المدينة المنوّرة',700,40,20,'#145236');label('نحو مكّة',780,1185,20,'#6d1d16');
     label('طريق القافلة نحو الساحل',190,560,18,'#6b5332');
+  }else if(b.id==='khandaq'){
+    for(let i=0;i<40;i++){g.fillStyle=['#c9b48a','#bfa67a','#d6c39a'][i%3];g.fillRect(230+(i%10)*48,40+Math.floor(i/10)*30,34,22)} // بيوت المدينة
+    hill(330,290,110,80);label('جبل سَلْع',330,210,22);
+    g.fillStyle='rgba(50,40,35,.35)';g.fillRect(0,250,190,700);g.fillRect(710,250,190,700);
+    label('المدينة المنوّرة',450,30,28,'#145236');label('حرّة الوبرة',70,640,18,'#3a2e28');label('حرّة واقم',830,640,18,'#3a2e28');label('معسكر الأحزاب',450,1170,26,'#6d1d16');
+  }else if(b.id==='fath'){
+    for(const r of [[0,0,170,1200],[730,0,170,1200]]){g.fillStyle='rgba(90,75,60,.35)';g.fillRect(...r)}
+    let k=0;for(let i=0;i<220&&k<90;i++){const x=rnd()*900,y=rnd()*1200;if(Math.hypot(x-450,y-600)<150||Math.abs(x-450)<45||Math.abs(y-600)<45)continue;k++;g.fillStyle=['#c9b48a','#bfa67a','#d6c39a'][k%3];g.fillRect(x-14,y-11,28,22)}
+    g.beginPath();g.arc(450,600,115,0,7);g.fillStyle='#f2ede2';g.fill();g.fillStyle='#1a1a1a';g.fillRect(432,582,36,36);g.fillStyle='#c9a43a';g.fillRect(432,590,36,5);
+    label('المسجد الحرام',450,470,24,'#145236');label('دار أبي سفيان',650,360,20,'#6b5332');label('أعلى مكة',450,30,22);label('أسفل مكة',450,1180,22);
   }else{
     // جبل أحد في الأعلى
     for(let i=0;i<9;i++)hill(60+i*100,40+Math.sin(i*1.7)*25,110,120);
@@ -733,6 +922,9 @@ function draw(){
   if(b.wells&&G.phase==='deploy')ring(b.wells,'#1d74b8');
   if(b.hill&&(G.phase==='deploy'||(G.archOn&&!G.archOn())))ring(b.hill,'#c9962b');
   if(b.shib&&G.regroup)ring(b.shib,'#f1c96a');
+  if(b.trench){const T=b.trench;for(let i=0;i<T.n;i++){const d=G.dig[i],x=segX(i);cx.fillStyle=d>.05?`rgb(${150-d*90},${115-d*70},${70-d*45})`:'rgba(120,90,50,.25)';cx.fillRect(x-T.sw/2+2,FY(T.y)-4-d*14,T.sw-4,8+d*28);
+    if(G.phase!=='dig'&&!G.wind&&weakSeg(i)){cx.font='26px sans-serif';cx.textAlign='center';cx.fillText(T.narrow.includes(i)?'⚠️':'🔴',x,FY(T.y)-26)}}
+    if(G.phase==='dig'){cx.strokeStyle='rgba(241,201,106,.8)';cx.setLineDash([12,8]);cx.lineWidth=4;cx.strokeRect(T.x0,FY(T.y)-40,T.sw*T.n,80);cx.setLineDash([])}}
   if(G.phase==='deploy'){cx.fillStyle='rgba(31,122,77,.08)';cx.fillRect(0,H-b.deployMaxY,W,b.deployMaxY);cx.strokeStyle='rgba(31,122,77,.5)';cx.setLineDash([14,10]);cx.lineWidth=3;cx.beginPath();cx.moveTo(0,H-b.deployMaxY);cx.lineTo(W,H-b.deployMaxY);cx.stroke();cx.setLineDash([])}
   if(b.id==='badr'&&G.rain&&G.t<14){cx.strokeStyle='rgba(80,120,170,.35)';cx.lineWidth=2;for(let i=0;i<80;i++){const x=(i*97+t*240)%W,y=(i*53+t*600)%H;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-6,y+16);cx.stroke()}}
   // خطوط الأوامر
@@ -743,7 +935,7 @@ function draw(){
 }
 function unit(u,t){
   const Y=FY(u.y);
-  const m=u.side==='m',col=m?'#1f7a4d':'#9b2c22',dark=m?'#0f3d27':'#5a1510';
+  const m=u.side==='m',pp=u.side==='p',col=m?'#1f7a4d':pp?'#9c7a54':'#9b2c22',dark=m?'#0f3d27':pp?'#4a3418':'#5a1510';
   const alpha=u.st==='rout'?.45:u.st==='tired'?.7:1;cx.globalAlpha=alpha;
   // ظل
   cx.beginPath();cx.ellipse(u.x,Y+6,u.r+8,u.r*.55+6,0,0,7);cx.fillStyle='rgba(60,40,15,.18)';cx.fill();
@@ -789,6 +981,15 @@ const R3=(()=>{
 
     if(bid==='badr'){
       for(const d of DUNES){const q=((x-d[0])/d[2])**2+((y-d[1])/d[3])**2;if(q<1)h+=d[4]*(1-q)**2*(.8+.4*fbm(x/30,y/30))}
+    }else if(bid==='khandaq'){
+      const q=((x-330)**2+(y-290)**2)/(115*115);if(q<1)h+=9*Math.pow(1-q,1.5)*(.8+.4*fbm(x/25,y/25)); // جبل سلع
+      const hr=Math.max(0,(190-x)/150,(x-710)/150);if(hr>0&&y>250&&y<1000)h+=Math.min(1,hr)*(1.4+vn(x/14,y/14)*2.4); // الحرّتان
+      const d=Math.abs(y-560);if(d<75&&x>170&&x<730){const k=d<48?0:(d-48)/27;h=h*k+.05*(1-k)} // أرض مستوية حول الخندق
+    }else if(bid==='fath'){
+      const pass=Math.exp(-(((y-600)/130)**2)),wr=Math.max(0,(210-x)/210),er=Math.max(0,(x-690)/210);
+      h+=(wr*wr*15+er*er*17)*(1-.8*pass)*(.75+.5*fbm(x/60,y/60))+(wr+er)*vn(x/20,y/20)*1.5*(1-.8*pass);
+      const q=((x-790)**2+(y-860)**2)/(120*120);if(q<1)h+=10*Math.pow(1-q,1.4)*(.8+.4*fbm(x/25,y/25)); // جبل أبي قبيس
+      const dm=Math.hypot(x-450,y-600);if(dm<150){const k=dm<118?0:(dm-118)/32;h=h*k+.05*(1-k)} // ساحة المسجد الحرام
     }else{
       if(y<280){const m=(280-y)/280,rd=1-Math.abs(vn(x/85,y/70)*2-1);h+=Math.pow(m,1.25)*34*(.7+.6*fbm(x/110,y/80))+m*(rd*rd*8+vn(x/30,y/30)*2)} // جبل أحد بقمم وشِعاب
       const q=((x-215)**2+(y-560)**2)/(100*100);if(q<1)h+=5*(1-q)**2*(.85+.3*fbm(x/25,y/25));
@@ -831,9 +1032,10 @@ const R3=(()=>{
   const PAL={
     m:{robe:[0xf3ecda,0xe9dfc4,0xdcd0b0,0xf6f1e4],head:[0xffffff,0xf0e8d2,0x2b2b2b,0xece4cc],shield:[0x8a5a2b,0x7a4e26,0x9a6a38]},
     q:{robe:[0x7a1f1a,0x5e1712,0x8b3a22,0x3e2a22,0x6b2a1e],head:[0x6e6e70,0x2a1d17,0x8a8a8e,0x4a3a30],shield:[0x3e2a1c,0x5a3a22,0x4a4a4c]},
+    p:{robe:[0xd9c9a3,0x9c7a54,0x6a7fa0,0xb85c3c,0x8a8f5a,0xe8dcc0],head:[0xf0e8d2,0x2b2b2b,0x8a6a4a,0xd9d0bc],shield:[0x8a5a2b,0x8a5a2b,0x8a5a2b]},
     horse:[0x6b4226,0x8a5a32,0x3d2a1d,0xcfc3b0,0x5a3a26],
-    sash:{m:[0x1f7a4d,0x17663f,0x2a8a58],q:[0x1c1410,0x2a1a14,0x3a1410]},
-    cape:{m:[0xb89a6a,0xa88a5c,0xc9b088,0x8f7450],q:[0x3a1410,0x4a1c14,0x2a201c,0x5a2a1a]}
+    sash:{m:[0x1f7a4d,0x17663f,0x2a8a58],q:[0x1c1410,0x2a1a14,0x3a1410],p:[0x8a6a4a,0x5a4a3a,0x9a3a2a]},
+    cape:{m:[0xb89a6a,0xa88a5c,0xc9b088,0x8f7450],q:[0x3a1410,0x4a1c14,0x2a201c,0x5a2a1a],p:[0xc9b088,0x7a6a5a,0xa88a5c,0x6a5040]}
   };
   let IM={},cap=0,capH=0;
   function mkInst(name,geo,mat,n,shadow=true){const m=new T3.InstancedMesh(geo,mat,n);m.instanceMatrix.setUsage(T3.DynamicDrawUsage);m.castShadow=shadow;m.frustumCulled=false;if(!mat.__fixed){const w=C(0xffffff);for(let i=0;i<n;i++)m.setColorAt(i,w)}m.count=0;world.add(m);IM[name]=m;return m}
@@ -848,8 +1050,8 @@ const R3=(()=>{
   }
 
   /* بناء الميدان */
-  let shibM=null,units3=[],fallen=[],dust=null,dustP=[],arrows=[],rain=null,flags=[],rings=[],tgts=[],tlabs=[],gold=null,duelS=null,sun=null;
-  function clear(){if(world){S.remove(world);world.traverse(o=>{if(o.geometry&&!Object.values(GEO).includes(o.geometry))o.geometry.dispose()})}lab.innerHTML='';units3=[];fallen=[];dustP=[];arrows=[];flags=[];rings=[];tgts=[];tlabs=[];gold=null;duelS=null;IM={}}
+  let tents=[],pits=[],shibM=null,units3=[],fallen=[],dust=null,dustP=[],arrows=[],rain=null,flags=[],rings=[],tgts=[],tlabs=[],gold=null,duelS=null,sun=null;
+  function clear(){tents=[];pits=[];if(world){S.remove(world);world.traverse(o=>{if(o.geometry&&!Object.values(GEO).includes(o.geometry))o.geometry.dispose()})}lab.innerHTML='';units3=[];fallen=[];dustP=[];arrows=[];flags=[];rings=[];tgts=[];tlabs=[];gold=null;duelS=null;IM={}}
   function build(){
     bid=G.b.id;
     if(!S){S=new T3.Scene();
@@ -877,6 +1079,13 @@ const R3=(()=>{
       if(bid==='badr'){
         if(y>660&&y<1250&&x>-40&&x<940){const k=Math.min(1,(y-660)/60)*.55*(.7+.6*vn(x/25,y/25));r=r*(1-k)+.58*k;gg=gg*(1-k)+.46*k;b=b*(1-k)+.33*k}
         const dw=Math.hypot(x-450,y-520);if(dw<110){const k=(1-dw/110)*.35;r-=k*.18;gg-=k*.1;b-=k*.05}
+      }else if(bid==='khandaq'){
+        const hr=Math.max(0,(190-x)/150,(x-710)/150);if(hr>0&&y>230&&y<1020){const k=Math.min(1,hr*1.6)*.8,st=.8+.3*vn(x/12,y/12);r=r*(1-k)+.27*st*k;gg=gg*(1-k)+.24*st*k;b=b*(1-k)+.22*st*k} // صخور سوداء
+        if(y<230){const k=Math.min(1,(230-y)/120)*.25;r-=k*.15;gg-=k*.02;b-=k*.12} // بساتين المدينة
+        if(Math.hypot(x-330,y-290)<120&&h>1.5){const k=Math.min(1,(h-1.5)/5)*.7;r=r*(1-k)+.55*k;gg=gg*(1-k)+.42*k;b=b*(1-k)+.32*k}
+      }else if(bid==='fath'){
+        r*=.93;gg*=.93;b*=.95;
+        if(h>2){const k=Math.min(1,(h-2)/7)*.8,st=.75+.4*vn(x/40,h*.6);r=r*(1-k)+.42*st*k;gg=gg*(1-k)+.36*st*k;b=b*(1-k)+.31*st*k} // جبال مكة السمراء
       }else{
         if(h>2.5&&(y<330||Math.hypot(x-215,y-560)<110)){ // جبل أحد: صخر أحمر داكن بخطوط كما في الصورة
           const k=Math.min(1,(h-2.5)/(y<330?6:9)),st=.78+.4*vn(x/70,h*.7),hill=Math.hypot(x-215,y-560)<110&&y>=330;
@@ -903,12 +1112,12 @@ const R3=(()=>{
     const tr=new T3.InstancedMesh(new T3.CylinderGeometry(.16,.26,5.2,7).translate(0,2.6,0),new T3.MeshLambertMaterial({color:0x7a5a3a}),40);tr.castShadow=true;
     const fr=new T3.ConeGeometry(2.6,1.5,9,1,true);{const p=fr.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),d=Math.hypot(p.getX(i),p.getZ(i));p.setY(i,p.getY(i)-(Math.cos(a*9)*.5+.5)*d*.28)}fr.translate(0,4.85,0);fr.computeVertexNormals()}
     const cr=new T3.InstancedMesh(fr,new T3.MeshLambertMaterial({color:0x4f7a32,side:T3.DoubleSide}),40);cr.castShadow=true;
-    let seed=bid==='badr'?11:29;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-    const freeP=(x,y)=>!(x>60&&x<840&&y>120&&y<1120&&rnd()<.75)&&Math.hypot(x-450,y-520)>120;
+    let seed={badr:11,uhud:29,khandaq:41,fath:53}[bid];const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const freeP=(x,y)=>!(x>60&&x<840&&y>120&&y<1120&&rnd()<.75)&&Math.hypot(x-450,y-520)>120&&!(bid==='khandaq'&&Math.abs(y-560)<80)&&!(bid==='fath'&&(Math.abs(x-450)<60||Math.abs(y-600)<60));
     let n=0;for(let i=0;i<400&&n<140;i++){const x=rnd()*1300-200,y=rnd()*1600-200;if(!freeP(x,y))continue;const s=.3+rnd()*rnd()*1.6;M4.compose(V.set(wx(x),hS(x,y)+s*.3,wz(y)),new T3.Quaternion().setFromEuler(new T3.Euler(rnd()*3,rnd()*3,rnd()*3)),new T3.Vector3(s*(1+rnd()),s*(.5+rnd()*.5),s*(1+rnd())));rk.setMatrixAt(n++,M4)}rk.count=n;
-    n=0;for(let i=0;i<500&&n<220;i++){const x=rnd()*1200-150,y=rnd()*1500-150;if(Math.hypot(x-450,y-520)<100)continue;if(x>150&&x<750&&y>200&&y<1050&&rnd()<.6)continue;const s=.25+rnd()*.35;M4.compose(V.set(wx(x),hS(x,y)+s*.4,wz(y)),new T3.Quaternion(),new T3.Vector3(s*1.4,s*.8,s*1.4));sh.setMatrixAt(n++,M4)}sh.count=n;
+    n=0;for(let i=0;i<500&&n<220;i++){const x=rnd()*1200-150,y=rnd()*1500-150;if(Math.hypot(x-450,y-520)<100||((bid==='khandaq'||bid==='fath')&&!freeP(x,y)))continue;if(x>150&&x<750&&y>200&&y<1050&&rnd()<.6)continue;const s=.25+rnd()*.35;M4.compose(V.set(wx(x),hS(x,y)+s*.4,wz(y)),new T3.Quaternion(),new T3.Vector3(s*1.4,s*.8,s*1.4));sh.setMatrixAt(n++,M4)}sh.count=n;
     // بساتين نخيل صغيرة عند أطراف الميدان (في بدر قرب الآبار والعدوة الدنيا، وفي أحد جهة المدينة)
-    const grove=bid==='badr'?[[130,140],[780,120],[720,40],[60,1150]]:[[820,1150],[700,1230],[40,1180],[880,700]];
+    const grove={badr:[[130,140],[780,120],[720,40],[60,1150]],uhud:[[820,1150],[700,1230],[40,1180],[880,700]],khandaq:[[90,120],[800,150],[620,-20],[180,-40]],fath:[[-60,1250],[960,-40]]}[bid];
     n=0;for(const gp of grove)for(let i=0;i<10&&n<40;i++){const x=gp[0]+(rnd()-.5)*110,y=gp[1]+(rnd()-.5)*90;if(bid==='badr'&&Math.hypot(x-450,y-520)<110)continue;const s=.85+rnd()*.4;
       M4.compose(V.set(wx(x),hS(x,y)-.1,wz(y)),new T3.Quaternion().setFromEuler(new T3.Euler((rnd()-.5)*.14,rnd()*6.3,(rnd()-.5)*.14)),new T3.Vector3(s,s*(.85+rnd()*.35),s));tr.setMatrixAt(n,M4);cr.setMatrixAt(n,M4);n++}tr.count=cr.count=n;
     world.add(rk,sh,tr,cr);
@@ -919,13 +1128,43 @@ const R3=(()=>{
     if(bid==='badr'){const w=G.b.wells;for(const p of [[w.x-40,w.y-10],[w.x+35,w.y+20],[w.x-5,w.y+45],[w.x+60,w.y-40]]){const X=wx(p[0]),Z=wz(p[1]),h=hS(p[0],p[1]);
         const ring=new T3.Mesh(new T3.TorusGeometry(.95,.32,6,14).rotateX(Math.PI/2),new T3.MeshLambertMaterial({color:0x8c8070}));ring.position.set(X,h+.25,Z);ring.castShadow=true;
         const wat=new T3.Mesh(new T3.CircleGeometry(.75,14).rotateX(-Math.PI/2),new T3.MeshLambertMaterial({color:0x3d8fc6,emissive:0x0a2a44}));wat.position.set(X,h+.3,Z);world.add(ring,wat)}}
-    // خيام معسكر قريش
+    // خيام معسكر قريش (وفي الخندق: معسكر الأحزاب الكبير)
     const tentG=new T3.ConeGeometry(1.6,2.2,6).translate(0,1.1,0);
-    for(let i=0;i<9;i++){const x=180+i*68+(i%2)*20,y=1150+(i%3)*28;const t=new T3.Mesh(tentG,new T3.MeshLambertMaterial({color:[0xd8c7a0,0x9b5a3a,0xcdb48a][i%3]}));t.position.set(wx(x),hS(x,y)-.1,wz(y));t.castShadow=true;world.add(t)}
+    const TN=bid==='khandaq'?22:bid==='fath'?0:9;
+    for(let i=0;i<TN;i++){const x=bid==='khandaq'?110+(i%11)*68+(i>10?34:0):180+i*68+(i%2)*20,y=bid==='khandaq'?1110+(i>10?60:0)+(i%3)*14:1150+(i%3)*28;const t=new T3.Mesh(tentG,new T3.MeshLambertMaterial({color:[0xd8c7a0,0x9b5a3a,0xcdb48a][i%3]}));t.position.set(wx(x),hS(x,y)-.1,wz(y));t.castShadow=true;world.add(t);tents.push({m:t,v:.6+Math.random()*.8,s:Math.random()*6})}
+    // بيوت من طين وحجر: المدينة في الخندق، ومكة حول المسجد الحرام
+    if(bid==='khandaq'||bid==='fath'){
+      const HN=bid==='fath'?190:110,hm=new T3.InstancedMesh(new T3.BoxGeometry(1,1,1).translate(0,.5,0),new T3.MeshLambertMaterial({color:0xffffff}),HN);hm.castShadow=true;hm.receiveShadow=true;
+      const HC=[0xd6c39a,0xc9b48a,0xbfa67a,0xe0d2b0,0xb59a70].map(c=>C(c));let k=0;
+      for(let i=0;i<3000&&k<HN;i++){let x,y;
+        if(bid==='khandaq'){x=210+rnd()*520;y=10+rnd()*190;if(Math.hypot(x-330,y-290)<130)continue}
+        else{x=150+rnd()*600;y=80+rnd()*1040;if(Math.hypot(x-450,y-600)<160||Math.abs(x-450)<55||Math.abs(y-600)<55||hS(x,y)>3||Math.hypot(x-650,y-430)<70)continue}
+        const w=2+rnd()*1.8,d=2+rnd()*1.8,hh=1.5+rnd()*1.5;M4.compose(V.set(wx(x),hS(x,y)-.2,wz(y)),new T3.Quaternion().setFromEuler(new T3.Euler(0,(rnd()-.5)*.5,0)),new T3.Vector3(w,hh,d));hm.setMatrixAt(k,M4);hm.setColorAt(k,HC[k%5]);k++}
+      hm.count=k;world.add(hm)}
+    if(bid==='fath'){ // المسجد الحرام والكعبة المشرّفة ودار أبي سفيان
+      const c=G.b.masjid,X=wx(c.x),Z=wz(c.y),h=hS(c.x,c.y);
+      const pl=new T3.Mesh(new T3.CircleGeometry(c.r*SC,48).rotateX(-Math.PI/2),new T3.MeshLambertMaterial({color:0xf3efe4}));pl.position.set(X,h+.06,Z);pl.receiveShadow=true;world.add(pl);
+      const kb=new T3.Mesh(new T3.BoxGeometry(4.2,5.2,4.6).translate(0,2.6,0),new T3.MeshLambertMaterial({color:0x161514}));kb.position.set(X,h,Z);kb.castShadow=true;world.add(kb);
+      const band=new T3.Mesh(new T3.BoxGeometry(4.3,.45,4.7),new T3.MeshLambertMaterial({color:0xc9a43a,emissive:0x3a2a08}));band.position.set(X,h+3.9,Z);world.add(band);
+      const door=new T3.Mesh(new T3.BoxGeometry(.9,1.7,.08),new T3.MeshLambertMaterial({color:0xc9a43a,emissive:0x3a2a08}));door.position.set(X+.8,h+1.7,Z+2.33);world.add(door);
+      const a=G.b.darAS,ah=new T3.Mesh(new T3.BoxGeometry(7,3.6,6).translate(0,1.8,0),new T3.MeshLambertMaterial({color:0xe6d6b0}));ah.position.set(wx(a.x),hS(a.x,a.y)-.1,wz(a.y));ah.castShadow=true;ah.receiveShadow=true;world.add(ah);
+      for(const s of [c,a]){const rg=new T3.Mesh(new T3.RingGeometry(s.r*SC-.35,s.r*SC,48).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:0x2f9a62,transparent:true,opacity:.55,depthWrite:false}));rg.position.set(wx(s.x),hS(s.x,s.y)+.12,wz(s.y));rg.renderOrder=2;world.add(rg)}
+    }
+    if(bid==='khandaq'){ // الخندق: لكل جزء حفرة تكبر مع الحفر، وتراب على جهة المسلمين، وحلقة حمراء للثغرة
+      const T=G.b.trench,Zt=wz(T.y),pitM=new T3.BoxGeometry(1,1,1);
+      for(let i=0;i<T.n;i++){const x=T.x0+T.sw*(i+.5),X=wx(x),h=hS(x,T.y);
+        const pit=new T3.Mesh(pitM,new T3.MeshLambertMaterial({color:0x8a6a44}));pit.position.set(X,h+.04,Zt);pit.receiveShadow=true;
+        const mound=new T3.Mesh(pitM,new T3.MeshLambertMaterial({color:0xa58658}));mound.position.set(X,h,Zt+2.6);mound.castShadow=true;mound.receiveShadow=true;
+        const nar=T.narrow.includes(i),ring=new T3.Mesh(new T3.RingGeometry(2.6,3.3,28).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:nar?0xf0a020:0xe03a2a,transparent:true,opacity:.85,depthWrite:false}));ring.position.set(X,h+.2,Zt+.3);ring.renderOrder=2;ring.visible=false;
+        world.add(pit,mound,ring);pits.push({pit,mound,ring,h,nar})}
+      const gd=new T3.Mesh(new T3.PlaneGeometry(T.sw*T.n*SC,7.5).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:0xf1c96a,transparent:true,opacity:.22,depthWrite:false}));gd.position.set(wx(T.x0+T.sw*T.n/2),.25,Zt);gd.renderOrder=1;world.add(gd);pits.guide=gd;
+    }
     // الأسماء على الأرض
-    const TL=bid==='badr'?[['العدوة الدنيا',450,90],['العدوة القصوى',450,1210],['آبار بدر',450,425],['نحو المدينة المنوّرة',780,30],['نحو مكّة',800,1240],['طريق القافلة نحو الساحل',110,560]]
-      :[['جبل أُحُد',450,40],['جبل الرماة',215,470],['ممرّ خلف الجبل',70,840],['معسكر قريش',470,1230],['نحو المدينة المنوّرة',780,1180]];
-    for(const t of TL){const d=document.createElement('div');d.className='t3l';d.textContent=t[0];lab.appendChild(d);tlabs.push({d,v:new T3.Vector3(wx(t[1]),hS(t[1],t[2])+1.2,wz(t[2]))})}
+    const TL={badr:[['العدوة الدنيا',450,90],['العدوة القصوى',450,1210],['آبار بدر',450,425],['نحو المدينة المنوّرة',780,30],['نحو مكّة',800,1240],['طريق القافلة نحو الساحل',110,560]],
+      uhud:[['جبل أُحُد',450,40],['جبل الرماة',215,470],['ممرّ خلف الجبل',70,840],['معسكر قريش',470,1230],['نحو المدينة المنوّرة',780,1180]],
+      khandaq:[['المدينة المنوّرة',470,40],['جبل سَلْع',330,300,9],['الخندق',235,625],['حرّة الوبرة',60,640],['حرّة واقم',840,640],['معسكر الأحزاب',460,1230],['⚠️ مكان ضيّق',375,628],['⚠️ مكان ضيّق',575,628]],
+      fath:[['الكعبة المشرّفة',450,600,6.6],['المسجد الحرام',450,470],['دار أبي سفيان',650,430,4.6],['جبل أبي قُبيس',790,860,10],['أعلى مكة',450,-20],['أسفل مكة',450,1230]]}[bid];
+    for(const t of TL){const d=document.createElement('div');d.className='t3l';d.textContent=t[0];lab.appendChild(d);tlabs.push({d,v:new T3.Vector3(wx(t[1]),hS(t[1],t[2])+(t[3]||1.2),wz(t[2]))})}
     // الجنود (مُكرّرة)
     cap=0;capH=0;for(const u of G.units){const f=Math.ceil(u.max/MPF);cap+=f;if(u.kind==='cav')capH+=f}cap+=140;capH+=60;
     const fix=(c)=>{const m=new T3.MeshLambertMaterial({color:c});m.__fixed=1;return m};
@@ -947,7 +1186,7 @@ const R3=(()=>{
     home(false);resize();
     // لقطة افتتاحية: نرى المكان (جبل أحد / وادي بدر) من جهة العدو، ثم تدور الكاميرا إلى خلف جيشنا
     const H0={...sph};sph.th=Math.PI*.9;sph.r=H0.r*1.25;sph.phi=1.02;tgt.z+=bid==='uhud'?14:6;
-    fly={x:0,z:bid==='uhud'?-2:9,r:H0.r,phi:H0.phi,th:0,s:-.35,dur:3.2,from:{x:tgt.x,z:tgt.z,r:sph.r,phi:sph.phi,th:sph.th}};
+    fly={x:0,z:HZ(),r:H0.r,phi:H0.phi,th:0,s:-.35,dur:3.2,from:{x:tgt.x,z:tgt.z,r:sph.r,phi:sph.phi,th:sph.th}};
   }
   function addUnit(u){
     const p=PAL[u.side];
@@ -1002,11 +1241,11 @@ const R3=(()=>{
       if(u.st==='rout'){gx+=(hash(i,3)-.5)*3;gz+=(hash(i,4)-.5)*3}
       f.x+=(gx-f.x)*k;f.z+=(gz-f.z)*k;
       let ty=u.st==='rout'?o.A:o.A;let d=ty-f.yaw;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;f.yaw+=d*Math.min(1,dt*4);
-      f.mv=moving||u.st==='rout';f.fight=u.eng&&row<2;f.cav=u.kind==='cav';f.arc=u.kind==='arc';f.side=u.side;f.shoot=u.kind==='arc'&&u.aim&&!moving;
+      f.mv=moving||u.st==='rout';f.fight=(u.eng||(u.dig&&!moving))&&row<2;f.cav=u.kind==='cav';f.arc=u.kind==='arc';f.side=u.side;f.shoot=u.kind==='arc'&&u.aim&&!moving;
     });
     // الراية والاسم والحلقة
     const back=(rows/2+.6)*sp;const bx=cx-fx*back,bz=cz-fz*back;
-    o.fg.visible=u.st!=='gone'&&F>0;o.fg.position.set(bx,hW(bx,bz)+(u.kind==='cav'?.8:0),bz);
+    o.fg.visible=u.st!=='gone'&&F>0&&u.side!=='p';o.fg.position.set(bx,hW(bx,bz)+(u.kind==='cav'?.8:0),bz);
     const fl=o.fg.userData.flag;fl.rotation.y=Math.sin(t*3+u.id)*.35-o.A+Math.PI/2;
     o.ring.visible=isSel(u)&&u.st==='ok';if(o.ring.visible){o.ring.position.set(cx,hW(cx,cz)+.25,cz);const s=Math.max(1.3,Math.sqrt(F)/2.3);o.ring.scale.setScalar(s)}
     if(o.tr){const show=u.st!=='gone'&&Math.hypot(u.tx-u.x,u.ty-u.y)>10&&u.st==='ok';o.tr.visible=o.ln.visible=show;
@@ -1033,7 +1272,8 @@ const R3=(()=>{
         h++;M5.makeTranslation(0,.72,-.05);base=new T3.Matrix4().multiplyMatrices(Mb,M5);M5.makeScale(1,.8,1);base.multiply(M5);
       }
       put('robe',n,base,f.c[0]);put('sash',n,base,f.c[4]);put('cape',n,base,f.c[5]);put('head',n,base,f.c[1]);put('wrap',n,base,f.c[1]);
-      if(f.arc){M4.copy(base);if(f.shoot){M5.makeRotationX(-.25);M4.multiply(M5)}put('bow',n,M4,null);M4.makeScale(0,0,0);put('shield',n,M4,f.c[2]);put('spear',n,M4,null);put('tip',n,M4,null)}
+      if(f.side==='p'){M4.makeScale(0,0,0);put('shield',n,M4,f.c[2]);put('spear',n,M4,null);put('tip',n,M4,null);put('bow',n,M4,null)} // أهل مكة بلا سلاح
+      else if(f.arc){M4.copy(base);if(f.shoot){M5.makeRotationX(-.25);M4.multiply(M5)}put('bow',n,M4,null);M4.makeScale(0,0,0);put('shield',n,M4,f.c[2]);put('spear',n,M4,null);put('tip',n,M4,null)}
       else{put('shield',n,base,f.c[2]);M5.makeRotationX(arm);M5.setPosition(.25,.72,.05);M4.multiplyMatrices(base,M5);M5.makeTranslation(0,-.7,0);M4.multiply(M5);put('spear',n,M4,null);put('tip',n,M4,null);M4.makeScale(0,0,0);put('bow',n,M4,null)}
       n++;
     };
@@ -1070,9 +1310,10 @@ const R3=(()=>{
   /* الكاميرا */
   function home(anim){
     const r=$('stage').getBoundingClientRect(),asp=r.width/Math.max(1,r.height);
-    const to={x:0,z:bid==='uhud'?-2:9,r:Math.min(98,70/Math.sqrt(Math.min(1,asp))),phi:.84,th:0};
+    const to={x:0,z:HZ(),r:Math.min(98,70/Math.sqrt(Math.min(1,asp))),phi:.84,th:0};
     if(anim)fly={...to,s:0,from:{x:tgt.x,z:tgt.z,r:sph.r,phi:sph.phi,th:sph.th}};else{tgt.set(to.x,0,to.z);Object.assign(sph,to)}
   }
+  function HZ(){return {uhud:-2,khandaq:4,fath:0}[bid]??9}
   function flyTo(x,z,r,phi){fly={x,z,r,phi:phi??sph.phi,th:sph.th,s:0,from:{x:tgt.x,z:tgt.z,r:sph.r,phi:sph.phi,th:sph.th}}}
   function camUpd(dt){
     if(fly){fly.s=Math.min(1,fly.s+dt/(fly.dur||1.3));const q=Math.max(0,fly.s),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,F=fly.from;
@@ -1096,7 +1337,7 @@ const R3=(()=>{
       const cx=wx(u.x),cz=wz(u.y);const p=proj(pv.set(cx,hW(cx,cz)+(u.kind==="cav"?8:6.6),cz));
       if(p.z>1||p.x<-60||p.x>W2+60||p.y<-30||p.y>H2+30){d.style.display='none';continue}
       d.style.display='';d.style.transform=`translate(${p.x|0}px,${p.y|0}px) translate(-50%,-100%)`;
-      const pc=Math.max(0,u.n/u.max*100)|0,full=isSel(u)||sph.r<55,html=`<b>${u.st==='tired'?'💤':KIND[u.kind].ico}${full?' '+u.name:''}</b><i><s style="width:${pc}%"></s></i>`;
+      const pc=Math.max(0,u.n/u.max*100)|0,full=isSel(u)||sph.r<55,html=u.side==='p'?`<b>${u.safe?'🕊️':u.guide?'🚶':'👪'}${full?' '+u.name:''}</b>`:`<b>${u.st==='tired'?'💤':KIND[u.kind].ico}${full?' '+u.name:''}</b><i><s style="width:${pc}%"></s></i>`;
       if(d._h!==html){d.innerHTML=html;d._h=html}
       d.classList.toggle('sel',isSel(u));
     }
@@ -1111,6 +1352,7 @@ const R3=(()=>{
   function bindInput(){
     const el=R.domElement;
     el.addEventListener("pointerdown",e=>{if(!G)return;try{el.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(ptr.size===1&&G.phase==='dig'&&e.button!==2){tap={dig:1,lp:ground(e.clientX,e.clientY)};return}
       if(ptr.size===1){fly=null;const u=G.over?null:unitAt(e.clientX,e.clientY,'m');tap={x:e.clientX,y:e.clientY,u,pan:false,btn:e.button};
         if(u&&u.st==='ok'&&!u.locked){G.sel=u;updSel()}}
       else{tap=null;const [a,b]=[...ptr.values()];g2={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),my:(a.y+b.y)/2}}});
@@ -1118,11 +1360,12 @@ const R3=(()=>{
       if(ptr.size===2&&g2){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x),my=(a.y+b.y)/2;
         sph.r*=g2.d/Math.max(1,d);let da=an-g2.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;sph.th-=da;sph.phi+=(my-g2.my)*.004;g2={d,a:an,my};return}
       if(!tap)return;
+      if(tap.dig){const p=ground(e.clientX,e.clientY);digAt(tap.lp,p);if(p)tap.lp=p;return}
       if(tap.btn===2){sph.th-=dx*.006;sph.phi-=dy*.004;tap.pan=true;return}
       if(!tap.pan&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10&&!(tap.u&&G.sel===tap.u))tap.pan=true;
       if(tap.pan){const k=sph.r*.0019;const c=Math.cos(sph.th),s=Math.sin(sph.th);tgt.x-=(dx*c+dy*s*1.25)*k;tgt.z-=(-dx*s+dy*c*1.25)*k}});
     const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)g2=null;
-      if(!tap||!G||G.over){tap=null;return}const T=tap;tap=null;if(T.pan||T.btn===2)return;
+      if(!tap||!G||G.over){tap=null;return}const T=tap;tap=null;if(T.dig||T.pan||T.btn===2)return;
       const moved=Math.hypot(e.clientX-T.x,e.clientY-T.y)>18;const s=G.sel;if(!s)return;
       if(T.u&&!moved)return;
       let p=null;const en=G.phase==='battle'&&unitAt(e.clientX,e.clientY,'q');if(en)p={x:en.x,y:en.y};else p=ground(e.clientX,e.clientY);if(!p)return;
@@ -1177,6 +1420,15 @@ const R3=(()=>{
     for(let i=fallen.length-1;i>=0;i--){const f=fallen[i];if(!G.paused){f.t+=dt;f.z+=(f.side==='m'?1:-1)*2.4*dt}if(f.t>4.2)fallen.splice(i,1)} // المنسحبون يمشون نحو معسكرهم ثم يختفون
     if(duelS&&!G.paused)duelTick(dt,t);
     if(shibM){shibM.visible=!!G.regroup;if(shibM.visible)shibM.material.opacity=.32+.14*Math.sin(t*3)}
+    if(pits.length){const T=G.b.trench;pits.forEach((p,i)=>{const d=G.dig[i];
+        p.pit.scale.set(T.sw*SC*.97,.12,.35+3.3*d);p.pit.material.color.setRGB(.54-.32*d,.42-.26*d,.27-.17*d);
+        const mh=.04+1.1*d;p.mound.scale.set(T.sw*SC*.92,mh,.6+1.1*d);p.mound.position.y=p.h-.02;
+        p.ring.visible=G.phase!=='dig'&&!G.wind&&weakSeg(i);if(p.ring.visible)p.ring.material.opacity=.55+.35*Math.sin(t*4+i)});
+      if(pits.guide){pits.guide.visible=G.phase==='dig';pits.guide.material.opacity=.16+.1*Math.sin(t*4)}}
+    if(G.wind&&!G.paused){const k=Math.min(1,(G.t-G.windT)/3);
+      for(const tn of tents){tn.s+=dt;tn.m.rotation.z+=dt*tn.v*k*1.4;tn.m.position.x+=dt*14*k*tn.v;tn.m.position.y+=dt*3*k*tn.v;const sc=Math.max(0,1-(G.t-G.windT)/(5+tn.v*3));tn.m.scale.setScalar(sc);tn.m.visible=sc>0}
+      for(let i=0;i<6;i++){const p=dustP.find(p=>p.l<=0);if(!p)break;Object.assign(p,{x:tgt.x-60+Math.random()*30,y:1+Math.random()*10,z:tgt.z+(Math.random()-.5)*110,vx:26+Math.random()*14,vy:(Math.random()-.3)*2,vz:(Math.random()-.5)*4,l:2.6})}
+      S.fog.color.setRGB(.89-.3*k,.81-.3*k,.65-.25*k)}
     drawFigs(t);effects(dt,t);camUpd(dt);
     R.render(S,cam);labels();
   }
@@ -1185,7 +1437,8 @@ const R3=(()=>{
   /* رشقة تحذير: سهام من الرماة تقع على الأرض أمام الخيل */
   function volleyFx(a,pt){const o=a._3;if(!o||!o.f.length)return;for(let i=0;i<14;i++){const ar=arrows.find(x=>x.l<=0);if(!ar)break;const f=o.f[(Math.random()*o.f.length)|0];const X=wx(pt.x+(Math.random()-.5)*90),Z=wz(pt.y+(Math.random()-.5)*60);
     Object.assign(ar,{l:1,d:1+Math.random()*.3,x0:f.x,y0:hW(f.x,f.z)+1.6,z0:f.z,x1:X,y1:hW(X,Z)+.1,z1:Z,hh:6+Math.random()*3})}}
-  return{ok:true,look:(x,y,r,phi,th)=>{flyTo(wx(x),wz(y),r,phi);if(th!=null)fly.th=th},volley:volleyFx,build,frame,resize,duel,skipDuel:endDuel,gold:goldPile,hide,_cam:()=>({tgt,sph}),_ground:ground,_unitAt:unitAt,_proj:v=>proj(v)};
+  function dirt(q){for(let i=0;i<2;i++){const p=dustP.find(p=>p.l<=0);if(!p)return;const X=wx(q.x)+(Math.random()-.5)*2,Z=wz(q.y)+(Math.random()-.5)*2;Object.assign(p,{x:X,y:hW(X,Z)+.3,z:Z,vx:(Math.random()-.5)*2,vy:1.5+Math.random()*1.5,vz:1+Math.random()*1.5,l:.9+Math.random()*.5})}}
+  return{ok:true,home:()=>home(true),dirt,look:(x,y,r,phi,th)=>{flyTo(wx(x),wz(y),r,phi);if(th!=null)fly.th=th},volley:volleyFx,build,frame,resize,duel,skipDuel:endDuel,gold:goldPile,hide,_cam:()=>({tgt,sph}),_ground:ground,_unitAt:unitAt,_proj:v=>proj(v)};
 })();
 
 /* ===================== اللمس ===================== */
@@ -1194,9 +1447,10 @@ const world=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-ox
 const isSel=u=>G.sel===u||(G.sel==='all'&&u.side==='m');
 const selList=()=>!G.sel?[]:G.sel==='all'?mUnits().filter(u=>u.st==='ok'&&!u.locked):[G.sel];
 const hitU=(p,side)=>{let best=null,bd=1e9;for(const u of G.units){if(u.st==='gone'||(side&&u.side!==side))continue;const d=Math.hypot(u.x-p.x,u.y-p.y);if(d<u.r+45&&d<bd){bd=d;best=u}}return best};
-cv.addEventListener('pointerdown',e=>{if(!G||G.over)return;const p=world(e);const u=hitU(p,'m');down={p,u};
+cv.addEventListener('pointerdown',e=>{if(!G||G.over)return;const p=world(e);if(G.phase==='dig'){down={p,dig:1,lp:p};return}const u=hitU(p,'m');down={p,u};
   if(u&&u.st==='ok'&&!u.locked){G.sel=u;updSel()}});
-cv.addEventListener('pointerup',e=>{if(!G||!down||G.over)return;const p=world(e);const moved=Math.hypot(p.x-down.p.x,p.y-down.p.y)>18;
+cv.addEventListener('pointermove',e=>{if(!G||!down||!down.dig)return;const p=world(e);digAt(down.lp,p);down.lp=p});
+cv.addEventListener('pointerup',e=>{if(!G||!down||G.over)return;if(down.dig){down=null;return}const p=world(e);const moved=Math.hypot(p.x-down.p.x,p.y-down.p.y)>18;
   const s=G.sel;
   if(s&&(moved||!down.u)){ if(s==='all'){const L=selList(),c=L.reduce((a,u)=>({x:a.x+u.x/L.length,y:a.y+u.y/L.length}),{x:0,y:0});L.forEach(u=>order(u,{x:p.x+u.x-c.x,y:p.y+u.y-c.y},1));tip('الجيش كله يتحرّك')} else order(s,p)}
   down=null;});
@@ -1229,7 +1483,7 @@ $('ord').onclick=e=>{const b=e.target.closest('.ob');if(!b||b.disabled||!G||G.ov
 
 /* ===================== الأزرار والتشغيل ===================== */
 let tipT=0;function tip(t){$('tip').textContent=t;$('tip').hidden=false;tipT=5}
-$('bGo').onclick=()=>{if(G.phase==='deploy')setupBattle();else if(G.phase==='duel')R3.skipDuel()};
+$('bGo').onclick=()=>{if(G.phase==='dig')endDig();else if(G.phase==='deploy')setupBattle();else if(G.phase==='duel')R3.skipDuel()};
 $('bVolley').onclick=volley;
 $('bPic').onclick=()=>{if(!G)return;const w=G.paused;modal('📍 مكان غزوة '+G.b.name,[G.b.where,'هكذا يبدو المكان اليوم. اسحب الصورة لترى الثانية.'],[['⚔️ رجوع للميدان','gold',()=>{G.paused=w}]],picsHTML(G.b),true);picsDots($('modalIn'))};
 $('bPause').onclick=()=>{if(G.over)return;G.paused=!G.paused;G.paused?SND.stop():SND.start();$('bPause').textContent=G.paused?'▶️':'⏸'};
@@ -1243,21 +1497,29 @@ function modal(title,ps,btns,extra='',plain){
   $('modal').classList.add('on');if(G)G.paused=true;
   $('modalIn').querySelectorAll('.nav .bt').forEach(x=>x.onclick=()=>{$('modal').classList.remove('on');if(G&&!G.over)G.paused=false;btns[+x.dataset.i][2]()});
 }
+function hud(){
+  const b=G.b,bar=(m,mt,q,qt)=>{$('mBar').style.width=(100*Math.max(0,Math.min(1,m)))+'%';$('qBar').style.width=(100*Math.max(0,Math.min(1,q)))+'%';$('mTxt').textContent=mt;$('qTxt').textContent=qt};
+  if(b.peace){const P=G.units.filter(u=>u.side==='p'),s=P.filter(u=>u.safe).length,left=G.phase==='battle'?Math.max(0,G.limit-(G.t-G.t0)):(G.limit||250);
+    return bar(s/P.length,`🕊️ في أمان: ${AR(s)} من ${AR(P.length)}`,left/(G.limit||250),`⏱️ الوقت ${AR(Math.ceil(left))} ث`)}
+  if(G.phase==='dig'||(b.trench&&G.phase==='deploy'&&!G.digMax)){const d=G.dig.reduce((a,x)=>a+x,0)/G.dig.reduce((a,x,i)=>a+digCap(i),0);
+    return bar(d,`⛏️ الخندق ${AR(d*100)}٪`,G.digMax?G.digT/G.digMax:1,G.digMax?`⏱️ قبل وصول الأحزاب: ${AR(Math.ceil(G.digT))} ث`:'⏱️ الأحزاب في الطريق')}
+  const mn=mUnits().reduce((s,u)=>s+u.n,0),mm=mUnits().reduce((s,u)=>s+u.max,0);
+  const qn=qUnits().filter(u=>u.st==='ok').reduce((s,u)=>s+u.n,0),qm=G.units.filter(u=>u.side==='q').reduce((s,u)=>s+u.max,0);
+  bar(mn/mm,'💪 ثبات المسلمين '+AR(100*mn/mm)+'٪',qn/qm,'ثبات '+(b.qShort||'قريش')+' '+AR(100*qn/qm)+'٪');
+}
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(G){ if(!G.paused&&G.phase!=='done'){for(let i=0;i<G.speed;i++)step(dt)}
     SND.tick(dt,G);
     if(R3.ok)R3.frame(dt);else draw();
-    const mn=mUnits().reduce((s,u)=>s+u.n,0),mm=mUnits().reduce((s,u)=>s+u.max,0);
-    const qn=qUnits().filter(u=>u.st==='ok').reduce((s,u)=>s+u.n,0),qm=G.units.filter(u=>u.side==='q').reduce((s,u)=>s+u.max,0);
-    $('mBar').style.width=(100*mn/mm)+'%';$('qBar').style.width=(100*qn/qm)+'%';$('mTxt').textContent='💪 ثبات المسلمين '+AR(100*mn/mm)+'٪';$('qTxt').textContent='ثبات قريش '+AR(100*qn/qm)+'٪';
+    hud();
     if(tipT>0){tipT-=dt;if(tipT<=0)$('tip').hidden=true}
     if(Math.random()<.1)updSel();
   }
   requestAnimationFrame(loop);
 }
-window.__G=()=>G;window.__step=step;window.__start=id=>start(BATTLES.find(b=>b.id===id));window.__go=()=>setupBattle();
+window.__G=()=>G;window.__R3=R3;window.__step=step;window.__start=id=>start(BATTLES.find(b=>b.id===id));window.__go=()=>setupBattle();
 menu();requestAnimationFrame(loop);
 })();
 </script>
