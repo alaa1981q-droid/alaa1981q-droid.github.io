@@ -440,7 +440,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="42";
+const APP_VER="43";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",bus:"أجور الخط",x:"الرسوم"};
 const dueQ=(st,c)=>(st.fee!=null&&st.fee!==""?Number(st.fee):Number(c.fee||0))+Number(st.prev||0);
@@ -578,6 +578,7 @@ function infoCard(st,c,cid,si,link){const d=due(st,c),pd=paid(st),r=d-pd,l=isLat
       ${f("🏫","الصف",clsName(cid))}
       ${f("👤","ولي الأمر",st.parent?esc(st.parent):"—")}
       ${f("📞","رقم الهاتف",st.phone?`<span class="num">${esc(st.phone)}</span>`:"—")}
+      ${st.reg?f("🗓️","تاريخ التسجيل",dtext(st.reg)):""}
       ${f("📅","آخر تسديد",lp?dtext(lp):"لم يسدّد بعد")}
       ${st.dob?f("🎂","تاريخ الميلاد",dtext(st.dob)):""}${st.addr?f("📍","العنوان",esc(st.addr)):""}
     </div>
@@ -907,9 +908,11 @@ function feeModal(){const c=getCls(view.id);const g=view.id.slice(0,2);
   if($("#fDel"))$("#fDel").onclick=()=>{close();afterPB(()=>ask(`حذف قسط ${"الصف "+GR[+view.id[1]-1]} (${fmt(c.fee)} د.ع) من الشعبتين أ و ب؟ يرجع «لم يُحدَّد القسط». الطلاب الذين لهم قسط خاص (مخفَّض) يبقى قسطهم كما هو.`,"احذف القسط",()=>{setFee(0);toast("حُذف القسط")}))};
   $("#ok").onclick=()=>{const v=pnum($("#fA").value);if(!v){$("#er").textContent="اكتب مبلغ القسط، أو اضغط «🗑️ احذف القسط» لحذفه";return}
     ["a"].forEach(s=>{const id=g+s;const cc=JSON.parse(JSON.stringify(getCls(id)));cc.fee=v;cc.students=cc.students||[];put("classes",id,cc)});close();toast("حُفظ القسط")}}
+function regDef(){let v="";try{v=localStorage.getItem("school_lastreg_v1")||""}catch(e){}return v&&v<=today()?v:today()}
 function stuModal(i){const c=getCls(view.id);const s=i!=null?c.students[i]:{};const edit=i!=null;
   modal(edit?"تعديل بيانات الطالب":"طالب جديد في "+clsName(view.id),
     fld("sN","اسم الطالب الثلاثي",s.name,'autocomplete="off"')+fld("sP","اسم ولي الأمر",s.parent)+fld("sT","هاتف ولي الأمر",s.phone,'inputmode="tel"')+
+    `<div class="fld"><label for="sRg">📅 تاريخ التسجيل في المدرسة</label><input id="sRg" type="date" value="${esc(edit?(s.reg||""):regDef())}" max="${today()}"><div class="hint">إذا سُجّل قبل اليوم (مثلًا في أيلول) اكتب تاريخه الحقيقي، فإذا مضى عليه شهران بلا تسديد يظهر في المتأخرين.</div></div>`+
     amtField("sPv","📌 ديون سابقة عليه (من سنوات قبل التطبيق) — اتركه فارغًا إذا ما عليه شي",s.prev,"تُضاف إلى قسطه، وتظهر في صفحته وكشف حسابه.")+
     amtField("sB","🚌 أجور الخط (النقل) السنوية — اتركه فارغًا إذا لا يركب الخط",s.bus)+
     `<div class="fld"><label for="sDr">🚌 سائق الخط</label><select id="sDr"><option value="">— لا يركب الخط / لم يُحدَّد —</option>${drivers().map(([id,p])=>`<option value="${esc(id)}" ${s.drv===id?"selected":""}>${esc(p.name)}${p.job?" · "+esc(p.job):""}</option>`).join("")}</select>${drivers().length?"":`<div class="hint">لا يوجد سائقون بعد: أضفهم من «العاملون» بنوع «🚌 سائق».</div>`}</div>`+
@@ -931,14 +934,16 @@ function stuModal(i){const c=getCls(view.id);const s=i!=null?c.students[i]:{};co
     const SB=[...document.querySelectorAll("#sbRows .sbR")].map(d=>({id:d.dataset.id||"",n:d.querySelector(".sbNm").value.trim(),c:d.querySelector(".sbC").value})).filter(x=>x.n);
     if(SB.some(x=>!x.id&&!x.c)){$("#er").textContent="اختر صفّ الأخ (أو احذف السطر)";return}
     const cc=JSON.parse(JSON.stringify(c));cc.students=cc.students||[];const fv=$("#sF").value.trim();
-    const o=Object.assign({},edit?cc.students[i]:{id:uid(),pays:[],reg:today()},{name:n,parent:$("#sP").value.trim(),phone:$("#sT").value.trim(),fee:fv?pnum(fv):null,prev:pnum($("#sPv").value)||0,drv:$("#sDr").value||"",bus:pnum($("#sB").value)||0,dob:$("#sD2").value||"",addr:$("#sA2").value.trim(),note:$("#sNt").value.trim()});
+    const o=Object.assign({},edit?cc.students[i]:{id:uid(),pays:[],reg:today()},{name:n,parent:$("#sP").value.trim(),phone:$("#sT").value.trim(),fee:fv?pnum(fv):null,prev:pnum($("#sPv").value)||0,reg:$("#sRg").value||(edit?cc.students[i].reg:"")||today(),drv:$("#sDr").value||"",bus:pnum($("#sB").value)||0,dob:$("#sD2").value||"",addr:$("#sA2").value.trim(),note:$("#sNt").value.trim()});
+    if(o.reg>today()){$("#er").textContent="تاريخ التسجيل لا يكون بعد اليوم";return}
+    if(!edit)try{localStorage.setItem("school_lastreg_v1",o.reg)}catch(e){}
     if(o.demo&&edit)delete o.demo;
     const mv=edit?$("#sMv").value:view.id;
     if(edit&&mv!==view.id){cc.students.splice(i,1);put("classes",view.id,cc);const t=JSON.parse(JSON.stringify(getCls(mv)));t.students=t.students||[];t.students.push(o);put("classes",mv,t);close();go({v:"cls",id:mv});toast("نُقل الطالب");return}
     if(edit)cc.students[i]=o;else cc.students.push(o);put("classes",view.id,cc);
     if(SB.length){const ids=[o.id];SB.forEach(x=>{let id=x.id;
         if(!id){const t=(getCls(x.c).students||[]).find(y=>nrm(y.name)===nrm(x.n));if(t)id=t.id}
-        if(!id){id=uid();const t=JSON.parse(JSON.stringify(getCls(x.c)));t.students=t.students||[];t.students.push({id,name:x.n,parent:o.parent,phone:o.phone,pays:[],reg:today()});put("classes",x.c,t)}
+        if(!id){id=uid();const t=JSON.parse(JSON.stringify(getCls(x.c)));t.students=t.students||[];t.students.push({id,name:x.n,parent:o.parent,phone:o.phone,pays:[],reg:o.reg||today()});put("classes",x.c,t)}
         if(!ids.includes(id))ids.push(id)});linkFam(ids);toast("رُبط الإخوة: "+SB.map(x=>x.n).join("، "))}
     if(again){stuModal();toast("أُضيف "+n)}else{close();toast(edit?"حُفظ":"أُضيف الطالب")}};
   $("#ok").onclick=()=>save(false);if($("#ok2"))$("#ok2").onclick=()=>save(true);
