@@ -440,7 +440,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="44";
+const APP_VER="45";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",bus:"أجور الخط",x:"الرسوم"};
 const dueQ=(st,c)=>(st.fee!=null&&st.fee!==""?Number(st.fee):Number(c.fee||0))+Number(st.prev||0);
@@ -677,7 +677,7 @@ function clsV(){
     <div class="hint" style="margin-top:8px">اضغط «ناجح» أو «راسب» لكل طالب. في بداية السنة الجديدة: الناجح ينتقل للصف الذي بعده${id[1]==="6"?"، وناجح السادس يتخرّج":""}، والراسب يبقى في صفه.</div>
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="allRes" data-r="p">✅ اجعل الكل ناجحًا</button><button class="btn ghost sm" data-act="allRes" data-r="">↺ امسح النتائج</button></div>
     <div class="list">${rl||`<div class="empty">لا يوجد طلاب</div>`}</div>`}
-  const list=sts.map(({s,i})=>{const d=due(s,c),p=paid(s),r=d-p,l=isLate(s,c);const pc=d?Math.min(100,p/d*100):0;
+  const list=sts.slice().reverse().map(({s,i})=>{const d=due(s,c),p=paid(s),r=d-p,l=isLate(s,c);const pc=d?Math.min(100,p/d*100):0;
     return `<button class="stu ${l?"late":""}" data-act="stu" data-i="${i}"><span class="no num">${i+1}</span>
       <span><div class="nm">${esc(s.name)}${s.demo?`<span class="demo">مثال</span>`:""} ${l?`<span class="pill r">متأخر ${moTxt(lateMonths(s))}</span>`:""}${r<=0&&d>0?` <span class="pill g">مسدَّد بالكامل</span>`:""} ${resBadge(s,id)}</div>
       <div class="meta">دفع ${money(p)} من ${money(d)} · ${live(s.pays).length} دفعات</div><div class="bar"><i style="width:${pc}%"></i></div></span>
