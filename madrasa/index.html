@@ -219,6 +219,8 @@ tr.void td{text-decoration:line-through;opacity:.6}
 .adjC .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px}.adjC .h small{font-weight:500;color:var(--mut,#5d6f68);font-size:12px}
 .adjC .row{gap:6px;flex-wrap:wrap}.adjC.void{opacity:.7;background:repeating-linear-gradient(135deg,#fff,#fff 8px,var(--badbg) 8px,var(--badbg) 16px)}
 .adjC.void .h span{text-decoration:line-through}.adjC .vtag{color:var(--bad);font-weight:700;font-size:13px}
+.adjC.loan{background:#ecf8f0;border-color:#bfe3cb;box-shadow:inset 0 1px 0 #fff,0 4px 0 #b6dcc3,0 8px 14px rgba(24,48,42,.08)}
+.accBox{display:grid;gap:10px;background:#f2f7ff;border:1px solid #cddcf3;border-radius:14px;padding:12px;box-shadow:inset 0 1px 0 #fff,0 4px 0 #c6d6ee,0 8px 14px rgba(24,48,42,.06)}
 .adjQ{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .kpill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:0 6px;background:var(--warnbg);color:var(--warn)}
 #pr{display:none}
@@ -440,7 +442,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="45";
+const APP_VER="46";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",bus:"أجور الخط",x:"الرسوم"};
 const dueQ=(st,c)=>(st.fee!=null&&st.fee!==""?Number(st.fee):Number(c.fee||0))+Number(st.prev||0);
@@ -454,6 +456,13 @@ function lastPay(st){const p=live(st.pays).map(x=>x.d).sort();return p.length?p[
 const advOf=(p,m)=>live(p.adj).filter(x=>x.t==="adv"&&(!m||x.m===m)).reduce((s,x)=>s+Number(x.a),0);
 const dedOf=(p,m)=>(p.adj||[]).filter(x=>x.t==="ded"&&!x.void&&(!m||x.m===m)).reduce((s,x)=>s+Number(x.a),0);
 const salNet=(p,m)=>Math.max(Number(p.sal||0)-advOf(p,m)-dedOf(p,m),0);
+/* loans (قروض): from the school treasury, not deducted from salary, open until repaid */
+const loansOf=p=>(p.loans||[]);
+const loanRep=L=>live(L.rp).reduce((s,x)=>s+Number(x.a||0),0);
+const loanRem=L=>L.void?0:Math.max(Number(L.a||0)-loanRep(L),0);
+const loanOut=p=>loansOf(p).reduce((s,L)=>s+loanRem(L),0);
+const accName=()=>cfg().acc||"";
+const accLine=n=>{n=n||accName();const ph=cfg().accP||"";return n?n+(ph&&n===accName()?"\nهاتف المحاسب: "+ph:""):""};
 const salPaid=(p,m)=>live(p.pays).filter(x=>!m||x.m===m).reduce((s,x)=>s+Number(x.a),0);
 /* expense categories */
 const ECAT=[["el","⚡ كهرباء ومولّدة"],["wa","💧 ماء"],["st","✏️ قرطاسية وطباعة"],["mt","🔧 صيانة وتصليح"],["cl","🧽 مواد تنظيف"],["fu","⛽ وقود ونقل"],["hs","☕ ضيافة"],["rn","🏠 إيجار"],["ot","📦 أخرى"]];
@@ -492,8 +501,9 @@ function totals(){let inc=0,dueAll=0,n=0,late=0;classIds().forEach(id=>{const s=
   let sal=0;Object.values(S.staff).forEach(p=>{sal+=salPaid(p)+advOf(p)});
   let ex=0;liveExp().forEach(([,e])=>ex+=Number(e.a||0));
   let wr=0;liveInc().forEach(([,e])=>wr+=Number(e.a||0));
+  let lo=0,lr=0,lout=0;Object.values(S.staff).forEach(p=>loansOf(p).forEach(L=>{if(!L.void&&!L.old)lo+=Number(L.a||0);live(L.rp).forEach(x=>{if(!x.old)lr+=Number(x.a||0)});lout+=loanRem(L)}));
   const carry=Number(cfg().carry||0);
-  return {inc,dueAll,rem:dueAll-inc,sal,ex,wr,carry,bal:carry+inc+wr-sal-ex,n,late,staffN:Object.keys(S.staff).length}}
+  return {inc,dueAll,rem:dueAll-inc,sal,ex,wr,lo,lr,lout,carry,bal:carry+inc+wr+lr-sal-ex-lo,n,late,staffN:Object.keys(S.staff).length}}
 function nextNo(){const c=cfg();const n=(Number(c.seq)||0)+1;put("cfg","main",Object.assign({},c,{seq:n}));return n}
 function yearMonths(){const c=cfg();const y=Number(c.y0)||new Date().getFullYear()-(new Date().getMonth()<8?1:0);const sm=Number(c.sm)||9;
   const a=[];for(let i=0;i<12;i++){const m=(sm-1+i)%12+1,yy=y+Math.floor((sm-1+i)/12);a.push(yy+"-"+String(m).padStart(2,"0"))}return a}
@@ -741,7 +751,7 @@ function staffV(){
   const rows=list.map(([id,p])=>{const pd=salPaid(p)+advOf(p);paidTot+=pd;monthTot+=Number(p.sal||0);
     const cnt=mons.filter(m=>live(p.pays).some(x=>x.m===m)).length;
     return `<button class="stu" data-act="person" data-id="${esc(id)}"><span class="no">${ROLES[roleOf(p)][1]}</span>
-      <span><div class="nm">${esc(p.name)}${p.demo?`<span class="demo">مثال</span>`:""}</div><div class="meta">${k==="t"?"":ROLES[roleOf(p)][0]+(p.job?" · ":"")}${esc(p.job||"")} · الراتب الشهري ${money(p.sal||0)}</div>
+      <span><div class="nm">${esc(p.name)}${p.demo?`<span class="demo">مثال</span>`:""}</div><div class="meta">${k==="t"?"":ROLES[roleOf(p)][0]+(p.job?" · ":"")}${esc(p.job||"")} · الراتب الشهري ${money(p.sal||0)}${loanOut(p)?` · <b style="color:var(--warn)">🤝 عليه قرض ${fmt(loanOut(p))}</b>`:""}</div>
       <div class="bar"><i style="width:${cnt/12*100}%"></i></div></span>
       <span class="rem"><div class="meta">استلم ${cnt} من ١٢ شهرًا</div><div class="out">${money(pd)}</div></span></button>`}).join("");
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">${k==="t"?"المعلّمون":"العاملون"}</h2></div>
@@ -770,15 +780,24 @@ function personV(){
     <div class="hint">${x.t==="adv"?"صُرفت "+dshow(x.d)+" · ":""}تُخصم من راتب <b>${mlabel(x.m)}</b>${x.note?" · "+esc(x.note):""}${x.ed?" · عُدّلت "+dshow(x.ed):""}</div>
     ${x.void?`<div class="vtag">🚫 ملغاة${x.void.why?" — "+esc(x.void.why):""} · لا تُخصم من الراتب${x.t==="adv"?" ورجع مبلغها للقاصة":""}</div>`:""}
     <div class="row">${x.t==="adv"?`<button class="btn ghost sm" data-act="rcAdv" data-x="${esc(x.id)}">🧾 الوصل</button>`:""}${x.void?"":`<button class="btn ghost sm" data-act="editAdj" data-x="${esc(x.id)}">✏️ تعديل</button><button class="btn red sm" data-act="delAdj" data-x="${esc(x.id)}">🗑️ امسح ${x.t==="adv"?"السلفة":"الخصم"}</button>`}</div></div>`).join("")}</div>`:""}`;
+  const LS=loansOf(p).slice().sort((a,b)=>(b.d||"").localeCompare(a.d||""));const LO=loanOut(p);
+  const loanH=`<h2 class="sec">🤝 القروض <span class="tag">القرض يُصرف من القاصة العامة · لا يُخصم من الراتب · يبقى مفتوحًا حتى يُسدَّد</span></h2>
+  ${LS.length?"":`<div class="hint">لا توجد قروض. لإعطائه قرضًا اضغط الزر الذهبي «🤝 أعطه قرضًا» في الأعلى.</div>`}
+  ${LS.length?`<div class="adjL">${LS.map(L=>{const rm=loanRem(L),rp=loanRep(L);return `<div class="adjC loan ${L.void?"void":""}"><div class="h"><b>🤝 قرض${L.n?` <small>رقم ${esc(L.n)}</small>`:""}</b><span class="out">${money(L.a)}</span></div>
+    <div class="hint">صُرف ${dshow(L.d)}${L.note?" · "+esc(L.note):""}${L.old?" · من سنة سابقة":""}</div>
+    ${L.void?`<div class="vtag">🚫 ملغى${L.void.why?" — "+esc(L.void.why):""} · رجع مبلغه للقاصة</div>`:`<div class="hint">سدّد: <b class="in">${fmt(rp)}</b> · الباقي: <b style="color:${rm?"var(--warn)":"var(--good)"}">${rm?fmt(rm)+" د.ع":"✅ سُدِّد كاملًا"}</b></div>`}
+    ${(L.rp||[]).map(x=>`<div class="adjQ"><span${x.void?' style="text-decoration:line-through"':""}>💵 تسديد ${fmt(x.a)} · ${dshow(x.d)}${x.n?" · رقم "+esc(x.n):""}${x.void?" (ملغى)":""}</span><button class="btn ghost sm" data-act="rcRep" data-x="${esc(L.id)}" data-r="${esc(x.id)}">🧾</button>${x.void||x.old?"":`<button class="btn red sm" data-act="delRep" data-x="${esc(L.id)}" data-r="${esc(x.id)}">إلغاء</button>`}</div>`).join("")}
+    <div class="row">${L.old?"":`<button class="btn ghost sm" data-act="rcLoan" data-x="${esc(L.id)}">🧾 وصل القرض</button>`}${!L.void&&rm?`<button class="btn sm" data-act="repLoan" data-x="${esc(L.id)}">💵 سدّد القرض</button>`:""}${!L.void&&!L.old&&!live(L.rp).length?`<button class="btn red sm" data-act="delLoan" data-x="${esc(L.id)}">🗑️ امسح القرض</button>`:""}</div></div>`}).join("")}</div>`:""}`;
   return `<div class="top"><button class="back" data-act="go" data-v="staff" data-k="${p.kind||"t"}">→ ${(p.kind||"t")==="t"?"المعلّمون":"العاملون"}</button>
     <h2 class="title">${esc(p.name)}${p.demo?`<span class="demo">مثال</span>`:""}</h2><button class="btn ghost sm" data-act="editPerson">✎ تعديل</button></div>
   ${status()}
   <div class="board"><div><div class="l">${(p.kind||"t")==="t"?"المادة":"العمل"}</div><div class="v" style="font-size:17px">${(p.kind||"t")==="t"?esc(p.job||"—"):ROLES[roleOf(p)][1]+" "+ROLES[roleOf(p)][0]+(p.job?" · "+esc(p.job):"")}</div></div>
     <div><div class="l">الراتب الشهري</div><div class="v ch">${money(p.sal||0)}</div></div>
     <div><div class="l">استلم هذه السنة</div><div class="v">${money(pd)}</div></div>
-    <div><div class="l">راتب السنة كاملة (١٢ شهرًا)</div><div class="v">${money((p.sal||0)*12)}</div></div></div>
+    <div><div class="l">راتب السنة كاملة (١٢ شهرًا)</div><div class="v">${money((p.sal||0)*12)}</div></div>${LO?`<div><div class="l">🤝 الباقي عليه من القروض</div><div class="v ch">${money(LO)}</div></div>`:""}</div>
+  <button class="btn gold" style="width:100%;margin-top:10px" data-act="addLoan">🤝 أعطه قرضًا${LO?" · عليه الآن "+fmt(LO)+" د.ع":""}</button>
   ${roleOf(p)==="d"?`<button class="btn gold" style="width:100%;margin-top:10px" data-act="go" data-v="bus">🚌 طلاب خطه (${busStudents().filter(x=>x.st.drv===view.id).length}) وأجورهم</button>`:""}
-  <h2 class="sec">أشهر السنة <span class="tag">${esc(yearLabel())}</span></h2><div class="months">${cells}</div>${adjH}`}
+  <h2 class="sec">أشهر السنة <span class="tag">${esc(yearLabel())}</span></h2><div class="months">${cells}</div>${loanH}${adjH}`}
 
 function expV(){
   const all=Object.entries(S.expenses).sort((a,b)=>(b[1].d||"").localeCompare(a[1].d||"")||(b[1].n||0)-(a[1].n||0));
@@ -830,7 +849,7 @@ function cashV(){
   const cls=[1,2,3,4,5,6].map(g=>{const a=clsStats("g"+g+"a"),b=clsStats("g"+g+"b");return a.n+b.n||a.paid+b.paid?`<tr><td><b>الصف ${GR[g-1]}</b></td><td class="num">${a.n+b.n}</td><td class="in">${money(a.paid+b.paid)}</td><td>${money(a.rem+b.rem)}</td></tr>`:""}).join("");
   const mv=[];
   classIds().forEach(id=>(getCls(id).students||[]).forEach(st=>live(st.pays).forEach(p=>mv.push({d:p.d,a:+p.a,t:(p.k&&p.k!=="q"?KN[p.k]:"قسط")+": "+st.name+" — "+clsName(id),in:1}))));
-  Object.values(S.staff).forEach(p=>{live(p.pays).forEach(x=>mv.push({d:x.d,a:+x.a,t:"راتب: "+p.name+" عن "+mlabel(x.m)}));live(p.adj).filter(x=>x.t==="adv").forEach(x=>mv.push({d:x.d,a:+x.a,t:"سلفة: "+p.name}))});
+  Object.values(S.staff).forEach(p=>{live(p.pays).forEach(x=>mv.push({d:x.d,a:+x.a,t:"راتب: "+p.name+" عن "+mlabel(x.m)}));live(p.adj).filter(x=>x.t==="adv").forEach(x=>mv.push({d:x.d,a:+x.a,t:"سلفة: "+p.name}));loansOf(p).forEach(L=>{if(!L.void&&!L.old)mv.push({d:L.d,a:+L.a,t:"قرض: "+p.name});live(L.rp).filter(x=>!x.old).forEach(x=>mv.push({d:x.d,a:+x.a,t:"تسديد قرض: "+p.name,in:1}))})});
   liveExp().forEach(([,e])=>mv.push({d:e.d,a:+e.a,t:"مصروف: "+(e.what||"")+(e.who?" — استلمه "+e.who:"")}));
   liveInc().forEach(([,e])=>mv.push({d:e.d,a:+e.a,t:"وارد: "+(e.from||"")+(e.who?" — سلّمه "+e.who:""),in:1}));
   mv.sort((a,b)=>(b.d||"").localeCompare(a.d||""));
@@ -841,6 +860,8 @@ function cashV(){
     <div><div class="l">الداخل: صندوق الوارد</div><div class="v">${money(t.wr)}</div></div>
     <div><div class="l">الخارج: رواتب وسلف</div><div class="v">${money(t.sal)}</div></div>
     <div><div class="l">الخارج: مصاريف عامة</div><div class="v">${money(t.ex)}</div></div>
+    ${t.lo||t.lr?`<div><div class="l">الخارج: قروض للمعلّمين والعاملين</div><div class="v">${money(t.lo)}</div></div><div><div class="l">الداخل: تسديد القروض</div><div class="v">${money(t.lr)}</div></div>`:""}
+    ${t.lout?`<div><div class="l">🤝 قروض لم تُسدَّد بعد</div><div class="v">${money(t.lout)}</div></div>`:""}
     ${t.carry?`<div><div class="l">رصيد مدوَّر من السنة الماضية</div><div class="v">${money(t.carry)}</div></div>`:""}
     <div><div class="l">الرصيد الحالي</div><div class="v ch">${money(t.bal)}</div></div></div>
   <div class="card" style="margin-top:12px;text-align:center"><div class="hint">رصيد القاصة العامة للمدرسة الآن</div><div style="font-family:var(--fd);font-size:clamp(30px,7vw,44px);color:${t.bal<0?"var(--bad)":"var(--good)"}"><span class="num">${fmt(t.bal)}</span></div><div class="hint">دينار عراقي</div></div>
@@ -860,6 +881,9 @@ function setV(){
     <div class="fld"><label for="sName">اسم المدرسة</label><input id="sName" value="${esc(c.name||"")}" placeholder="مدرسة الأوائل الابتدائية الأهلية"></div>
     <div class="fld"><label for="sAddr">العنوان أو الهاتف (يظهر في الوصل)</label><input id="sAddr" value="${esc(c.addr||"")}"></div>
     <div class="fld"><label for="sMgr">رقم واتساب المدير (يُرسل له ملخص اليوم)</label><input id="sMgr" inputmode="tel" dir="ltr" style="text-align:right" value="${esc(c.mgr||"")}" placeholder="07XXXXXXXXX"></div>
+    <div class="accBox"><b>🧑‍💼 المحاسب</b><div class="hint">اسمه يُكتب على كل وصل قبض من الطلاب، ورقمه يظهر معه.</div>
+      <div class="fld"><label for="sAcc">اسم المحاسب</label><input id="sAcc" value="${esc(c.acc||"")}" placeholder="الاسم الثلاثي"></div>
+      <div class="fld"><label for="sAccP">رقم هاتف المحاسب</label><input id="sAccP" inputmode="tel" dir="ltr" style="text-align:right" value="${esc(c.accP||"")}" placeholder="07XXXXXXXXX"></div></div>
     <div class="fld"><label for="sY0">بداية السنة الدراسية</label>
       <div class="row"><select id="sSm" class="search" style="flex:0 1 180px">${MN.map((m,i)=>`<option value="${i+1}" ${(Number(c.sm)||9)===i+1?"selected":""}>${m}</option>`).join("")}</select>
       <input id="sY0" class="search" style="flex:0 1 120px" inputmode="numeric" value="${esc(y0)}"></div>
@@ -978,7 +1002,7 @@ function famPayModal(){const c=getCls(view.id),s=c.students[view.i];const M=[{st
   $("#ok").onclick=()=>{const P=M.map((m,i)=>({m,i,a:amt(i),k:kk(i)})).filter(x=>x.a>0);if(!P.length){$("#er").textContent="اكتب مبلغ واحد منهم على الأقل";return}
     const over=P.filter(x=>x.a>remK(x.m,x.k));if(over.length&&!$("#ok").dataset.f){$("#er").textContent=`مبلغ ${over.map(x=>x.m.st.name).join(" و ")} أكبر من الباقي عليه. اضغط مرة ثانية إذا كان صحيحًا.`;$("#ok").dataset.f=1;return}
     const d=$("#fD").value||today(),n=nextNo(),g=uid(),note=$("#fN").value.trim();
-    editStus(P.map(x=>({cid:x.m.cid,si:x.m.si,fn:y=>{const p={id:uid(),a:x.a,d,n,g,note};if(x.k!=="q")p.k=x.k;y.pays=(y.pays||[]).concat(p)}})));
+    editStus(P.map(x=>({cid:x.m.cid,si:x.m.si,fn:y=>{const p={id:uid(),a:x.a,d,n,g,note,ac:accName()};if(x.k!=="q")p.k=x.k;y.pays=(y.pays||[]).concat(p)}})));
     close();famReceipt(g)}}
 function famReceipt(g,copy){const G=grpPays(g);if(!G.length)return;const p0=G[0].p,vd=G.find(x=>x.p.void);const rows=[];let T=0,R=0;
   G.forEach(({st,cid,p})=>{const c=getCls(cid);const ps=live((st.pays||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0));const idx=ps.findIndex(x=>x.id===p.id);
@@ -986,11 +1010,11 @@ function famReceipt(g,copy){const G=grpPays(g);if(!G.length)return;const p0=G[0]
     rows.push([st.name+" — "+clsName(cid),"المدفوع عنه: "+fmt(p.a)+" د.ع ("+KN[p.k||"q"]+")\nالباقي عليه: "+fmt(after)+" د.ع"])});
   if(G.length>1)rows.push(["الباقي على الإخوة",fmt(R)+" د.ع"]);
   const pr=G.map(x=>x.st.parent).find(Boolean);if(pr)rows.push(["ولي الأمر",pr]);
-  if(p0.note)rows.push(["ملاحظة",p0.note]);if(vd)rows.push(["سبب الإلغاء",(vd.p.void.why||"—")+" — "+dtext(vd.p.void.d)]);
+  if(accLine(p0.ac))rows.push(["المحاسب",accLine(p0.ac)]);if(p0.note)rows.push(["ملاحظة",p0.note]);if(vd)rows.push(["سبب الإلغاء",(vd.p.void.why||"—")+" — "+dtext(vd.p.void.d)]);
   const ph=G.map(x=>x.st.phone).find(x=>waNum(x));
   receipt({kind:"وصل قبض — إخوة",no:p0.n,date:p0.d,amount:T,rows,voided:!!vd,lead:"استلمنا عن الإخوة مبلغ",
-    who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"],file:"وصل-"+p0.n+(copy?"-نسخة":""),copy,
-    wa:vd||!ph?"":waLink(ph,`السلام عليكم، وصل رقم ${p0.n} من ${schoolName()}\n${G.map(x=>x.st.name+": "+fmt(x.p.a)+" د.ع").join("\n")}\nالمجموع: ${fmt(T)} د.ع\nالباقي على الإخوة: ${fmt(R)} د.ع\nشكرًا لكم.`)})}
+    who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:"وصل-"+p0.n+(copy?"-نسخة":""),copy,
+    wa:vd||!ph?"":waLink(ph,`السلام عليكم، وصل رقم ${p0.n} من ${schoolName()}\n${G.map(x=>x.st.name+": "+fmt(x.p.a)+" د.ع").join("\n")}\nالمجموع: ${fmt(T)} د.ع\nالباقي على الإخوة: ${fmt(R)} د.ع${accLine(p0.ac)?"\nالمحاسب: "+accLine(p0.ac):""}\nشكرًا لكم.`)})}
 function payModal(){const c=getCls(view.id),s=c.students[view.i];
   if(live(s.pays).length>=10){toast("امتلأت الخانات العشر");return}
   const ks=["q","bus","x"].filter(k=>k==="q"||dueK(s,c,k));const remK=k=>Math.max(dueK(s,c,k)-paidK(s,k),0);
@@ -999,7 +1023,7 @@ function payModal(){const c=getCls(view.id),s=c.students[view.i];
   const kk=()=>$("#pK")?$("#pK").value:"q";if($("#pK"))$("#pK").onchange=()=>{$("#pR").textContent=fmt(remK(kk()));$("#ok").dataset.f=""};
   $("#ok").onclick=()=>{const a=pnum($("#pA").value),d=$("#pD").value||today();if(!a){$("#er").textContent="اكتب المبلغ";return}const r=remK(kk());
     if(a>r&&!$("#ok").dataset.f){$("#er").textContent=`المبلغ أكبر من الباقي (${fmt(r)}). اضغط مرة ثانية إذا كان صحيحًا.`;$("#ok").dataset.f=1;return}
-    const cc=JSON.parse(JSON.stringify(c));const p={id:uid(),a,d,n:nextNo(),note:$("#pN").value.trim()};if(kk()!=="q")p.k=kk();cc.students[view.i].pays=(cc.students[view.i].pays||[]).concat(p);
+    const cc=JSON.parse(JSON.stringify(c));const p={id:uid(),a,d,n:nextNo(),note:$("#pN").value.trim(),ac:accName()};if(kk()!=="q")p.k=kk();cc.students[view.i].pays=(cc.students[view.i].pays||[]).concat(p);
     put("classes",view.id,cc);close();stuReceipt(p.id)}}
 function stuReceipt(pid,cid,si,copy){cid=cid||view.id;si=si==null?view.i:si;const c=getCls(cid),s=c.students[si];const ps=(s.pays||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   const p=ps.find(x=>x.id===pid);if(!p)return;if(p.g)return famReceipt(p.g,copy);const L=live(ps);const idx=L.findIndex(x=>x.id===pid);const upto=p.void?[]:L.slice(0,idx+1);
@@ -1007,9 +1031,9 @@ function stuReceipt(pid,cid,si,copy){cid=cid||view.id;si=si==null?view.i:si;cons
   const kind=k==="bus"?"وصل قبض أجور الخط":k==="x"?"وصل قبض رسوم":"وصل قبض قسط دراسي";
   const rows=[["اسم الطالب",s.name],["الصف",clsName(cid)],["عن",KN[k]],["رقم الدفعة",p.void?"—":String(idx+1)],["مطلوب "+KS[k],fmt(dK)+" د.ع"],["مدفوع "+KS[k],fmt(pK)+" د.ع"],["باقي "+KS[k],fmt(Math.max(dK-pK,0))+" د.ع"]];
   if(k!=="q"||dueB(s)||dueX(s))rows.push(["الباقي الكلي",fmt(Math.max(after,0))+" د.ع"]);
-  if(p.note)rows.push(["ملاحظة",p.note]);if(p.void)rows.push(["سبب الإلغاء",(p.void.why||"—")+" — "+dtext(p.void.d)]);
+  if(accLine(p.ac))rows.push(["المحاسب",accLine(p.ac)]);if(p.note)rows.push(["ملاحظة",p.note]);if(p.void)rows.push(["سبب الإلغاء",(p.void.why||"—")+" — "+dtext(p.void.d)]);
   receipt({kind,no:p.n,date:p.d,amount:p.a,rows,voided:!!p.void,
-    who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"],file:"وصل-"+p.n+(copy?"-نسخة":""),copy,wa:p.void?"":waLink(s.phone,`السلام عليكم، وصل رقم ${p.n} من ${schoolName()}\nالطالب/ة: ${s.name}\nالمبلغ المدفوع: ${fmt(p.a)} د.ع (${KN[k]})\nالباقي عليه: ${fmt(Math.max(after,0))} د.ع\nشكرًا لكم.`)})}
+    who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:"وصل-"+p.n+(copy?"-نسخة":""),copy,wa:p.void?"":waLink(s.phone,`السلام عليكم، وصل رقم ${p.n} من ${schoolName()}\nالطالب/ة: ${s.name}\nالمبلغ المدفوع: ${fmt(p.a)} د.ع (${KN[k]})\nالباقي عليه: ${fmt(Math.max(after,0))} د.ع${accLine(p.ac)?"\nالمحاسب: "+accLine(p.ac):""}\nشكرًا لكم.`)})}
 function voidAsk(title,fn){modal(title,`<div class="hint">الوصل لا يُحذف، بل يبقى في السجل مكتوبًا عليه «ملغى» ولا يُحسب في الحسابات. اكتب سبب الإلغاء.</div>`+fld("vW","سبب الإلغاء","")+`<div class="err" id="er"></div>`,`<button class="btn red" id="ok">ألغِ الوصل</button>`);
   $("#ok").onclick=()=>{const w=$("#vW").value.trim();if(!w){$("#er").textContent="اكتب سبب الإلغاء";return}close();fn({d:today(),why:w});toast("أُلغي الوصل")}}
 let VN=false;function voidShow(f){setTimeout(()=>{VN=true;f()},120)}
@@ -1022,7 +1046,7 @@ function extraModal(){modal("رسم جديد على الطالب",fld("xK","اس
 function famKashf(){const c=getCls(view.id),s=c.students[view.i];const fam=[{st:s,cid:view.id}].concat(sibs(s));let T=0,P=0;const rows=[];
   fam.forEach(x=>{const cc=getCls(x.cid);const d=due(x.st,cc),p=paid(x.st);T+=d;P+=p;rows.push([x.st.name+" — "+clsName(x.cid),"المطلوب: "+fmt(d)+" د.ع\nالمدفوع: "+fmt(p)+" د.ع\nالباقي: "+fmt(Math.max(d-p,0))+" د.ع"])});
   rows.push(["ولي الأمر",s.parent||"—"],["المطلوب من العائلة",fmt(T)+" د.ع"],["مجموع المدفوع",fmt(P)+" د.ع"],["الباقي على العائلة",fmt(Math.max(T-P,0))+" د.ع"]);
-  receipt({kind:"كشف حساب العائلة",no:"—",date:today(),amount:P,rows,lead:"مجموع ما دفعته العائلة حتى اليوم",sign:["توقيع ولي الأمر","توقيع المحاسب"],file:"كشف-عائلة-"+(s.parent||s.name)})}
+  receipt({kind:"كشف حساب العائلة",no:"—",date:today(),amount:P,rows,lead:"مجموع ما دفعته العائلة حتى اليوم",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:"كشف-عائلة-"+(s.parent||s.name)})}
 
 function personModal(id){const p=id?S.staff[id]:{kind:view.k||"t"};const k=p.kind||"t";const r=roleOf(p);
   modal(id?"تعديل":"إضافة "+(k==="t"?"معلّم":"عامل"),fld("eN","الاسم الثلاثي",p.name)+
@@ -1065,6 +1089,28 @@ function delAdj(xid){const p=S.staff[view.id];const x=(p.adj||[]).find(y=>y.id==
   if(x.t==="ded")return ask("مسح هذا الخصم؟ يرجع راتب الشهر كما كان.","امسح الخصم",()=>{const o=JSON.parse(JSON.stringify(p));o.adj=o.adj.filter(y=>y.id!==xid);put("staff",view.id,o)});
   voidAsk("مسح سلفة "+fmt(x.a)+" د.ع — "+p.name,v=>{const o=JSON.parse(JSON.stringify(p));o.adj.find(y=>y.id===xid).void=v;put("staff",view.id,o);voidShow(()=>advReceipt(xid))})}
 
+function loanModal(){const p=S.staff[view.id];if(!p)return;const bal=totals().bal;
+  modal("🤝 قرض لـ "+p.name,`<div class="hint">القرض يُصرف الآن من القاصة العامة للمدرسة، و<b>لا يُخصم من الراتب</b>. يبقى مفتوحًا، ومتى ما جاء ليسدّد (كله أو جزءًا منه) اضغط «💵 سدّد القرض».<br>رصيد القاصة العامة: <b>${fmt(bal)}</b> د.ع</div>`+amtField("lA","مبلغ القرض","")+dateFld("lD")+fld("lN","ملاحظة (اختياري)","")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">اصرف القرض وأخرج الوصل</button>`);
+  $("#ok").onclick=()=>{const a=pnum($("#lA").value);if(!a){$("#er").textContent="اكتب مبلغ القرض";return}
+    if(a>bal&&!$("#ok").dataset.f){$("#er").textContent=`المبلغ أكبر من رصيد القاصة (${fmt(bal)}). اضغط مرة ثانية إذا كان صحيحًا.`;$("#ok").dataset.f=1;return}
+    const x={id:uid(),a,d:$("#lD").value||today(),n:nextNo(),note:$("#lN").value.trim(),rp:[]};const o=JSON.parse(JSON.stringify(p));o.loans=(o.loans||[]).concat(x);put("staff",view.id,o);close();loanReceipt(x.id)}}
+function repModal(lid){const p=S.staff[view.id];const L=p&&loansOf(p).find(y=>y.id===lid);if(!L)return;const rm=loanRem(L);
+  modal("💵 تسديد قرض — "+p.name,`<div class="hint">مبلغ القرض ${fmt(L.a)} د.ع · سدّد قبل ${fmt(loanRep(L))} · <b>الباقي ${fmt(rm)} د.ع</b><br>المبلغ المسدَّد يرجع إلى القاصة العامة للمدرسة.</div>`+amtField("rA","المبلغ المسدَّد",rm)+dateFld("rD")+fld("rN","ملاحظة (اختياري)","")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل التسديد وأخرج الوصل</button>`);
+  $("#ok").onclick=()=>{const a=pnum($("#rA").value);if(!a){$("#er").textContent="اكتب المبلغ";return}if(a>rm){$("#er").textContent=`المبلغ أكبر من الباقي من القرض (${fmt(rm)} د.ع)`;return}
+    const x={id:uid(),a,d:$("#rD").value||today(),n:nextNo(),note:$("#rN").value.trim(),ac:accName()};const o=JSON.parse(JSON.stringify(p));const y=o.loans.find(q=>q.id===lid);y.rp=(y.rp||[]).concat(x);put("staff",view.id,o);close();repReceipt(lid,x.id)}}
+function loanReceipt(lid,sid,copy){sid=sid||view.id;const p=S.staff[sid];const L=p&&loansOf(p).find(y=>y.id===lid);if(!L)return;
+  receipt({kind:"وصل استلام قرض",no:L.n,date:L.d,amount:L.a,voided:!!L.void,copy,rows:[["الاسم",p.name],[(p.kind||"t")==="t"?"المادة":"العمل",(p.kind||"t")==="t"?(p.job||"—"):ROLES[roleOf(p)][0]+(p.job?" · "+p.job:"")],["طريقة التسديد","يُسدَّد متى ما استطاع، ولا يُخصم من الراتب"]].concat(L.note?[["ملاحظة",L.note]]:[]).concat(L.void?[["سبب الإلغاء",L.void.why]]:[]),
+    sign:["توقيع المستلم","توقيع المدير"],file:"قرض-"+L.n+(copy?"-نسخة":""),waTo:"للمستلم",waNo:L.void?"":"اكتب رقم هاتفه من «✎ تعديل» في صفحته حتى ترسل له الوصل بالواتساب.",
+    wa:L.void?"":waLink(p.phone,`السلام عليكم ${p.name} المحترم\nوصل استلام قرض رقم ${L.n} من ${schoolName()}\nالمبلغ: ${fmt(L.a)} د.ع\nبتاريخ: ${dtext(L.d)}\nيُسدَّد متى ما استطعت، ولا يُخصم من الراتب.`),lead:"استلمتُ من القاصة العامة للمدرسة قرضًا مبلغه"})}
+function repReceipt(lid,rid,sid,copy){sid=sid||view.id;const p=S.staff[sid];const L=p&&loansOf(p).find(y=>y.id===lid);if(!L)return;const x=(L.rp||[]).find(y=>y.id===rid);if(!x)return;
+  const lv=live(L.rp);const i=lv.findIndex(y=>y.id===rid);const upto=x.void?loanRep(L):lv.slice(0,i+1).reduce((s,y)=>s+Number(y.a),0);const after=Math.max(Number(L.a)-upto,0);
+  receipt({kind:"وصل تسديد قرض",who:"نسخة المسدِّد",no:x.n,date:x.d,amount:x.a,voided:!!x.void,copy,rows:[["الاسم",p.name],["مبلغ القرض",fmt(L.a)+" د.ع"+(L.n?" (وصل رقم "+L.n+")":"")],["سدّد حتى الآن",fmt(upto)+" د.ع"],["الباقي من القرض",after?fmt(after)+" د.ع":"لا شيء — سُدِّد كاملًا"],["يُضاف إلى","القاصة العامة للمدرسة"]].concat(accLine(x.ac)?[["المحاسب",accLine(x.ac)]]:[]).concat(x.note?[["ملاحظة",x.note]]:[]).concat(x.void?[["سبب الإلغاء",x.void.why]]:[]),
+    sign:["توقيع المسدِّد","توقيع المحاسب"],file:"تسديد-قرض-"+x.n+(copy?"-نسخة":""),waTo:"للمسدِّد",waNo:x.void?"":"اكتب رقم هاتفه من «✎ تعديل» في صفحته حتى ترسل له الوصل بالواتساب.",
+    wa:x.void?"":waLink(p.phone,`السلام عليكم ${p.name} المحترم\nوصل تسديد قرض رقم ${x.n} من ${schoolName()}\nالمبلغ المسدَّد: ${fmt(x.a)} د.ع\nالباقي من القرض: ${fmt(after)} د.ع\nبتاريخ: ${dtext(x.d)}`),lead:"استلمت إدارة المدرسة تسديدًا من القرض مبلغه"})}
+function delLoan(lid){const p=S.staff[view.id];const L=p&&loansOf(p).find(y=>y.id===lid);if(!L)return;
+  voidAsk("مسح قرض "+fmt(L.a)+" د.ع — "+p.name,v=>{const o=JSON.parse(JSON.stringify(p));o.loans.find(y=>y.id===lid).void=v;put("staff",view.id,o);voidShow(()=>loanReceipt(lid))})}
+function delRep(lid,rid){const p=S.staff[view.id];const L=p&&loansOf(p).find(y=>y.id===lid);const x=L&&(L.rp||[]).find(y=>y.id===rid);if(!x)return;
+  voidAsk("إلغاء تسديد "+fmt(x.a)+" د.ع — "+p.name,v=>{const o=JSON.parse(JSON.stringify(p));o.loans.find(y=>y.id===lid).rp.find(y=>y.id===rid).void=v;put("staff",view.id,o);voidShow(()=>repReceipt(lid,rid))})}
 function expModal(id){const e=id?S.expenses[id]:{};const bal=totals().bal+(id?Number(e.a):0);
   modal(id?"تعديل مصروف":"مصروف جديد",`<div class="hint">يُخصم من القاصة العامة · الرصيد: <b>${fmt(bal)}</b> د.ع</div>`+amtField("xA","المبلغ المسحوب",e.a)+
     `<div class="fld"><label for="xD">التاريخ</label><input id="xD" type="date" value="${esc(e.d||today())}"></div>`+fld("xW","من أخذ المبلغ",e.who)+
@@ -1175,7 +1221,7 @@ function kashf(){const c=getCls(view.id),s=c.students[view.i];const ps=live(s.pa
   ps.forEach((x,i)=>rows.push(["الدفعة "+(i+1),fmt(x.a)+" د.ع — "+dtext(x.d)+" — وصل رقم "+(x.n||"-")+(x.k&&x.k!=="q"?" — "+KN[x.k]:"")]));
   if(!ps.length)rows.push(["الدفعات","لم يسدّد أي دفعة بعد"]);
   rows.push(["مجموع المدفوع",fmt(p)+" د.ع"],["الباقي عليه",fmt(Math.max(d-p,0))+" د.ع"]);
-  receipt({kind:"كشف حساب طالب",no:"—",date:today(),amount:p,rows,lead:"مجموع ما دفعه الطالب حتى اليوم",sign:["توقيع ولي الأمر","توقيع المحاسب"],file:"كشف-"+s.name})}
+  receipt({kind:"كشف حساب طالب",no:"—",date:today(),amount:p,rows,lead:"مجموع ما دفعه الطالب حتى اليوم",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:"كشف-"+s.name})}
 
 function lateList(){const L=[];classIds().forEach(cid=>{const c=getCls(cid);(c.students||[]).forEach((st,si)=>{if(isLate(st,c))L.push({st,cid,si,mo:lateMonths(st),rem:due(st,c)-paid(st),lp:lastPay(st)})})});
   return L.sort((a,b)=>b.mo-a.mo||b.rem-a.rem)}
@@ -1302,7 +1348,7 @@ function rollover(){const t=totals(),ms=yearMonths(),y0=+ms[0].slice(0,4),z=nySt
     const ex=Object.values(S.expenses);const exT=liveExp().reduce((s,[,e])=>s+Number(e.a),0);
     put("archive","y"+y0,{year:yearLabel(),inc:t.inc,wr:t.wr,income:Object.values(S.income||{}),sal,ex:exT,carryIn:t.carry,bal:t.bal,grads,expenses:ex,staffPays:sp,closed:today()});
     classIds().filter(id=>id!=="gx").forEach(id=>put("classes",id,nw[id]));if(nw.gx.students.length||S.classes.gx)put("classes","gx",nw.gx);
-    Object.entries(S.staff).forEach(([k,p])=>{const o=JSON.parse(JSON.stringify(p));o.pays=[];o.adj=[];put("staff",k,o)});
+    Object.entries(S.staff).forEach(([k,p])=>{const o=JSON.parse(JSON.stringify(p));o.pays=[];o.adj=[];(o.loans||[]).forEach(L=>{L.old=1;(L.rp||[]).forEach(x=>x.old=1)});o.loans=(o.loans||[]).filter(L=>loanRem(L)>0);put("staff",k,o)});
     Object.keys(S.expenses).forEach(k=>del("expenses",k));
     Object.keys(S.income||{}).forEach(k=>del("income",k));
     const c=Object.assign({},cfg(),{y0:y0+1,start,carry:t.bal,year:(y0+1)+" – "+(y0+2)});put("cfg","main",c);
@@ -1342,11 +1388,13 @@ function allReceipts(){const r=[];
   const GR2={};classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>(st.pays||[]).forEach(p=>{
     if(p.g&&GR2[p.g]){const o=GR2[p.g];o.a+=+p.a;o.name+=" + "+st.name;o.sub+=" + "+clsName(cid);o.v=o.v||!!p.void;if(p.void){o.vd=p.void.d;o.vw=p.void.why}return}
     const o={t:"st",n:p.n,d:p.d,a:+p.a,v:!!p.void,vd:p.void&&p.void.d,vw:p.void&&p.void.why,name:st.name,sub:(p.g?"وصل إخوة · ":"")+(p.k&&p.k!=="q"?KN[p.k]:"قسط")+" · "+clsName(cid),cid,si,pid:p.id};if(p.g){o.g=p.g;GR2[p.g]=o}r.push(o)})));
-  Object.entries(S.staff).forEach(([sid,p])=>{(p.pays||[]).forEach(x=>r.push({t:"sal",n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"راتب "+mlabel(x.m),sid,pid:x.id}));(p.adj||[]).filter(x=>x.t==="adv").forEach(x=>r.push({t:"sal",adv:1,n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"سلفة",sid,pid:x.id}))});
+  Object.entries(S.staff).forEach(([sid,p])=>{(p.pays||[]).forEach(x=>r.push({t:"sal",n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"راتب "+mlabel(x.m),sid,pid:x.id}));(p.adj||[]).filter(x=>x.t==="adv").forEach(x=>r.push({t:"sal",adv:1,n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"سلفة",sid,pid:x.id}));
+    loansOf(p).filter(L=>!L.old).forEach(L=>r.push({t:"sal",lo:1,h:"lo",n:L.n,d:L.d,a:+L.a,v:!!L.void,vd:L.void&&L.void.d,vw:L.void&&L.void.why,name:p.name,sub:"قرض",sid,pid:L.id}));
+    loansOf(p).forEach(L=>(L.rp||[]).filter(x=>!x.old).forEach(x=>r.push({t:"wr",lr:1,h:"lr",n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"تسديد قرض",sid,pid:L.id,rid:x.id})))});
   Object.entries(S.expenses).forEach(([id,e])=>r.push({t:"exp",n:e.n,d:e.d,a:+e.a,v:!!e.void,vd:e.void&&e.void.d,vw:e.void&&e.void.why,name:e.who||"",sub:"صرف · "+(e.what||""),id}));
   Object.entries(S.income||{}).forEach(([id,e])=>r.push({t:"wr",n:e.n,d:e.d,a:+e.a,v:!!e.void,vd:e.void&&e.void.d,vw:e.void&&e.void.why,name:e.from||"",sub:"وارد"+(e.who?" · سلّمه "+e.who:""),id}));
   return r.sort((a,b)=>(b.n||0)-(a.n||0)||(b.d||"").localeCompare(a.d||""))}
-function openRc(r){if(r.t==="wr")return incReceipt(r.id,1);if(r.g)famReceipt(r.g,1);else if(r.t==="st")stuReceipt(r.pid,r.cid,r.si,1);else if(r.adv)advReceipt(r.pid,r.sid,1);else if(r.t==="sal")salReceipt(r.pid,r.sid,1);else expReceipt(r.id,1)}
+function openRc(r){if(r.lo)return loanReceipt(r.pid,r.sid,1);if(r.lr)return repReceipt(r.pid,r.rid,r.sid,1);if(r.t==="wr")return incReceipt(r.id,1);if(r.g)famReceipt(r.g,1);else if(r.t==="st")stuReceipt(r.pid,r.cid,r.si,1);else if(r.adv)advReceipt(r.pid,r.sid,1);else if(r.t==="sal")salReceipt(r.pid,r.sid,1);else expReceipt(r.id,1)}
 const RT={st:["أقساط","in"],wr:["وارد","in"],sal:["رواتب","out"],exp:["مصاريف","out"]};
 function rcV(){const f=view.f||"",q=(view.q||"").trim();const qn=toEn(q).replace(/\s/g,"");const isN=/^\d+$/.test(qn);
   const all=allReceipts();const L=isN?all.filter(r=>String(r.n)===String(+qn)):all.filter(r=>(!f||r.t===f)&&(!q||hit(q,r.name,r.sub)));window.__rc=L;
@@ -1364,7 +1412,7 @@ function rcV(){const f=view.f||"",q=(view.q||"").trim();const qn=toEn(q).replace
   ${L.length>60&&!view.all?`<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="allMv">اعرض كل الوصولات (${L.length})</button></div>`:""}`}
 
 /* ---------- daily handover to the manager ---------- */
-const HT={st:"قبض",wr:"وارد",sal:"راتب",exp:"صرف"};
+const HT={st:"قبض",wr:"وارد",sal:"راتب",exp:"صرف",lo:"قرض",lr:"تسديد قرض"};
 function handData(day){const all=allReceipts();const R=all.filter(r=>r.d===day).sort((a,b)=>(a.n||0)-(b.n||0));
   const VO=all.filter(r=>r.v&&r.vd===day&&r.d!==day).sort((a,b)=>(a.n||0)-(b.n||0));
   const L=R.filter(r=>!r.v);const sm=t=>L.filter(r=>r.t===t).reduce((s,r)=>s+r.a,0);
@@ -1378,12 +1426,12 @@ function cntLine(day,D){const c=cntOf(day);if(c==null)return null;const df=c-(D.
 function cntSave(){const day=view.d||today();const v=$("#cntA").value.trim();const c=JSON.parse(JSON.stringify(cfg()));c.cnt=c.cnt||{};
   if(v==="")delete c.cnt[day];else c.cnt[day]=pnum(v);Object.keys(c.cnt).sort().slice(0,-60).forEach(k=>delete c.cnt[k]);view.keep=1;put("cfg","main",c);toast(v===""?"مُسح العدّ":"حُفظ عدّ القاصة")}
 function handSheet(day){const D=handData(day);const CN=cntLine(day,D);
-  const rows=D.R.map(r=>`<tr class="${r.v?"vd":""}"><td class="num">${r.n||"-"}</td><td>${HT[r.t]}</td><td>${esc(r.name)}<small>${esc(r.sub)}</small></td><td class="num">${r.t==="st"||r.t==="wr"?fmt(r.a):""}</td><td class="num">${r.t==="sal"||r.t==="exp"?fmt(r.a):""}</td><td>${r.v?"<b>ملغى</b>"+(r.vw?"<small>"+esc(r.vw)+"</small>":""):"✓"}</td></tr>`).join("");
-  const vo=D.VO.map(r=>`<tr class="vd"><td class="num">${r.n||"-"}</td><td>${HT[r.t]}</td><td>${esc(r.name)}<small>وصل بتاريخ ${dshow(r.d)} — ${esc(r.sub)}</small></td><td class="num" colspan="2">${fmt(r.a)}</td><td><b>أُلغي اليوم</b>${r.vw?"<small>"+esc(r.vw)+"</small>":""}</td></tr>`).join("");
+  const rows=D.R.map(r=>`<tr class="${r.v?"vd":""}"><td class="num">${r.n||"-"}</td><td>${HT[r.h||r.t]}</td><td>${esc(r.name)}<small>${esc(r.sub)}</small></td><td class="num">${r.t==="st"||r.t==="wr"?fmt(r.a):""}</td><td class="num">${r.t==="sal"||r.t==="exp"?fmt(r.a):""}</td><td>${r.v?"<b>ملغى</b>"+(r.vw?"<small>"+esc(r.vw)+"</small>":""):"✓"}</td></tr>`).join("");
+  const vo=D.VO.map(r=>`<tr class="vd"><td class="num">${r.n||"-"}</td><td>${HT[r.h||r.t]}</td><td>${esc(r.name)}<small>وصل بتاريخ ${dshow(r.d)} — ${esc(r.sub)}</small></td><td class="num" colspan="2">${fmt(r.a)}</td><td><b>أُلغي اليوم</b>${r.vw?"<small>"+esc(r.vw)+"</small>":""}</td></tr>`).join("");
   const cont=D.lo?(D.prev&&D.lo!==D.prev+1?`<b class="bad">انتبه: آخر وصل قبل هذا اليوم رقمه ${D.prev}، وأول وصل اليوم رقمه ${D.lo}.</b>`:`أول وصل اليوم رقم <b>${D.lo}</b> وآخر وصل رقم <b>${D.hi}</b>${D.prev?` · آخر وصل في اليوم السابق رقم ${D.prev}`:""}.`):"لا توجد وصولات بهذا التاريخ.";
   const gp=D.gaps.length?`<div class="hgap">أرقام غير موجودة ضمن وصولات اليوم: ${D.gaps.map(g=>`<b>${g.n}</b>${g.o?` (مؤرخ ${dshow(g.o.d)})`:" (غير مسجّل)"}`).join("، ")}</div>`:"";
   return `<div class="hsheet"><div class="hh"><b>${esc(schoolName())}</b><span>ورقة تسليم اليوم للمدير</span><span>${dtext(day)}</span></div>
-  <div class="hsum"><div><span>المقبوض من الطلاب</span><b>${fmt(D.st)}</b></div>${D.wr?`<div><span>الوارد من غير الطلاب</span><b>${fmt(D.wr)}</b></div>`:""}<div><span>الرواتب والسلف المدفوعة</span><b>${fmt(D.sal)}</b></div><div><span>المصاريف</span><b>${fmt(D.exp)}</b></div><div class="net"><span>النقد المسلَّم للمدير (الداخل − الخارج)</span><b>${fmt(D.ins-D.outs)} د.ع</b></div>${CN?`<div class="net" style="${CN.df?"background:#fde8e6;border-color:#c2413a":""}"><span>💵 النقد المعدود فعلًا آخر اليوم</span><b style="${CN.df?"color:#c2413a":""}">${fmt(CN.c)} د.ع · ${CN.t}</b></div>`:""}</div>
+  <div class="hsum"><div><span>المقبوض من الطلاب</span><b>${fmt(D.st)}</b></div>${D.wr?`<div><span>الوارد (تبرعات وتسديد قروض)</span><b>${fmt(D.wr)}</b></div>`:""}<div><span>الرواتب والسلف والقروض</span><b>${fmt(D.sal)}</b></div><div><span>المصاريف</span><b>${fmt(D.exp)}</b></div><div class="net"><span>النقد المسلَّم للمدير (الداخل − الخارج)</span><b>${fmt(D.ins-D.outs)} د.ع</b></div>${CN?`<div class="net" style="${CN.df?"background:#fde8e6;border-color:#c2413a":""}"><span>💵 النقد المعدود فعلًا آخر اليوم</span><b style="${CN.df?"color:#c2413a":""}">${fmt(CN.c)} د.ع · ${CN.t}</b></div>`:""}</div>
   <div class="hcont">${cont} عدد الوصولات الزرقاء المرفقة: <b>${D.R.length+D.VO.length}</b>${D.vc+D.VO.length?` (منها ملغاة: ${D.vc+D.VO.length})`:""}.</div>${gp}
   ${D.R.length||D.VO.length?`<table class="htbl"><thead><tr><th>رقم الوصل</th><th>النوع</th><th>الاسم والبيان</th><th>داخل</th><th>خارج</th><th>الحالة</th></tr></thead><tbody>${rows}${vo}</tbody></table>`:""}
   <div class="hsig"><div>توقيع المحاسب (المسلِّم)<i></i></div><div>توقيع المدير (المستلم)<i></i></div></div>
@@ -1404,7 +1452,7 @@ function handPrint(){const day=view.d||today();document.documentElement.classLis
   d.className="hp";d.innerHTML=handSheet(day);setTimeout(()=>window.print(),80)}
 function handWa(){const day=view.d||today();const D=handData(day);
   const t=[`السلام عليكم، ملخص يوم ${dtext(day)}`,schoolName(),"",
-   `المقبوض من الطلاب: ${fmt(D.st)} د.ع`].concat(D.wr?[`الوارد من غير الطلاب: ${fmt(D.wr)} د.ع`]:[]).concat(D.sal?[`الرواتب والسلف: ${fmt(D.sal)} د.ع`]:[]).concat(D.exp?[`المصاريف: ${fmt(D.exp)} د.ع`]:[]).concat([
+   `المقبوض من الطلاب: ${fmt(D.st)} د.ع`].concat(D.wr?[`الوارد (تبرعات وتسديد قروض): ${fmt(D.wr)} د.ع`]:[]).concat(D.sal?[`الرواتب والسلف: ${fmt(D.sal)} د.ع`]:[]).concat(D.exp?[`المصاريف: ${fmt(D.exp)} د.ع`]:[]).concat([
    `النقد المسلَّم: ${fmt(D.ins-D.outs)} د.ع`].concat((()=>{const CN=cntLine(day,D);return CN?[`النقد المعدود فعلًا: ${fmt(CN.c)} د.ع (${CN.t.replace(/^\S+\s/,"")})`]:[]})()).concat(["",
    D.lo?`عدد الوصولات: ${D.R.length} (من رقم ${D.lo} إلى ${D.hi})`:"لا توجد وصولات بهذا اليوم"])).concat(D.vc+D.VO.length?[`الوصولات الملغاة: ${D.R.filter(r=>r.v).concat(D.VO).map(r=>r.n).join("، ")}`]:[]).concat(D.gaps.length?[`أرقام ناقصة: ${D.gaps.map(g=>g.n).join("، ")}`]:[]).concat(D.prev&&D.lo&&D.lo!==D.prev+1?[`تنبيه: آخر وصل قبل اليوم رقم ${D.prev}`]:[]).join("\n");
   const u=waLink(cfg().mgr,t)||"https://wa.me/?text="+encodeURIComponent(t);window.open(u,"_blank","noopener")}
@@ -1412,7 +1460,7 @@ function handWa(){const day=view.d||today();const D=handData(day);
 /* ---------- reports ---------- */
 function moves(){const mv=[];
   classIds().forEach(cid=>(getCls(cid).students||[]).forEach(st=>live(st.pays).forEach(p=>mv.push({t:"st",d:p.d,a:+p.a,n:p.n,g:+cid[1],txt:st.name+" — "+clsName(cid)+(p.k&&p.k!=="q"?" ("+KN[p.k]+")":"")}))));
-  Object.values(S.staff).forEach(p=>{live(p.pays).forEach(x=>mv.push({t:"sal",d:x.d,a:+x.a,n:x.n,txt:p.name+" — راتب "+mlabel(x.m)}));live(p.adj).filter(x=>x.t==="adv").forEach(x=>mv.push({t:"sal",d:x.d,a:+x.a,n:x.n,txt:p.name+" — سلفة"}))});
+  Object.values(S.staff).forEach(p=>{live(p.pays).forEach(x=>mv.push({t:"sal",d:x.d,a:+x.a,n:x.n,txt:p.name+" — راتب "+mlabel(x.m)}));live(p.adj).filter(x=>x.t==="adv").forEach(x=>mv.push({t:"sal",d:x.d,a:+x.a,n:x.n,txt:p.name+" — سلفة"}));loansOf(p).forEach(L=>{if(!L.void&&!L.old)mv.push({t:"sal",d:L.d,a:+L.a,n:L.n,txt:p.name+" — قرض"});live(L.rp).filter(x=>!x.old).forEach(x=>mv.push({t:"wr",d:x.d,a:+x.a,n:x.n,txt:p.name+" — تسديد قرض"}))})});
   liveExp().forEach(([,e])=>mv.push({t:"exp",c:e.cat||"",d:e.d,a:+e.a,n:e.n,txt:catName(e.cat)+" — "+(e.what||"")+(e.who?" — استلمه "+e.who:"")}));
   liveInc().forEach(([,e])=>mv.push({t:"wr",d:e.d,a:+e.a,n:e.n,txt:(e.from||"")+(e.who?" — سلّمه "+e.who:"")}));
   return mv}
@@ -1540,6 +1588,12 @@ document.addEventListener("click",e=>{
   if(a==="delAdj")return delAdj(d.x);
   if(a==="editAdj")return adjModal(null,d.x);
   if(a==="rcAdv")return advReceipt(d.x,null,1);
+  if(a==="addLoan")return loanModal();
+  if(a==="repLoan")return repModal(d.x);
+  if(a==="rcLoan")return loanReceipt(d.x,null,1);
+  if(a==="rcRep")return repReceipt(d.x,d.r,null,1);
+  if(a==="delLoan")return delLoan(d.x);
+  if(a==="delRep")return delRep(d.x,d.r);
   if(a==="gradOpen"){const g=(window.__gr||[])[+d.i];if(g)gradOpen(g);return}
   if(a==="setRes")return setRes(+d.i,d.r);
   if(a==="resMode"){view.res=1;return render()}
@@ -1571,7 +1625,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{if(e.target.id==="expM"){view.m=e.target.value;render()}if(e.target.id==="incM"){view.m=e.target.value;render()}if(e.target.id==="repM"){view.mo=e.target.value;view.keep=1;render()}if(e.target.id==="repD"){view.d=e.target.value||today();view.keep=1;render()}});
 document.addEventListener("submit",e=>{if(e.target.id==="setF"){e.preventDefault();
-  const o=Object.assign({},cfg(),{name:$("#sName").value.trim(),addr:$("#sAddr").value.trim(),mgr:toEn($("#sMgr").value).trim(),sm:+$("#sSm").value,y0:pnum($("#sY0").value)||undefined});
+  const o=Object.assign({},cfg(),{name:$("#sName").value.trim(),addr:$("#sAddr").value.trim(),mgr:toEn($("#sMgr").value).trim(),acc:$("#sAcc").value.trim(),accP:toEn($("#sAccP").value).trim(),sm:+$("#sSm").value,y0:pnum($("#sY0").value)||undefined});
   const m=yearMonths.call(null);o.start=(o.y0||m[0].slice(0,4))+"-"+String(o.sm).padStart(2,"0")+"-01";
   const tmp=S.cfg.main;S.cfg.main=o;const ms=yearMonths();o.year=ms[0].slice(0,4)+" – "+ms[11].slice(0,4);S.cfg.main=tmp;
   put("cfg","main",o);toast("حُفظت الإعدادات")}});
