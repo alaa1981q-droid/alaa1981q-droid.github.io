@@ -221,6 +221,14 @@ tr.void td{text-decoration:line-through;opacity:.6}
 .adjC.void .h span{text-decoration:line-through}.adjC .vtag{color:var(--bad);font-weight:700;font-size:13px}
 .adjC.loan{background:#ecf8f0;border-color:#bfe3cb;box-shadow:inset 0 1px 0 #fff,0 4px 0 #b6dcc3,0 8px 14px rgba(24,48,42,.08)}
 .accBox{display:grid;gap:10px;background:#f2f7ff;border:1px solid #cddcf3;border-radius:14px;padding:12px;box-shadow:inset 0 1px 0 #fff,0 4px 0 #c6d6ee,0 8px 14px rgba(24,48,42,.06)}
+.famGs{display:grid;gap:12px;margin-top:12px}
+.famG{display:grid;gap:8px;background:#fff7fb;border:1px solid #f0d3e2;box-shadow:inset 0 1px 0 #fff,0 4px 0 #e8c3d6,0 8px 14px rgba(24,48,42,.08)}
+.famG .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px}
+.famM{display:grid;gap:6px}
+.famR{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;text-align:right;background:#fff;border:1px solid #ecd9e3;border-radius:12px;padding:8px 10px;font:inherit;cursor:pointer;box-shadow:0 3px 0 #ead3df}
+.famR small{display:block;color:var(--mut,#5d6f68);font-size:12.5px}.famR .in,.famR .out{font-weight:700;font-size:14px;white-space:nowrap;text-align:center}.famR .in small,.famR .out small{font-weight:500;font-size:11.5px}
+.famT{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.famT>div{background:#fff;border-radius:10px;padding:6px;border:1px solid #ecd9e3}.famT small{display:block;color:var(--mut,#5d6f68);font-size:12px}.famT b{font-size:14.5px}
 .adjQ{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .kpill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:0 6px;background:var(--warnbg);color:var(--warn)}
 #pr{display:none}
@@ -442,7 +450,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="47";
+const APP_VER="48";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",bus:"أجور الخط",x:"الرسوم"};
 const dueQ=(st,c)=>(st.fee!=null&&st.fee!==""?Number(st.fee):Number(c.fee||0))+Number(st.prev||0);
@@ -543,7 +551,7 @@ function render(){
   const a=$("#app");if(!a)return;if(!MB&&classIds().some(id=>id[2]==="b")){mergeB();if(view.id&&view.id[2]==="b")view={v:"home"}}
   const v=view.v;let h="";
   if(v==="home")h=homeV();else if(v==="cls")h=clsV();else if(v==="stu")h=stuV();else if(v==="staff")h=staffV();
-  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();
+  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();
   if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:{v:"home"};
     window.__pv=pv;h+=`<button class="fback" data-act="fback" aria-label="رجوع">→ رجوع</button>`}
   const sy=window.scrollY;a.innerHTML=h;
@@ -552,11 +560,11 @@ function render(){
 }
 /* phone back button: every screen and every open window is a step in the history (#name) */
 function v2h(v){switch(v.v){case"cls":return"cls-"+v.id;case"stu":return"stu-"+v.id+"-"+v.i;case"staff":return"staff-"+(v.k||"t");case"person":return"person-"+v.id;
-  case"exp":return"exp";case"inc":return"inc";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
+  case"exp":return"exp";case"inc":return"inc";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
 function h2v(h){h=(h||"").replace(/^#/,"").replace(/-m$/,"");const p=h.split("-");
   if(p[0]==="v"&&p[1])return{v:"rc",q:p[1],vc:(p[2]||"").toUpperCase()};if(p[0]==="cls"&&p[1])return{v:"cls",id:p[1]};if(p[0]==="stu"&&p[1])return{v:"stu",id:p[1],i:+p[2]||0};
   if(p[0]==="staff")return{v:"staff",k:p[1]==="w"?"w":"t"};if(p[0]==="person"&&p[1])return{v:"person",id:p.slice(1).join("-")};
-  if(["exp","inc","cash","set","rc","late","ny","grads","hand","bus"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
+  if(["exp","inc","cash","set","rc","late","ny","grads","hand","bus","fams"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
 let pendingBack=false,afterBack=[],backT=0;
 function flushBack(){pendingBack=false;clearTimeout(backT);const q=afterBack;afterBack=[];q.forEach(f=>f())}
 function go(v){
@@ -645,6 +653,7 @@ function homeV(){
   <div class="nav">
     <button class="navb" data-act="go" data-v="staff" data-k="t"><span class="ic">👨‍🏫</span><span>المعلّمون<small>الأسماء والرواتب</small></span></button>
     <button class="navb" data-act="go" data-v="staff" data-k="w"><span class="ic">🧹</span><span>العاملون<small>الأسماء والرواتب</small></span></button>
+    <button class="navb" data-act="go" data-v="fams"><span class="ic" style="background:#fde8f1">👨‍👩‍👦</span><span>الإخوة<small>${(()=>{const F=famGroups();return F.length?F.length+" عائلة · "+F.reduce((s,f)=>s+f.m.length,0)+" طالبًا":"الإخوة في المدرسة وما دفعوه"})()}</small></span></button>
     <button class="navb" data-act="go" data-v="bus"><span class="ic" style="background:#fff3d6">🚌</span><span>خطوط الباص<small>السائقون وطلاب كل خط وأجورهم</small></span></button>
     <button class="navb" data-act="go" data-v="inc"><span class="ic" style="background:var(--goodbg)">📥</span><span>صندوق الوارد<small>أموال من غير الطلاب: تبرعات وغيرها</small></span></button>
     <button class="navb" data-act="go" data-v="exp"><span class="ic">🧾</span><span>المصاريف العامة<small>المبلغ ومن أخذه ولماذا</small></span></button>
@@ -972,6 +981,28 @@ function stuModal(i){const c=getCls(view.id);const s=i!=null?c.students[i]:{};co
   $("#ok").onclick=()=>save(false);if($("#ok2"))$("#ok2").onclick=()=>save(true);
   if($("#dS"))$("#dS").onclick=()=>ask(`حذف الطالب <b>${esc(s.name)}</b> وكل دفعاته؟ لا يمكن التراجع.`,"احذف",()=>{const cc=JSON.parse(JSON.stringify(c));cc.students.splice(i,1);put("classes",view.id,cc);go({v:"cls",id:view.id})})}
 
+/* all sibling groups (same family link OR same parent phone) */
+function famGroups(){const A=[];classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>A.push({st,cid,si})));
+  const P=A.map((_,i)=>i),f=i=>P[i]===i?i:(P[i]=f(P[i])),u=(a,b)=>{a=f(a);b=f(b);if(a!==b)P[b]=a};const byF={},byP={};
+  A.forEach((x,i)=>{const fm=x.st.fam,ph=toEn(x.st.phone||"").replace(/\D/g,"");if(fm){if(byF[fm]!=null)u(byF[fm],i);else byF[fm]=i}if(ph.length>=7){if(byP[ph]!=null)u(byP[ph],i);else byP[ph]=i}});
+  const G={};A.forEach((x,i)=>{(G[f(i)]=G[f(i)]||[]).push(x)});
+  return Object.values(G).filter(m=>m.length>1).map(m=>{let d=0,p=0;m.forEach(x=>{const c=getCls(x.cid);x.d=due(x.st,c);x.p=paid(x.st);d+=x.d;p+=x.p});
+    return{m,d,p,r:Math.max(d-p,0),par:(m.find(x=>x.st.parent)||{st:{}}).st.parent||"",ph:(m.find(x=>x.st.phone)||{st:{}}).st.phone||"",late:m.some(x=>isLate(x.st,getCls(x.cid)))}}).sort((a,b)=>b.m.length-a.m.length||(a.par||a.m[0].st.name).localeCompare(b.par||b.m[0].st.name,"ar"))}
+function famsV(){const F=famGroups();const q=(view.q||"").trim();const R=F.filter(g=>!q||g.m.some(x=>hit(q,x.st.name,x.st.parent,x.st.phone)));
+  const n=F.reduce((s,g)=>s+g.m.length,0),D=F.reduce((s,g)=>s+g.d,0),P=F.reduce((s,g)=>s+g.p,0);
+  const cards=R.map(g=>`<div class="card famG"><div class="h"><b>👨‍👩‍👦 ${esc(g.par||"عائلة "+g.m[0].st.name)}</b><span class="pill">${g.m.length} إخوة</span></div>
+    ${g.ph?`<div class="hint">📞 <span class="num">${esc(g.ph)}</span>${g.late?' · <b style="color:var(--bad)">فيهم متأخر</b>':""}</div>`:g.late?'<div class="hint"><b style="color:var(--bad)">فيهم متأخر</b></div>':""}
+    <div class="famM">${g.m.map(x=>`<button class="famR" data-act="lateOpen" data-c="${x.cid}" data-i="${x.si}"><span><b>${esc(x.st.name)}</b><small>${clsName(x.cid)}</small></span><span class="in"><small>دفع</small>${fmt(x.p)}</span><span class="${x.d-x.p>0?"out":"in"}"><small>الباقي</small>${x.d-x.p>0?fmt(x.d-x.p):"✔"}</span></button>`).join("")}</div>
+    <div class="famT"><div><small>المطلوب</small><b>${money(g.d)}</b></div><div><small>دفعوا</small><b class="in">${money(g.p)}</b></div><div><small>الباقي</small><b class="${g.r?"out":"in"}">${g.r?money(g.r):"✔ سدّدوا"}</b></div></div></div>`).join("");
+  return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">👨‍👩‍👦 الإخوة في المدرسة</h2></div>
+  ${status()}
+  <div class="board" style="background:linear-gradient(180deg,#8a3d63,#5f2744)"><div><div class="l">عدد العوائل</div><div class="v ch"><span class="num">${F.length}</span></div></div>
+    <div><div class="l">عدد الإخوة</div><div class="v"><span class="num">${n}</span></div></div>
+    <div><div class="l">دفعوا</div><div class="v">${money(P)}</div></div>
+    <div><div class="l">الباقي عليهم</div><div class="v">${money(Math.max(D-P,0))}</div></div></div>
+  <div class="hint" style="margin-top:8px">هنا كل الإخوة في المدرسة مجموعين: المربوطون كإخوة، أو الذين لهم نفس رقم هاتف ولي الأمر. اضغط على أي اسم لتفتح صفحته (ومنها «💵 دفعة للإخوة بوصل واحد»).</div>
+  <div class="row" style="margin-top:10px"><input class="search" id="q" placeholder="ابحث باسم الطالب أو ولي الأمر أو الهاتف…" value="${esc(view.q||"")}"></div>
+  <div class="famGs">${cards||`<div class="empty">${q?"لا يوجد اسم مطابق":"لا يوجد إخوة مربوطون بعد. من صفحة الطالب اضغط «＋ اربط أخًا أو أختًا له»."}</div>`}</div>`}
 function famCard(s){const sb=sibs(s);
   return `<div class="card famC" style="margin-top:10px;display:grid;gap:8px"><b>👨‍👩‍👦 إخوته في المدرسة</b>
     ${sb.length?`<div class="famL">${sb.map(x=>`<div class="famI"><button class="btn ghost sm" data-act="lateOpen" data-c="${x.cid}" data-i="${x.si}">${esc(x.st.name)} · ${clsName(x.cid)}</button>${x.byF?`<button class="btn ghost sm" data-act="famUn" data-x="${esc(x.st.id)}" title="فك الربط">✖ فك الربط</button>`:`<span class="hint">(نفس رقم الهاتف)</span>`}</div>`).join("")}</div>
