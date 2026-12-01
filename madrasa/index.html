@@ -442,7 +442,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="46";
+const APP_VER="47";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",bus:"أجور الخط",x:"الرسوم"};
 const dueQ=(st,c)=>(st.fee!=null&&st.fee!==""?Number(st.fee):Number(c.fee||0))+Number(st.prev||0);
@@ -860,8 +860,7 @@ function cashV(){
     <div><div class="l">الداخل: صندوق الوارد</div><div class="v">${money(t.wr)}</div></div>
     <div><div class="l">الخارج: رواتب وسلف</div><div class="v">${money(t.sal)}</div></div>
     <div><div class="l">الخارج: مصاريف عامة</div><div class="v">${money(t.ex)}</div></div>
-    ${t.lo||t.lr?`<div><div class="l">الخارج: قروض للمعلّمين والعاملين</div><div class="v">${money(t.lo)}</div></div><div><div class="l">الداخل: تسديد القروض</div><div class="v">${money(t.lr)}</div></div>`:""}
-    ${t.lout?`<div><div class="l">🤝 قروض لم تُسدَّد بعد</div><div class="v">${money(t.lout)}</div></div>`:""}
+    <div><div class="l">الخارج: قروض 🤝 (لم تُسدَّد)</div><div class="v">${money(t.lo-t.lr)}</div></div>
     ${t.carry?`<div><div class="l">رصيد مدوَّر من السنة الماضية</div><div class="v">${money(t.carry)}</div></div>`:""}
     <div><div class="l">الرصيد الحالي</div><div class="v ch">${money(t.bal)}</div></div></div>
   <div class="card" style="margin-top:12px;text-align:center"><div class="hint">رصيد القاصة العامة للمدرسة الآن</div><div style="font-family:var(--fd);font-size:clamp(30px,7vw,44px);color:${t.bal<0?"var(--bad)":"var(--good)"}"><span class="num">${fmt(t.bal)}</span></div><div class="hint">دينار عراقي</div></div>
