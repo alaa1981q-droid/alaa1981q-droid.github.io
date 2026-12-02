@@ -450,7 +450,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="48";
+const APP_VER="49";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",bus:"أجور الخط",x:"الرسوم"};
 const dueQ=(st,c)=>(st.fee!=null&&st.fee!==""?Number(st.fee):Number(c.fee||0))+Number(st.prev||0);
@@ -1328,13 +1328,26 @@ function busSheet(id){const {G,none}=busGroups();const g=id?G.find(x=>x.id===id)
   <div class="hsum"><div><span>عدد الطلاب</span><b>${g.L.length}</b></div><div><span>أجور الخط المطلوبة</span><b>${fmt(d)}</b></div><div><span>المدفوع</span><b>${fmt(pd)}</b></div><div class="net"><span>الباقي من أجور الخط</span><b>${fmt(Math.max(d-pd,0))} د.ع</b></div></div>
   ${g.L.length?`<table class="htbl"><thead><tr><th>ت</th><th>الطالب والصف</th><th>ولي الأمر والهاتف</th><th>العنوان</th><th>الأجور</th><th>دفع</th><th>الباقي</th></tr></thead><tbody>${rows}</tbody></table>`:"<div class='empty'>لا يوجد طلاب على هذا الخط</div>"}
   <div class="hfoot">طُبع في ${dtext(today())}</div></div>`}
+function busAddModal(id){const p=S.staff[id];if(!p)return;
+  modal("🚌 أضف طلابًا لخط "+p.name,`<div class="hint">اكتب أجور الخط السنوية للطالب (مرة واحدة)، ثم اضغط على اسم كل طالب يركب مع هذا السائق. الضغط مرة ثانية يشيله من الخط.</div>`+amtField("baF","🚌 أجور الخط السنوية لكل طالب","","تُكتب للطالب الذي ليس له أجور خط. من له أجور تبقى أجوره كما هي.")+`<input class="search" id="baQ" style="width:100%" autocomplete="off" placeholder="🔎 ابحث باسم الطالب أو ولي الأمر…"><div class="note" id="baN" style="margin-top:8px"></div><div class="list" id="baR" style="margin-top:8px"></div>`,`<button class="btn" id="baOk">✔ تمّ</button>`,true);
+  const draw=()=>{const q=$("#baQ").value.trim();const L=[];let n=0;
+    classIds().forEach(cid=>(getCls(cid).students||[]).forEach((x,si)=>{if(x.drv===id)n++;if(hit(q,x.name,x.parent,x.phone))L.push({x,cid,si})}));
+    L.sort((a,b)=>(b.x.drv===id)-(a.x.drv===id));
+    $("#baN").innerHTML=`على خط <b>${esc(p.name)}</b> الآن: <b>${n}</b> طالب`;
+    $("#baR").innerHTML=L.slice(0,60).map(({x,cid})=>{const on=x.drv===id,o=x.drv&&!on&&S.staff[x.drv];return `<button class="stu" type="button" data-ba="${esc(x.id)}" style="${on?"background:#e8f7ec;border-color:#3aa35b":""}"><span class="no">${on?"✔":"👤"}</span><span><div class="nm">${esc(x.name)}</div><div class="meta">${clsName(cid)}${x.parent?" · "+esc(x.parent):""}${dueB(x)?" · أجور الخط "+fmt(dueB(x)):""}${o?" · الآن مع: "+esc(o.name):""}</div></span><span class="rem"><b>${on?"شيله ✖":o?"انقله ←":"أضفه ←"}</b></span></button>`}).join("")||`<div class="empty">لا يوجد طالب بهذا الاسم</div>`};
+  $("#baQ").addEventListener("input",draw);draw();
+  $("#baR").onclick=e=>{const b=e.target.closest("[data-ba]");if(!b)return;const r=findStu(b.dataset.ba);if(!r)return;const f=pnum($("#baF").value)||0;
+    if(r.st.drv===id)editStus([{cid:r.cid,si:r.si,fn:y=>{y.drv=""}}]);
+    else editStus([{cid:r.cid,si:r.si,fn:y=>{y.drv=id;if(!Number(y.bus||0)&&f)y.bus=f}}]);
+    setTimeout(draw,0)};
+  $("#baOk").onclick=()=>close()}
 function busV(){const {G,none}=busGroups();
   const card=(g,id)=>{const d=g.L.reduce((s,x)=>s+x.d,0),pd=g.L.reduce((s,x)=>s+x.p,0);return `<div class="card" style="margin-top:12px">
     <div class="row" style="justify-content:space-between;align-items:center"><div><div class="nm" style="font-size:18px;font-weight:700">${id?"🚌 "+esc(g.p.name):"⚠️ طلاب يركبون الخط بلا سائق محدَّد"}</div><div class="meta">${g.L.length} طالب · الأجور ${money(d)} · دفعوا ${money(pd)} · <b class="out">الباقي ${money(Math.max(d-pd,0))}</b></div></div>
-    <button class="btn gold sm" data-act="busPr" data-id="${id}">🖨️ اطبع قائمة الخط</button></div>
-    ${g.L.length?`<div class="tblw" style="margin-top:8px"><table class="tbl tsm"><thead><tr><th>الطالب</th><th>الصف</th><th>ولي الأمر</th><th>الأجور</th><th>دفع</th><th>الباقي</th></tr></thead><tbody>${g.L.map(x=>`<tr><td><button class="btn ghost sm" data-act="lateOpen" data-c="${x.cid}" data-i="${x.si}">${esc(x.st.name)}</button></td><td>${clsName(x.cid)}</td><td>${esc(x.st.parent||"")} <span class="num">${esc(x.st.phone||"")}</span></td><td>${money(x.d)}</td><td class="in">${money(x.p)}</td><td class="out">${x.d-x.p>0?money(x.d-x.p):"✔"}</td></tr>`).join("")}</tbody></table></div>`:`<div class="hint" style="margin-top:6px">لا يوجد طلاب على هذا الخط بعد. افتح الطالب ← ✎ تعديل ← اختر السائق.</div>`}</div>`};
+    <div class="row" style="gap:6px">${id?`<button class="btn sm" data-act="busAdd" data-id="${id}">＋ أضف طلابًا لهذا الخط</button>`:""}<button class="btn gold sm" data-act="busPr" data-id="${id}">🖨️ اطبع قائمة الخط</button></div></div>
+    ${g.L.length?`<div class="tblw" style="margin-top:8px"><table class="tbl tsm"><thead><tr><th>الطالب</th><th>الصف</th><th>ولي الأمر</th><th>الأجور</th><th>دفع</th><th>الباقي</th></tr></thead><tbody>${g.L.map(x=>`<tr><td><button class="btn ghost sm" data-act="lateOpen" data-c="${x.cid}" data-i="${x.si}">${esc(x.st.name)}</button></td><td>${clsName(x.cid)}</td><td>${esc(x.st.parent||"")} <span class="num">${esc(x.st.phone||"")}</span></td><td>${money(x.d)}</td><td class="in">${money(x.p)}</td><td class="out">${x.d-x.p>0?money(x.d-x.p):"✔"}</td></tr>`).join("")}</tbody></table></div>`:`<div class="hint" style="margin-top:6px">لا يوجد طلاب على هذا الخط بعد. اضغط «＋ أضف طلابًا لهذا الخط» واختر الطلاب.</div>`}</div>`};
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">🚌 خطوط الباص</h2></div>${status()}
-  <div class="hint">كل سائق وطلاب خطه. لربط طالب بسائق: افتح صفحة الطالب ← «✎ تعديل» ← خانة «🚌 سائق الخط». لإضافة سائق: العاملون ← أضف عاملًا ← النوع «🚌 سائق».</div>
+  <div class="hint">كل سائق وطلاب خطه. لإضافة طلاب إلى خط سائق اضغط «＋ أضف طلابًا لهذا الخط» تحت اسمه، ثم اضغط على أسماء الطلاب. لإضافة سائق: العاملون ← أضف عاملًا ← النوع «🚌 سائق».</div>
   ${G.length?"":`<div class="note" style="margin-top:10px">لا يوجد سائقون بعد. <button class="btn sm" data-act="go" data-v="staff" data-k="w">🧹 العاملون ← أضف سائقًا</button></div>`}
   ${G.map(g=>card(g,g.id)).join("")}${none.length?card({L:none},""):""}`}
 
@@ -1602,6 +1615,7 @@ document.addEventListener("click",e=>{
   if(a==="cntSave")return cntSave();
   if(a==="waAll")return waAll();
   if(a==="salSheet")return salSheetModal();
+  if(a==="busAdd")return busAddModal(d.id);
   if(a==="busPr")return sheetPrint(busSheet(d.id||""));
   if(a==="forceUpd"){if(!navigator.onLine){toast("التحديث يحتاج إنترنت");return}toast("جارِ التحديث…");
     (async()=>{try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(e){}
