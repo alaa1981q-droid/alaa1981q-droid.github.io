@@ -66,10 +66,21 @@ button{cursor:pointer}
 
 /* tiles */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 6px}
-.kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);text-align:right}
-button.kpi:hover{border-color:var(--board)}
-.kpi .l{font-size:12.5px;color:var(--mute);font-weight:600}
-.kpi .v{font-size:20px;font-weight:700}
+.kpi{--c:#eef6f1;--d:#bcd9c8;background:linear-gradient(180deg,#fff,var(--c));border:1px solid var(--d);border-radius:16px;padding:10px 12px;text-align:right;font:inherit;color:var(--ink);display:flex;gap:10px;align-items:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 var(--d),0 8px 16px rgba(24,48,42,.1)}
+button.kpi{cursor:pointer}button.kpi:active{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}
+.kpi .ki{flex:0 0 40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:21px;box-shadow:0 2px 0 var(--d)}
+.kpi .kt{min-width:0}
+.kpi.big{grid-column:span 2}.kpi.big .v{font-size:23px}
+.kpi .v{white-space:nowrap}
+@media(max-width:520px){.kpi.big{grid-column:1/-1}.kpi{padding:9px 9px;gap:7px}.kpi .ki{flex-basis:32px;height:32px;font-size:17px;border-radius:10px}.kpi:not(.big) .v{font-size:15.5px}.kpi .l{font-size:12px}}
+.kpi .l{font-size:12.5px;color:var(--mute);font-weight:700}
+.kpi .v{font-size:19px;font-weight:700}
+.kpi .s{font-size:11.5px;color:var(--mute);font-weight:600}
+.chart{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px 8px 6px;margin-top:8px}
+.chart .cw{overflow-x:auto}.chart svg{width:100%;min-width:560px;height:auto;display:block}
+.chart .lg{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;color:var(--mute);margin-top:4px}
+.chart .lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:5px;vertical-align:-1px}
+.cdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px;vertical-align:0;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.12)}
 .kpi .v.g{color:var(--good)} .kpi .v.r{color:var(--bad)}
 .nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
 .navb{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;text-align:right;font-weight:700;font-size:16px}
@@ -82,9 +93,10 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 /* class grid */
 .grades{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .grade{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
-.grade .gh{background:linear-gradient(90deg,var(--board),var(--board2));color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grade{border-top:5px solid var(--gc,var(--board))}
+.grade .gh{background:linear-gradient(90deg,var(--gc,var(--board)),var(--gd,var(--board2)));color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .grade .gh b{font-family:var(--fd);font-size:19px}
-.grade .gh span{font-size:12.5px;color:#d6e9df}
+.grade .gh span{font-size:12.5px;color:#fff;opacity:.9}
 .gbox{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;background:var(--warnbg);border-bottom:1px solid var(--line);font-weight:700}
 .gbox b{color:var(--good);font-size:17px}
 .secs{display:grid;grid-template-columns:1fr 1fr;gap:0}
@@ -107,6 +119,7 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .board .l{font-size:12.5px;color:#cfe3d8}
 .board .v{font-size:21px;font-weight:700}
 .board .v.ch{color:var(--chalk);font-family:var(--fd);font-size:25px}
+.board.cc .l{color:#fff;opacity:.88}.board.cc .v.ch{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
 .btn{border:0;border-radius:12px;padding:9px 16px;font-weight:700;background:var(--board);color:#fff;box-shadow:0 3px 0 var(--board2)}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--board2)}
 .btn.gold{background:var(--chalk);color:#3b2b00;box-shadow:0 3px 0 var(--chalkd)}
@@ -320,6 +333,11 @@ const dtext=d=>{if(!d)return"";const [y,m,dd]=d.split("-");return `${+dd} ${MN[+
 const mlabel=k=>{const [y,m]=k.split("-");return MN[+m-1]+" "+y};
 const days=d=>Math.floor((Date.now()-new Date(d+"T00:00:00").getTime())/864e5);
 const GR=["الأول","الثاني","الثالث","الرابع","الخامس","السادس"];
+// لون ثابت لكل صف (v53): [غامق، أغمق، فاتح]
+const CCOL=[["#2e9a5c","#1f7445","#e3f5ea"],["#2f74c0","#21568f","#e3eefb"],["#c94b86","#9a3364","#fbe6f0"],["#d8901a","#a86d0e","#fdf1dc"],["#7a55c2","#5a3d93","#efe8fb"],["#1f9a9a","#15726f","#dff4f3"]];
+const gOf=id=>{const g=+String(id||"")[1];return g>=1&&g<=6?g:0};
+const ccol=id=>{const g=typeof id==="number"?id:gOf(id);return g?CCOL[g-1]:["#1f5240","#173f31","#eef6f1"]};
+const cdot=id=>`<i class="cdot" style="background:${ccol(id)[0]}"></i>`;
 const SECS=["أ","ب"];
 const LATE_DAYS=60;
 function moTxt(n){return n==1?"شهر":n==2?"شهرين":n<=10?n+" أشهر":n+" شهرًا"}
@@ -450,7 +468,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="52";
+const APP_VER="53";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -599,7 +617,7 @@ function infoCard(st,c,cid,si,link){const d=due(st,c),pd=paid(st),r=d-pd,l=isLat
   return `<div class="icard ${l?"late":""}">
     <div class="ihead"><div class="iname">${esc(st.name)}</div>${st8}</div>
     <div class="igrid">
-      ${f("🏫","الصف",clsName(cid))}
+      ${f("🏫","الصف",cdot(cid)+clsName(cid))}
       ${f("👤","ولي الأمر",st.parent?esc(st.parent):"—")}
       ${f("📞","رقم الهاتف",st.phone?`<span class="num">${esc(st.phone)}</span>`:"—")}
       ${st.reg?f("🗓️","تاريخ التسجيل",dtext(st.reg)):""}
@@ -636,7 +654,7 @@ function homeV(){
       <div class="m">${st.n?`${st.n} طالب · القاصة`:"لا يوجد طلاب بعد"}</div>
       ${st.n?`<div class="cash">${money(st.paid)}</div><div class="m">الباقي ${money(st.rem)}</div>`:`<div class="m">اضغط لإضافة الطلاب</div>`}</button>`;
     const fee=getCls("g"+i+"a").fee;
-    g+=`<div class="grade"><div class="gh"><b>الصف ${GR[i-1]}</b><span>${fee?"القسط "+money(fee):"لم يُحدَّد القسط"}</span></div>
+    const K=ccol(i);g+=`<div class="grade" style="--gc:${K[0]};--gd:${K[1]}"><div class="gh"><b>الصف ${GR[i-1]}</b><span>${fee?"القسط "+money(fee):"لم يُحدَّد القسط"}</span></div>
       <div class="gbox"><span>💰 قاصة الصف ${GR[i-1]}</span><b>${money(A.paid+B.paid)}</b></div>
       <div class="secs" style="grid-template-columns:1fr">${sec("g"+i+"a","",A)}</div></div>`}
   return `<header class="hero"><div class="heroIn"><div>
@@ -648,14 +666,18 @@ function homeV(){
   </div><div><img class="schoolImg" src="school.jpg" alt="مبنى مدرسة الأوائل"></div></div></header>
   ${status()}
   ${homeSearch()}
-  <div class="kpis">
-    <button class="kpi" data-act="go" data-v="cash"><div class="l">مجموع ما سدّده الطلاب</div><div class="v g">${money(t.inc)}</div></button>
-    <div class="kpi"><div class="l">الباقي على الطلاب</div><div class="v">${money(t.rem)}</div></div>
-    <button class="kpi" data-act="go" data-v="staff"><div class="l">الرواتب المدفوعة</div><div class="v r">${money(t.sal)}</div></button>
-    <button class="kpi" data-act="go" data-v="exp"><div class="l">المصاريف العامة</div><div class="v r">${money(t.ex)}</div></button>
-    <div class="kpi"><div class="l">عدد الطلاب</div><div class="v"><span class="num">${t.n}</span></div></div>
-    <button class="kpi" data-act="go" data-v="late"><div class="l">متأخرون عن التسديد (شهرين)</div><div class="v ${t.late?"r":""}"><span class="num">${t.late}</span></div></button>
-  </div>
+  ${(()=>{const mv=moves(),td=today(),T=mv.filter(m=>m.d===td),ti=sumT(T,"st"),tn=T.filter(m=>m.t==="st").length,tw=sumT(T,"wr");
+    const k=(ic,l,v,cl,c,d,act,sub,big)=>`<${act?"button":"div"} class="kpi${big?" big":""}" style="--c:${c};--d:${d}" ${act||""}><span class="ki">${ic}</span><span class="kt"><div class="l">${l}</div><div class="v ${cl||""}">${v}</div>${sub?`<div class="s">${sub}</div>`:""}</span></${act?"button":"div"}>`;
+    return `<div class="kpis">
+    ${k("📅","المقبوض اليوم",money(ti+tw),"g","#e2f4ea","#a9d8bd",`data-act="go" data-v="rep" data-k="d"`,tn?`${tn} وصل من الطلاب${tw?" + وارد "+fmt(tw):""}`:"لا وصولات اليوم بعد",1)}
+    ${k("💰","رصيد القاصة العامة",money(t.bal),t.bal<0?"r":"","#fdf1dc","#e8c98a",`data-act="go" data-v="cash"`,"الموجود الآن في القاصة",1)}
+    ${k("👥","عدد الطلاب",`<span class="num">${t.n}</span>`,"","#e3eefb","#a9c4ea","","")}
+    ${k("⏰","المتأخرون",`<span class="num">${t.late}</span>`,t.late?"r":"","#fbe6e4","#eab3ad",`data-act="go" data-v="late"`,t.late?"شهرين بلا تسديد":"لا يوجد متأخر")}
+    ${k("✅","ما سدّده الطلاب",money(t.inc),"g","#e2f4ea","#a9d8bd",`data-act="go" data-v="cash"`)}
+    ${k("🔴","الباقي على الطلاب",money(t.rem),"","#fbe6f0","#e7b3cb","")}
+    ${k("👨‍🏫","الرواتب المدفوعة",money(t.sal),"r","#efe8fb","#c8b6ea",`data-act="go" data-v="staff"`)}
+    ${k("🧾","المصاريف العامة",money(t.ex),"r","#dff4f3","#a3d6d3",`data-act="go" data-v="exp"`)}
+  </div>`})()}
   <div class="nav">
     <button class="navb" data-act="go" data-v="staff" data-k="t"><span class="ic">👨‍🏫</span><span>المعلّمون<small>الأسماء والرواتب</small></span></button>
     <button class="navb" data-act="go" data-v="staff" data-k="w"><span class="ic">🧹</span><span>العاملون<small>الأسماء والرواتب</small></span></button>
@@ -703,14 +725,14 @@ function clsV(){
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="allRes" data-r="p">✅ اجعل الكل ناجحًا</button><button class="btn ghost sm" data-act="allRes" data-r="">↺ امسح النتائج</button></div>
     <div class="list">${rl||`<div class="empty">لا يوجد طلاب</div>`}</div>`}
   const list=sts.slice().reverse().map(({s,i})=>{const d=due(s,c),p=paid(s),r=d-p,l=isLate(s,c);const pc=d?Math.min(100,p/d*100):0;
-    return `<button class="stu ${l?"late":""}" data-act="stu" data-i="${i}"><span class="no num">${i+1}</span>
+    return `<button class="stu ${l?"late":""}" data-act="stu" data-i="${i}"><span class="no num" style="background:${ccol(id)[2]};color:${ccol(id)[1]}">${i+1}</span>
       <span><div class="nm">${esc(s.name)}${s.demo?`<span class="demo">مثال</span>`:""} ${l?`<span class="pill r">متأخر ${moTxt(lateMonths(s))}</span>`:""}${r<=0&&d>0?` <span class="pill g">مسدَّد بالكامل</span>`:""} ${resBadge(s,id)}</div>
       <div class="meta">دفع ${money(p)} من ${money(d)} · ${live(s.pays).length} دفعات</div><div class="bar"><i style="width:${pc}%"></i></div></span>
       <span class="rem"><div class="meta">الباقي</div><div class="${r>0?"out":"in"}">${money(Math.max(r,0))}</div></span></button>`}).join("");
-  return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">${clsName(id)}</h2>
+  return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">${cdot(id)}${clsName(id)}</h2>
 </div>
   ${status()}
-  <div class="board">
+  <div class="board cc" style="background:linear-gradient(180deg,${ccol(id)[0]},${ccol(id)[1]})">
     <div><div class="l">القسط السنوي لكل طالب</div><div class="v">${money(c.fee||0)}</div></div>
     <div><div class="l">💰 قاصة الصف ${GR[+id[1]-1]}</div><div class="v ch">${money(st.paid)}</div></div>
     <div><div class="l">المطلوب من الصف</div><div class="v">${money(st.due)}</div></div>
@@ -1279,7 +1301,7 @@ function lateList(){const L=[];classIds().forEach(cid=>{const c=getCls(cid);(c.s
 function lateCls(L,fc){if(!L.length)return"";const G={};L.forEach(x=>{(G[x.cid]=G[x.cid]||[]).push(x)});
   const ids=classIds().filter(id=>G[id]);
   const card=id=>{const A=G[id],M={};A.forEach(x=>{M[x.mo]=(M[x.mo]||0)+1});const mx=Math.max(...A.map(x=>x.mo)),rem=A.reduce((s,x)=>s+x.rem,0);
-    return `<button class="lcC ${fc===id?"on":""}" data-act="lateCls" data-c="${id}"><div class="h"><b>${clsName(id)}</b><span class="n"><span class="num">${A.length}</span> متأخر</span></div>
+    return `<button class="lcC ${fc===id?"on":""}" style="border-inline-start:6px solid ${ccol(id)[0]}" data-act="lateCls" data-c="${id}"><div class="h"><b>${cdot(id)}${clsName(id)}</b><span class="n"><span class="num">${A.length}</span> متأخر</span></div>
       <div class="ch">${Object.keys(M).sort((a,b)=>b-a).map(m=>`<span>${moTxt(+m)}: <b class="num">${M[m]}</b></span>`).join("")}</div>
       <div class="f">أطول تأخير ${moTxt(mx)} · الباقي ${money(rem)}</div></button>`};
   return `<h3 style="margin:14px 0 6px">🏫 المتأخرون حسب الصفوف <small style="font-weight:600;color:var(--mute)">(اضغط على الصف لترى طلابه فقط)</small></h3>
@@ -1535,6 +1557,21 @@ function saveFile(b,fn){
   if(typeof dl!=="undefined"&&dl){dl.save({filename:fn,data:b}).then(()=>toast("حُفظ في مجلد التنزيلات (Download)")).catch(e=>{if(e&&e.code!=="declined")toast("تعذّر الحفظ")});return}
   const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("حُفظ في مجلد التنزيلات (Download)")}
 function csv(rows){return "\ufeff"+rows.map(r=>r.map(c=>{c=String(c==null?"":c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\r\n")}
+// رسم بياني للأشهر (v53): الداخل أخضر، الخارج أحمر
+function monthChart(mv,sel){const ms=yearMonths();if(!ms.length)return "";
+  const D=ms.map(m=>{const L=mv.filter(z=>(z.d||"").startsWith(m));return {m,i:sumT(L,"st")+sumT(L,"wr"),o:sumT(L,"sal")+sumT(L,"exp")}});
+  const mx=Math.max(1,...D.map(x=>Math.max(x.i,x.o)));if(!D.some(x=>x.i||x.o))return "";
+  const W=620,H=225,b=168,cw=W/D.length,bw=Math.min(20,cw*.32);
+  const sh=v=>v>=1e6?(Math.round(v/1e5)/10)+" م":v>=1e3?Math.round(v/1e3)+" أ":String(v);
+  const bars=D.map((x,j)=>{const cx=W-(j+.5)*cw,hi=x.i/mx*(b-26),ho=x.o/mx*(b-26),on=x.m===sel;
+    return `<g>${on?`<rect x="${cx-cw/2+2}" y="6" width="${cw-4}" height="${H-12}" rx="10" fill="#fdf1dc"/>`:""}
+      <rect x="${cx-bw-1}" y="${b-hi}" width="${bw}" height="${Math.max(hi,x.i?2:0)}" rx="4" fill="#2e9a5c"/><rect x="${cx+1}" y="${b-ho}" width="${bw}" height="${Math.max(ho,x.o?2:0)}" rx="4" fill="#d0564e"/>
+      ${x.i?`<text x="${cx-bw/2-1}" y="${b-hi-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#1f7445">${sh(x.i)}</text>`:""}${x.o?`<text x="${cx+bw/2+1}" y="${b-ho-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#a83a33">${sh(x.o)}</text>`:""}
+      <text x="${cx}" y="${b+20}" text-anchor="middle" font-size="13" font-weight="${on?800:700}" fill="${on?"#a86d0e":"#40524b"}">${esc(mlabel(x.m).replace(/ \d+$/,"").replace(" الأول","١").replace(" الثاني","٢"))}</text>
+      ${sel?`<rect x="${cx-cw/2}" y="0" width="${cw}" height="${H}" fill="transparent" style="cursor:pointer" data-act="chartMo" data-m="${x.m}"/>`:""}</g>`}).join("");
+  return `<div class="chart"><div class="cw"><svg viewBox="0 0 ${W} ${H}" font-family="Cairo,sans-serif" role="img" aria-label="الداخل والخارج لكل شهر"><line x1="0" y1="${b}" x2="${W}" y2="${b}" stroke="#cfdcd5" stroke-width="2"/>${bars}</svg></div>
+    <div class="lg"><span><i style="background:#2e9a5c"></i>الداخل (أقساط + وارد)</span><span><i style="background:#d0564e"></i>الخارج (رواتب + مصاريف)</span></div>
+    <div class="hint" style="text-align:center;margin:2px 0 0">أ = ألف · م = مليون${sel?" · اضغط على الشهر لتفتح تقريره":""}</div></div>`}
 function repV(){const k=view.k||"d";const mv=moves();
   const head=`<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">📊 التقارير</h2><button class="btn gold" data-act="printRep">🖨️ اطبع التقرير</button></div>${status()}
   <div class="tabs"><button class="tab ${k==="d"?"on":""}" data-act="go" data-v="rep" data-k="d">📅 التقرير اليومي</button><button class="tab ${k==="m"?"on":""}" data-act="go" data-v="rep" data-k="m">📆 التقرير الشهري</button><button class="tab ${k==="y"?"on":""}" data-act="go" data-v="rep" data-k="y">🗓️ التقرير السنوي</button></div>`;
@@ -1555,10 +1592,11 @@ function repV(){const k=view.k||"d";const mv=moves();
     const opts=[...new Set(ym.concat([mo]))].sort();
     const dys=[...new Set(L.map(m=>m.d))].sort();
     const drows=dys.map(d=>{const D=L.filter(m=>m.d===d);const a=sumT(D,"st"),ww=sumT(D,"wr"),b=sumT(D,"sal"),c=sumT(D,"exp");return `<tr><td><button class="btn ghost sm" data-act="go" data-v="rep" data-k="d" data-d="${d}">${dtext(d)}</button></td><td class="in">${money(a)}</td><td class="in">${money(ww)}</td><td class="out">${money(b)}</td><td class="out">${money(c)}</td><td><b>${money(a+ww-b-c)}</b></td></tr>`}).join("");
-    const gr=[1,2,3,4,5,6].map(g=>{const a=L.filter(m=>m.t==="st"&&m.g===g);return a.length?`<tr><td><b>الصف ${GR[g-1]}</b></td><td class="num">${a.length}</td><td class="in">${money(a.reduce((t,m)=>t+m.a,0))}</td></tr>`:""}).join("");
+    const gr=[1,2,3,4,5,6].map(g=>{const a=L.filter(m=>m.t==="st"&&m.g===g);return a.length?`<tr><td><b>${cdot(g)}الصف ${GR[g-1]}</b></td><td class="num">${a.length}</td><td class="in">${money(a.reduce((t,m)=>t+m.a,0))}</td></tr>`:""}).join("");
     const sal=L.filter(m=>m.t==="sal"),exl=L.filter(m=>m.t==="exp"),wrl=L.filter(m=>m.t==="wr");
     const lst=(R,cl)=>`<div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الوصل</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${R.map(m=>`<tr><td class="num">${m.n||""}</td><td>${dshow(m.d)}</td><td style="min-width:170px">${esc(m.txt)}</td><td class="${cl}">${money(m.a)}</td></tr>`).join("")}</tbody></table></div></div>`;
     return head+`<div class="row"><div class="fld" style="flex:0 1 240px"><label for="repM">اختر الشهر</label><select id="repM">${opts.map(m=>`<option value="${m}" ${m===mo?"selected":""}>${mlabel(m)}</option>`).join("")}</select></div></div>
+    ${monthChart(mv,mo)}
     <h2 class="sec">شهر ${mlabel(mo)}</h2>
     <div class="board"><div><div class="l">المقبوض من الطلاب</div><div class="v">${money(i)}</div></div>${pvTile(L)}<div><div class="l">الرواتب المدفوعة</div><div class="v">${money(sl)}</div></div>
       <div><div class="l">المصاريف</div><div class="v">${money(x)}</div></div><div><div class="l">الوارد (من غير الطلاب)</div><div class="v">${money(w)}</div></div><div><div class="l">صافي الشهر</div><div class="v ch">${money(i+w-sl-x)}</div></div>
@@ -1572,12 +1610,13 @@ function repV(){const k=view.k||"d";const mv=moves();
   const ms=yearMonths();let T={i:0,w:0,s:0,x:0};
   const rows=ms.map(m=>{const L=mv.filter(z=>(z.d||"").startsWith(m));const i=sumT(L,"st"),w=sumT(L,"wr"),sl=sumT(L,"sal"),x=sumT(L,"exp");T.i+=i;T.w+=w;T.s+=sl;T.x+=x;
     return `<tr><td><b>${mlabel(m)}</b></td><td class="in">${money(i)}</td><td class="in">${money(w)}</td><td class="out">${money(sl)}</td><td class="out">${money(x)}</td><td><b>${money(i+w-sl-x)}</b></td></tr>`}).join("");
-  const gr=[1,2,3,4,5,6].map(g=>{const a=clsStats("g"+g+"a"),b=clsStats("g"+g+"b");return `<tr><td><b>الصف ${GR[g-1]}</b></td><td class="num">${a.n+b.n}</td><td>${money(a.due+b.due)}</td><td class="in">${money(a.paid+b.paid)}</td><td class="out">${money(a.rem+b.rem)}</td><td class="num">${a.late+b.late}</td></tr>`}).join("");
+  const gr=[1,2,3,4,5,6].map(g=>{const a=clsStats("g"+g+"a"),b=clsStats("g"+g+"b");return `<tr><td><b>${cdot(g)}الصف ${GR[g-1]}</b></td><td class="num">${a.n+b.n}</td><td>${money(a.due+b.due)}</td><td class="in">${money(a.paid+b.paid)}</td><td class="out">${money(a.rem+b.rem)}</td><td class="num">${a.late+b.late}</td></tr>`}).join("");
   const t=totals();
   return head+`<h2 class="sec">السنة الدراسية ${esc(yearLabel())}</h2>
   <div class="board"><div><div class="l">مجموع الأقساط المقبوضة</div><div class="v">${money(T.i)}</div></div><div><div class="l">مجموع الرواتب</div><div class="v">${money(T.s)}</div></div>
     <div><div class="l">مجموع المصاريف</div><div class="v">${money(T.x)}</div></div><div><div class="l">مجموع الوارد</div><div class="v">${money(T.w)}</div></div><div><div class="l">صافي السنة</div><div class="v ch">${money(T.i+T.w-T.s-T.x)}</div></div>
     <div><div class="l">الباقي على الطلاب</div><div class="v">${money(t.rem)}</div></div></div>
+  <h2 class="sec">الداخل والخارج لكل شهر</h2>${monthChart(mv)}
   <h2 class="sec">حسب الأشهر</h2>
   <div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الشهر</th><th>الأقساط</th><th>الوارد</th><th>الرواتب</th><th>المصاريف</th><th>الصافي</th></tr></thead><tbody>${rows}
     <tr><td><b>المجموع</b></td><td class="in">${money(T.i)}</td><td class="in">${money(T.w)}</td><td class="out">${money(T.s)}</td><td class="out">${money(T.x)}</td><td><b>${money(T.i+T.w-T.s-T.x)}</b></td></tr></tbody></table></div></div>
@@ -1671,6 +1710,7 @@ document.addEventListener("click",e=>{
   if(a==="lateCsv"){const R=[[schoolName()],["الطلاب المتأخرون شهرين فما فوق",today()],[],["الاسم","الصف","ولي الأمر","الهاتف","آخر تسديد","أشهر التأخير","الباقي"]];
     lateList().forEach(x=>R.push([x.st.name,clsName(x.cid),x.st.parent||"",x.st.phone||"",x.lp||"لم يسدد",x.mo,x.rem]));
     saveFile(new Blob([csv(R)],{type:"text/csv"}),"المتأخرون-"+today()+".csv");return}
+  if(a==="chartMo"){view.mo=d.m;view.keep=1;return render()}
   if(a==="repDay"){const t=new Date((view.d||today())+"T12:00:00");t.setDate(t.getDate()+(+d.s));view.d=t.toISOString().slice(0,10);view.keep=1;return render()}
   if(a==="allMv"){view.all=1;view.keep=1;return render()}
   if(a==="backup"){put("cfg","main",Object.assign({},cfg(),{lastBk:today()}));const data=JSON.stringify({app:"madrasa",school:schoolName(),saved:today(),data:S});
