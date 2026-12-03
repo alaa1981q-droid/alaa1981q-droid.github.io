@@ -83,6 +83,7 @@ button.kpi{cursor:pointer}button.kpi:active{transform:translateY(3px);box-shadow
 .cdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px;vertical-align:0;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.12)}
 .kpi .v.g{color:var(--good)} .kpi .v.r{color:var(--bad)}
 .nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+@media(max-width:520px){.nav>.navb:last-child:nth-child(odd){grid-column:1/-1}}
 .navb{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;text-align:right;font-weight:700;font-size:16px}
 .navb:hover{border-color:var(--board)}
 .navb .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--goodbg);flex:none}
@@ -536,7 +537,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="56";
+const APP_VER="57";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -756,7 +757,6 @@ function homeV(){
     <button class="navb" data-act="go" data-v="bus"><span class="ic" style="background:#fff3d6">🚌</span><span>خطوط الباص<small>السائقون وطلاب كل خط وأجورهم</small></span></button>
     <button class="navb" data-act="go" data-v="inc"><span class="ic" style="background:var(--goodbg)">📥</span><span>صندوق الوارد<small>أموال من غير الطلاب: تبرعات وغيرها</small></span></button>
     <button class="navb" data-act="go" data-v="exp"><span class="ic">🧾</span><span>المصاريف العامة<small>المبلغ ومن أخذه ولماذا</small></span></button>
-    <button class="navb" data-act="go" data-v="cash"><span class="ic">💰</span><span>القاصة العامة للمدرسة<small>الرصيد وكل الداخل والخارج</small></span></button>
     <button class="navb" data-act="go" data-v="late"><span class="ic" style="background:var(--badbg)">⏰</span><span>المتأخرون<small>شهرين فما فوق بلا تسديد${t.late?` · <b style="color:var(--bad)">${t.late}</b>`:""}</small></span></button>
     <button class="navb" data-act="go" data-v="rc"><span class="ic">🗂️</span><span>الوصولات<small>كل الوصولات المحفوظة</small></span></button>
     <button class="navb" data-act="go" data-v="hand"><span class="ic" style="background:#e3ebfb">🤝</span><span>تسليم اليوم للمدير<small>ورقة التسليم وملخص الواتساب</small></span></button>
