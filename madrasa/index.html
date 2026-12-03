@@ -116,18 +116,20 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .back{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;box-shadow:var(--shadow)}
 .title{font-family:var(--fd);font-size:clamp(22px,4.5vw,30px);margin:0;flex:1;min-width:0}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
-.cashB{background:#fff;border-radius:20px;box-shadow:0 4px 0 #d5e3db,var(--shadow);overflow:hidden;border:1px solid #e3ece7}
-.cbBal{background:linear-gradient(180deg,var(--board),var(--board2));color:#fff;text-align:center;padding:16px 12px 14px}
-.cbBal .l{font-size:14px;color:#cfe3d8;font-weight:700}.cbBal .v{font-family:var(--fd);font-size:clamp(34px,9vw,48px);color:var(--chalk);line-height:1.25;text-shadow:0 2px 0 rgba(0,0,0,.2)}.cbBal .v.neg{color:#ffb3ad}.cbBal .u{font-size:13px;color:#cfe3d8}
-.cbCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:12px}
-.cbSec{border-radius:14px;padding:8px 12px 10px;box-shadow:0 3px 0 var(--d),inset 0 1px 0 #fff}
-.cbSec.in{background:#e9f7ef;--d:#bfe3cd}.cbSec.out{background:#fdeeed;--d:#f1c9c5}
-.cbSec h4{margin:2px 0 6px;font-size:15.5px}.cbSec.in h4{color:var(--good)}.cbSec.out h4{color:var(--bad)}
-.cbR{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(0,0,0,.12);font-size:14.5px}
-.cbR span{color:#243}.cbR b{font-size:16px;white-space:nowrap}.cbSec.in .cbR b{color:#17714a}.cbSec.out .cbR b{color:#a5352f}.cbR.z{opacity:.5}
-.cbT{display:flex;justify-content:space-between;gap:8px;padding-top:8px;font-weight:800;font-size:15px}.cbT b{font-size:17.5px;white-space:nowrap}
-.cbSec.in .cbT b{color:var(--good)}.cbSec.out .cbT b{color:var(--bad)}
-.cbEq{text-align:center;font-size:13px;color:#566;padding:0 10px 12px}.cbEq b{color:#223}
+.cashB{background:linear-gradient(180deg,#fff,#f6faf8);border-radius:22px;box-shadow:0 6px 0 #c9dbd1,0 14px 26px rgba(20,60,40,.16),inset 0 1px 0 #fff;overflow:hidden;border:1px solid #dbe8e1}
+.cbBal{position:relative;background:radial-gradient(120% 90% at 50% 0%,#2f7a59 0%,var(--board) 55%,var(--board2) 100%);color:#fff;text-align:center;padding:18px 12px 18px;margin:10px 10px 4px;border-radius:18px;box-shadow:0 6px 0 #0f3a28,0 12px 20px rgba(10,40,25,.35),inset 0 2px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.18)}
+.cbBal:before{content:"";position:absolute;inset:5px 8px auto 8px;height:42%;border-radius:14px 14px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0));pointer-events:none}
+.cbBal .l{font-size:14px;color:#d9ecdf;font-weight:700}.cbBal .v{font-family:var(--fd);font-size:clamp(36px,10vw,52px);line-height:1.25;background:linear-gradient(180deg,#fff3b8 0%,#f6cf4d 45%,#d99a12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6b4a05) drop-shadow(0 6px 6px rgba(0,0,0,.35))}.cbBal .v.neg{background:linear-gradient(180deg,#ffd9d6,#ff8f86);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 #6b1510)}.cbBal .u{display:table;margin:4px auto 0;font-size:12.5px;color:#fff;background:rgba(255,255,255,.14);border-radius:20px;padding:2px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 0 rgba(0,0,0,.2)}
+.cbCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:12px 12px 6px}
+.cbSec{border-radius:18px;padding:10px 10px 12px;box-shadow:0 5px 0 var(--d),0 10px 16px rgba(0,0,0,.08),inset 0 2px 0 #fff;border:1px solid var(--d)}
+.cbSec.in{background:linear-gradient(180deg,#f1fbf5,#dff3e7);--d:#a9d9bc;--r:#c6e7d3}.cbSec.out{background:linear-gradient(180deg,#fff5f4,#fbe2df);--d:#eab7b1;--r:#f2cfca}
+.cbSec h4{margin:2px 4px 10px;font-size:16px;display:flex;align-items:center;gap:6px}.cbSec.in h4{color:var(--good)}.cbSec.out h4{color:var(--bad)}
+.cbR{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;margin-bottom:8px;font-size:14.5px;background:#fff;border-radius:13px;box-shadow:0 3px 0 var(--r),0 5px 8px rgba(0,0,0,.05),inset 0 1px 0 #fff}
+.cbR span{color:#243;display:flex;align-items:center;gap:8px;font-weight:700}.cbR i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:17px;background:linear-gradient(180deg,#fff,#eef3f0);box-shadow:0 2px 0 var(--d),inset 0 1px 0 #fff;flex:none}
+.cbR b{font-size:16.5px;white-space:nowrap}.cbSec.in .cbR b{color:#17714a}.cbSec.out .cbR b{color:#a5352f}.cbR.z{opacity:.55;box-shadow:0 2px 0 var(--r)}
+.cbT{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;margin-top:4px;font-weight:800;font-size:15px;color:#fff;border-radius:13px}.cbT b{font-size:18px;white-space:nowrap}
+.cbSec.in .cbT{background:linear-gradient(180deg,#36a46c,#1f8352);box-shadow:0 4px 0 #13603b,inset 0 1px 0 rgba(255,255,255,.35)}.cbSec.out .cbT{background:linear-gradient(180deg,#e0615a,#c2423b);box-shadow:0 4px 0 #8c2a25,inset 0 1px 0 rgba(255,255,255,.35)}
+.cbEq{text-align:center;font-size:13px;color:#566;padding:8px 10px 14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}.cbEq b{display:inline-block;color:#223;background:#fff;border-radius:10px;padding:2px 9px;box-shadow:0 3px 0 #d3e1d9,inset 0 1px 0 #fff;border:1px solid #e1ebe5}
 .board{background:linear-gradient(180deg,var(--board),var(--board2));color:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .board .l{font-size:12.5px;color:#cfe3d8}
 .board .v{font-size:21px;font-weight:700}
@@ -549,7 +551,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="59";
+const APP_VER="60";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -985,7 +987,7 @@ function cashV(){
   const lim=view.all?mv:mv.slice(0,40);
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">القاصة العامة للمدرسة</h2></div>
   ${status()}
-  ${(()=>{const R=(ic,l,v,z)=>`<div class="cbR${z&&!v?" z":""}"><span>${ic} ${l}</span><b class="num">${fmt(v)}</b></div>`;
+  ${(()=>{const R=(ic,l,v,z)=>`<div class="cbR${z&&!v?" z":""}"><span><i>${ic}</i>${l}</span><b class="num">${fmt(v)}</b></div>`;
     const tin=t.carry+t.inc+t.wr,tout=t.sal+t.ex+(t.lo-t.lr);
     return `<div class="cashB">
     <div class="cbBal"><div class="l">💰 الرصيد الحالي في القاصة</div><div class="v num${t.bal<0?" neg":""}">${fmt(t.bal)}</div><div class="u">دينار عراقي</div></div>
