@@ -134,7 +134,7 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 
 /* student list */
 .list{display:grid;gap:8px;margin-top:10px}
-.stu{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);text-align:right;width:100%}
+.stu{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);text-align:right;width:100%}
 .stu:hover{border-color:var(--board)}
 .stu .no{width:34px;height:34px;border-radius:10px;background:var(--goodbg);display:grid;place-items:center;font-weight:700;color:var(--good)}
 .stu .nm{font-weight:700;font-size:16px;overflow-wrap:anywhere}
@@ -220,6 +220,36 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .imoney .iv{font-size:clamp(14px,3.9vw,17px);white-space:nowrap}
 .if.g .iv{color:var(--good)}.if.r .iv{color:var(--bad)}.if.r{background:var(--badbg)}.if.g{background:var(--goodbg)}
 .isub{font-size:12px;color:var(--mute);font-weight:600}
+.av{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--fd);font-weight:800;font-size:19px;border:2px solid;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.6);background:#eef6f1}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.big{width:74px;height:74px;font-size:32px;border-width:3px}
+button.av{padding:0;cursor:pointer;position:relative}
+.avcam{position:absolute;bottom:-2px;left:-2px;width:26px;height:26px;border-radius:50%;background:var(--chalk);display:grid;place-items:center;font-size:14px;box-shadow:0 2px 0 var(--chalkd);border:2px solid #fff}
+.avw{position:relative;display:inline-block;flex:0 0 auto}
+.avn{position:relative;display:inline-block}.avn b{position:absolute;bottom:-4px;left:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:99px;font-size:11.5px;display:grid;place-items:center;border:2px solid #fff;font-family:var(--fd)}
+.ihl{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.ihl .ibadge{display:inline-block;margin-top:4px}
+.ring{flex:0 0 auto;position:relative;width:78px;height:78px}.ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rt{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.05}.ring .rt b{font-family:var(--fd);font-size:19px}.ring .rt small{font-size:11px;color:var(--mute);font-weight:700}
+.celS{margin:0 0 10px;padding:9px 14px;border-radius:14px;background:linear-gradient(#fff2c2,#f6d36b);color:#5a3d00;font-weight:800;font-family:var(--fd);font-size:16px;text-align:center;box-shadow:inset 0 2px 0 #fffbe6,0 4px 0 #c9a23a,0 8px 16px rgba(120,90,0,.15)}
+.celF{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;padding:14px 22px;border-radius:18px;background:linear-gradient(#fff2c2,#f3c64c);color:#4a3200;font-family:var(--fd);font-weight:800;font-size:18px;text-align:center;box-shadow:inset 0 2px 0 #fffbe6,0 5px 0 #b8902a,0 14px 30px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:no-preference){.celF{animation:celp .5s cubic-bezier(.3,1.6,.5,1)}@keyframes celp{from{transform:translateX(-50%) scale(.6);opacity:0}}}
+.qrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.qb{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 10px;border-radius:16px;font-family:var(--fd);font-weight:800;font-size:17px;background:var(--c);border:1px solid var(--d);color:#1d2b26;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 var(--d),0 9px 16px rgba(24,48,42,.1)}
+.qb:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 1px 0 var(--d)}
+.qb small{display:block;font-family:inherit;font-weight:600;font-size:12px;color:#4b5b55}
+.qpl{display:grid;gap:7px;max-height:52vh;overflow:auto;margin-top:8px}
+.qpr{display:flex;align-items:center;gap:10px;text-align:right;width:100%;padding:8px 10px;border-radius:12px;background:var(--paper);border:1px solid var(--line);box-shadow:0 3px 0 #cfdad4}
+.qpr .m{font-size:12.5px;color:var(--mute)}
+.wrap.wide{max-width:1400px}
+.dual{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+.dside{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 #b9c7c0,0 10px 20px rgba(24,48,42,.08)}
+.dside h3{font-family:var(--fd);margin:2px 4px 8px;font-size:18px;display:flex;align-items:center;gap:6px}
+.dsr{display:flex;align-items:center;gap:8px;width:100%;text-align:right;padding:7px 8px;border-radius:12px;margin-bottom:5px;background:var(--bg);border:1px solid transparent}
+.dsr.on{background:var(--goodbg);border-color:var(--good);box-shadow:0 3px 0 #a9d8bd}
+.dsr .n{font-weight:700;font-size:14.5px;overflow-wrap:anywhere}.dsr .m{font-size:12px;color:var(--mute)}.dsr.lt .m{color:var(--bad)}
+.dsr .av{width:34px;height:34px;font-size:16px}
+@media (min-width:1100px){.list.two{grid-template-columns:1fr 1fr}}
 .ibar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.ibar i{display:block;height:100%;background:var(--good)}
 @media (max-width:380px){.imoney{grid-template-columns:1fr 1fr}}
 .btn.wa{background:#1fa855;box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 4px 0 #137a3c,0 8px 16px rgba(24,48,42,.18);color:#fff}
@@ -339,6 +369,42 @@ const gOf=id=>{const g=+String(id||"")[1];return g>=1&&g<=6?g:0};
 const ccol=id=>{const g=typeof id==="number"?id:gOf(id);return g?CCOL[g-1]:["#1f5240","#173f31","#eef6f1"]};
 const cdot=id=>`<i class="cdot" style="background:${ccol(id)[0]}"></i>`;
 const SECS=["أ","ب"];
+/* v54: student photo (or the first letter in the class colour), payment ring, "paid in full" celebration */
+const phOf=st=>st&&st.id&&(S.photos[st.id]||{}).img||"";
+function avHTML(st,cid,cls){const ph=phOf(st),K=ccol(cid);
+  if(ph)return `<span class="av ${cls||""}" style="border-color:${K[0]}"><img src="${ph}" alt=""></span>`;
+  const L=String((st&&st.name)||"؟").trim().charAt(0)||"؟";return `<span class="av ${cls||""}" style="background:${K[2]};color:${K[1]};border-color:${K[0]}">${esc(L)}</span>`}
+function ringHTML(pc){const done=pc>=99.5,r=31,C=2*Math.PI*r,col=done?"#1d8a55":pc>=50?"#2f74c0":"#d8901a";
+  return `<div class="ring" title="سدّد ${Math.round(pc)}٪"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="${r}" fill="none" stroke="#e3ebe6" stroke-width="9"/><circle cx="39" cy="39" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*Math.min(pc,100)/100).toFixed(1)} ${C.toFixed(1)}"/></svg><div class="rt"><b style="color:${col}">${done?"✔":Math.round(pc)+"٪"}</b><small>${done?"كامل":"سدّد"}</small></div></div>`}
+const remOf=(cid,si)=>{const c=getCls(cid),st=(c.students||[])[si];return st?due(st,c)-paid(st):0};
+function celeb(L){/* L=[{cid,si,b:remaining before}] */const N=L.filter(x=>x.b>0&&remOf(x.cid,x.si)<=0&&due(getCls(x.cid).students[x.si],getCls(x.cid))>0).map(x=>getCls(x.cid).students[x.si].name);
+  if(!N.length)return;const d=document.createElement("div");d.className="celF";d.innerHTML=`🎉 ${N.map(esc).join(" و ")} ${N.length>1?"سدّدوا":"سدّد"} القسط كاملًا<div style="font-size:14px;font-weight:700;margin-top:3px">جزاكم الله خيرًا 🌟</div>`;
+  document.body.appendChild(d);d.onclick=()=>d.remove();setTimeout(()=>d.remove(),4500)}
+function photoModal(){const cid=view.id,si=view.i,c=getCls(cid),st=c.students[si];if(!st)return;const ph=phOf(st);
+  modal("صورة الطالب — "+st.name,`<div style="display:grid;place-items:center;margin:4px 0 10px">${avHTML(st,cid,"big")}</div>
+    <div class="hint">صورة صغيرة للتعرّف على الطالب، تُحفظ بحجم صغير ولا تظهر على الوصولات. بدون صورة يظهر أول حرف من اسمه بلون صفّه.</div>
+    <input id="phF" type="file" accept="image/*" hidden><input id="phC" type="file" accept="image/*" capture="environment" hidden><div class="err" id="er"></div>`,
+    `<button class="btn" id="phCam" type="button">📷 صوّره الآن</button><button class="btn gold" id="phPick" type="button">🖼️ اختر من الصور</button>${ph?`<button class="btn red" id="phDel" type="button">🗑️ احذف الصورة</button>`:""}`);
+  const take=f=>{if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const Z=160,cv=document.createElement("canvas");cv.width=cv.height=Z;const x=cv.getContext("2d");
+      const m=Math.min(im.width,im.height);x.fillStyle="#fff";x.fillRect(0,0,Z,Z);x.drawImage(im,(im.width-m)/2,(im.height-m)/2.6,m,m,0,0,Z,Z);
+      const url=cv.toDataURL("image/jpeg",.74);let id=st.id;
+      if(!id){id=uid();const cc=JSON.parse(JSON.stringify(getCls(cid)));cc.students[si].id=id;put("classes",cid,cc)}
+      put("photos",id,{img:url,cid});close();toast("حُفظت صورة الطالب")};im.onerror=()=>{$("#er").textContent="ما انفتحت الصورة، جرّب صورة ثانية"};im.src=r.result};r.readAsDataURL(f)};
+  $("#phCam").onclick=()=>$("#phC").click();$("#phPick").onclick=()=>$("#phF").click();
+  $("#phF").onchange=e=>take(e.target.files[0]);$("#phC").onchange=e=>take(e.target.files[0]);
+  if($("#phDel"))$("#phDel").onclick=()=>{del("photos",st.id);close();toast("حُذفت الصورة")}}
+/* v54: quick payment from home: search a student, open his page and the payment window */
+function qPayModal(){modal("💵 دفعة جديدة",`<div class="fld"><label for="qpQ">اكتب اسم الطالب أو ولي الأمر أو الهاتف</label><input id="qpQ" type="search" autocomplete="off" placeholder="مثلًا: أحمد علي"></div><div class="qpl" id="qpL"></div>`,"");
+  const show=()=>{const q=$("#qpQ").value.trim();const L=[];classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>{if(q&&hit(q,st.name,st.parent,st.phone))L.push({st,cid,si})}));
+    $("#qpL").innerHTML=q?(L.slice(0,25).map(({st,cid,si})=>{const c=getCls(cid),r=due(st,c)-paid(st);return `<button type="button" class="qpr" data-c="${cid}" data-i="${si}">${avHTML(st,cid)}<span style="flex:1;min-width:0"><b>${esc(st.name)}</b><div class="m">${cdot(cid)}${clsName(cid)}${st.parent?" · "+esc(st.parent):""}</div></span><span class="m" style="text-align:left">الباقي<br><b class="${r>0?"out":"in"}">${r>0?fmt(r):"✔"}</b></span></button>`}).join("")||`<div class="empty">لا يوجد طالب بهذا الاسم</div>`):`<div class="hint">ابدأ بكتابة الاسم وتظهر الأسماء هنا، اضغط على الطالب فتنفتح نافذة الدفعة.</div>`};
+  $("#qpQ").addEventListener("input",show);show();
+  $("#qpL").onclick=e=>{const b=e.target.closest(".qpr");if(!b)return;const cid=b.dataset.c,si=+b.dataset.i;close();go({v:"stu",id:cid,i:si});afterPB(()=>{if(view.v==="stu"&&view.id===cid&&view.i===si)payModal()})}}
+function lastRc(){const r=allReceipts();if(!r.length){toast("لا توجد وصولات بعد");return}openRc(r[0])}
+/* v54: on a computer (wide screen) the student page shows the class list beside it */
+const WIDE=()=>window.innerWidth>=1100;
+function sideList(){const id=view.id,c=getCls(id);const L=(c.students||[]).map((s,i)=>({s,i})).reverse();
+  return `<h3>${cdot(id)}${clsName(id)} <span class="hint" style="font-family:inherit">· ${L.length} طالب</span></h3>${L.map(({s,i})=>{const d=due(s,c),r=d-paid(s),l=isLate(s,c);
+    return `<button class="dsr ${i===view.i?"on":""} ${l?"lt":""}" data-act="stu" data-i="${i}">${avHTML(s,id)}<span style="min-width:0"><div class="n">${esc(s.name)}</div><div class="m">${l?"متأخر "+moTxt(lateMonths(s))+" · ":""}${r>0?"الباقي "+fmt(r):d>0?"✔ مسدَّد بالكامل":""}</div></span></button>`}).join("")}`}
 const LATE_DAYS=60;
 function moTxt(n){return n==1?"شهر":n==2?"شهرين":n<=10?n+" أشهر":n+" شهرًا"}
 
@@ -363,9 +429,9 @@ function words(n){
 const wordsIQD=n=>"فقط "+words(n)+" دينار عراقي لا غير";
 
 /* ---------- state & storage ---------- */
-const S={classes:{},staff:{},expenses:{},cfg:{},archive:{},income:{}};
+const S={classes:{},staff:{},expenses:{},cfg:{},archive:{},income:{},photos:{}};
 let db=null,dl=null,mode="loading",loadNote="",view={v:"home"};
-const COLS=["classes","staff","expenses","cfg","archive","income"];
+const COLS=["classes","staff","expenses","cfg","archive","income","photos"];
 const LKEY="school_ledger_v1";
 function cfg(){return S.cfg.main||{}}
 function localLoad(){try{const o=JSON.parse(localStorage.getItem(LKEY)||"{}");COLS.forEach(c=>S[c]=o[c]||{})}catch(e){}}
@@ -468,7 +534,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="53";
+const APP_VER="54";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -574,7 +640,8 @@ function schoolSVG(){
 function render(){
   const a=$("#app");if(!a)return;if(!MB&&classIds().some(id=>id[2]==="b")){mergeB();if(view.id&&view.id[2]==="b")view={v:"home"}}
   const v=view.v;let h="";
-  if(v==="home")h=homeV();else if(v==="cls")h=clsV();else if(v==="stu")h=stuV();else if(v==="staff")h=staffV();
+  const dual=v==="stu"&&WIDE()&&(getCls(view.id).students||[])[view.i];a.classList.toggle("wide",!!dual);
+  if(v==="home")h=homeV();else if(v==="cls")h=clsV();else if(v==="stu")h=dual?`<div class="dual"><aside class="dside">${sideList()}</aside><div>${stuV()}</div></div>`:stuV();else if(v==="staff")h=staffV();
   else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();
   if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:{v:"home"};
     window.__pv=pv;h+=`<button class="fback" data-act="fback" aria-label="رجوع">→ رجوع</button>`}
@@ -615,7 +682,8 @@ function infoCard(st,c,cid,si,link){const d=due(st,c),pd=paid(st),r=d-pd,l=isLat
   const st8=l?`<span class="ibadge r">⚠️ متأخر ${moTxt(lateMonths(st))}</span>`:r<=0&&d>0?`<span class="ibadge g">✔ مسدَّد بالكامل</span>`:`<span class="ibadge y">⏳ عليه باقي</span>`;
   const f=(ic,k,v,cl)=>`<div class="if ${cl||""}"><div class="ik">${ic} ${k}</div><div class="iv">${v}</div></div>`;
   return `<div class="icard ${l?"late":""}">
-    <div class="ihead"><div class="iname">${esc(st.name)}</div>${st8}</div>
+    <div class="ihead"><div class="ihl">${link?avHTML(st,cid,"big"):`<button class="av big" data-act="photo" aria-label="صورة الطالب" style="${phOf(st)?"border-color:"+ccol(cid)[0]:`background:${ccol(cid)[2]};color:${ccol(cid)[1]};border-color:${ccol(cid)[0]}`}">${phOf(st)?`<img src="${phOf(st)}" alt="">`:esc(String(st.name||"؟").trim().charAt(0))}<span class="avcam">📷</span></button>`}<div style="min-width:0"><div class="iname">${esc(st.name)}</div>${st8}</div></div>${d>0?ringHTML(pc):""}</div>
+    ${r<=0&&d>0?`<div class="celS">🎉 ${cid==="gx"?"سدّد دَينه كاملًا":"سدّد القسط كاملًا"} — جزاكم الله خيرًا</div>`:""}
     <div class="igrid">
       ${f("🏫","الصف",cdot(cid)+clsName(cid))}
       ${f("👤","ولي الأمر",st.parent?esc(st.parent):"—")}
@@ -635,7 +703,6 @@ function infoCard(st,c,cid,si,link){const d=due(st,c),pd=paid(st),r=d-pd,l=isLat
     ${r>0&&waNum(st.phone)?`<a class="btn wa" style="display:block;text-align:center;margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="${esc(waLink(st.phone,remindTxt(st,c,cid)))}">💬 ذكّر ولي الأمر بالواتساب (الباقي ${fmt(r)} د.ع)</a>`:""}
     ${st.prev?`<div class="note" style="margin-top:8px">📌 عليه ديون سابقة ${money(st.prev)} (بند مستقل عن قسط ${clsName(cid)} ${money(dueQ(st,c))}). تسديد الديون السابقة لا يُخرجه من المتأخرين؛ يخرج منها فقط إذا دفع من القسط.</div>`:""}
     ${st.res?`<div style="margin-top:8px">نتيجة آخر السنة: ${resBadge(st,cid)}</div>`:""}
-    <div class="ibar"><i style="width:${pc}%"></i></div><div class="isub" style="text-align:center">سدّد ${Math.round(pc)}٪ من القسط</div>
     ${link?`<button class="btn" style="width:100%;margin-top:10px" data-act="lateOpen" data-c="${cid}" data-i="${si}">افتح صفحة الطالب ودفعاته ←</button>`:""}
   </div>`}
 function homeSearch(){const q=(view.q||"").trim();let res="";
@@ -666,6 +733,7 @@ function homeV(){
   </div><div><img class="schoolImg" src="school.jpg" alt="مبنى مدرسة الأوائل"></div></div></header>
   ${status()}
   ${homeSearch()}
+  <div class="qrow"><button class="qb" style="--c:#e2f4ea;--d:#a9d8bd" data-act="qPay">💵<span>دفعة جديدة<small>ابحث عن الطالب وسجّل دفعته</small></span></button><button class="qb" style="--c:#e3eefb;--d:#a9c4ea" data-act="lastRc">🧾<span>آخر وصل<small>${(()=>{const r=allReceipts()[0];return r?"رقم "+r.n+" · "+esc(r.name):"لا وصولات بعد"})()}</small></span></button></div>
   ${(()=>{const mv=moves(),td=today(),T=mv.filter(m=>m.d===td),ti=sumT(T,"st"),tn=T.filter(m=>m.t==="st").length,tw=sumT(T,"wr");
     const k=(ic,l,v,cl,c,d,act,sub,big)=>`<${act?"button":"div"} class="kpi${big?" big":""}" style="--c:${c};--d:${d}" ${act||""}><span class="ki">${ic}</span><span class="kt"><div class="l">${l}</div><div class="v ${cl||""}">${v}</div>${sub?`<div class="s">${sub}</div>`:""}</span></${act?"button":"div"}>`;
     return `<div class="kpis">
@@ -725,7 +793,7 @@ function clsV(){
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="allRes" data-r="p">✅ اجعل الكل ناجحًا</button><button class="btn ghost sm" data-act="allRes" data-r="">↺ امسح النتائج</button></div>
     <div class="list">${rl||`<div class="empty">لا يوجد طلاب</div>`}</div>`}
   const list=sts.slice().reverse().map(({s,i})=>{const d=due(s,c),p=paid(s),r=d-p,l=isLate(s,c);const pc=d?Math.min(100,p/d*100):0;
-    return `<button class="stu ${l?"late":""}" data-act="stu" data-i="${i}"><span class="no num" style="background:${ccol(id)[2]};color:${ccol(id)[1]}">${i+1}</span>
+    return `<button class="stu ${l?"late":""}" data-act="stu" data-i="${i}"><span class="avn">${avHTML(s,id)}<b class="num" style="background:${ccol(id)[2]};color:${ccol(id)[1]}">${i+1}</b></span>
       <span><div class="nm">${esc(s.name)}${s.demo?`<span class="demo">مثال</span>`:""} ${l?`<span class="pill r">متأخر ${moTxt(lateMonths(s))}</span>`:""}${r<=0&&d>0?` <span class="pill g">مسدَّد بالكامل</span>`:""} ${resBadge(s,id)}</div>
       <div class="meta">دفع ${money(p)} من ${money(d)} · ${live(s.pays).length} دفعات</div><div class="bar"><i style="width:${pc}%"></i></div></span>
       <span class="rem"><div class="meta">الباقي</div><div class="${r>0?"out":"in"}">${money(Math.max(r,0))}</div></span></button>`}).join("");
@@ -746,7 +814,7 @@ function clsV(){
     <input class="search" id="q" placeholder="ابحث عن اسم طالب…" value="${esc(view.q||"")}">
   </div>
   ${!c.fee?`<div class="note">حدّد قسط الصف أولًا، فيُكتب المبلغ نفسه على كل طالب في الصف، وينقص منه كلما دفع.</div>`:""}
-  <div class="list">${list||`<div class="empty">${q?"لا يوجد طالب بهذا الاسم":"لا يوجد طلاب في هذا الصف بعد. اضغط «أضف طالبًا» لتسجيل أول اسم."}</div>`}</div>`}
+  <div class="list two">${list||`<div class="empty">${q?"لا يوجد طالب بهذا الاسم":"لا يوجد طلاب في هذا الصف بعد. اضغط «أضف طالبًا» لتسجيل أول اسم."}</div>`}</div>`}
 
 function stuV(){
   const c=getCls(view.id),s=(c.students||[])[view.i];if(!s){view={v:"cls",id:view.id};return clsV()}
@@ -1022,7 +1090,7 @@ function stuModal(i){const c=getCls(view.id);const s=i!=null?c.students[i]:{};co
         if(!ids.includes(id))ids.push(id)});linkFam(ids);toast("رُبط الإخوة: "+SB.map(x=>x.n).join("، "))}
     if(again){stuModal();toast("أُضيف "+n)}else{close();toast(edit?"حُفظ":"أُضيف الطالب")}};
   $("#ok").onclick=()=>save(false);if($("#ok2"))$("#ok2").onclick=()=>save(true);
-  if($("#dS"))$("#dS").onclick=()=>ask(`حذف الطالب <b>${esc(s.name)}</b> وكل دفعاته؟ لا يمكن التراجع.`,"احذف",()=>{const cc=JSON.parse(JSON.stringify(c));cc.students.splice(i,1);put("classes",view.id,cc);go({v:"cls",id:view.id})})}
+  if($("#dS"))$("#dS").onclick=()=>ask(`حذف الطالب <b>${esc(s.name)}</b> وكل دفعاته؟ لا يمكن التراجع.`,"احذف",()=>{const cc=JSON.parse(JSON.stringify(c));cc.students.splice(i,1);put("classes",view.id,cc);if(s.id&&S.photos[s.id])del("photos",s.id);go({v:"cls",id:view.id})})}
 
 /* all sibling groups (same family link OR same parent phone) */
 function famGroups(){const A=[];classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>A.push({st,cid,si})));
@@ -1075,8 +1143,9 @@ function famPayModal(){const c=getCls(view.id),s=c.students[view.i];const M=[{st
   $("#ok").onclick=()=>{const P=M.map((m,i)=>({m,i,a:amt(i),k:kk(i)})).filter(x=>x.a>0);if(!P.length){$("#er").textContent="اكتب مبلغ واحد منهم على الأقل";return}
     const over=P.filter(x=>x.a>remK(x.m,x.k));if(over.length&&!$("#ok").dataset.f){$("#er").textContent=`مبلغ ${over.map(x=>x.m.st.name).join(" و ")} أكبر من الباقي عليه. اضغط مرة ثانية إذا كان صحيحًا.`;$("#ok").dataset.f=1;return}
     const d=$("#fD").value||today(),n=nextNo(),g=uid(),note=$("#fN").value.trim();
+    const b0=P.map(x=>({cid:x.m.cid,si:x.m.si,b:remOf(x.m.cid,x.m.si)}));
     editStus(P.map(x=>({cid:x.m.cid,si:x.m.si,fn:y=>{const p={id:uid(),a:x.a,d,n,g,note,ac:accName()};if(x.k!=="q")p.k=x.k;y.pays=(y.pays||[]).concat(p)}})));
-    close();famReceipt(g)}}
+    close();famReceipt(g);celeb(b0)}}
 function famReceipt(g,copy){const G=grpPays(g);if(!G.length)return;const p0=G[0].p,vd=G.find(x=>x.p.void);const rows=[];let T=0,R=0;
   G.forEach(({st,cid,p})=>{const c=getCls(cid);const ps=live((st.pays||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0));const idx=ps.findIndex(x=>x.id===p.id);
     const after=Math.max(due(st,c)-(idx<0?paid(st):ps.slice(0,idx+1).reduce((t,x)=>t+Number(x.a),0)),0);T+=Number(p.a);R+=after;
@@ -1097,7 +1166,7 @@ function payModal(kd){const c=getCls(view.id),s=c.students[view.i];
   $("#ok").onclick=()=>{const a=pnum($("#pA").value),d=$("#pD").value||today();if(!a){$("#er").textContent="اكتب المبلغ";return}const r=remK(kk());
     if(a>r&&!$("#ok").dataset.f){$("#er").textContent=`المبلغ أكبر من الباقي (${fmt(r)}). اضغط مرة ثانية إذا كان صحيحًا.`;$("#ok").dataset.f=1;return}
     const cc=JSON.parse(JSON.stringify(c));const p={id:uid(),a,d,n:nextNo(),note:$("#pN").value.trim(),ac:accName()};if(kk()!=="q")p.k=kk();cc.students[view.i].pays=(cc.students[view.i].pays||[]).concat(p);
-    put("classes",view.id,cc);close();stuReceipt(p.id)}}
+    const b0=[{cid:view.id,si:view.i,b:remOf(view.id,view.i)}];put("classes",view.id,cc);close();stuReceipt(p.id);celeb(b0)}}
 function stuReceipt(pid,cid,si,copy){cid=cid||view.id;si=si==null?view.i:si;const c=getCls(cid),s=c.students[si];const ps=(s.pays||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   const p=ps.find(x=>x.id===pid);if(!p)return;if(p.g)return famReceipt(p.g,copy);const L=live(ps).filter(x=>isPV(x)===isPV(p));const idx=L.findIndex(x=>x.id===pid);const upto=p.void?[]:L.slice(0,idx+1);
   const k=p.k||"q";const dK=dueK(s,c,k),pK=upto.filter(x=>(x.k||"q")===k).reduce((t,x)=>t+Number(x.a),0);const after=due(s,c)-upto.reduce((t,x)=>t+Number(x.a),0);
@@ -1656,6 +1725,9 @@ document.addEventListener("click",e=>{
   if(a==="pay")return payModal();if(a==="payPV")return payModal("pv");
   if(a==="rc")return stuReceipt(d.pid,null,null,1);
   if(a==="kashf")return kashf();
+  if(a==="photo")return photoModal();
+  if(a==="qPay")return qPayModal();
+  if(a==="lastRc")return lastRc();
   if(a==="famPay")return famPayModal();
   if(a==="famLink")return famLinkModal();
   if(a==="famUn")return famUnlink(d.x);
@@ -1738,6 +1810,7 @@ document.addEventListener("submit",e=>{if(e.target.id==="setF"){e.preventDefault
   put("cfg","main",o);toast("حُفظت الإعدادات")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close();if(e.key==="Enter"&&e.target.closest(".mdl")&&e.target.tagName==="INPUT"){const ok=$("#ok");if(ok){e.preventDefault();ok.click()}}});
 document.addEventListener("click",e=>{if(e.target.id==="ov")close()});
+{let wv=WIDE();window.addEventListener("resize",()=>{const w=WIDE();if(w!==wv){wv=w;if(view.v==="stu"){view.keep=1;render()}}})}
 
 if(location.hash){view=h2v(location.hash);if(/-m$/.test(location.hash)){try{history.replaceState(null,"","#"+v2h(view))}catch(e){location.replace("#"+v2h(view))}}}
 boot();
