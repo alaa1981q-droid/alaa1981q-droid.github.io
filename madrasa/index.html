@@ -250,6 +250,8 @@ button.av{padding:0;cursor:pointer;position:relative}
 .dsr .n{font-weight:700;font-size:14.5px;overflow-wrap:anywhere}.dsr .m{font-size:12px;color:var(--mute)}.dsr.lt .m{color:var(--bad)}
 .dsr .av{width:34px;height:34px;font-size:16px}
 @media (min-width:1100px){.list.two{grid-template-columns:1fr 1fr}}
+.hTop{display:flex;align-items:center;gap:12px}.hlogo{width:clamp(64px,13vw,92px);height:auto;flex:0 0 auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.hhn{display:inline-flex;align-items:center;gap:8px}.hlg{width:44px;height:44px;flex:0 0 auto;display:inline-block}
 .ibar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.ibar i{display:block;height:100%;background:var(--good)}
 @media (max-width:380px){.imoney{grid-template-columns:1fr 1fr}}
 .btn.wa{background:#1fa855;box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 4px 0 #137a3c,0 8px 16px rgba(24,48,42,.18);color:#fff}
@@ -534,7 +536,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="54";
+const APP_VER="55";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -725,8 +727,8 @@ function homeV(){
       <div class="gbox"><span>💰 قاصة الصف ${GR[i-1]}</span><b>${money(A.paid+B.paid)}</b></div>
       <div class="secs" style="grid-template-columns:1fr">${sec("g"+i+"a","",A)}</div></div>`}
   return `<header class="hero"><div class="heroIn"><div>
-    <div class="eyebrow">السنة الدراسية ${esc(yearLabel())}</div>
-    <h1>${esc(schoolName())}</h1>
+    <div class="hTop"><img class="hlogo" src="logo.png" alt="شعار المدرسة"><div><div class="eyebrow">السنة الدراسية ${esc(yearLabel())}</div>
+    <h1>${esc(schoolName())}</h1></div></div>
     <div class="secTag">☀️ ${esc(cfg().sec||"القسم الصباحي")}</div>
     <div class="sub">حسابات الأقساط والرواتب والمصاريف</div>
     <svg class="heroArt" viewBox="0 0 620 230" aria-hidden="true"><defs><linearGradient id="hgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c9a6a"/><stop offset="1" stop-color="#2f7350"/></linearGradient><radialGradient id="hlt" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs><g class="hst" fill="#f3c64c"><path d="M80 30l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M300 18l2 5 5 .5-4 3.5 1 5-4-2.5-4 2.5 1-5-4-3.5 5-.5z" opacity=".8"/><path d="M200 60l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" opacity=".7"/></g><g fill="none" stroke="#d6e9df" stroke-width="2.2" stroke-linecap="round" opacity=".75" class="hbd"><path d="M130 50q6-6 12 0q6-6 12 0"/><path d="M165 38q5-5 10 0q5-5 10 0"/></g><g class="hlt" transform="translate(510 92)"><circle r="78" fill="url(#hlt)"/> <g stroke="#ffe9a8" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M0 -70v-14M-40 -58l-8-11M40 -58l8-11M-62 -28l-12-6M62 -28l12-6"/></g> <path d="M-62 10 Q-30 -6 0 8 Q30 -6 62 10 L62 44 Q30 30 0 44 Q-30 30 -62 44Z" fill="#fff"/> <path d="M0 8V44" stroke="#c9d8cf" stroke-width="2"/><path d="M-62 44 Q-30 30 0 44 Q30 30 62 44 L62 50 Q30 37 0 51 Q-30 37 -62 50Z" fill="#e5c26b"/> <g stroke="#9fb3a8" stroke-width="2" stroke-linecap="round"><path d="M-50 18q20-8 42 0M-50 27q20-8 42 0M8 18q20-8 42 0M8 27q20-8 42 0"/></g> <text x="0" y="-18" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="700" font-size="22" fill="#fff">اقْرَأْ</text></g><path d="M0 200 Q160 172 330 188 T620 182 V230 H0Z" fill="url(#hgr)"/><path d="M20 214 Q200 186 420 200 T620 196" fill="none" stroke="#e8dcb8" stroke-width="16" stroke-linecap="round" opacity=".55"/><g transform="translate(560 170)"><rect x="-4" y="0" width="8" height="26" fill="#6b4a2b"/><circle cx="0" cy="-6" r="18" fill="#3f8f5f"/><circle cx="-10" cy="2" r="12" fill="#4fa06d"/><circle cx="10" cy="0" r="13" fill="#5bb07a"/></g><g transform="translate(400 176) rotate(-8)"><rect x="0" y="0" width="54" height="10" rx="2" fill="#c2413a"/><rect x="4" y="-10" width="48" height="10" rx="2" fill="#2456a8"/><rect x="2" y="-20" width="50" height="10" rx="2" fill="#f3c64c"/></g><g transform="translate(470 196) rotate(-20)"><rect x="0" y="-4" width="56" height="8" fill="#f3c64c"/><path d="M56 -4l12 4-12 4z" fill="#f1c9a5"/><path d="M64 -1.3l4 1.3-4 1.3z" fill="#333"/><rect x="-6" y="-4" width="6" height="8" fill="#e78b8b"/></g><g class="hlet" font-family="Cairo,sans-serif" font-weight="700" fill="#d6e9df" opacity=".6"><text x="250" y="96" font-size="24">أ</text><text x="380" y="40" font-size="20">ب</text><text x="40" y="110" font-size="22">١٢٣</text><text x="330" y="120" font-size="18">ت</text></g><g class="hk" style="animation-delay:0s" transform="translate(110 150) scale(1)"> <ellipse cx="0" cy="58" rx="16" ry="4" fill="#000" opacity=".18"/> <path d="M-6 30 L-9 56 M6 30 L9 56" stroke="#2b3a46" stroke-width="6" stroke-linecap="round"/> <rect x="12" y="-2" width="15" height="26" rx="6" fill="#f3c64c" stroke="#00000022"/><rect x="14" y="8" width="11" height="7" rx="2" fill="#ffffff55"/> <path d="M-13 32 Q-14 0 0 -2 Q14 0 13 32 Z" fill="#2f6fb0"/> <path d="M-12 6 L-20 26 M12 6 L16 24" stroke="#2f6fb0" stroke-width="6" stroke-linecap="round"/> <circle cx="0" cy="-17" r="12" fill="#e9bd96"/><path d="M-12 -20 Q-12 -32 0 -32 Q12 -32 12 -20 Q6 -25 -12 -20Z" fill="#3b2a20"/></g><g class="hk" style="animation-delay:0.35s" transform="translate(180 150) scale(1)"> <ellipse cx="0" cy="58" rx="16" ry="4" fill="#000" opacity=".18"/> <path d="M-6 30 L-9 56 M6 30 L9 56" stroke="#2b3a46" stroke-width="6" stroke-linecap="round"/> <rect x="12" y="-2" width="15" height="26" rx="6" fill="#7cc6a2" stroke="#00000022"/><rect x="14" y="8" width="11" height="7" rx="2" fill="#ffffff55"/> <path d="M-13 32 Q-14 0 0 -2 Q14 0 13 32 Z" fill="#c7417d"/> <path d="M-12 6 L-20 26 M12 6 L16 24" stroke="#c7417d" stroke-width="6" stroke-linecap="round"/> <path d="M-15 -14 Q-15 -36 0 -36 Q15 -36 15 -14 L16 2 Q0 10 -16 2 Z" fill="#fff"/><circle cx="0" cy="-17" r="10" fill="#f1c9a5"/><path d="M-11 -18 Q-11 -30 0 -30 Q11 -30 11 -18 Q11 -27 0 -27 Q-11 -27 -11 -18Z" fill="#fff"/></g><g class="hk" style="animation-delay:0.7s" transform="translate(245 150) scale(0.82)"> <ellipse cx="0" cy="58" rx="16" ry="4" fill="#000" opacity=".18"/> <path d="M-6 30 L-9 56 M6 30 L9 56" stroke="#2b3a46" stroke-width="6" stroke-linecap="round"/> <rect x="12" y="-2" width="15" height="26" rx="6" fill="#e2563f" stroke="#00000022"/><rect x="14" y="8" width="11" height="7" rx="2" fill="#ffffff55"/> <path d="M-13 32 Q-14 0 0 -2 Q14 0 13 32 Z" fill="#2f6fb0"/> <path d="M-12 6 L-20 26 M12 6 L16 24" stroke="#2f6fb0" stroke-width="6" stroke-linecap="round"/> <circle cx="0" cy="-17" r="12" fill="#e9bd96"/><path d="M-12 -20 Q-12 -32 0 -32 Q12 -32 12 -20 Q6 -25 -12 -20Z" fill="#3b2a20"/></g></svg>
@@ -1269,6 +1271,9 @@ function expReceipt(id,copy){const e=S.expenses[id];
 /* ---------- receipt image ---------- */
 function wrapLines(ctx,text,max){const P=String(text).split("\n");if(P.length>1)return P.flatMap(x=>wrapLines(ctx,x,max));const w=P[0].split(/\s+/);const L=[];let cur="";w.forEach(x=>{const t=cur?cur+" "+x:x;if(ctx.measureText(t).width>max&&cur){L.push(cur);cur=x}else cur=t});if(cur)L.push(cur);return L.length?L:[""]}
 const RTH={c:{m:"#1f5240",bg:"#fffdf7",lt:"#d6e9df",ab:"#e2f4ea",ac:"#1d8a55"},s:{m:"#1d3f7a",bg:"#f5f8ff",lt:"#d5e0f5",ab:"#e3ebfb",ac:"#2456a8"}};
+/* v55: the school logo (designed by Claude, approved by the owner) on receipts, sheets and the home header */
+const LOGO=new Image();LOGO.src="logo.png";const logoOk=()=>LOGO.complete&&LOGO.naturalWidth>0;
+const LG=`<img class="hlg" src="logo.png" alt="">`;
 function drawR(o,tk,lab,W){
   const T=RTH[tk],F="'IBM Plex Sans Arabic',Tahoma,sans-serif",FD="'Cairo','IBM Plex Sans Arabic',sans-serif";
   const cv=document.createElement("canvas");const ctx=cv.getContext("2d");
@@ -1278,9 +1283,11 @@ function drawR(o,tk,lab,W){
   const H=400+LB+rows.reduce((s,r)=>s+(r.v.length+(r.top?1:0))*40+14,0)+260+(QR?QS+40:0);
   cv.width=W;cv.height=H;ctx.direction="rtl";
   ctx.fillStyle=T.bg;ctx.fillRect(0,0,W,H);
+  if(logoOk()){const z=Math.min(W*.56,H*.5);ctx.save();ctx.globalAlpha=.06;ctx.drawImage(LOGO,(W-z)/2,(H-z)/2+40,z,z);ctx.restore()}
   ctx.strokeStyle=T.m;ctx.lineWidth=6;ctx.strokeRect(18,18,W-36,H-36);ctx.lineWidth=1.5;ctx.strokeRect(30,30,W-60,H-60);
   ctx.fillStyle=T.m;ctx.fillRect(30,30,W-60,130);
-  ctx.fillStyle="#fff";ctx.textAlign="center";let fs=44;ctx.font="700 44px "+FD;while(ctx.measureText(schoolName()).width>W-120&&fs>24){fs-=2;ctx.font="700 "+fs+"px "+FD}ctx.fillText(schoolName(),W/2,95);
+  const LZ=logoOk()?116:0;if(LZ){ctx.save();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(W-40-LZ/2,37+LZ/2,LZ/2+3,0,7);ctx.fill();ctx.drawImage(LOGO,W-40-LZ,37,LZ,LZ);ctx.restore()}
+  ctx.fillStyle="#fff";ctx.textAlign="center";let fs=44;ctx.font="700 44px "+FD;while(ctx.measureText(schoolName()).width>W-120-2*LZ&&fs>24){fs-=2;ctx.font="700 "+fs+"px "+FD}ctx.fillText(schoolName(),W/2,95);
   ctx.font="500 22px "+F;ctx.fillStyle=T.lt;ctx.fillText(cfg().addr||("السنة الدراسية "+yearLabel()),W/2,135);
   if(lab){ctx.fillStyle=T.ab;ctx.fillRect(30,160,W-60,LB);ctx.fillStyle=T.m;ctx.font="700 26px "+FD;ctx.fillText(lab,W/2,160+36)}
   const Y=LB;
@@ -1309,6 +1316,7 @@ function drawR(o,tk,lab,W){
   return cv}
 async function receipt(o){
   try{await document.fonts.ready}catch(e){}
+  if(!logoOk())await new Promise(r=>{LOGO.addEventListener("load",r,{once:true});LOGO.addEventListener("error",r,{once:true});setTimeout(r,1500)});
   for(let k=0;pendingBack&&k<40;k++)await new Promise(r=>setTimeout(r,50));
   const two=o.no!=="—",who=o.who||"نسخة المستلم";
   const cv=drawR(o,"c",two?who:"",1000);const url=cv.toDataURL("image/png");
@@ -1334,7 +1342,7 @@ function printQ(urls){document.documentElement.classList.add("printimg");let d=d
   d.className="q4";d.innerHTML='<div class="sh"><div class="q"></div><div class="q"></div><div class="q"></div><div class="q"></div></div>';const Q=d.querySelectorAll(".q");let n=0;
   urls.forEach((u,i)=>{const im=new Image();im.onload=()=>{if(++n===urls.length)setTimeout(()=>window.print(),80)};im.src=u;Q[i].appendChild(im)})}
 function printRep(title){let h=document.getElementById("phd");if(h)h.remove();h=document.createElement("div");h.id="phd";h.className="phead";
-  h.innerHTML=`<b>${esc(schoolName())}</b><span>${esc(title)} · طُبع في ${dtext(today())}</span>`;const a=$("#app");a.insertBefore(h,a.firstChild);
+  h.innerHTML=`<span class="hhn">${LG}<b>${esc(schoolName())}</b></span><span>${esc(title)} · طُبع في ${dtext(today())}</span>`;const a=$("#app");a.insertBefore(h,a.firstChild);
   document.documentElement.classList.add("printrep");setTimeout(()=>window.print(),80)}
 window.addEventListener("afterprint",()=>{document.documentElement.classList.remove("printrep","printimg");const h=document.getElementById("phd");if(h)h.remove()});
 function printImg(url){document.documentElement.classList.add("printimg");let d=document.getElementById("pr");if(!d){d=document.createElement("div");d.id="pr";document.body.appendChild(d)}d.className="";d.innerHTML="";const i=new Image();i.onload=()=>{setTimeout(()=>{window.print()},60)};i.src=url;d.appendChild(i)}
@@ -1408,7 +1416,7 @@ function lateGroups(){const L=lateList(),G={};L.forEach(x=>{(G[x.cid]=G[x.cid]||
 function lateSheet(){const {L,ids,G}=lateGroups();const tot=L.reduce((s,x)=>s+x.rem,0),M={};L.forEach(x=>{M[x.mo]=(M[x.mo]||0)+1});let k=0;
   const body=ids.map(id=>{const A=G[id],rem=A.reduce((s,x)=>s+x.rem,0);
     return `<tr class="hcl"><td colspan="6">🏫 ${clsName(id)} — ${A.length} متأخر · الباقي ${fmt(rem)} د.ع</td></tr>`+A.map(x=>`<tr><td class="num">${++k}</td><td><b>${esc(x.st.name)}</b></td><td>${esc(x.st.parent||"")}<small class="num" dir="ltr">${esc(x.st.phone||"")}</small></td><td>${x.lp?dtext(x.lp):"لم يسدّد"}<small>${x.lp?"":(x.st.reg?"مسجّل "+dtext(x.st.reg):"")}</small></td><td><b class="bad">${moTxt(x.mo)}</b></td><td class="num"><b>${fmt(x.rem)}</b></td></tr>`).join("")}).join("");
-  return `<div class="hsheet"><div class="hh"><b>${esc(schoolName())}</b><span>تقرير الطلاب المتأخرين عن التسديد</span><span>${dtext(today())}</span></div>
+  return `<div class="hsheet"><div class="hh"><span class="hhn">${LG}<b>${esc(schoolName())}</b></span><span>تقرير الطلاب المتأخرين عن التسديد</span><span>${dtext(today())}</span></div>
   <div class="hsum"><div><span>عدد المتأخرين</span><b>${L.length}</b></div><div><span>عدد الصفوف</span><b>${ids.length}</b></div>${Object.keys(M).sort((a,b)=>b-a).map(m=>`<div><span>متأخر ${moTxt(+m)}</span><b>${M[m]}</b></div>`).join("")}<div class="net"><span>مجموع الباقي على المتأخرين</span><b>${fmt(tot)} د.ع</b></div></div>
   ${L.length?`<table class="htbl"><thead><tr><th>ت</th><th>اسم الطالب</th><th>ولي الأمر والهاتف</th><th>آخر تسديد</th><th>مدة التأخير</th><th>الباقي عليه</th></tr></thead><tbody>${body}</tbody></table>`:"<div class='empty'>لا يوجد طلاب متأخرون</div>"}
   <div class="hsig"><div>توقيع المحاسب<i></i></div><div>توقيع المدير<i></i></div></div>
@@ -1424,7 +1432,7 @@ function salSheet(m){const L=Object.entries(S.staff).sort((a,b)=>{const o={t:0,c
   let T={s:0,av:0,dd:0,n:0,p:0};
   const rows=L.map(([,p],i)=>{const sl=Number(p.sal||0),av=advOf(p,m),dd=dedOf(p,m),n=salNet(p,m),pd=salPaid(p,m);T.s+=sl;T.av+=av;T.dd+=dd;T.n+=n;T.p+=pd;
     return `<tr><td class="num">${i+1}</td><td><b>${esc(p.name)}</b><small>${ROLES[roleOf(p)][0]}${p.job?" · "+esc(p.job):""}</small></td><td class="num">${fmt(sl)}</td><td class="num">${av?fmt(av):"—"}</td><td class="num">${dd?fmt(dd):"—"}</td><td class="num"><b>${fmt(n)}</b></td><td class="num">${pd?fmt(pd):"—"}</td><td class="num">${n-pd>0?fmt(n-pd):"—"}</td><td style="width:22%"></td></tr>`}).join("");
-  return `<div class="hsheet"><div class="hh"><b>${esc(schoolName())}</b><span>كشف رواتب شهر ${mlabel(m)}</span><span>${esc(yearLabel())}</span></div>
+  return `<div class="hsheet"><div class="hh"><span class="hhn">${LG}<b>${esc(schoolName())}</b></span><span>كشف رواتب شهر ${mlabel(m)}</span><span>${esc(yearLabel())}</span></div>
   <div class="hsum"><div><span>عدد الموظفين</span><b>${L.length}</b></div><div><span>مجموع الرواتب</span><b>${fmt(T.s)}</b></div><div><span>السلف المخصومة</span><b>${fmt(T.av)}</b></div><div><span>الخصومات</span><b>${fmt(T.dd)}</b></div><div class="net"><span>صافي الرواتب المستحقة لهذا الشهر</span><b>${fmt(T.n)} د.ع</b></div></div>
   ${L.length?`<table class="htbl"><thead><tr><th>ت</th><th>الاسم والعمل</th><th>الراتب</th><th>سلفة</th><th>خصم</th><th>الصافي</th><th>استلم</th><th>الباقي</th><th>توقيع المستلم</th></tr></thead><tbody>${rows}
   <tr><td></td><td><b>المجموع</b></td><td class="num"><b>${fmt(T.s)}</b></td><td class="num">${fmt(T.av)}</td><td class="num">${fmt(T.dd)}</td><td class="num"><b>${fmt(T.n)}</b></td><td class="num">${fmt(T.p)}</td><td class="num">${fmt(Math.max(T.n-T.p,0))}</td><td></td></tr></tbody></table>`:"<div class='empty'>لا يوجد موظفون</div>"}
@@ -1436,7 +1444,7 @@ function salSheetModal(){const ms=yearMonths();const cur=today().slice(0,7);cons
 function busGroups(){const B=busStudents(),D=drivers();const G=D.map(([id,p])=>({id,p,L:B.filter(x=>x.st.drv===id)}));const none=B.filter(x=>!x.st.drv||!S.staff[x.st.drv]||roleOf(S.staff[x.st.drv])!=="d");return{G,none}}
 function busSheet(id){const {G,none}=busGroups();const g=id?G.find(x=>x.id===id):{p:{name:"طلاب بلا سائق"},L:none};if(!g)return"";let d=0,pd=0;
   const rows=g.L.map((x,i)=>{d+=x.d;pd+=x.p;return `<tr><td class="num">${i+1}</td><td><b>${esc(x.st.name)}</b><small>${clsName(x.cid)}</small></td><td>${esc(x.st.parent||"")}<small class="num" dir="ltr">${esc(x.st.phone||"")}</small></td><td>${esc(x.st.addr||"")}</td><td class="num">${fmt(x.d)}</td><td class="num">${fmt(x.p)}</td><td class="num">${x.d-x.p>0?"<b>"+fmt(x.d-x.p)+"</b>":"✔"}</td></tr>`}).join("");
-  return `<div class="hsheet"><div class="hh"><b>${esc(schoolName())}</b><span>🚌 خط السائق: ${esc(g.p.name)}${g.p.phone?" · "+esc(g.p.phone):""}</span><span>${esc(yearLabel())}</span></div>
+  return `<div class="hsheet"><div class="hh"><span class="hhn">${LG}<b>${esc(schoolName())}</b></span><span>🚌 خط السائق: ${esc(g.p.name)}${g.p.phone?" · "+esc(g.p.phone):""}</span><span>${esc(yearLabel())}</span></div>
   <div class="hsum"><div><span>عدد الطلاب</span><b>${g.L.length}</b></div><div><span>أجور الخط المطلوبة</span><b>${fmt(d)}</b></div><div><span>المدفوع</span><b>${fmt(pd)}</b></div><div class="net"><span>الباقي من أجور الخط</span><b>${fmt(Math.max(d-pd,0))} د.ع</b></div></div>
   ${g.L.length?`<table class="htbl"><thead><tr><th>ت</th><th>الطالب والصف</th><th>ولي الأمر والهاتف</th><th>العنوان</th><th>الأجور</th><th>دفع</th><th>الباقي</th></tr></thead><tbody>${rows}</tbody></table>`:"<div class='empty'>لا يوجد طلاب على هذا الخط</div>"}
   <div class="hfoot">طُبع في ${dtext(today())}</div></div>`}
@@ -1585,7 +1593,7 @@ function handSheet(day){const D=handData(day);const CN=cntLine(day,D);
   const vo=D.VO.map(r=>`<tr class="vd"><td class="num">${r.n||"-"}</td><td>${HT[r.h||r.t]}</td><td>${esc(r.name)}<small>وصل بتاريخ ${dshow(r.d)} — ${esc(r.sub)}</small></td><td class="num" colspan="2">${fmt(r.a)}</td><td><b>أُلغي اليوم</b>${r.vw?"<small>"+esc(r.vw)+"</small>":""}</td></tr>`).join("");
   const cont=D.lo?(D.prev&&D.lo!==D.prev+1?`<b class="bad">انتبه: آخر وصل قبل هذا اليوم رقمه ${D.prev}، وأول وصل اليوم رقمه ${D.lo}.</b>`:`أول وصل اليوم رقم <b>${D.lo}</b> وآخر وصل رقم <b>${D.hi}</b>${D.prev?` · آخر وصل في اليوم السابق رقم ${D.prev}`:""}.`):"لا توجد وصولات بهذا التاريخ.";
   const gp=D.gaps.length?`<div class="hgap">أرقام غير موجودة ضمن وصولات اليوم: ${D.gaps.map(g=>`<b>${g.n}</b>${g.o?` (مؤرخ ${dshow(g.o.d)})`:" (غير مسجّل)"}`).join("، ")}</div>`:"";
-  return `<div class="hsheet"><div class="hh"><b>${esc(schoolName())}</b><span>ورقة تسليم اليوم للمدير</span><span>${dtext(day)}</span></div>
+  return `<div class="hsheet"><div class="hh"><span class="hhn">${LG}<b>${esc(schoolName())}</b></span><span>ورقة تسليم اليوم للمدير</span><span>${dtext(day)}</span></div>
   <div class="hsum"><div><span>المقبوض من الطلاب</span><b>${fmt(D.st)}</b></div>${D.wr?`<div><span>الوارد (تبرعات وتسديد قروض)</span><b>${fmt(D.wr)}</b></div>`:""}<div><span>الرواتب والسلف والقروض</span><b>${fmt(D.sal)}</b></div><div><span>المصاريف</span><b>${fmt(D.exp)}</b></div><div class="net"><span>النقد المسلَّم للمدير (الداخل − الخارج)</span><b>${fmt(D.ins-D.outs)} د.ع</b></div>${CN?`<div class="net" style="${CN.df?"background:#fde8e6;border-color:#c2413a":""}"><span>💵 النقد المعدود فعلًا آخر اليوم</span><b style="${CN.df?"color:#c2413a":""}">${fmt(CN.c)} د.ع · ${CN.t}</b></div>`:""}</div>
   <div class="hcont">${cont} عدد الوصولات الزرقاء المرفقة: <b>${D.R.length+D.VO.length}</b>${D.vc+D.VO.length?` (منها ملغاة: ${D.vc+D.VO.length})`:""}.</div>${gp}
   ${D.R.length||D.VO.length?`<table class="htbl"><thead><tr><th>رقم الوصل</th><th>النوع</th><th>الاسم والبيان</th><th>داخل</th><th>خارج</th><th>الحالة</th></tr></thead><tbody>${rows}${vo}</tbody></table>`:""}

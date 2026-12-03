@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+<linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d9a52c"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e8a5c"/><stop offset="1" stop-color="#17573a"/></linearGradient>
+<path id="tp" d="M200 200 m-148 0 a148 148 0 1 1 296 0"/>
+<path id="bp" d="M200 200 m-150 0 a150 150 0 0 0 300 0"/>
+</defs>
+<circle cx="200" cy="200" r="196" fill="url(#gd)"/>
+<circle cx="200" cy="200" r="184" fill="url(#gr)"/>
+<circle cx="200" cy="200" r="124" fill="#fffaf0" stroke="url(#gd)" stroke-width="7"/>
+<text font-family="Cairo,Amiri,sans-serif" font-weight="800" font-size="31" fill="#ffe08a" letter-spacing="1"><textPath href="#tp" startOffset="50%" text-anchor="middle">مدرسة الأوائل الابتدائية الأهلية</textPath></text>
+<g fill="#ffe08a"><circle cx="45" cy="214" r="5"/><circle cx="355" cy="214" r="5"/></g>
+<text x="200" y="368" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="700" font-size="19" fill="#ffe08a">العراق</text>
+<g transform="translate(0 -6)">
+<path d="M200 92 l11 23 25 3 -18 17 5 25 -23 -12 -23 12 5 -25 -18 -17 25 -3z" fill="url(#gd)" stroke="#b8862a" stroke-width="2"/>
+</g><g transform="translate(0 -6)">
+<g stroke="#e9c25a" stroke-width="4" stroke-linecap="round"><path d="M150 132l-12-10M250 132l12-10M132 165l-16-3M268 165l16-3"/></g></g>
+<g transform="translate(0 -10)">
+<path d="M110 205 Q155 182 200 204 Q245 182 290 205 L290 268 Q245 248 200 270 Q155 248 110 268Z" fill="#fff" stroke="#1f6b47" stroke-width="5" stroke-linejoin="round"/>
+<path d="M200 204V270" stroke="#1f6b47" stroke-width="5"/>
+<path d="M110 268 Q155 248 200 270 Q245 248 290 268 L290 280 Q245 260 200 283 Q155 260 110 280Z" fill="url(#gd)" stroke="#b8862a" stroke-width="3"/>
+<g fill="none" stroke="#8fb9a3" stroke-width="3.5" stroke-linecap="round"><path d="M125 220q30-12 62 0M125 236q30-12 62 0M125 252q30-12 62 0M213 220q30-12 62 0M213 236q30-12 62 0M213 252q30-12 62 0"/></g>
+</g><text x="200" y="306" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="800" font-size="25" fill="#17573a">الأوائل</text>
+</svg>
