@@ -450,7 +450,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="51";
+const APP_VER="52";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -511,13 +511,13 @@ function isLate(st,c){const r=due(st,c)-paid(st);if(r<=0)return false;const ref=
 function lateMonths(st){const ref=lastPay(st)||st.reg||cfg().start;return ref?Math.floor(days(ref)/30):0}
 function clsStats(id){const c=getCls(id);let d=0,p=0,late=0;(c.students||[]).forEach(st=>{d+=due(st,c);p+=paid(st);if(isLate(st,c))late++});
   return {n:(c.students||[]).length,due:d,paid:p,rem:d-p,late}}
-function totals(){let inc=0,dueAll=0,n=0,late=0;classIds().forEach(id=>{const s=clsStats(id);inc+=s.paid;dueAll+=s.due;n+=s.n;late+=s.late});
+function totals(){let inc=0,dueAll=0,n=0,late=0,pv=0;classIds().forEach(id=>{const s=clsStats(id);inc+=s.paid;dueAll+=s.due;n+=s.n;late+=s.late;(getCls(id).students||[]).forEach(st=>live(st.pays).forEach(p=>{if(isPV(p))pv+=Number(p.a||0)}))});
   let sal=0;Object.values(S.staff).forEach(p=>{sal+=salPaid(p)+advOf(p)});
   let ex=0;liveExp().forEach(([,e])=>ex+=Number(e.a||0));
   let wr=0;liveInc().forEach(([,e])=>wr+=Number(e.a||0));
   let lo=0,lr=0,lout=0;Object.values(S.staff).forEach(p=>loansOf(p).forEach(L=>{if(!L.void&&!L.old)lo+=Number(L.a||0);live(L.rp).forEach(x=>{if(!x.old)lr+=Number(x.a||0)});lout+=loanRem(L)}));
   const carry=Number(cfg().carry||0);
-  return {inc,dueAll,rem:dueAll-inc,sal,ex,wr,lo,lr,lout,carry,bal:carry+inc+wr+lr-sal-ex-lo,n,late,staffN:Object.keys(S.staff).length}}
+  return {inc,pv,dueAll,rem:dueAll-inc,sal,ex,wr,lo,lr,lout,carry,bal:carry+inc+wr+lr-sal-ex-lo,n,late,staffN:Object.keys(S.staff).length}}
 function nextNo(){const c=cfg();const n=(Number(c.seq)||0)+1;put("cfg","main",Object.assign({},c,{seq:n}));return n}
 function yearMonths(){const c=cfg();const y=Number(c.y0)||new Date().getFullYear()-(new Date().getMonth()<8?1:0);const sm=Number(c.sm)||9;
   const a=[];for(let i=0;i<12;i++){const m=(sm-1+i)%12+1,yy=y+Math.floor((sm-1+i)/12);a.push(yy+"-"+String(m).padStart(2,"0"))}return a}
@@ -882,7 +882,8 @@ function cashV(){
   const lim=view.all?mv:mv.slice(0,40);
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">القاصة العامة للمدرسة</h2></div>
   ${status()}
-  <div class="board"><div><div class="l">الداخل (أقساط كل الصفوف)</div><div class="v">${money(t.inc)}</div></div>
+  <div class="board"><div><div class="l">الداخل (أقساط كل الصفوف)</div><div class="v">${money(t.inc-t.pv)}</div></div>
+    <div><div class="l">📌 الداخل: ديون سابقة</div><div class="v">${money(t.pv)}</div></div>
     <div><div class="l">الداخل: صندوق الوارد</div><div class="v">${money(t.wr)}</div></div>
     <div><div class="l">الخارج: رواتب وسلف</div><div class="v">${money(t.sal)}</div></div>
     <div><div class="l">الخارج: مصاريف عامة</div><div class="v">${money(t.ex)}</div></div>
@@ -892,6 +893,9 @@ function cashV(){
   <div class="card" style="margin-top:12px;text-align:center"><div class="hint">رصيد القاصة العامة للمدرسة الآن</div><div style="font-family:var(--fd);font-size:clamp(30px,7vw,44px);color:${t.bal<0?"var(--bad)":"var(--good)"}"><span class="num">${fmt(t.bal)}</span></div><div class="hint">دينار عراقي</div></div>
   <h2 class="sec">قاصات الصفوف <span class="tag">تزيد مع كل قسط ولا تنقص بالرواتب أو المصاريف</span></h2>
   <div class="card" style="padding:6px 8px">${cls?`<div class="tblw"><table class="tbl"><thead><tr><th>الصف</th><th>الطلاب</th><th>قاصة الصف</th><th>الباقي</th></tr></thead><tbody>${cls}</tbody></table></div>`:`<div class="empty">لا توجد أقساط بعد</div>`}</div>
+  ${(()=>{const P=[];classIds().forEach(id=>(getCls(id).students||[]).forEach(st=>live(st.pays).filter(isPV).forEach(p=>P.push({p,st,id}))));P.sort((x,y)=>(y.p.d||"").localeCompare(x.p.d||""));
+    return `<h2 class="sec">📌 الديون السابقة <span class="tag">ما دخل القاصة من تسديد الديون السابقة · المجموع ${fmt(t.pv)} د.ع</span></h2>
+  <div class="card" style="padding:6px 8px;background:#fff8e6;border:2px solid #f3c64c">${P.length?`<div class="tblw"><table class="tbl"><thead><tr><th>التاريخ</th><th>الطالب</th><th>الوصل</th><th>المبلغ</th></tr></thead><tbody>${P.map(x=>`<tr><td>${dshow(x.p.d)}</td><td style="min-width:150px"><b>${esc(x.st.name)}</b> <span class="hint">· ${clsName(x.id)}</span></td><td class="num">${x.p.n||""}</td><td class="in">${money(x.p.a)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">لم يُسدَّد شيء من الديون السابقة بعد</div>`}</div>`})()}
   <h2 class="sec">حركة القاصة <span class="tag">الأحدث أولًا</span></h2>
   <div class="card" style="padding:6px 8px">${mv.length?`<div class="tblw"><table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>داخل</th><th>خارج</th></tr></thead><tbody>
     ${lim.map(m=>`<tr><td>${dshow(m.d)}</td><td style="min-width:200px">${esc(m.t)}</td><td class="in">${m.in?money(m.a):""}</td><td class="out">${m.in?"":money(m.a)}</td></tr>`).join("")}</tbody></table></div>
@@ -1519,11 +1523,13 @@ function handWa(){const day=view.d||today();const D=handData(day);
 
 /* ---------- reports ---------- */
 function moves(){const mv=[];
-  classIds().forEach(cid=>(getCls(cid).students||[]).forEach(st=>live(st.pays).forEach(p=>mv.push({t:"st",d:p.d,a:+p.a,n:p.n,g:+cid[1],txt:st.name+" — "+clsName(cid)+(p.k&&p.k!=="q"?" ("+KN[p.k]+")":"")}))));
+  classIds().forEach(cid=>(getCls(cid).students||[]).forEach(st=>live(st.pays).forEach(p=>mv.push({t:"st",d:p.d,a:+p.a,n:p.n,g:+cid[1],pv:isPV(p)?1:0,txt:st.name+" — "+clsName(cid)+(p.k&&p.k!=="q"?" ("+KN[p.k]+")":"")}))));
   Object.values(S.staff).forEach(p=>{live(p.pays).forEach(x=>mv.push({t:"sal",d:x.d,a:+x.a,n:x.n,txt:p.name+" — راتب "+mlabel(x.m)}));live(p.adj).filter(x=>x.t==="adv").forEach(x=>mv.push({t:"sal",d:x.d,a:+x.a,n:x.n,txt:p.name+" — سلفة"}));loansOf(p).forEach(L=>{if(!L.void&&!L.old)mv.push({t:"sal",d:L.d,a:+L.a,n:L.n,txt:p.name+" — قرض"});live(L.rp).filter(x=>!x.old).forEach(x=>mv.push({t:"wr",d:x.d,a:+x.a,n:x.n,txt:p.name+" — تسديد قرض"}))})});
   liveExp().forEach(([,e])=>mv.push({t:"exp",c:e.cat||"",d:e.d,a:+e.a,n:e.n,txt:catName(e.cat)+" — "+(e.what||"")+(e.who?" — استلمه "+e.who:"")}));
   liveInc().forEach(([,e])=>mv.push({t:"wr",d:e.d,a:+e.a,n:e.n,txt:(e.from||"")+(e.who?" — سلّمه "+e.who:"")}));
   return mv}
+const sumPV=L=>L.filter(m=>m.pv).reduce((s,m)=>s+m.a,0);
+const pvTile=L=>sumPV(L)?`<div><div class="l">📌 منها: ديون سابقة</div><div class="v">${money(sumPV(L))}</div></div>`:"";
 const sumT=(L,t)=>L.filter(m=>m.t===t).reduce((s,m)=>s+m.a,0);
 function saveFile(b,fn){
   if(typeof dl!=="undefined"&&dl){dl.save({filename:fn,data:b}).then(()=>toast("حُفظ في مجلد التنزيلات (Download)")).catch(e=>{if(e&&e.code!=="declined")toast("تعذّر الحفظ")});return}
@@ -1539,10 +1545,10 @@ function repV(){const k=view.k||"d";const mv=moves();
     return head+`<div class="row"><div class="fld" style="flex:0 1 220px"><label for="repD">اختر اليوم</label><input id="repD" type="date" value="${esc(day)}"></div>
       <button class="btn ghost sm" data-act="repDay" data-s="-1">→ اليوم السابق</button><button class="btn ghost sm" data-act="repDay" data-s="1">اليوم التالي ←</button></div>
     <h2 class="sec">${dtext(day)}</h2>
-    <div class="board"><div><div class="l">المقبوض من الأقساط</div><div class="v">${money(i)}</div></div><div><div class="l">الرواتب المدفوعة</div><div class="v">${money(sl)}</div></div>
+    <div class="board"><div><div class="l">المقبوض من الطلاب</div><div class="v">${money(i)}</div></div>${pvTile(L)}<div><div class="l">الرواتب المدفوعة</div><div class="v">${money(sl)}</div></div>
       <div><div class="l">المصاريف</div><div class="v">${money(x)}</div></div><div><div class="l">الوارد (من غير الطلاب)</div><div class="v">${money(w)}</div></div><div><div class="l">صافي اليوم</div><div class="v ch">${money(i+w-sl-x)}</div></div>
       <div><div class="l">رصيد القاصة العامة نهاية اليوم</div><div class="v">${money(bal)}</div></div></div>
-    ${L.length?sec("st","الأقساط المقبوضة")+sec("wr","الوارد")+sec("sal","الرواتب")+sec("exp","المصاريف"):`<div class="empty">لا توجد حركات في هذا اليوم</div>`}
+    ${L.length?sec("st","المقبوض من الطلاب")+sec("wr","الوارد")+sec("sal","الرواتب")+sec("exp","المصاريف"):`<div class="empty">لا توجد حركات في هذا اليوم</div>`}
     <div class="row" style="margin-top:12px">${L.length?`<button class="btn gold" data-act="repCsv">💾 احفظ التقرير ملف Excel</button>`:""}<button class="btn" data-act="go" data-v="hand" data-d="${day}">🤝 ورقة تسليم هذا اليوم للمدير</button></div>`}
   if(k==="m"){const ym=yearMonths();const mo=view.mo||today().slice(0,7);const L=mv.filter(m=>(m.d||"").startsWith(mo));
     const i=sumT(L,"st"),w=sumT(L,"wr"),sl=sumT(L,"sal"),x=sumT(L,"exp");const upto=mv.filter(m=>(m.d||"").slice(0,7)<=mo);const bal=Number(cfg().carry||0)+sumT(upto,"st")+sumT(upto,"wr")-sumT(upto,"sal")-sumT(upto,"exp");
@@ -1554,7 +1560,7 @@ function repV(){const k=view.k||"d";const mv=moves();
     const lst=(R,cl)=>`<div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الوصل</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${R.map(m=>`<tr><td class="num">${m.n||""}</td><td>${dshow(m.d)}</td><td style="min-width:170px">${esc(m.txt)}</td><td class="${cl}">${money(m.a)}</td></tr>`).join("")}</tbody></table></div></div>`;
     return head+`<div class="row"><div class="fld" style="flex:0 1 240px"><label for="repM">اختر الشهر</label><select id="repM">${opts.map(m=>`<option value="${m}" ${m===mo?"selected":""}>${mlabel(m)}</option>`).join("")}</select></div></div>
     <h2 class="sec">شهر ${mlabel(mo)}</h2>
-    <div class="board"><div><div class="l">المقبوض من الأقساط</div><div class="v">${money(i)}</div></div><div><div class="l">الرواتب المدفوعة</div><div class="v">${money(sl)}</div></div>
+    <div class="board"><div><div class="l">المقبوض من الطلاب</div><div class="v">${money(i)}</div></div>${pvTile(L)}<div><div class="l">الرواتب المدفوعة</div><div class="v">${money(sl)}</div></div>
       <div><div class="l">المصاريف</div><div class="v">${money(x)}</div></div><div><div class="l">الوارد (من غير الطلاب)</div><div class="v">${money(w)}</div></div><div><div class="l">صافي الشهر</div><div class="v ch">${money(i+w-sl-x)}</div></div>
       <div><div class="l">رصيد القاصة العامة نهاية الشهر</div><div class="v">${money(bal)}</div></div></div>
     ${L.length?`<h2 class="sec">حسب الأيام <span class="tag">اضغط على اليوم لتفتح تقريره</span></h2><div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>اليوم</th><th>الأقساط</th><th>الوارد</th><th>الرواتب</th><th>المصاريف</th><th>الصافي</th></tr></thead><tbody>${drows}</tbody></table></div></div>
