@@ -116,6 +116,18 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .back{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;box-shadow:var(--shadow)}
 .title{font-family:var(--fd);font-size:clamp(22px,4.5vw,30px);margin:0;flex:1;min-width:0}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.cashB{background:#fff;border-radius:20px;box-shadow:0 4px 0 #d5e3db,var(--shadow);overflow:hidden;border:1px solid #e3ece7}
+.cbBal{background:linear-gradient(180deg,var(--board),var(--board2));color:#fff;text-align:center;padding:16px 12px 14px}
+.cbBal .l{font-size:14px;color:#cfe3d8;font-weight:700}.cbBal .v{font-family:var(--fd);font-size:clamp(34px,9vw,48px);color:var(--chalk);line-height:1.25;text-shadow:0 2px 0 rgba(0,0,0,.2)}.cbBal .v.neg{color:#ffb3ad}.cbBal .u{font-size:13px;color:#cfe3d8}
+.cbCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:12px}
+.cbSec{border-radius:14px;padding:8px 12px 10px;box-shadow:0 3px 0 var(--d),inset 0 1px 0 #fff}
+.cbSec.in{background:#e9f7ef;--d:#bfe3cd}.cbSec.out{background:#fdeeed;--d:#f1c9c5}
+.cbSec h4{margin:2px 0 6px;font-size:15.5px}.cbSec.in h4{color:var(--good)}.cbSec.out h4{color:var(--bad)}
+.cbR{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(0,0,0,.12);font-size:14.5px}
+.cbR span{color:#243}.cbR b{font-size:16px;white-space:nowrap}.cbSec.in .cbR b{color:#17714a}.cbSec.out .cbR b{color:#a5352f}.cbR.z{opacity:.5}
+.cbT{display:flex;justify-content:space-between;gap:8px;padding-top:8px;font-weight:800;font-size:15px}.cbT b{font-size:17.5px;white-space:nowrap}
+.cbSec.in .cbT b{color:var(--good)}.cbSec.out .cbT b{color:var(--bad)}
+.cbEq{text-align:center;font-size:13px;color:#566;padding:0 10px 12px}.cbEq b{color:#223}
 .board{background:linear-gradient(180deg,var(--board),var(--board2));color:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .board .l{font-size:12.5px;color:#cfe3d8}
 .board .v{font-size:21px;font-weight:700}
@@ -537,7 +549,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="58";
+const APP_VER="59";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -973,15 +985,21 @@ function cashV(){
   const lim=view.all?mv:mv.slice(0,40);
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">القاصة العامة للمدرسة</h2></div>
   ${status()}
-  <div class="board"><div><div class="l">الداخل (أقساط كل الصفوف)</div><div class="v">${money(t.inc-t.pv)}</div></div>
-    <div><div class="l">📌 الداخل: ديون سابقة</div><div class="v">${money(t.pv)}</div></div>
-    <div><div class="l">الداخل: صندوق الوارد</div><div class="v">${money(t.wr)}</div></div>
-    <div><div class="l">الخارج: رواتب وسلف</div><div class="v">${money(t.sal)}</div></div>
-    <div><div class="l">الخارج: مصاريف عامة</div><div class="v">${money(t.ex)}</div></div>
-    <div><div class="l">الخارج: قروض 🤝 (لم تُسدَّد)</div><div class="v">${money(t.lo-t.lr)}</div></div>
-    ${t.carry?`<div><div class="l">رصيد مدوَّر من السنة الماضية</div><div class="v">${money(t.carry)}</div></div>`:""}
-    <div><div class="l">الرصيد الحالي</div><div class="v ch">${money(t.bal)}</div></div></div>
-  <div class="card" style="margin-top:12px;text-align:center"><div class="hint">رصيد القاصة العامة للمدرسة الآن</div><div style="font-family:var(--fd);font-size:clamp(30px,7vw,44px);color:${t.bal<0?"var(--bad)":"var(--good)"}"><span class="num">${fmt(t.bal)}</span></div><div class="hint">دينار عراقي</div></div>
+  ${(()=>{const R=(ic,l,v,z)=>`<div class="cbR${z&&!v?" z":""}"><span>${ic} ${l}</span><b class="num">${fmt(v)}</b></div>`;
+    const tin=t.carry+t.inc+t.wr,tout=t.sal+t.ex+(t.lo-t.lr);
+    return `<div class="cashB">
+    <div class="cbBal"><div class="l">💰 الرصيد الحالي في القاصة</div><div class="v num${t.bal<0?" neg":""}">${fmt(t.bal)}</div><div class="u">دينار عراقي</div></div>
+    <div class="cbCols">
+      <div class="cbSec in"><h4>⬇️ الداخل إلى القاصة</h4>
+        ${t.carry?R("🔁","رصيد مدوَّر من السنة الماضية",t.carry):""}
+        ${R("🎒","أقساط كل الصفوف",t.inc-t.pv)}${R("📌","ديون سابقة",t.pv,1)}${R("📥","صندوق الوارد",t.wr,1)}
+        <div class="cbT"><span>مجموع الداخل</span><b class="num">${fmt(tin)}</b></div></div>
+      <div class="cbSec out"><h4>⬆️ الخارج من القاصة</h4>
+        ${R("👩‍🏫","رواتب وسلف",t.sal)}${R("🧾","مصاريف عامة",t.ex,1)}${R("🤝","قروض لم تُسدَّد",t.lo-t.lr,1)}
+        <div class="cbT"><span>مجموع الخارج</span><b class="num">${fmt(tout)}</b></div></div>
+    </div>
+    <div class="cbEq">الداخل <b class="num">${fmt(tin)}</b> − الخارج <b class="num">${fmt(tout)}</b> = الرصيد <b class="num">${fmt(t.bal)}</b> د.ع</div>
+  </div>`})()}
   <h2 class="sec">قاصات الصفوف <span class="tag">تزيد مع كل قسط ولا تنقص بالرواتب أو المصاريف</span></h2>
   <div class="card" style="padding:6px 8px">${cls?`<div class="tblw"><table class="tbl"><thead><tr><th>الصف</th><th>الطلاب</th><th>قاصة الصف</th><th>الباقي</th></tr></thead><tbody>${cls}</tbody></table></div>`:`<div class="empty">لا توجد أقساط بعد</div>`}</div>
   ${(()=>{const P=[];classIds().forEach(id=>(getCls(id).students||[]).forEach(st=>live(st.pays).filter(isPV).forEach(p=>P.push({p,st,id}))));P.sort((x,y)=>(y.p.d||"").localeCompare(x.p.d||""));
