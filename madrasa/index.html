@@ -450,12 +450,13 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="50";
+const APP_VER="51";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
-const dueQ=(st,c)=>(st.fee!=null&&st.fee!==""?Number(st.fee):Number(c.fee||0));
-const duePV=st=>Number(st.prev||0);
+const dueQ=(st,c)=>(st.fee!=null&&st.fee!==""?Number(st.fee):Number(c.fee||0))+(st.grad?Number(st.prev||0):0);
+const duePV=st=>st.grad?0:Number(st.prev||0);
+const isPV=p=>p.k==="pv";const slotPays=st=>(st.pays||[]).filter(p=>!isPV(p));
 const dueB=st=>Number(st.bus||0);
 const dueX=st=>(st.extra||[]).reduce((s,x)=>s+Number(x.a||0),0);
 const dueK=(st,c,k)=>k==="bus"?dueB(st):k==="x"?dueX(st):k==="pv"?duePV(st):dueQ(st,c);
@@ -727,7 +728,7 @@ function clsV(){
 
 function stuV(){
   const c=getCls(view.id),s=(c.students||[])[view.i];if(!s){view={v:"cls",id:view.id};return clsV()}
-  const d=due(s,c),pays=(s.pays||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);let run=d;
+  const d=due(s,c),pays=slotPays(s).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);let run=d-duePV(s);
   let slots="";const nLive=live(pays).length,tot=pays.length+Math.max(10-nLive,0);let lk=0;
   for(let k=0;k<tot;k++){const p=pays[k];
     if(p&&p.void){slots+=`<div class="slot f void"><div class="k">وصل رقم <span class="num">${p.n||"-"}</span> · <b style="color:var(--bad)">ملغى</b></div>
@@ -754,9 +755,20 @@ function stuV(){
   ${view.id==="gx"?"":`<div class="card" style="margin-top:10px;display:grid;gap:8px"><b>🧾 رسوم أخرى (تسجيل، كتب، زي مدرسي…)</b>
     ${(s.extra||[]).length?`<div class="tblw"><table class="tbl"><tbody>${s.extra.map(x=>`<tr><td><b>${esc(x.k)}</b></td><td>${money(x.a)}</td><td><button class="btn ghost sm" data-act="delExtra" data-x="${esc(x.id)}">حذف</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="hint">لا توجد رسوم أخرى على هذا الطالب.</div>`}
     <div class="row"><button class="btn ghost sm" data-act="addExtra">＋ أضف رسمًا</button>${dueB(s)?`<span class="hint">🚌 أجور الخط السنوية: <b>${fmt(dueB(s))}</b> د.ع${s.drv&&S.staff[s.drv]?` · السائق: <b>${esc(S.staff[s.drv].name)}</b>`:" · لم يُحدَّد السائق"} (تُعدَّل من ✎ تعديل)</span>`:`<span class="hint">🚌 لا يركب الخط. لإضافة أجور الخط اضغط ✎ تعديل.</span>`}</div></div>`}
-  <h2 class="sec">الدفعات <span class="tag">عشر خانات للتسديد، والباقي يُحسب بعد كل دفعة</span></h2>
+  ${view.id==="gx"?"":pvBox(s,c)}
+  <h2 class="sec">الدفعات <span class="tag">عشر خانات للقسط والخط والرسوم، والباقي يُحسب بعد كل دفعة</span></h2>
   <div class="slots">${slots}</div>`}
 
+/* v51: previous debts in their own box on the student page (owner: «خانة وحدة للديون السابقة») */
+function pvBox(s,c){const D=duePV(s);const ps=(s.pays||[]).filter(isPV).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  if(!D&&!ps.length)return `<div class="card pvb" style="margin-top:10px;display:grid;gap:6px"><b>📌 الديون السابقة</b><div class="hint">لا توجد ديون سابقة على هذا الطالب. إذا عليه ديون من سنوات سابقة اكتبها من ✎ تعديل.</div></div>`;
+  const P=paidE(s,c,"pv"),r=remE(s,c,"pv");
+  return `<div class="card pvb" style="margin-top:10px;display:grid;gap:8px;background:#fff8e6;border:2px solid #f3c64c"><b style="font-size:17px">📌 الديون السابقة</b>
+    <div class="board" style="margin:0"><div><div class="l">عليه ديون سابقة</div><div class="v">${money(D)}</div></div><div><div class="l">سدّد منها</div><div class="v in">${money(P)}</div></div><div><div class="l">الباقي منها</div><div class="v ${r>0?"out":"in"}">${money(r)}</div></div></div>
+    ${ps.map(p=>`<div class="slot f${p.void?" void":""}" style="min-height:0"><div class="k">وصل رقم <span class="num">${p.n||"-"}</span> · ديون سابقة ${p.void?'· <b style="color:var(--bad)">ملغى</b>':""}</div><div class="a">${money(p.a)}</div><div class="d">${dtext(p.d)}${p.note?" · "+esc(p.note):""}</div>
+      <div class="acts"><button class="btn sm${p.void?" ghost":""}" data-act="rc" data-pid="${esc(p.id)}">🧾 الوصل</button>${p.void?"":`<button class="btn ghost sm" data-act="delPay" data-pid="${esc(p.id)}">إلغاء الوصل</button>`}</div></div>`).join("")}
+    ${r>0?`<button class="btn gold" data-act="payPV">💵 سدّد من الديون السابقة</button>`:`<div class="note" style="background:var(--goodbg);color:var(--good)">✔ سُدّدت الديون السابقة كلها</div>`}
+    <div class="hint">تسديد الديون السابقة يدخل القاصة طبيعيًا، لكنه لا يُخرج الطالب من المتأخرين؛ يخرج منها إذا دفع من القسط.</div></div>`}
 const ROLES={t:["معلّم","👨‍🏫"],c:["عامل تنظيف","🧹"],g:["حارس","💂"],d:["سائق","🚌"]};
 function roleOf(p){if((p.kind||"t")==="t")return"t";if(ROLES[p.role])return p.role;const j=p.job||"";return /حارس|حراس/.test(j)?"g":/سائق|سايق|خط/.test(j)?"d":"c"}
 function staffV(){
@@ -1027,7 +1039,7 @@ function famUnlink(id){const o=findStu(id);if(!o)return;ask(`فك ربط <b>${es
   const L=[{cid:o.cid,si:o.si,fn:y=>{delete y.fam}}];if(rest.length<2)rest.forEach(r=>L.push({cid:r.cid,si:r.si,fn:y=>{delete y.fam}}));editStus(L);toast("فُكّ الربط")})}
 function famPayModal(){const c=getCls(view.id),s=c.students[view.i];const M=[{st:s,cid:view.id,si:view.i}].concat(sibs(s));
   const remK=(m,k)=>remE(m.st,getCls(m.cid),k);
-  const blk=M.map((m,i)=>{const cc=getCls(m.cid);const ks=["q","pv","bus","x"].filter(k=>k==="q"||dueK(m.st,cc,k));const full=live(m.st.pays).length>=10;
+  const blk=M.map((m,i)=>{const cc=getCls(m.cid);const ks=["q","bus","x"].filter(k=>k==="q"||dueK(m.st,cc,k));const full=live(slotPays(m.st)).length>=10;
     return `<div class="card fpm" style="padding:10px;margin-bottom:8px;background:${i%2?"#f5f8ff":"#f4fbf6"}"><b>${esc(m.st.name)}</b> <span class="hint">· ${clsName(m.cid)} · الباقي عليه ${fmt(Math.max(due(m.st,cc)-paid(m.st),0))} د.ع</span>
       ${full?`<div class="hint" style="color:var(--bad)">امتلأت خاناته العشر، لا تُسجَّل له دفعة.</div>`:(ks.length>1?`<div class="fld"><label for="fK${i}">عن ماذا يدفع؟</label><select id="fK${i}">${ks.map(k=>`<option value="${k}">${KN[k]} — الباقي ${fmt(remK(m,k))} د.ع</option>`).join("")}</select></div>`:"")+amtField("fA"+i,"المبلغ المدفوع عنه","","اتركه فارغًا إذا لا يدفع عنه الآن.")}</div>`}).join("");
   modal("دفعة للإخوة بوصل واحد",`<div class="hint">اكتب مبلغ كل واحد منهم. يطلع وصل واحد برقم واحد فيه أسماؤهم كلهم، وكل مبلغ يدخل قاصة صفّه.</div>`+blk+`<div class="note" id="fT">المجموع: 0 د.ع</div>`+dateFld("fD")+fld("fN","ملاحظة (اختياري)","")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل الدفعة وأخرج الوصل الواحد</button>`);
@@ -1050,21 +1062,21 @@ function famReceipt(g,copy){const G=grpPays(g);if(!G.length)return;const p0=G[0]
   receipt({kind:"وصل قبض — إخوة",no:p0.n,date:p0.d,amount:T,rows,voided:!!vd,lead:"استلمنا عن الإخوة مبلغ",
     who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:"وصل-"+p0.n+(copy?"-نسخة":""),copy,
     wa:vd||!ph?"":waLink(ph,`السلام عليكم، وصل رقم ${p0.n} من ${schoolName()}\n${G.map(x=>x.st.name+": "+fmt(x.p.a)+" د.ع").join("\n")}\nالمجموع: ${fmt(T)} د.ع\nالباقي على الإخوة: ${fmt(R)} د.ع${accLine(p0.ac)?"\nالمحاسب: "+accLine(p0.ac):""}\nشكرًا لكم.`)})}
-function payModal(){const c=getCls(view.id),s=c.students[view.i];
-  if(live(s.pays).length>=10){toast("امتلأت الخانات العشر");return}
-  const ks=["q","pv","bus","x"].filter(k=>k==="q"||dueK(s,c,k));const remK=k=>remE(s,c,k);
-  modal("دفعة جديدة — "+s.name,(ks.length>1?`<div class="fld"><label for="pK">عن ماذا يدفع؟</label><select id="pK">${ks.map(k=>`<option value="${k}">${KN[k]} — الباقي ${fmt(remK(k))} د.ع</option>`).join("")}</select></div>`:"")+
-    `<div class="hint">الباقي عليه الآن: <b id="pR">${fmt(remK("q"))}</b> د.ع</div>`+amtField("pA","المبلغ المدفوع","")+dateFld("pD")+fld("pN","ملاحظة (اختياري)","")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل الدفعة وأخرج الوصل</button>`);
-  const kk=()=>$("#pK")?$("#pK").value:"q";if($("#pK"))$("#pK").onchange=()=>{$("#pR").textContent=fmt(remK(kk()));$("#ok").dataset.f=""};
+function payModal(kd){const c=getCls(view.id),s=c.students[view.i];
+  if(!kd&&live(slotPays(s)).length>=10){toast("امتلأت الخانات العشر");return}
+  const ks=kd?[kd]:["q","bus","x"].filter(k=>k==="q"||dueK(s,c,k));const remK=k=>remE(s,c,k);
+  modal((kd==="pv"?"تسديد ديون سابقة — ":"دفعة جديدة — ")+s.name,(kd==="pv"?`<div class="note">📌 هذه الدفعة عن <b>الديون السابقة</b> فقط، ويُكتب على وصلها «ديون سابقة».</div>`:"")+(ks.length>1?`<div class="fld"><label for="pK">عن ماذا يدفع؟</label><select id="pK">${ks.map(k=>`<option value="${k}">${KN[k]} — الباقي ${fmt(remK(k))} د.ع</option>`).join("")}</select></div>`:"")+
+    `<div class="hint">${kd==="pv"?"الباقي من الديون السابقة":"الباقي عليه الآن"}: <b id="pR">${fmt(remK(ks[0]))}</b> د.ع</div>`+amtField("pA","المبلغ المدفوع","")+dateFld("pD")+fld("pN","ملاحظة (اختياري)","")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل الدفعة وأخرج الوصل</button>`);
+  const kk=()=>$("#pK")?$("#pK").value:ks[0];if($("#pK"))$("#pK").onchange=()=>{$("#pR").textContent=fmt(remK(kk()));$("#ok").dataset.f=""};
   $("#ok").onclick=()=>{const a=pnum($("#pA").value),d=$("#pD").value||today();if(!a){$("#er").textContent="اكتب المبلغ";return}const r=remK(kk());
     if(a>r&&!$("#ok").dataset.f){$("#er").textContent=`المبلغ أكبر من الباقي (${fmt(r)}). اضغط مرة ثانية إذا كان صحيحًا.`;$("#ok").dataset.f=1;return}
     const cc=JSON.parse(JSON.stringify(c));const p={id:uid(),a,d,n:nextNo(),note:$("#pN").value.trim(),ac:accName()};if(kk()!=="q")p.k=kk();cc.students[view.i].pays=(cc.students[view.i].pays||[]).concat(p);
     put("classes",view.id,cc);close();stuReceipt(p.id)}}
 function stuReceipt(pid,cid,si,copy){cid=cid||view.id;si=si==null?view.i:si;const c=getCls(cid),s=c.students[si];const ps=(s.pays||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  const p=ps.find(x=>x.id===pid);if(!p)return;if(p.g)return famReceipt(p.g,copy);const L=live(ps);const idx=L.findIndex(x=>x.id===pid);const upto=p.void?[]:L.slice(0,idx+1);
+  const p=ps.find(x=>x.id===pid);if(!p)return;if(p.g)return famReceipt(p.g,copy);const L=live(ps).filter(x=>isPV(x)===isPV(p));const idx=L.findIndex(x=>x.id===pid);const upto=p.void?[]:L.slice(0,idx+1);
   const k=p.k||"q";const dK=dueK(s,c,k),pK=upto.filter(x=>(x.k||"q")===k).reduce((t,x)=>t+Number(x.a),0);const after=due(s,c)-upto.reduce((t,x)=>t+Number(x.a),0);
-  const kind=k==="bus"?"وصل قبض أجور الخط":k==="x"?"وصل قبض رسوم":"وصل قبض قسط دراسي";
-  const rows=[["اسم الطالب",s.name],["الصف",clsName(cid)],["عن",KN[k]],["رقم الدفعة",p.void?"—":String(idx+1)],["مطلوب "+KS[k],fmt(dK)+" د.ع"],["مدفوع "+KS[k],fmt(pK)+" د.ع"],["باقي "+KS[k],fmt(Math.max(dK-pK,0))+" د.ع"]];
+  const kind=k==="bus"?"وصل قبض أجور الخط":k==="x"?"وصل قبض رسوم":k==="pv"?"وصل قبض ديون سابقة":"وصل قبض قسط دراسي";
+  const rows=[["اسم الطالب",s.name],["الصف",clsName(cid)],["عن",KN[k]],[k==="pv"?"رقم تسديد الديون":"رقم الدفعة",p.void?"—":String(idx+1)],["مطلوب "+KS[k],fmt(dK)+" د.ع"],["مدفوع "+KS[k],fmt(pK)+" د.ع"],["باقي "+KS[k],fmt(Math.max(dK-pK,0))+" د.ع"]];
   if(k!=="q"||dueB(s)||dueX(s))rows.push(["الباقي الكلي",fmt(Math.max(after,0))+" د.ع"]);
   if(accLine(p.ac))rows.push(["المحاسب",accLine(p.ac)]);if(p.note)rows.push(["ملاحظة",p.note]);if(p.void)rows.push(["سبب الإلغاء",(p.void.why||"—")+" — "+dtext(p.void.d)]);
   receipt({kind,no:p.n,date:p.d,amount:p.a,rows,voided:!!p.void,
@@ -1596,7 +1608,7 @@ document.addEventListener("click",e=>{
   if(a==="fee")return feeModal();
   if(a==="addStu")return stuModal();
   if(a==="editStu")return stuModal(view.i);
-  if(a==="pay")return payModal();
+  if(a==="pay")return payModal();if(a==="payPV")return payModal("pv");
   if(a==="rc")return stuReceipt(d.pid,null,null,1);
   if(a==="kashf")return kashf();
   if(a==="famPay")return famPayModal();
