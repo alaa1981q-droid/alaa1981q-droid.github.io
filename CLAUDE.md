@@ -64,3 +64,6 @@ Started 2026-11-28. A strategy game the owner asked for: the child leads the Mus
 - «سجل القيد العام لمدارس رياض الأطفال», one record per child: رقم القيد، اسمه، اسم الأب وشهرته، اسم الأم، مسكن الأب (رقم الدار، المحلة)، صنعة الأب وعنوانه، مسكن الولي (رقم الدار، المحلة)، تاريخ ومحل الولادة، الجنسية، الدين، تاريخ دخوله الروضة، … سبب الانفكاك. Lower part: «ملاحظات عن الطفل قبل دخوله الروضة» + monthly follow-up for السنة الأولى and السنة الثانية (تشرين الأول … نيسان) with columns الحالة الصحية / السلوك / القابليات الفنية والحالة العقلية / الهواية / الملاحظات.
 - UNCLEAR on the scan — ASK the owner, do not guess: the field after «مسكن الولي» (رقم هاتف ولي الطالب؟) and the last top fields (تاريخ دخوله الروضة؟ / الصف الذي انفك منه؟ / سبب الانفكاك). Also ask which kindergarten it is for.
 - Plan agreed in chat: simple app (no money); registration form with auto رقم القيد, child page with the monthly table, search, A4 printing matching the official forms (the hardest part), cloud sync + offline + login reusing the madrasa app's base.
+
+## Google Search (root site)
+`googlea30ccf9b07f0f38a.html` = the owner's Search Console ownership file (same as in usool-deeni), copied here 2026-12-03 so he can verify the URL-prefix property https://alaa1981q-droid.github.io/ and «Request indexing» after title changes. Never delete or rename it.
