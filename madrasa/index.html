@@ -536,7 +536,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="55";
+const APP_VER="56";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -575,6 +575,7 @@ function vcode(n,a,d){let h=2166136261;for(const ch of "awael|"+n+"|"+Math.round
 function qrDraw(ctx,text,x,y,size){if(typeof qrcode!=="function")return false;try{const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),c=Math.floor(size/(n+4)),o=Math.floor((size-c*n)/2);
   ctx.fillStyle="#fff";ctx.fillRect(x,y,size,size);ctx.fillStyle="#000";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))ctx.fillRect(x+o+k*c,y+o+r*c,c,c);return true}catch(e){return false}}
 /* drivers & bus lines */
+const accStaff=()=>Object.entries(S.staff).filter(([,p])=>roleOf(p)==="a").sort((a,b)=>a[1].name.localeCompare(b[1].name,"ar"));
 const drivers=()=>Object.entries(S.staff).filter(([,p])=>roleOf(p)==="d").sort((a,b)=>a[1].name.localeCompare(b[1].name,"ar"));
 function busStudents(){const L=[];classIds().forEach(cid=>{const c=getCls(cid);(c.students||[]).forEach((st,si)=>{if(dueB(st)||paidK(st,"bus")||st.drv)L.push({st,cid,si,d:dueB(st),p:paidK(st,"bus")})})});return L.sort((a,b)=>a.st.name.localeCompare(b.st.name,"ar"))}
 /* WhatsApp reminders sent today */
@@ -861,8 +862,8 @@ function pvBox(s,c){const D=duePV(s);const ps=(s.pays||[]).filter(isPV).sort((a,
       <div class="acts"><button class="btn sm${p.void?" ghost":""}" data-act="rc" data-pid="${esc(p.id)}">🧾 الوصل</button>${p.void?"":`<button class="btn ghost sm" data-act="delPay" data-pid="${esc(p.id)}">إلغاء الوصل</button>`}</div></div>`).join("")}
     ${r>0?`<button class="btn gold" data-act="payPV">💵 سدّد من الديون السابقة</button>`:`<div class="note" style="background:var(--goodbg);color:var(--good)">✔ سُدّدت الديون السابقة كلها</div>`}
     <div class="hint">تسديد الديون السابقة يدخل القاصة طبيعيًا، لكنه لا يُخرج الطالب من المتأخرين؛ يخرج منها إذا دفع من القسط.</div></div>`}
-const ROLES={t:["معلّم","👨‍🏫"],c:["عامل تنظيف","🧹"],g:["حارس","💂"],d:["سائق","🚌"]};
-function roleOf(p){if((p.kind||"t")==="t")return"t";if(ROLES[p.role])return p.role;const j=p.job||"";return /حارس|حراس/.test(j)?"g":/سائق|سايق|خط/.test(j)?"d":"c"}
+const ROLES={t:["معلّم","👨‍🏫"],a:["محاسب","🧮"],c:["عامل تنظيف","🧹"],g:["حارس","💂"],d:["سائق","🚌"]};
+function roleOf(p){if((p.kind||"t")==="t")return"t";if(ROLES[p.role])return p.role;const j=p.job||"";return /محاسب/.test(j)?"a":/حارس|حراس/.test(j)?"g":/سائق|سايق|خط/.test(j)?"d":"c"}
 function staffV(){
   const k=view.k||"t";const list=Object.entries(S.staff).filter(([,p])=>(p.kind||"t")===k).sort((a,b)=>a[1].name.localeCompare(b[1].name,"ar"));
   const mons=yearMonths();let monthTot=0,paidTot=0;
@@ -1002,7 +1003,8 @@ function setV(){
     <div class="fld"><label for="sName">اسم المدرسة</label><input id="sName" value="${esc(c.name||"")}" placeholder="مدرسة الأوائل الابتدائية الأهلية"></div>
     <div class="fld"><label for="sAddr">العنوان أو الهاتف (يظهر في الوصل)</label><input id="sAddr" value="${esc(c.addr||"")}"></div>
     <div class="fld"><label for="sMgr">رقم واتساب المدير (يُرسل له ملخص اليوم)</label><input id="sMgr" inputmode="tel" dir="ltr" style="text-align:right" value="${esc(c.mgr||"")}" placeholder="07XXXXXXXXX"></div>
-    <div class="accBox"><b>🧑‍💼 المحاسب</b><div class="hint">اسمه يُكتب على كل وصل قبض من الطلاب، ورقمه يظهر معه.</div>
+    <div class="accBox"><b>🧑‍💼 المحاسب</b><div class="hint">اسمه يُكتب على كل وصل قبض من الطلاب، ورقمه يظهر معه. راتبه يُسجَّل من «العاملون» بنوع «🧮 محاسب».</div>
+      ${accStaff().length?`<div class="fld"><label for="sAccS">اختره من العاملين</label><select id="sAccS"><option value="">— اختر —</option>${accStaff().map(([id,p])=>`<option value="${esc(id)}" ${p.name===c.acc?"selected":""}>🧮 ${esc(p.name)}</option>`).join("")}</select></div>`:`<div class="hint">لم تُضِف محاسبًا في «العاملون» بعد: أضِفه هناك بنوع «🧮 محاسب» ليُسجَّل راتبه ويُخصم من القاصة.</div>`}
       <div class="fld"><label for="sAcc">اسم المحاسب</label><input id="sAcc" value="${esc(c.acc||"")}" placeholder="الاسم الثلاثي"></div>
       <div class="fld"><label for="sAccP">رقم هاتف المحاسب</label><input id="sAccP" inputmode="tel" dir="ltr" style="text-align:right" value="${esc(c.accP||"")}" placeholder="07XXXXXXXXX"></div></div>
     <div class="fld"><label for="sY0">بداية السنة الدراسية</label>
@@ -1200,7 +1202,9 @@ function personModal(id){const p=id?S.staff[id]:{kind:view.k||"t"};const k=p.kin
   $("#eK").onchange=()=>{const l=document.querySelector('label[for="eJ"]');if(l)l.textContent=$("#eK").value==="t"?"المادة التي يدرّسها":"ملاحظة عن عمله (اختياري)"};
   $("#ok").onclick=()=>{const n=$("#eN").value.trim();if(!n){$("#er").textContent="اكتب الاسم";return}
     const rv=$("#eK").value;const o=Object.assign({},p,{name:n,kind:rv==="t"?"t":"w",role:rv==="t"?"":rv,job:$("#eJ").value.trim(),sal:pnum($("#eS").value),phone:$("#eT").value.trim(),pays:p.pays||[]});delete o.demo;
-    const nid=id||uid();put("staff",nid,o);close();if(!id)go({v:"person",id:nid});toast("حُفظ")};
+    const nid=id||uid();put("staff",nid,o);
+    if(rv==="a"){const c=cfg();if(!c.acc||c.acc===p.name||c.acc===n)put("cfg","main",Object.assign({},c,{acc:n,accP:toEn(o.phone)||c.accP||""}))}
+    close();if(!id)go({v:"person",id:nid});toast("حُفظ")};
   if($("#dP"))$("#dP").onclick=()=>ask(`حذف <b>${esc(p.name)}</b>؟ ستُحذف رواتبه المسجّلة ويرجع مبلغها إلى القاصة.`,"احذف",()=>{del("staff",id);go({v:"staff",k})})}
 function salModal(m){const p=S.staff[view.id];const ps=salPaid(p,m);const left=Math.max(salNet(p,m)-ps,0);
   const bal=totals().bal;
@@ -1428,7 +1432,7 @@ function lateWa(){const {L,ids,G}=lateGroups();const tot=L.reduce((s,x)=>s+x.rem
 function lateRep(){modal("📄 تقرير المتأخرين للإدارة",`<div class="hint">التقرير فيه كل المتأخرين مقسّمين حسب الصفوف، مع مدة تأخير كل طالب والباقي عليه.${cfg().mgr?"":" (لم يُكتب رقم واتساب المدير في الإعدادات، فتختار أنت لمن ترسله.)"}</div><div class="card hcard" style="margin-top:8px">${lateSheet()}</div>`,`<button class="btn gold" id="lrP">🖨️ اطبع التقرير</button><button class="btn wa" id="lrW">💬 أرسله للمدير بالواتساب</button>`,true);
   $("#lrP").onclick=()=>sheetPrint(lateSheet());$("#lrW").onclick=lateWa}
 function sheetPrint(html){document.documentElement.classList.add("printimg");let d=document.getElementById("pr");if(!d){d=document.createElement("div");d.id="pr";document.body.appendChild(d)}d.className="hp";d.innerHTML=html;setTimeout(()=>window.print(),80)}
-function salSheet(m){const L=Object.entries(S.staff).sort((a,b)=>{const o={t:0,c:1,g:2,d:3};return o[roleOf(a[1])]-o[roleOf(b[1])]||a[1].name.localeCompare(b[1].name,"ar")});
+function salSheet(m){const L=Object.entries(S.staff).sort((a,b)=>{const o={t:0,a:1,c:2,g:3,d:4};return o[roleOf(a[1])]-o[roleOf(b[1])]||a[1].name.localeCompare(b[1].name,"ar")});
   let T={s:0,av:0,dd:0,n:0,p:0};
   const rows=L.map(([,p],i)=>{const sl=Number(p.sal||0),av=advOf(p,m),dd=dedOf(p,m),n=salNet(p,m),pd=salPaid(p,m);T.s+=sl;T.av+=av;T.dd+=dd;T.n+=n;T.p+=pd;
     return `<tr><td class="num">${i+1}</td><td><b>${esc(p.name)}</b><small>${ROLES[roleOf(p)][0]}${p.job?" · "+esc(p.job):""}</small></td><td class="num">${fmt(sl)}</td><td class="num">${av?fmt(av):"—"}</td><td class="num">${dd?fmt(dd):"—"}</td><td class="num"><b>${fmt(n)}</b></td><td class="num">${pd?fmt(pd):"—"}</td><td class="num">${n-pd>0?fmt(n-pd):"—"}</td><td style="width:22%"></td></tr>`}).join("");
@@ -1810,7 +1814,7 @@ document.addEventListener("input",e=>{
   if(t.id==="q"){view.q=t.value;view.vc="";render();return}
   if(t.classList.contains("amt")){const v=pnum(t.value);t.value=v?fmt(v):"";const w=$("#"+t.id+"W");if(w)w.textContent=v?wordsIQD(v):""}
 });
-document.addEventListener("change",e=>{if(e.target.id==="expM"){view.m=e.target.value;render()}if(e.target.id==="incM"){view.m=e.target.value;render()}if(e.target.id==="repM"){view.mo=e.target.value;view.keep=1;render()}if(e.target.id==="repD"){view.d=e.target.value||today();view.keep=1;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="sAccS"){const p=S.staff[e.target.value];if(p){$("#sAcc").value=p.name;if(p.phone)$("#sAccP").value=p.phone}}if(e.target.id==="expM"){view.m=e.target.value;render()}if(e.target.id==="incM"){view.m=e.target.value;render()}if(e.target.id==="repM"){view.mo=e.target.value;view.keep=1;render()}if(e.target.id==="repD"){view.d=e.target.value||today();view.keep=1;render()}});
 document.addEventListener("submit",e=>{if(e.target.id==="setF"){e.preventDefault();
   const o=Object.assign({},cfg(),{name:$("#sName").value.trim(),addr:$("#sAddr").value.trim(),mgr:toEn($("#sMgr").value).trim(),acc:$("#sAcc").value.trim(),accP:toEn($("#sAccP").value).trim(),sm:+$("#sSm").value,y0:pnum($("#sY0").value)||undefined});
   const m=yearMonths.call(null);o.start=(o.y0||m[0].slice(0,4))+"-"+String(o.sm).padStart(2,"0")+"-01";
