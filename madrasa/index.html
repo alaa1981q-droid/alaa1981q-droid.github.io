@@ -296,6 +296,14 @@ tr.void td{text-decoration:line-through;opacity:.6}
 .adjQ{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .kpill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:0 6px;background:var(--warnbg);color:var(--warn)}
 #pr{display:none}
+.qno{display:flex;flex-direction:column;align-items:center;background:#e3eefb;border:2px solid #2f74c0;border-radius:14px;padding:4px 12px;box-shadow:0 3px 0 #a9c4ea;color:#21568f}.qno small{font-size:11px;font-weight:700}.qno b{font-size:24px;font-family:Cairo,sans-serif}
+.qtw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qmo td{min-width:70px}.qmo tr:hover td{background:#f4fbf6}
+.qpg{color:#000;font-family:Amiri,"Times New Roman",serif}.qttl{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}.qttl b{font-size:18px;font-family:Cairo,sans-serif}.qttl span{font-size:12px;color:#333}.qttl .hlg{width:34px;height:34px}
+.qfw{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.qfih,.qsj{width:100%;border-collapse:collapse;font-size:11px}.qfih th,.qfih td,.qsj th,.qsj td{border:1px solid #000;padding:2px 3px;text-align:center;vertical-align:middle}.qfih th,.qsj th{background:#eee;font-weight:700}.qfih td{height:4.6mm}.qfih .qfn{text-align:right;width:62%}
+.qsj td{height:9mm}.qfl td{height:6.4mm;font-size:10.5px}.qsj tr.qgh td{background:#e6eefc;font-weight:700;height:auto;font-family:Cairo,sans-serif}.qyr td,.qyr th{height:auto}
+.qfih td.num,.qsj td.num{display:table-cell;border:1px solid #000;background:none;box-shadow:none;padding:2px 3px}#pr .qttl img.hlg,.qttl img.hlg{width:12mm!important;height:12mm!important;max-width:none;margin:0;display:inline-block}
+.qx{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0;font-size:12px}.qpre{border:1px solid #000;padding:4px 6px;margin:6px 0;min-height:10mm;font-size:12px}.qyr{margin:6px 0}
 .famL{display:grid;gap:6px}.sbR{display:grid;gap:6px;background:#f4fbf6;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;box-shadow:0 3px 0 #d6e9df}.sbL{font-weight:700;color:var(--good)}.sbH{display:flex;flex-wrap:wrap;gap:6px}.sbX{justify-self:start}.famI{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.famI .btn:first-child{flex:1;text-align:right}
 .hcard{padding:10px}.hsheet{font-size:13.5px;color:#18302a}.hsheet .hh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;background:#1d3f7a;color:#fff;border-radius:10px;padding:8px 12px;font-weight:700}.hsheet .hh b{font-family:Cairo,sans-serif;font-size:16px}
 .hsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:10px 0}.hsum div{background:#f5f8ff;border:1px solid #d5e0f5;border-radius:8px;padding:6px 8px;display:flex;flex-direction:column}.hsum span{font-size:12px;color:#5d6f68}.hsum b{font-size:16px}.hsum .net{background:#e3ebfb;border-color:#2456a8;grid-column:1/-1}.hsum .net b{font-size:19px;color:#1d3f7a}
@@ -308,6 +316,7 @@ tr.void td{text-decoration:line-through;opacity:.6}
 @media print{html.printimg body>*:not(#pr){display:none!important}html.printimg #pr{display:block!important}#pr img{width:100%;max-width:190mm;display:block;margin:0 auto}@page{margin:10mm}
   html.printimg,html.printimg body{background:#fff!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important}
   #pr.hp{page:hs}@page hs{size:A4 portrait;margin:12mm}#pr.hp .hsheet{font-size:12.5pt}#pr.hp .hh,#pr.hp .htbl th,#pr.hp .htbl tr.hcl td{-webkit-print-color-adjust:exact;print-color-adjust:exact}#pr.hp .htbl tr{break-inside:avoid}
+  #pr.ql{page:ql}@page ql{size:A4 landscape;margin:8mm}#pr.ql .qpg{break-after:page}#pr.ql .qpg:last-child{break-after:auto}#pr.ql th,#pr.ql .qgh td{-webkit-print-color-adjust:exact;print-color-adjust:exact}#pr.ql tr{break-inside:avoid}#pr.ql .qfih td{height:auto;padding:0 3px;line-height:5.2mm;font-size:10.5px}#pr.ql .qfih th{padding:1px 3px;font-size:10.5px}
   #pr.q4{page:rq}@page rq{size:A4 portrait;margin:0}
   #pr.q4 .sh{width:210mm;height:296mm;display:grid!important;grid-template-columns:105mm 105mm;grid-template-rows:148mm 147mm;overflow:hidden}
   #pr.q4 .q{box-sizing:border-box;padding:5mm;border:.3mm dashed #999;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -450,9 +459,9 @@ function words(n){
 const wordsIQD=n=>"فقط "+words(n)+" دينار عراقي لا غير";
 
 /* ---------- state & storage ---------- */
-const S={classes:{},staff:{},expenses:{},cfg:{},archive:{},income:{},photos:{}};
+const S={classes:{},staff:{},expenses:{},cfg:{},archive:{},income:{},photos:{},qaid:{}};
 let db=null,dl=null,mode="loading",loadNote="",view={v:"home"};
-const COLS=["classes","staff","expenses","cfg","archive","income","photos"];
+const COLS=["classes","staff","expenses","cfg","archive","income","photos","qaid"];
 const LKEY="school_ledger_v1";
 function cfg(){return S.cfg.main||{}}
 function localLoad(){try{const o=JSON.parse(localStorage.getItem(LKEY)||"{}");COLS.forEach(c=>S[c]=o[c]||{})}catch(e){}}
@@ -555,7 +564,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="61";
+const APP_VER="62";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -664,8 +673,8 @@ function render(){
   const v=view.v;let h="";
   const dual=v==="stu"&&WIDE()&&(getCls(view.id).students||[])[view.i];a.classList.toggle("wide",!!dual);
   if(v==="home")h=homeV();else if(v==="cls")h=clsV();else if(v==="stu")h=dual?`<div class="dual"><aside class="dside">${sideList()}</aside><div>${stuV()}</div></div>`:stuV();else if(v==="staff")h=staffV();
-  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();
-  if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:{v:"home"};
+  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();else if(v==="qaid")h=qaidV();else if(v==="qrec")h=qrecV();
+  if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:v==="qrec"?{v:"qaid"}:{v:"home"};
     window.__pv=pv;h+=`<button class="fback" data-act="fback" aria-label="رجوع">→ رجوع</button>`}
   const sy=window.scrollY;a.innerHTML=h;
   if(view.keep)window.scrollTo(0,sy);view.keep=false;
@@ -673,11 +682,11 @@ function render(){
 }
 /* phone back button: every screen and every open window is a step in the history (#name) */
 function v2h(v){switch(v.v){case"cls":return"cls-"+v.id;case"stu":return"stu-"+v.id+"-"+v.i;case"staff":return"staff-"+(v.k||"t");case"person":return"person-"+v.id;
-  case"exp":return"exp";case"inc":return"inc";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
+  case"exp":return"exp";case"inc":return"inc";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"qaid":return"qaid";case"qrec":return"qrec-"+v.id;case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
 function h2v(h){h=(h||"").replace(/^#/,"").replace(/-m$/,"");const p=h.split("-");
   if(p[0]==="v"&&p[1])return{v:"rc",q:p[1],vc:(p[2]||"").toUpperCase()};if(p[0]==="cls"&&p[1])return{v:"cls",id:p[1]};if(p[0]==="stu"&&p[1])return{v:"stu",id:p[1],i:+p[2]||0};
-  if(p[0]==="staff")return{v:"staff",k:p[1]==="w"?"w":"t"};if(p[0]==="person"&&p[1])return{v:"person",id:p.slice(1).join("-")};
-  if(["exp","inc","cash","set","rc","late","ny","grads","hand","bus","fams"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
+  if(p[0]==="staff")return{v:"staff",k:p[1]==="w"?"w":"t"};if(p[0]==="person"&&p[1])return{v:"person",id:p.slice(1).join("-")};if(p[0]==="qrec"&&p[1])return{v:"qrec",id:p.slice(1).join("-")};
+  if(["exp","inc","cash","set","rc","late","ny","grads","hand","bus","fams","qaid"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
 let pendingBack=false,afterBack=[],backT=0;
 function flushBack(){pendingBack=false;clearTimeout(backT);const q=afterBack;afterBack=[];q.forEach(f=>f())}
 function go(v){
@@ -774,6 +783,7 @@ function homeV(){
     <button class="navb" data-act="go" data-v="fams"><span class="ic" style="background:#fde8f1">👨‍👩‍👦</span><span>الإخوة<small>${(()=>{const F=famGroups();return F.length?F.length+" عائلة · "+F.reduce((s,f)=>s+f.m.length,0)+" طالبًا":"الإخوة في المدرسة وما دفعوه"})()}</small></span></button>
     <button class="navb" data-act="go" data-v="bus"><span class="ic" style="background:#fff3d6">🚌</span><span>خطوط الباص<small>السائقون وطلاب كل خط وأجورهم</small></span></button>
     <button class="navb" data-act="go" data-v="inc"><span class="ic" style="background:var(--goodbg)">📥</span><span>صندوق الوارد<small>أموال من غير الطلاب: تبرعات وغيرها</small></span></button>
+    <button class="navb" data-act="go" data-v="qaid"><span class="ic" style="background:#e3eefb">📋</span><span>القيد المدرسي<small>${(()=>{const n=qAll().length,m=qMissing().length;return n?n+" قيدًا"+(m?" · "+m+" بلا قيد":""):"سجل القيد العام وفهرست الأسماء"})()}</small></span></button>
     <button class="navb" data-act="go" data-v="rc"><span class="ic">🗂️</span><span>الوصولات<small>كل الوصولات المحفوظة</small></span></button>
     <button class="navb" data-act="go" data-v="hand"><span class="ic" style="background:#e3ebfb">🤝</span><span>تسليم اليوم للمدير<small>ورقة التسليم وملخص الواتساب</small></span></button>
     <button class="navb" data-act="go" data-v="rep" data-k="d"><span class="ic">📊</span><span>التقارير<small>يومي وشهري وسنوي</small></span></button>
@@ -852,7 +862,7 @@ function stuV(){
     else slots+=`<div class="slot off"><div class="k">الدفعة ${nLive+1+(k-pays.length)}</div><div class="d">فارغة</div></div>`}
   const p=paid(s),r=d-p,l=isLate(s,c);
   return `<div class="top"><button class="back" data-act="cls" data-id="${view.id}">→ ${clsName(view.id)}</button>
-    <h2 class="title">معلومات الطالب</h2><button class="btn ghost sm" data-act="editStu">✎ تعديل</button></div>
+    <h2 class="title">معلومات الطالب</h2><button class="btn ghost sm" data-act="editStu">✎ تعديل</button>${view.id!=="gx"?(()=>{const q0=qOf(s);return `<button class="btn ghost sm" data-act="qOpen" data-sid="${esc(s.id||"")}">📋 ${q0?"قيده رقم "+q0.no:"افتح له قيدًا"}</button>`})():""}</div>
   <div class="row" style="margin:8px 0"><button class="btn gold" data-act="kashf">📋 كشف حساب الطالب (كل دفعاته بورقة وحدة)</button></div>
   ${status()}
   ${infoCard(s,c,view.id,view.i,0)}
@@ -1744,11 +1754,171 @@ function repCsv(){const mv=moves();
   [1,2,3,4,5,6].forEach(g=>{const a=clsStats("g"+g+"a"),b=clsStats("g"+g+"b");R.push(["الصف "+GR[g-1],a.n+b.n,a.due+b.due,a.paid+b.paid,a.rem+b.rem,a.late+b.late])});
   saveFile(new Blob([csv(R)],{type:"text/csv"}),"تقرير-سنوي-"+yearLabel().replace(/\s/g,"")+".csv")}
 
+/* ---------- v62: «📋 القيد المدرسي» — school registry in its OWN collection "qaid" (school/qaid in the cloud),
+   so later it can be given to one person with its own login + rules. Student basics come live from the accounts list. ---------- */
+const QM=["تشرين الأول","تشرين الثاني","كانون الأول","كانون الثاني","شباط","آذار","نيسان"];
+const QF=[["h","الحالة الصحية"],["b","السلوك"],["a","القابليات الفنية والحالة العقلية"],["hb","الهواية"],["n","الملاحظات"]];
+const QRES={p:"ناجح",f:"راسب",m:"مكمل",t:"منقول"};
+const qAll=()=>Object.entries(S.qaid||{}).filter(([,r])=>r&&!r._del&&r.no).map(([id,r])=>Object.assign({},r,{id})).sort((a,b)=>a.no-b.no);
+const qStu=r=>r&&r.sid?findStu(r.sid):null;
+const qName=r=>{const x=qStu(r);return (r.name||"").trim()||(x?x.st.name:"")||"—"};
+const qNext=()=>qAll().reduce((m,r)=>Math.max(m,+r.no||0),0)+1;
+const qOf=st=>st&&st.id?qAll().find(r=>r.sid===st.id):null;
+function qStatus(r){const x=qStu(r);
+  if(r.lv)return{t:"انفكّ من المدرسة"+(r.lr?" — "+r.lr:""),c:"r",cls:""};
+  if(x&&x.cid==="gx")return{t:"تخرّج (عليه ديون سابقة)",c:"y",cls:"gx"};
+  if(x)return{t:clsName(x.cid),c:"g",cls:x.cid};
+  return{t:"غير موجود في قائمة الحسابات (تخرّج أو حُذف)",c:"y",cls:""}}
+/* students in the accounts list who have no registry record yet (graduates gx excluded) */
+function qMissing(){const have=new Set(qAll().map(r=>r.sid).filter(Boolean));const L=[];
+  classIds().filter(c=>c!=="gx").forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>{if(!st.id||!have.has(st.id))L.push({st,cid,si})}));return L}
+function qEnsureId(cid,si){const st=getCls(cid).students[si];if(st.id)return st.id;const id=uid();editStus([{cid,si,fn:y=>{y.id=id}}]);return id}
+/* a fresh record from an accounts student */
+function qFrom(st,cid){const w=String(st.name||"").trim().split(/\s+/);
+  return{sid:st.id,name:st.name||"",father:w.length>1?w.slice(1).join(" "):"",dob:st.dob||"",ent:st.reg||"",eg:gOf(cid)||"",nat:"عراقية",rel:"مسلم",fl:{},yr:[]}}
+function qPut(id,r){const o=JSON.parse(JSON.stringify(r));delete o.id;return put("qaid",id,o)}
+
+function qaidV(){const L=qAll(),q=(view.q||"").trim(),miss=qMissing(),fl=view.f||"";
+  const act=L.filter(r=>!r.lv&&qStu(r)&&qStu(r).cid!=="gx").length,lv=L.filter(r=>r.lv).length;
+  let R=L.filter(r=>{const x=qStu(r);return !q||hit(q,qName(r),r.father,r.mother,String(r.no),x&&x.st.parent,x&&x.st.phone)});
+  if(fl==="a")R=R.filter(r=>!r.lv&&qStu(r)&&qStu(r).cid!=="gx");else if(fl==="l")R=R.filter(r=>r.lv);else if(/^g\d$/.test(fl))R=R.filter(r=>{const x=qStu(r);return x&&gOf(x.cid)===+fl[1]&&!r.lv});
+  const rows=R.slice(0,150).map(r=>{const s=qStatus(r),x=qStu(r);return `<button class="stu" data-act="qrec" data-id="${esc(r.id)}"><span class="no" style="${s.cls?`background:${ccol(s.cls)[2]};color:${ccol(s.cls)[1]}`:""}">${r.no}</span><span><div class="nm">${esc(qName(r))}</div>
+    <div class="meta">${cdot(s.cls)}<span class="pill ${s.c}">${esc(s.t)}</span>${x&&x.st.parent?" · "+esc(x.st.parent):""}</div></span><span class="rem"><div class="meta">رقم القيد</div><b class="num">${r.no}</b></span></button>`}).join("");
+  const tab=(k,t)=>`<button class="btn sm ${fl===k?"":"ghost"}" data-act="qf" data-f="${k}">${t}</button>`;
+  return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">📋 القيد المدرسي</h2></div>${status()}
+  <div class="board"><div><div class="l">عدد القيود</div><div class="v"><span class="num">${L.length}</span></div></div><div><div class="l">في المدرسة الآن</div><div class="v"><span class="num">${act}</span></div></div>
+    <div><div class="l">انفكّوا</div><div class="v"><span class="num">${lv}</span></div></div><div><div class="l">طلاب بلا قيد</div><div class="v ${miss.length?"ch":""}"><span class="num">${miss.length}</span></div></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-act="qNew">➕ قيد طالب جديد</button><button class="btn gold" data-act="qFih">📇 فهرست الأسماء</button>${L.length?`<button class="btn ghost" data-act="qAllPr">🖨️ اطبع كل السجلات</button>`:""}</div>
+  ${miss.length?`<div class="note" style="margin-top:10px">⚠️ في قائمة الحسابات <b>${miss.length}</b> طالبًا ليس لهم قيد بعد. <button class="btn sm" data-act="qBulk">📥 افتح لهم قيودًا كلهم</button> <span class="hint">تُرقَّم حسب تاريخ تسجيلهم، ثم تكمل بقية خانات كل طالب من صفحته.</span></div>`:""}
+  <div class="hint" style="margin-top:8px">الاسم والصف وولي الأمر والهاتف وتاريخ التسجيل تُسحب من قائمة الطلاب في الحسابات. هنا تُكتب بقية خانات القيد: الاسم الرباعي، اسم الأم، السكن، صنعة الأب، الولادة، رقم دفتر النفوس، المتابعة الشهرية، والانفكاك.</div>
+  <div class="row" style="margin-top:10px"><input class="search" id="q" type="search" autocomplete="off" placeholder="🔍 ابحث بالاسم أو رقم القيد أو اسم الأب أو الأم أو الهاتف…" value="${esc(view.q||"")}"></div>
+  <div class="row" style="margin-top:8px;gap:6px">${tab("","الكل")}${tab("a","في المدرسة")}${[1,2,3,4,5,6].map(g=>tab("g"+g,"الصف "+GR[g-1])).join("")}${tab("l","انفكّوا")}</div>
+  <div class="list" style="margin-top:10px">${rows||`<div class="empty">${L.length?"لا يوجد قيد بهذا البحث":"لا توجد قيود بعد. اضغط «➕ قيد طالب جديد» أو «📥 افتح لهم قيودًا كلهم»."}</div>`}</div>
+  ${R.length>150?`<div class="hint">ظهر أول ١٥٠ قيدًا، اكتب في البحث للوصول لغيرهم.</div>`:""}`}
+
+function qrecV(){const r=(S.qaid||{})[view.id];if(!r||r._del||!r.no)return `<div class="top"><button class="back" data-act="go" data-v="qaid">→ القيود</button></div><div class="empty">هذا القيد غير موجود</div>`;
+  const R=Object.assign({},r,{id:view.id}),x=qStu(R),s=qStatus(R),st=x?x.st:{};
+  const f=(ic,k,v)=>`<div class="if"><div class="ik">${ic} ${k}</div><div class="iv">${v||"—"}</div></div>`;
+  const g=+view.g||(x&&gOf(x.cid))||+R.eg||1;const FL=(R.fl||{})[g]||{};
+  const mrows=QM.map((m,mi)=>{const e=FL[mi]||{};const any=QF.some(([k])=>e[k]);return `<tr data-act="qMo" data-g="${g}" data-m="${mi}" style="cursor:pointer"><td><b>${m}</b></td>${QF.map(([k])=>`<td>${esc(e[k]||"")}</td>`).join("")}<td>${any?"✏️":"＋"}</td></tr>`}).join("");
+  const yr=(R.yr||[]).map((y,i)=>`<tr><td class="num">${esc(y.y)}</td><td>الصف ${GR[(+y.g||1)-1]}</td><td><b>${esc(QRES[y.r]||y.r||"")}</b></td><td>${esc(y.n||"")}</td><td><button class="btn ghost sm" data-act="qYrDel" data-i="${i}">🗑️</button></td></tr>`).join("");
+  return `<div class="top"><button class="back" data-act="go" data-v="qaid">→ القيود</button><h2 class="title">📋 قيد رقم <span class="num">${R.no}</span></h2></div>${status()}
+  <div class="icard"><div class="ihead"><div class="ihl">${x?avHTML(st,x.cid,"big"):`<span class="av big">📋</span>`}<div style="min-width:0"><div class="iname">${esc(qName(R))}</div><span class="ibadge ${s.c}">${esc(s.t)}</span></div></div><div class="qno"><small>رقم القيد</small><b class="num">${R.no}</b></div></div>
+    <div class="igrid">
+      ${f("👤","اسم الأب وشهرته",esc(R.father))}${f("👩","اسم الأم",esc(R.mother))}
+      ${f("🪪","رقم دفتر النفوس / البطاقة الوطنية",R.nfs?`<span class="num">${esc(R.nfs)}</span>`:"")}${f("📍","مسقط رأسه (محل الولادة)",esc(R.bp))}
+      ${f("🎂","تاريخ الولادة",R.dob?dtext(R.dob):st.dob?dtext(st.dob):"")}${f("🌍","الجنسية",esc(R.nat))}${f("☪️","الدين",esc(R.rel))}
+      ${f("🏠","مسكن الأب",[R.fh?"دار "+esc(R.fh):"",esc(R.fm||"")].filter(Boolean).join(" · "))}${f("🛠️","صنعة الأب وعنوانه",esc(R.job))}
+      ${f("🏡","مسكن الولي",[R.gh?"دار "+esc(R.gh):"",esc(R.gm||"")].filter(Boolean).join(" · "))}
+      ${f("🧑","ولي الأمر (من الحسابات)",esc(st.parent))}${f("📞","هاتف ولي الأمر (من الحسابات)",st.phone?`<span class="num">${esc(st.phone)}</span>`:"")}
+      ${f("📅","تاريخ دخوله المدرسة",R.ent?dtext(R.ent):st.reg?dtext(st.reg):"")}${f("🏫","الصف الذي دخل فيه",R.eg?"الصف "+GR[R.eg-1]:"")}${f("↪️","المدرسة التي جاء منها",esc(R.from))}
+    </div>
+    ${R.pre?`<div class="hint" style="margin-top:8px">📝 ملاحظات قبل دخوله المدرسة: ${esc(R.pre)}</div>`:""}
+    ${R.lv?`<div class="note" style="margin-top:8px;background:var(--badbg);color:var(--bad)">🚪 انفكّ من المدرسة ${R.ld?"بتاريخ "+dtext(R.ld):""}${R.lg?" من الصف "+GR[R.lg-1]:""}${R.lr?" · السبب: "+esc(R.lr):""}${R.to?" · ذهب إلى: "+esc(R.to):""}</div>`:""}
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="qEdit">✎ أكمل / عدّل خانات القيد</button><button class="btn gold" data-act="qPr">🖨️ اطبع سجلّ القيد</button>${x?`<button class="btn ghost" data-act="lateOpen" data-c="${x.cid}" data-i="${x.si}">👤 صفحته في الحسابات</button>`:""}<button class="btn ${R.lv?"ghost":"red"}" data-act="qLeave">${R.lv?"↩️ ألغِ الانفكاك":"🚪 انفكاك (ترك المدرسة)"}</button></div>
+  </div>
+  <div class="card" style="margin-top:12px"><b>📚 سنوات دراسته ونتائجها</b>
+    ${yr?`<div class="tblw" style="margin-top:8px"><table class="tbl tsm"><thead><tr><th>السنة الدراسية</th><th>الصف</th><th>النتيجة</th><th>ملاحظة</th><th></th></tr></thead><tbody>${yr}</tbody></table></div>`:`<div class="hint" style="margin-top:6px">لم تُسجَّل سنوات بعد.</div>`}
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="qYr">＋ أضف سنة دراسية ونتيجتها</button>${x&&st.res?`<span class="hint">نتيجة هذه السنة في الحسابات: <b>${st.res==="p"?"ناجح":"راسب"}</b></span>`:""}</div></div>
+  <div class="card" style="margin-top:12px"><b>🗓️ المتابعة الشهرية</b><div class="hint">اختر الصف، ثم اضغط على الشهر لتكتب ملاحظاته.</div>
+    <div class="row" style="margin-top:8px;gap:6px">${[1,2,3,4,5,6].map(k=>`<button class="btn sm ${k===g?"":"ghost"}" data-act="qG" data-g="${k}" style="${k===g?`background:${ccol(k)[0]}`:""}">${(R.fl||{})[k]&&Object.keys(R.fl[k]).length?"● ":""}الصف ${GR[k-1]}</button>`).join("")}</div>
+    <div class="tblw" style="margin-top:8px"><table class="tbl tsm qmo"><thead><tr><th>الشهر</th>${QF.map(([,t])=>`<th>${t}</th>`).join("")}<th></th></tr></thead><tbody>${mrows}</tbody></table></div></div>`}
+
+/* add / edit the registry fields */
+function qModal(id,base){const r=id?Object.assign({},S.qaid[id]):Object.assign({fl:{},yr:[]},base||{});const edit=!!id;
+  const x=qStu(r),st=x?x.st:{};
+  const sel=(i,lbl,opts,v)=>`<div class="fld"><label for="${i}">${lbl}</label><select id="${i}">${opts.map(([k,t])=>`<option value="${esc(k)}" ${String(v||"")===String(k)?"selected":""}>${esc(t)}</option>`).join("")}</select></div>`;
+  const gO=[["","—"]].concat([1,2,3,4,5,6].map(g=>[g,"الصف "+GR[g-1]]));
+  modal(edit?"خانات قيد رقم "+r.no:"قيد جديد",
+    `${x?`<div class="note" style="background:var(--goodbg);color:var(--good)">🔗 مربوط بالطالب <b>${esc(st.name)}</b> · ${clsName(x.cid)} — الصف وولي الأمر والهاتف تُؤخذ من الحسابات.</div>`:`<div class="hint">هذا القيد غير مربوط بطالب في الحسابات.</div>`}
+    <div class="fld"><label for="qNo">رقم القيد</label><input id="qNo" inputmode="numeric" value="${esc(r.no||qNext())}"><div class="hint">يُكتب تلقائيًا (التالي). إذا عندكم سجل ورقي قديم اكتب رقمه نفسه.</div></div>
+    ${fld("qN","اسم الطالب الرباعي",r.name,'autocomplete="off"')}${fld("qFa","اسم الأب وشهرته (اللقب)",r.father)}${fld("qMo","اسم الأم الثلاثي",r.mother)}
+    ${fld("qNf","رقم دفتر النفوس / البطاقة الوطنية",r.nfs,'inputmode="numeric"')}${fld("qBp","مسقط رأسه (محل الولادة)",r.bp)}
+    <div class="fld"><label for="qDb">تاريخ الولادة</label><input id="qDb" type="date" value="${esc(r.dob||st.dob||"")}"></div>
+    ${fld("qNa","الجنسية",r.nat||"عراقية")}${fld("qRe","الدين",r.rel||"مسلم")}
+    <div class="qtw">${fld("qFh","مسكن الأب: رقم الدار",r.fh)}${fld("qFm","مسكن الأب: المحلة",r.fm)}</div>
+    ${fld("qJo","صنعة الأب وعنوانه (مكان العمل)",r.job)}
+    <div class="qtw">${fld("qGh","مسكن الولي: رقم الدار",r.gh)}${fld("qGm","مسكن الولي: المحلة",r.gm)}</div>
+    <div class="fld"><label for="qEn">تاريخ دخوله المدرسة</label><input id="qEn" type="date" value="${esc(r.ent||st.reg||"")}"></div>
+    ${sel("qEg","الصف الذي دخل فيه",gO,r.eg)}${fld("qFr","المدرسة التي جاء منها (إذا كان منقولًا)",r.from)}
+    <div class="fld"><label for="qPre">ملاحظات عن الطالب قبل دخوله المدرسة</label><textarea id="qPre" rows="2">${esc(r.pre||"")}</textarea></div><div class="err" id="er"></div>`,
+    `<button class="btn" id="qOk">${edit?"احفظ":"افتح القيد"}</button>${edit?`<button class="btn red" id="qDel" type="button">🗑️ احذف القيد</button>`:""}`,true);
+  $("#qOk").onclick=()=>{const no=pnum($("#qNo").value);if(!no){$("#er").textContent="اكتب رقم القيد";return}
+    const nm=$("#qN").value.trim();if(!nm&&!x){$("#er").textContent="اكتب اسم الطالب";return}
+    const dup=qAll().find(o=>o.no===no&&o.id!==id);if(dup){$("#er").textContent=`رقم القيد ${no} مستعمل للطالب ${qName(dup)}. اختر رقمًا آخر.`;return}
+    const v=k=>$(k).value.trim();
+    const o=Object.assign({},r,{no,name:nm,father:v("#qFa"),mother:v("#qMo"),nfs:toEn(v("#qNf")),bp:v("#qBp"),dob:$("#qDb").value||"",nat:v("#qNa"),rel:v("#qRe"),fh:v("#qFh"),fm:v("#qFm"),job:v("#qJo"),gh:v("#qGh"),gm:v("#qGm"),ent:$("#qEn").value||"",eg:+$("#qEg").value||"",from:v("#qFr"),pre:$("#qPre").value.trim()});
+    const nid=id||uid();qPut(nid,o);close();if(!edit){afterPB(()=>go({v:"qrec",id:nid}));toast("فُتح القيد رقم "+no)}else toast("حُفظ")};
+  if($("#qDel"))$("#qDel").onclick=()=>ask(`حذف القيد رقم <b>${r.no}</b> (${esc(qName(r))})؟ لا يُحذف الطالب من الحسابات.`,"احذف القيد",()=>{del("qaid",id);go({v:"qaid"});toast("حُذف القيد")})}
+
+/* new record: pick a student from the accounts list (or an unlinked one) */
+function qNewModal(){
+  modal("➕ قيد طالب جديد",`<div class="hint">اختر الطالب من قائمة الطلاب في الحسابات، فتُسحب معلوماته تلقائيًا. الطلاب الذين لهم قيد لا يظهرون هنا.</div>
+    <input class="search" id="qnQ" style="width:100%;margin-top:8px" autocomplete="off" placeholder="🔍 اكتب اسم الطالب…"><div class="list" id="qnR" style="margin-top:8px"></div>`,
+    `<button class="btn ghost" id="qnFree" type="button">قيد لطالب غير مسجّل في الحسابات</button>`,true);
+  const draw=()=>{const q=$("#qnQ").value.trim();const L=qMissing().filter(o=>hit(q,o.st.name,o.st.parent,o.st.phone));
+    $("#qnR").innerHTML=L.slice(0,60).map(o=>`<button class="stu" type="button" data-c="${o.cid}" data-i="${o.si}"><span class="no">${avHTML(o.st,o.cid)}</span><span><div class="nm">${esc(o.st.name)}</div><div class="meta">${cdot(o.cid)}${clsName(o.cid)}${o.st.parent?" · "+esc(o.st.parent):""}</div></span><span class="rem"><b>اختره ←</b></span></button>`).join("")||`<div class="empty">${qMissing().length?"لا يوجد طالب بهذا الاسم بلا قيد":"كل طلاب الحسابات لهم قيود ✔"}</div>`};
+  $("#qnQ").addEventListener("input",draw);draw();
+  $("#qnR").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const cid=b.dataset.c,si=+b.dataset.i;const id=qEnsureId(cid,si);const st=getCls(cid).students[si];
+    close();afterPB(()=>qModal(null,Object.assign(qFrom(Object.assign({},st,{id}),cid),{no:qNext()})))};
+  $("#qnFree").onclick=()=>{close();afterPB(()=>qModal(null,{no:qNext(),nat:"عراقية",rel:"مسلم"}))}}
+
+/* open records for every student without one, numbered by registration date */
+function qBulk(){const L=qMissing().slice().sort((a,b)=>(a.st.reg||"9").localeCompare(b.st.reg||"9")||gOf(a.cid)-gOf(b.cid)||String(a.st.name).localeCompare(String(b.st.name),"ar"));
+  ask(`فتح <b>${L.length}</b> قيدًا جديدًا تبدأ من الرقم <b>${qNext()}</b> حسب تاريخ تسجيل الطلاب؟ بعدها تكمل خانات كل طالب من صفحته.`,"افتح القيود",()=>{
+    const need=L.filter(o=>!o.st.id).map(o=>({cid:o.cid,si:o.si,fn:y=>{y.id=uid()}}));if(need.length)editStus(need);
+    let n=qNext();L.forEach(o=>{const st=getCls(o.cid).students[o.si];qPut(uid(),Object.assign(qFrom(st,o.cid),{no:n++}))});toast("فُتحت "+L.length+" قيود")})}
+
+function qMoModal(g,mi){const id=view.id,r=S.qaid[id];const e=((r.fl||{})[g]||{})[mi]||{};
+  modal(`🗓️ ${QM[mi]} — الصف ${GR[g-1]}`,QF.map(([k,t])=>`<div class="fld"><label for="qm_${k}">${t}</label><textarea id="qm_${k}" rows="${k==="n"?2:1}">${esc(e[k]||"")}</textarea></div>`).join("")+
+    `<div class="hint">مثل: جيدة · ممتاز · يحب الرسم · مؤدب ومتعاون…</div>`,`<button class="btn" id="qmOk">احفظ</button>`);
+  $("#qmOk").onclick=()=>{const o=JSON.parse(JSON.stringify(r));o.fl=o.fl||{};o.fl[g]=o.fl[g]||{};const n={};QF.forEach(([k])=>{const v=$("#qm_"+k).value.trim();if(v)n[k]=v});
+    if(Object.keys(n).length)o.fl[g][mi]=n;else delete o.fl[g][mi];put("qaid",id,o);close();toast("حُفظ")}}
+function qYrModal(){const id=view.id,r=S.qaid[id],x=qStu(r);const yl=yearLabel();
+  modal("📚 سنة دراسية ونتيجتها",`${fld("qyY","السنة الدراسية",yl)}<div class="fld"><label for="qyG">الصف</label><select id="qyG">${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${x&&gOf(x.cid)===g?"selected":""}>الصف ${GR[g-1]}</option>`).join("")}</select></div>
+    <div class="fld"><label for="qyR">النتيجة</label><select id="qyR">${Object.entries(QRES).map(([k,t])=>`<option value="${k}" ${x&&x.st.res===k?"selected":""}>${t}</option>`).join("")}</select></div>${fld("qyN","ملاحظة (اختياري)","")}`,`<button class="btn" id="qyOk">أضف</button>`);
+  $("#qyOk").onclick=()=>{const o=JSON.parse(JSON.stringify(r));o.yr=o.yr||[];o.yr.push({y:$("#qyY").value.trim(),g:+$("#qyG").value,r:$("#qyR").value,n:$("#qyN").value.trim()});
+    o.yr.sort((a,b)=>String(a.y).localeCompare(String(b.y)));put("qaid",id,o);close();toast("أُضيفت")}}
+function qLeave(){const id=view.id,r=S.qaid[id],x=qStu(r);
+  if(r.lv)return ask("إلغاء الانفكاك وإرجاع الطالب إلى قيد المدرسة؟","ألغِ الانفكاك",()=>{const o=JSON.parse(JSON.stringify(r));["lv","ld","lg","lr","to"].forEach(k=>delete o[k]);put("qaid",id,o);toast("أُلغي الانفكاك")});
+  modal("🚪 انفكاك الطالب من المدرسة",`<div class="fld"><label for="qlD">تاريخ الانفكاك</label><input id="qlD" type="date" value="${today()}"></div>
+    <div class="fld"><label for="qlG">الصف الذي انفكّ منه</label><select id="qlG">${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${x&&gOf(x.cid)===g?"selected":""}>الصف ${GR[g-1]}</option>`).join("")}</select></div>
+    <div class="fld"><label for="qlR">سبب الانفكاك</label><select id="qlR">${["نُقل إلى مدرسة أخرى","تخرّج من السادس","ترك الدراسة","سفر العائلة","وفاة","أخرى"].map(t=>`<option>${t}</option>`).join("")}</select></div>
+    ${fld("qlT","المدرسة التي ذهب إليها (إذا نُقل)","")}<div class="hint">القيد لا يُحذف؛ يبقى في السجل مكتوبًا عليه «انفكّ». حذف الطالب من الحسابات شيء منفصل.</div>`,`<button class="btn red" id="qlOk">سجّل الانفكاك</button>`);
+  $("#qlOk").onclick=()=>{const o=JSON.parse(JSON.stringify(r));Object.assign(o,{lv:1,ld:$("#qlD").value||today(),lg:+$("#qlG").value,lr:$("#qlR").value,to:$("#qlT").value.trim()});put("qaid",id,o);close();toast("سُجّل الانفكاك")}}
+
+/* ---------- printing (A4 landscape, like the official paper forms) ---------- */
+function qPrint(html){document.documentElement.classList.add("printimg");let d=document.getElementById("pr");if(!d){d=document.createElement("div");d.id="pr";document.body.appendChild(d)}d.className="ql";d.innerHTML=html;setTimeout(()=>window.print(),80)}
+function qFihSheet(){const L=qAll().slice().sort((a,b)=>qName(a).localeCompare(qName(b),"ar")),P=124,pages=[];
+  for(let p=0;p<Math.max(1,Math.ceil(L.length/P));p++){const cols=[0,1,2,3].map(c=>{let rows="";for(let i=0;i<31;i++){const k=p*P+c*31+i,r=L[k];rows+=`<tr><td class="num">${k+1}</td><td class="qfn">${r?esc(qName(r)):""}</td><td class="num">${r?r.no:""}</td></tr>`}
+      return `<table class="qfih"><thead><tr><th>تسلسل</th><th>الاسم الرباعي</th><th>رقم القيد</th></tr></thead><tbody>${rows}</tbody></table>`}).join("");
+    pages.push(`<div class="qpg"><div class="qttl">${LG}<b>فهرست الأسماء</b><span>${esc(schoolName())} · سجل القيد العام</span></div><div class="qfw">${cols}</div></div>`)}
+  return pages.join("")}
+function qSijil(id){const r=Object.assign({},S.qaid[id],{id}),x=qStu(r),st=x?x.st:{};
+  const g0=x?gOf(x.cid):r.eg||1;const gs=[1,2,3,4,5,6].filter(g=>(r.fl||{})[g]&&Object.keys(r.fl[g]).length||g===g0);
+  const top=`<table class="qsj"><thead><tr><th rowspan="2">رقم قيده</th><th rowspan="2">اسم الطالب الرباعي</th><th rowspan="2">اسم الأب وشهرته</th><th rowspan="2">اسم الأم</th><th colspan="2">مسكن الأب</th><th rowspan="2">صنعة الأب وعنوانه</th><th colspan="2">مسكن الولي</th><th rowspan="2">رقم دفتر نفوس الطالب</th><th rowspan="2">مسقط رأسه</th><th rowspan="2">تاريخ ولادته</th><th rowspan="2">جنسيته</th><th rowspan="2">دينه</th><th rowspan="2">تاريخ دخوله المدرسة</th><th rowspan="2">الصف الذي انفكّ منه</th><th rowspan="2">سبب الانفكاك</th></tr>
+    <tr><th>رقم الدار</th><th>المحلة</th><th>رقم الدار</th><th>المحلة</th></tr></thead><tbody><tr>
+    <td class="num"><b>${r.no}</b></td><td><b>${esc(qName(r))}</b></td><td>${esc(r.father||"")}</td><td>${esc(r.mother||"")}</td><td>${esc(r.fh||"")}</td><td>${esc(r.fm||"")}</td><td>${esc(r.job||"")}</td><td>${esc(r.gh||"")}</td><td>${esc(r.gm||"")}</td>
+    <td class="num">${esc(r.nfs||"")}</td><td>${esc(r.bp||"")}</td><td class="num">${(r.dob||st.dob||"").split("-").reverse().join("/")}</td><td>${esc(r.nat||"")}</td><td>${esc(r.rel||"")}</td><td class="num">${(r.ent||st.reg||"").split("-").reverse().join("/")}</td><td>${r.lv&&r.lg?"الصف "+GR[r.lg-1]:""}</td><td>${r.lv?esc(r.lr||""):""}</td></tr></tbody></table>`;
+  const extra=`<div class="qx"><span>ولي الأمر: <b>${esc(st.parent||"")}</b></span><span>هاتفه: <b class="num" dir="ltr">${esc(st.phone||"")}</b></span><span>الصف الآن: <b>${x&&!r.lv?clsName(x.cid):"—"}</b></span>${r.from?`<span>جاء من: <b>${esc(r.from)}</b></span>`:""}${r.to?`<span>ذهب إلى: <b>${esc(r.to)}</b></span>`:""}${r.ld?`<span>تاريخ الانفكاك: <b class="num">${r.ld.split("-").reverse().join("/")}</b></span>`:""}</div>`;
+  const yrs=(r.yr||[]).length?`<table class="qsj qyr"><thead><tr><th>السنة الدراسية</th>${r.yr.map(y=>`<td class="num">${esc(y.y)}</td>`).join("")}</tr></thead><tbody><tr><th>الصف</th>${r.yr.map(y=>`<td>${GR[(+y.g||1)-1]}</td>`).join("")}</tr><tr><th>النتيجة</th>${r.yr.map(y=>`<td><b>${esc(QRES[y.r]||"")}</b></td>`).join("")}</tr></tbody></table>`:"";
+  const fol=gs.map(g=>{const F=(r.fl||{})[g]||{};return `<tr class="qgh"><td colspan="${QF.length+1}">الصف ${GR[g-1]}</td></tr>`+QM.map((m,mi)=>{const e=F[mi]||{};return `<tr><td><b>${m}</b></td>${QF.map(([k])=>`<td>${esc(e[k]||"")}</td>`).join("")}</tr>`}).join("")}).join("");
+  return `<div class="qpg"><div class="qttl">${LG}<b>سجل القيد العام للمدارس الابتدائية</b><span>${esc(schoolName())}</span></div>${top}${extra}${yrs}
+    <div class="qpre"><b>ملاحظات عن الطالب قبل دخوله المدرسة:</b> ${esc(r.pre||"")}</div>
+    <table class="qsj qfl"><thead><tr><th style="width:11%">الشهر</th>${QF.map(([,t])=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${fol}</tbody></table></div>`}
+
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,d=b.dataset;
   if(a==="close")return close();
   if(a==="fback")return go(window.__pv||{v:"home"});
+  if(a==="qrec")return go({v:"qrec",id:d.id});if(a==="qf"){view.f=d.f;view.keep=1;return render()}
+  if(a==="qNew")return qNewModal();if(a==="qBulk")return qBulk();if(a==="qEdit")return qModal(view.id);
+  if(a==="qFih")return qAll().length?qPrint(qFihSheet()):toast("لا توجد قيود بعد");if(a==="qAllPr")return qPrint(qAll().map(r=>qSijil(r.id)).join(""));
+  if(a==="qPr")return qPrint(qSijil(view.id));if(a==="qLeave")return qLeave();if(a==="qYr")return qYrModal();
+  if(a==="qG"){view.g=+d.g;view.keep=1;return render()}if(a==="qMo")return qMoModal(+d.g,+d.m);
+  if(a==="qYrDel")return ask("حذف هذه السنة من سجلّه؟","احذف",()=>{const o=JSON.parse(JSON.stringify(S.qaid[view.id]));o.yr.splice(+d.i,1);put("qaid",view.id,o)});
+  if(a==="qOpen"){const r=findStu(d.sid);const q0=r&&qOf(r.st);if(q0)return go({v:"qrec",id:q0.id});if(!r)return;const id=qEnsureId(r.cid,r.si);return qModal(null,Object.assign(qFrom(Object.assign({},r.st,{id}),r.cid),{no:qNext()}))}
   if(a==="go")return go({v:d.v,k:d.k,d:d.d});
   if(a==="cls")return go({v:"cls",id:d.id});
   if(a==="stu")return go({v:"stu",id:view.id,i:+d.i});
