@@ -613,7 +613,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="70";
+const APP_VER="71";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -723,7 +723,7 @@ function render(){
   const dual=v==="stu"&&WIDE()&&(getCls(view.id).students||[])[view.i];a.classList.toggle("wide",!!dual);
   if(v==="home")h=homeV();else if(v==="cls")h=clsV();else if(v==="stu")h=dual?`<div class="dual"><aside class="dside">${sideList()}</aside><div>${stuV()}</div></div>`:stuV();else if(v==="staff")h=staffV();
   else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();else if(v==="chk")h=chkV();else if(v==="qaid")h=qaidV();else if(v==="qrec")h=qrecV();else if(v==="qtr")h=qtrV();else if(v==="trs")h=trsV();
-  if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:v==="qrec"||v==="qtr"?{v:"qaid"}:{v:"home"};
+  if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:v==="qrec"||v==="qtr"?{v:"qaid"}:v==="grads"?{v:"ny"}:{v:"home"};
     window.__pv=pv;h+=`<button class="fback" data-act="fback" aria-label="رجوع">→ رجوع</button>`}
   const sy=window.scrollY;a.innerHTML=h;
   if(view.keep)window.scrollTo(0,sy);view.keep=false;
@@ -843,8 +843,7 @@ function homeV(){
     <button class="navb" data-act="go" data-v="chk"><span class="ic" style="background:#fbe6e4">🔍</span><span>افحص الحسابات${(()=>{try{const n=chkRun().filter(x=>x.lv==="r").length;return n?`<b class="ckN">${n}</b>`:""}catch(e){return""}})()}<small>يكشف الأخطاء: وصولات مكررة، مبالغ غلط…</small></span></button>
     <button class="navb" data-act="go" data-v="hand"><span class="ic" style="background:#e3ebfb">🤝</span><span>تسليم اليوم للمدير<small>ورقة التسليم وملخص الواتساب</small></span></button>
     <button class="navb" data-act="go" data-v="rep" data-k="d"><span class="ic">📊</span><span>التقارير<small>يومي وشهري وسنوي</small></span></button>
-    <button class="navb" data-act="go" data-v="ny"><span class="ic">🎓</span><span>السنة الجديدة<small>نقل الناجحين وأرشيف السنوات</small></span></button>
-    <button class="navb" data-act="go" data-v="grads"><span class="ic">📜</span><span>أرشيف الخريجين<small>كل من تخرّج من السادس</small></span></button>
+    <button class="navb" data-act="go" data-v="ny"><span class="ic">🎓</span><span>السنة الجديدة والخريجون<small>نقل الناجحين وأرشيف الخريجين</small></span></button>
     <button class="navb" data-act="go" data-v="set"><span class="ic">⚙️</span><span>الإعدادات<small>اسم المدرسة والسنة</small></span></button>
   </div>
   <h2 class="sec">الصفوف <span class="tag">ستة صفوف · اضغط على الصف لتسجيل الطلبة</span></h2>
@@ -1574,6 +1573,7 @@ function nyV(){const z=nyStats(),t=totals(),ms=yearMonths(),nxt=(+ms[0].slice(0,
     return `<tr><td><b>الصف ${GR[g-1]}</b></td><td class="in">${p}</td><td class="out">${f}</td><td>${n?`<b style="color:var(--warn)">${n}</b>`:0}</td><td>${g===6?"🎓 يتخرّجون":"← الصف "+GR[g]}</td></tr>`}).join("");
   const arc=Object.entries(S.archive).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,a])=>`<tr><td><b>${esc(a.year||k)}</b></td><td class="in">${money(a.inc||0)}</td><td class="out">${money((a.sal||0)+(a.ex||0))}</td><td>${money(a.bal||0)}</td><td class="num">${(a.grads||[]).length}</td></tr>`).join("");
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">🎓 الانتقال إلى السنة الجديدة</h2></div>
+  <button class="navb" style="width:100%;margin:10px 0" data-act="go" data-v="grads"><span class="ic">📜</span><span>أرشيف الخريجين<small>كل من تخرّج من السادس</small></span></button>
   ${status()}
   <div class="card" style="display:grid;gap:6px"><b>كيف يعمل؟</b>
     <div class="hint" style="font-size:14px">٠. ناجح السادس يُحذف من صفوف السنة القديمة، ومن بقي عليه قسط تنتقل ديونه معه إلى خانة «🎓 الخريجون — ديون سابقة» حتى يسدّدها.<br>١. في نهاية السنة (أيار) سجّل نتيجة كل طالب: ادخل الصف واضغط «📝 نتائج آخر السنة».<br>٢. في بداية السنة الجديدة (أيلول) اضغط الزر في الأسفل: الناجح ينتقل للصف الذي بعده (الأول ← الثاني)، وناجح السادس يتخرّج، والراسب ومن لم تُسجَّل نتيجته يبقى في صفه.<br>٣. أي مبلغ بقي على الطالب يُنقل معه «دَينًا من السنة الماضية»، ورصيد القاصة العامة يُدوَّر للسنة الجديدة، وحسابات السنة القديمة تُحفظ في الأرشيف أدناه.</div></div>
