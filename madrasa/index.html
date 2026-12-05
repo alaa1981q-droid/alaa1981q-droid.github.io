@@ -120,6 +120,11 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .back{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;box-shadow:var(--shadow)}
 .title{font-family:var(--fd);font-size:clamp(22px,4.5vw,30px);margin:0;flex:1;min-width:0}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.mgrB{margin-top:14px;background:linear-gradient(180deg,#fff7f0,#fdeee2);border:1px solid #efc9a8;border-radius:20px;padding:12px;box-shadow:0 5px 0 #e2b48c,0 12px 20px rgba(120,60,20,.12),inset 0 2px 0 #fff}
+.mgrB .h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}.mgrB .h b{font-size:17px;color:#7a3d12}
+.mgrK{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mgrK>div{background:#fff;border-radius:14px;padding:8px 10px;text-align:center;box-shadow:0 3px 0 #e8c7a8,0 6px 10px rgba(0,0,0,.06),inset 0 1px 0 #fff;border:1px solid #f0d6bf}
+.mgrK span{display:block;font-size:13px;font-weight:700;color:#7a5b44}.mgrK b{font-size:22px;color:#8a3b10}.mgrK i{font-style:normal;font-size:12px;color:#8a6a55;margin-right:4px}
+.mgrBt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}@media(max-width:520px){.mgrBt{grid-template-columns:1fr 1fr}.mgrBt .ghost{grid-column:1/-1}}
 .cashB{background:linear-gradient(180deg,#fff,#f6faf8);border-radius:22px;box-shadow:0 6px 0 #c9dbd1,0 14px 26px rgba(20,60,40,.16),inset 0 1px 0 #fff;overflow:hidden;border:1px solid #dbe8e1}
 .cbBal{position:relative;background:radial-gradient(120% 90% at 50% 0%,#2f7a59 0%,var(--board) 55%,var(--board2) 100%);color:#fff;text-align:center;padding:18px 12px 18px;margin:10px 10px 4px;border-radius:18px;box-shadow:0 6px 0 #0f3a28,0 12px 20px rgba(10,40,25,.35),inset 0 2px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.18)}
 .cbBal:before{content:"";position:absolute;inset:5px 8px auto 8px;height:42%;border-radius:14px 14px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0));pointer-events:none}
@@ -473,9 +478,9 @@ function words(n){
 const wordsIQD=n=>"فقط "+words(n)+" دينار عراقي لا غير";
 
 /* ---------- state & storage ---------- */
-const S={classes:{},staff:{},expenses:{},cfg:{},archive:{},income:{},photos:{},qaid:{},log:{}};
+const S={classes:{},staff:{},expenses:{},cfg:{},archive:{},income:{},photos:{},qaid:{},log:{},mgr:{}};
 let db=null,dl=null,mode="loading",loadNote="",view={v:"home"};
-const COLS=["classes","staff","expenses","cfg","archive","income","photos","qaid","log"];
+const COLS=["classes","staff","expenses","cfg","archive","income","photos","qaid","log","mgr"];
 const LKEY="school_ledger_v1";
 function cfg(){return S.cfg.main||{}}
 function localLoad(){try{const o=JSON.parse(localStorage.getItem(LKEY)||"{}");COLS.forEach(c=>S[c]=o[c]||{})}catch(e){}}
@@ -642,7 +647,11 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="78";
+/* v79 manager withdrawals: the manager takes the cash home (t:"w") and brings money back for salaries (t:"r"); a transfer, NOT an expense or income */
+const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
+const inT=t=>t==="st"||t==="wr"||t==="mr";
+const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
+const APP_VER="79";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -709,8 +718,9 @@ function totals(){let inc=0,dueAll=0,n=0,late=0,pv=0,remAll=0;classIds().forEach
   let ex=0;liveExp().forEach(([,e])=>ex+=Number(e.a||0));
   let wr=0;liveInc().forEach(([,e])=>wr+=Number(e.a||0));
   let lo=0,lr=0,lout=0;Object.values(S.staff).forEach(p=>loansOf(p).forEach(L=>{if(!L.void&&!L.old)lo+=Number(L.a||0);live(L.rp).forEach(x=>{if(!x.old)lr+=Number(x.a||0)});lout+=loanRem(L)}));
+  let mw=0,mr=0;liveMgr().forEach(([,e])=>{if(e.t==="r")mr+=Number(e.a||0);else mw+=Number(e.a||0)});
   const carry=Number(cfg().carry||0);
-  return {inc,pv,dueAll,rem:remAll,sal,ex,wr,lo,lr,lout,carry,bal:carry+inc+wr+lr-sal-ex-lo,n,late,staffN:Object.keys(S.staff).length}}
+  return {inc,pv,dueAll,rem:remAll,sal,ex,wr,lo,lr,lout,mw,mr,mout:mw-mr,carry,bal:carry+inc+wr+lr-sal-ex-lo-mw+mr,n,late,staffN:Object.keys(S.staff).length}}
 function nextNo(){const c=cfg();let mx=0;try{allReceipts().forEach(r=>{const v=+r.n;if(v>mx)mx=v})}catch(e){}const n=Math.max(Number(c.seq)||0,mx)+1;put("cfg","main",Object.assign({},c,{seq:n}));return n}
 function yearMonths(){const c=cfg();const y=Number(c.y0)||new Date().getFullYear()-(new Date().getMonth()<8?1:0);const sm=Number(c.sm)||9;
   const a=[];for(let i=0;i<12;i++){const m=(sm-1+i)%12+1,yy=y+Math.floor((sm-1+i)/12);a.push(yy+"-"+String(m).padStart(2,"0"))}return a}
@@ -751,7 +761,7 @@ function render(){
   const v=view.v;let h="";
   const dual=v==="stu"&&WIDE()&&(getCls(view.id).students||[])[view.i];a.classList.toggle("wide",!!dual);
   if(v==="home")h=homeV();else if(v==="cls")h=clsV();else if(v==="stu")h=dual?`<div class="dual"><aside class="dside">${sideList()}</aside><div>${stuV()}</div></div>`:stuV();else if(v==="staff")h=staffV();
-  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();else if(v==="chk")h=chkV();else if(v==="log")h=logV();else if(v==="qaid")h=qaidV();else if(v==="qrec")h=qrecV();else if(v==="qtr")h=qtrV();else if(v==="trs")h=trsV();
+  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="mgr")h=mgrV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();else if(v==="chk")h=chkV();else if(v==="log")h=logV();else if(v==="qaid")h=qaidV();else if(v==="qrec")h=qrecV();else if(v==="qtr")h=qtrV();else if(v==="trs")h=trsV();
   if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:v==="qrec"||v==="qtr"?{v:"qaid"}:v==="grads"?{v:"ny"}:v==="log"?{v:"chk"}:{v:"home"};
     window.__pv=pv;h+=`<button class="fback" data-act="fback" aria-label="رجوع">→ رجوع</button>`}
   const sy=window.scrollY;a.innerHTML=h;
@@ -760,11 +770,11 @@ function render(){
 }
 /* phone back button: every screen and every open window is a step in the history (#name) */
 function v2h(v){switch(v.v){case"cls":return"cls-"+v.id;case"stu":return"stu-"+v.id+"-"+v.i;case"staff":return"staff-"+(v.k||"t");case"person":return"person-"+v.id;
-  case"exp":return"exp";case"inc":return"inc";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"chk":return"chk";case"log":return"log";case"qaid":return"qaid";case"trs":return"trs-"+(v.k==="i"?"i":"o");case"qtr":return"qtr-"+(v.k==="i"?"i":"o");case"qrec":return"qrec-"+v.id;case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
+  case"exp":return"exp";case"inc":return"inc";case"mgr":return"mgr";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"chk":return"chk";case"log":return"log";case"qaid":return"qaid";case"trs":return"trs-"+(v.k==="i"?"i":"o");case"qtr":return"qtr-"+(v.k==="i"?"i":"o");case"qrec":return"qrec-"+v.id;case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
 function h2v(h){h=(h||"").replace(/^#/,"").replace(/-m$/,"");const p=h.split("-");
   if(p[0]==="v"&&p[1])return{v:"rc",q:p[1],vc:(p[2]||"").toUpperCase()};if(p[0]==="cls"&&p[1])return{v:"cls",id:p[1]};if(p[0]==="stu"&&p[1])return{v:"stu",id:p[1],i:+p[2]||0};
   if(p[0]==="staff")return{v:"staff",k:p[1]==="w"?"w":"t"};if(p[0]==="person"&&p[1])return{v:"person",id:p.slice(1).join("-")};if(p[0]==="qrec"&&p[1])return{v:"qrec",id:p.slice(1).join("-")};if(p[0]==="qtr")return{v:"qtr",k:p[1]==="i"?"i":"o"};if(p[0]==="trs")return{v:"trs",k:p[1]==="i"?"i":"o"};
-  if(["exp","inc","cash","set","rc","late","ny","grads","hand","bus","fams","chk","log","qaid"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
+  if(["exp","inc","mgr","cash","set","rc","late","ny","grads","hand","bus","fams","chk","log","qaid"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
 let pendingBack=false,afterBack=[],backT=0;
 function flushBack(){pendingBack=false;clearTimeout(backT);const q=afterBack;afterBack=[];q.forEach(f=>f())}
 /* v66: going back (الرئيسية / رجوع / phone back) returns to where the list was, not to the top */
@@ -1074,6 +1084,41 @@ function incModal(id){const e=id?S.income[id]:{};
 function incReceipt(id,copy){const e=S.income[id];if(!e)return;
   receipt({kind:"وصل قبض وارد",who:"نسخة المسلِّم",no:e.n,date:e.d,amount:e.a,voided:!!e.void,copy,rows:[["من أين جاء",e.from||"—"]].concat(e.who?[["سلّمه",e.who]]:[]).concat(e.rcv?[["استلمه",e.rcv]]:[]).concat(e.note?[["الغرض / ملاحظة",e.note]]:[]).concat([["يُضاف إلى","القاصة العامة للمدرسة"]]).concat(e.void?[["سبب الإلغاء",e.void.why]]:[]),
     sign:["توقيع المسلِّم","توقيع المستلم"],file:"وارد-"+e.n+(copy?"-نسخة":""),lead:"استلمت إدارة المدرسة مبلغًا واردًا قدره"})}
+function mgrBox(t){return `<div class="mgrB"><div class="h"><b>🏦 سحوبات المدير</b><span class="hint">المدير يسحب نقد القاصة ويرجّع منه للرواتب — ليس مصروفًا ولا واردًا</span></div>
+  <div class="mgrK"><div><span>💼 الأموال عند المدير الآن</span><b class="num">${fmt(t.mout)}</b><i>د.ع</i></div><div><span>💰 رصيد القاصة الآن</span><b class="num">${fmt(t.bal)}</b><i>د.ع</i></div></div>
+  <div class="mgrBt"><button class="btn red" data-act="mgrAdd" data-t="w">⬆️ المدير سحب</button><button class="btn" data-act="mgrAdd" data-t="r">⬇️ المدير رجّع</button><button class="btn ghost" data-act="go" data-v="mgr">📋 السجل كامل</button></div></div>`}
+function mgrV(){const t=totals();
+  const all=Object.entries(S.mgr||{}).sort((a,b)=>(b[1].d||"").localeCompare(a[1].d||"")||(b[1].n||0)-(a[1].n||0));
+  const rows=all.map(([id,e])=>`<tr class="${e.void?"void":""}"><td><span class="num">${e.n||""}</span></td><td>${dshow(e.d)}</td><td style="white-space:nowrap">${e.t==="r"?"⬇️ رجّع":"⬆️ سحب"}</td><td class="${e.t==="r"?"in":"out"}">${money(e.a)}</td><td style="min-width:140px">${esc(e.who||"")}${e.note?" · "+esc(e.note):""}${e.void?` <b style="color:var(--bad)">(ملغى: ${esc(e.void.why)})</b>`:""}</td>
+    <td style="white-space:nowrap"><button class="btn ghost sm" data-act="rcMgr" data-id="${esc(id)}">🧾</button> ${e.void?"":`<button class="btn ghost sm" data-act="editMgr" data-id="${esc(id)}">✎</button>`}</td></tr>`).join("");
+  return `<div class="top"><button class="back" data-act="go" data-v="cash">→ القاصة</button><h2 class="title">🏦 سحوبات المدير</h2></div>
+  ${status()}
+  <div class="board"><div><div class="l">💼 الأموال عند المدير الآن</div><div class="v ch">${money(t.mout)}</div></div>
+    <div><div class="l">⬆️ مجموع ما سحبه</div><div class="v">${money(t.mw)}</div></div>
+    <div><div class="l">⬇️ مجموع ما رجّعه</div><div class="v">${money(t.mr)}</div></div>
+    <div><div class="l">💰 رصيد القاصة الآن</div><div class="v">${money(t.bal)}</div></div></div>
+  <div class="hint" style="margin-top:8px">حين يأخذ المدير نقد القاصة سجّل «المدير سحب»، وحين يجلب مبلغًا (مثل رواتب رأس الشهر) سجّل «المدير رجّع». هذه الأموال للمدرسة نفسها، فلا تُحسب مصاريف ولا واردًا، ولا تغيّر صافي الشهر في التقارير؛ تغيّر رصيد القاصة فقط.</div>
+  <div class="row" style="margin-top:12px"><button class="btn red" data-act="mgrAdd" data-t="w">⬆️ المدير سحب</button><button class="btn" data-act="mgrAdd" data-t="r">⬇️ المدير رجّع</button></div>
+  <div class="card" style="margin-top:12px;padding:6px 8px">${all.length?`<div class="tblw"><table class="tbl"><thead><tr><th>رقم</th><th>التاريخ</th><th>العملية</th><th>المبلغ</th><th>الاسم والملاحظة</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">لا توجد سحوبات بعد.</div>`}</div>`}
+const mgrWho=()=>{const L=Object.values(S.mgr||{}).filter(e=>e.who).sort((a,b)=>(b.n||0)-(a.n||0));return L.length?L[0].who:"المدير"};
+function mgrModal(tp,id,pre){const e=id?S.mgr[id]:{};tp=id?(e.t||"w"):tp;const W=tp!=="r";const t=totals();
+  modal((id?"تعديل ":"")+(W?"⬆️ المدير سحب من القاصة":"⬇️ المدير رجّع مبلغًا للقاصة"),`<div class="hint">${W?"يُخصم من رصيد القاصة ويُضاف إلى «الأموال عند المدير»":"يُضاف إلى رصيد القاصة ويُنقص «الأموال عند المدير»"} · رصيد القاصة: <b>${fmt(t.bal)}</b> · عند المدير: <b>${fmt(t.mout)}</b> د.ع</div>`+amtField("mA",W?"المبلغ الذي سحبه المدير":"المبلغ الذي رجّعه المدير",e.a||pre)+
+    (!id?`<div class="row" style="gap:6px">${W&&t.bal>0?`<button class="btn ghost sm" type="button" id="mAll">💰 كل رصيد القاصة (${fmt(t.bal)})</button>`:""}${!W&&t.mout>0?`<button class="btn ghost sm" type="button" id="mAll">💼 كل ما عنده (${fmt(t.mout)})</button>`:""}</div>`:"")+
+    `<div class="fld"><label for="mD">التاريخ</label><input id="mD" type="date" value="${esc(e.d||today())}"></div>`+fld("mW","اسم المدير",e.who||mgrWho())+
+    `<div class="fld"><label for="mN">ملاحظة (اختياري)${W?"":" — مثلًا: لرواتب المعلّمين"}</label><textarea id="mN">${esc(e.note||"")}</textarea></div><div class="err" id="er"></div>`,
+    `<button class="btn" id="ok">${id?"احفظ":W?"سجّل السحب وأخرج الوصل":"سجّل الإرجاع وأخرج الوصل"}</button>${id?`<button class="btn red" id="dM" type="button">إلغاء الوصل</button>`:""}`);
+  if($("#mAll"))$("#mAll").onclick=()=>{const i=$("#mA");i.value=fmt(W?t.bal:t.mout);i.dispatchEvent(new Event("input",{bubbles:true}))};
+  $("#ok").onclick=()=>{const a=pnum($("#mA").value),w=$("#mW").value.trim()||"المدير";if(!a){$("#er").textContent="اكتب المبلغ";return}
+    const old=id?Number(e.a||0):0,bal=t.bal+(id?(W?old:-old):0),mo=t.mout+(id?(W?-old:old):0);
+    if(gate(a,W?(a>bal?[`المبلغ أكبر من رصيد القاصة (${fmt(bal)} د.ع). تأكّد أن كل الوصولات مسجّلة.`]:[]):(a>mo?[`المبلغ أكبر من الأموال المسجّلة عند المدير (${fmt(mo)} د.ع).`]:[]),$("#mD").value))return;
+    const o=Object.assign({},e,{t:W?"w":"r",a,d:$("#mD").value||today(),who:w,note:$("#mN").value.trim()});if(!o.n)o.n=nextNo();if(!o.ac)o.ac=accName();const nid=id||uid();put("mgr",nid,o);close();if(!id)mgrReceipt(nid);else toast("حُفظ")};
+  if($("#dM"))$("#dM").onclick=()=>{close();setTimeout(()=>voidAsk("إلغاء وصل "+(W?"سحب المدير":"إرجاع المدير"),v=>{const o=JSON.parse(JSON.stringify(S.mgr[id]));o.void=v;put("mgr",id,o);voidShow(()=>mgrReceipt(id))}),80)}}
+function mgrReceipt(id,copy){const e=S.mgr[id];if(!e)return;const W=e.t!=="r";
+  const out=liveMgr().filter(([,x])=>(x.d||"")<(e.d||"")||((x.d||"")===(e.d||"")&&(x.n||0)<=(e.n||0))).reduce((s,[,x])=>s+(x.t==="r"?-1:1)*Number(x.a||0),0);
+  receipt({kind:W?"وصل سحب المدير":"وصل إرجاع من المدير",who:"نسخة المدير",no:e.n,date:e.d,amount:e.a,voided:!!e.void,copy,
+    rows:[["المدير",e.who||"المدير"],[W?"يُخصم من":"يُضاف إلى","القاصة العامة للمدرسة"]].concat(e.void?[]:[["الأموال عند المدير بعد هذا الوصل",fmt(out)+" د.ع"]]).concat(accLine(e.ac)?[["المحاسب",accLine(e.ac)]]:[]).concat(e.note?[["ملاحظة",e.note]]:[]).concat(e.void?[["سبب الإلغاء",e.void.why]]:[]),
+    sign:W?["توقيع المحاسب (المسلِّم)","توقيع المدير (المستلم)"]:["توقيع المدير (المسلِّم)","توقيع المحاسب (المستلم)"],file:(W?"سحب-المدير-":"إرجاع-المدير-")+e.n+(copy?"-نسخة":""),
+    lead:W?"استلم المدير من القاصة العامة للمدرسة مبلغًا قدره":"أعاد المدير إلى القاصة العامة للمدرسة مبلغًا قدره"})}
 function cashV(){
   const t=totals();
   const cls=[1,2,3,4,5,6].map(g=>{const a=clsStats("g"+g+"a"),b=clsStats("g"+g+"b");return a.n+b.n||a.paid+b.paid?`<tr><td><b>الصف ${GR[g-1]}</b></td><td class="num">${a.n+b.n}</td><td class="in">${money(a.paid+b.paid)}</td><td>${money(a.rem+b.rem)}</td></tr>`:""}).join("");
@@ -1082,25 +1127,27 @@ function cashV(){
   Object.values(S.staff).forEach(p=>{live(p.pays).forEach(x=>mv.push({d:x.d,a:+x.a,t:"راتب: "+p.name+" عن "+mlabel(x.m)}));live(p.adj).filter(x=>x.t==="adv").forEach(x=>mv.push({d:x.d,a:+x.a,t:"سلفة: "+p.name}));loansOf(p).forEach(L=>{if(!L.void&&!L.old)mv.push({d:L.d,a:+L.a,t:"قرض: "+p.name});live(L.rp).filter(x=>!x.old).forEach(x=>mv.push({d:x.d,a:+x.a,t:"تسديد قرض: "+p.name,in:1}))})});
   liveExp().forEach(([,e])=>mv.push({d:e.d,a:+e.a,t:"مصروف: "+(e.what||"")+(e.who?" — استلمه "+e.who:"")}));
   liveInc().forEach(([,e])=>mv.push({d:e.d,a:+e.a,t:"وارد: "+(e.from||"")+(e.who?" — سلّمه "+e.who:""),in:1}));
+  liveMgr().forEach(([,e])=>mv.push({d:e.d,a:+e.a,t:(e.t==="r"?"🏦 المدير رجّع مبلغًا للقاصة":"🏦 المدير سحب من القاصة")+(e.who?" — "+e.who:"")+(e.note?" — "+e.note:""),in:e.t==="r"?1:0}));
   mv.sort((a,b)=>(b.d||"").localeCompare(a.d||""));
   const lim=view.all?mv:mv.slice(0,40);
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">القاصة العامة للمدرسة</h2></div>
   ${status()}
   ${(()=>{const R=(ic,l,v,z)=>`<div class="cbR${z&&!v?" z":""}"><span><i>${ic}</i>${l}</span><b class="num">${fmt(v)}</b></div>`;
-    const tin=t.carry+t.inc+t.wr,tout=t.sal+t.ex+(t.lo-t.lr);
+    const tin=t.carry+t.inc+t.wr+t.mr,tout=t.sal+t.ex+(t.lo-t.lr)+t.mw;
     return `<div class="cashB">
     <div class="cbBal"><div class="l">💰 الرصيد الحالي في القاصة</div><div class="v num${t.bal<0?" neg":""}">${fmt(t.bal)}</div><div class="u">دينار عراقي</div></div>
     <div class="cbCols">
       <div class="cbSec in"><h4>⬇️ الداخل إلى القاصة</h4>
         ${t.carry?R("🔁","رصيد مدوَّر من السنة الماضية",t.carry):""}
-        ${R("🎒","أقساط كل الصفوف",t.inc-t.pv)}${R("📌","ديون سابقة",t.pv,1)}${R("📥","صندوق الوارد",t.wr,1)}
+        ${R("🎒","أقساط كل الصفوف",t.inc-t.pv)}${R("📌","ديون سابقة",t.pv,1)}${R("📥","صندوق الوارد",t.wr,1)}${t.mr?R("↩️","ما رجّعه المدير",t.mr):""}
         <div class="cbT"><span>مجموع الداخل</span><b class="num">${fmt(tin)}</b></div></div>
       <div class="cbSec out"><h4>⬆️ الخارج من القاصة</h4>
-        ${R("👩‍🏫","رواتب وسلف",t.sal)}${R("🧾","مصاريف عامة",t.ex,1)}${R("🤝","قروض لم تُسدَّد",t.lo-t.lr,1)}
+        ${R("👩‍🏫","رواتب وسلف",t.sal)}${R("🧾","مصاريف عامة",t.ex,1)}${R("🤝","قروض لم تُسدَّد",t.lo-t.lr,1)}${R("🏦","سحوبات المدير",t.mw,1)}
         <div class="cbT"><span>مجموع الخارج</span><b class="num">${fmt(tout)}</b></div></div>
     </div>
     <div class="cbEq">الداخل <b class="num">${fmt(tin)}</b> − الخارج <b class="num">${fmt(tout)}</b> = الرصيد <b class="num">${fmt(t.bal)}</b> د.ع</div>
   </div>`})()}
+  ${mgrBox(t)}
   <h2 class="sec">قاصات الصفوف <span class="tag">تزيد مع كل قسط ولا تنقص بالرواتب أو المصاريف</span></h2>
   <div class="card" style="padding:6px 8px">${cls?`<div class="tblw"><table class="tbl"><thead><tr><th>الصف</th><th>الطلاب</th><th>قاصة الصف</th><th>الباقي</th></tr></thead><tbody>${cls}</tbody></table></div>`:`<div class="empty">لا توجد أقساط بعد</div>`}</div>
   ${(()=>{const P=[];classIds().forEach(id=>(getCls(id).students||[]).forEach(st=>live(st.pays).filter(isPV).forEach(p=>P.push({p,st,id}))));P.sort((x,y)=>(y.p.d||"").localeCompare(x.p.d||""));
@@ -1650,11 +1697,12 @@ function rollover(){const t=totals(),ms=yearMonths(),y0=+ms[0].slice(0,4),z=nySt
       nw[to].students.push(n)}));
     let sal=0;const sp={};Object.entries(S.staff).forEach(([k,p])=>{sal+=salPaid(p)+advOf(p);sp[k]={name:p.name,pays:p.pays||[],adj:p.adj||[]}});
     const ex=Object.values(S.expenses);const exT=liveExp().reduce((s,[,e])=>s+Number(e.a),0);
-    put("archive","y"+y0,{year:yearLabel(),inc:t.inc,wr:t.wr,income:Object.values(S.income||{}),sal,ex:exT,carryIn:t.carry,bal:t.bal,grads,expenses:ex,staffPays:sp,closed:today()});
+    put("archive","y"+y0,{year:yearLabel(),inc:t.inc,wr:t.wr,income:Object.values(S.income||{}),mgr:Object.values(S.mgr||{}),mw:t.mw,mr:t.mr,sal,ex:exT,carryIn:t.carry,bal:t.bal,grads,expenses:ex,staffPays:sp,closed:today()});
     classIds().filter(id=>id!=="gx").forEach(id=>put("classes",id,nw[id]));if(nw.gx.students.length||S.classes.gx)put("classes","gx",nw.gx);
     Object.entries(S.staff).forEach(([k,p])=>{const o=JSON.parse(JSON.stringify(p));o.pays=[];o.adj=[];(o.loans||[]).forEach(L=>{L.old=1;(L.rp||[]).forEach(x=>x.old=1)});o.loans=(o.loans||[]).filter(L=>loanRem(L)>0);put("staff",k,o)});
     Object.keys(S.expenses).forEach(k=>del("expenses",k));
     Object.keys(S.income||{}).forEach(k=>del("income",k));
+    Object.keys(S.mgr||{}).forEach(k=>del("mgr",k));
     const c=Object.assign({},cfg(),{y0:y0+1,start,carry:t.bal,year:(y0+1)+" – "+(y0+2)});put("cfg","main",c);
     go({v:"home"});toast("بدأت السنة الجديدة "+(y0+1)+" – "+(y0+2))})}
 
@@ -1693,7 +1741,7 @@ function gradOpen(g){const d=gradDebt(g);const h=g.hist||[];const tp=h.reduce((s
 let LQ=[],LT=0;
 const LF=(k,v)=>v==null||v===""?"—":/^(a|fee|sal|prev|bus)$/.test(k)?fmt(v)+" د.ع":k==="d"?dtext(v):k==="m"?mlabel(v):String(v);
 const LN={a:"المبلغ",d:"التاريخ",m:"الشهر",fee:"القسط",sal:"الراتب",prev:"الديون السابقة",bus:"أجور الباص",name:"الاسم",who:"المستلم",from:"من أين جاء",what:"البيان",cat:"النوع"};
-function logDiff(col,id,o,n){if(!o||!["classes","staff","expenses","income"].includes(col))return;const E=[];
+function logDiff(col,id,o,n){if(!o||!["classes","staff","expenses","income","mgr"].includes(col))return;const E=[];
   const add=(w,k,ov,nv,c,x)=>E.push(Object.assign({w,o:k?LF(k,ov):"",n:k?LF(k,nv):"",c:c||"ed"},x||{}));
   const flds=(lab,a,b,F)=>F.forEach(k=>{if(String(a[k]==null?"":a[k])!==String(b[k]==null?"":b[k]))add(`${lab}: تغيّر ${LN[k]}`,k,a[k],b[k])});
   const its=(lab,oA,nA,F)=>{const M={};(nA||[]).forEach(x=>{if(x&&x.id)M[x.id]=x});(oA||[]).forEach(x=>{if(!x||!x.id)return;const y=M[x.id],L=lab(x);const k0=E.length;its1(x,y,L,F);E.slice(k0).forEach(e=>e.dd=[x.d,y&&y.d])})};
@@ -1713,9 +1761,9 @@ function logDiff(col,id,o,n){if(!o||!["classes","staff","expenses","income"].inc
     its(x=>`${x.t==="adv"?"سلفة":"خصم"} ${nm}${no(x)}`,o.adj,n.adj,["a","d","m"]);
     its(x=>`قرض ${nm}${no(x)}`,o.loans,n.loans,["a","d"]);
     const LM={};(n.loans||[]).forEach(L=>LM[L.id]=L);(o.loans||[]).forEach(L=>{if(LM[L.id])its(x=>`تسديد قرض ${nm}${no(x)}`,L.rp,LM[L.id].rp,["a","d"])})}}
-  else{const lab=(col==="expenses"?"مصروف":"وارد")+(o.n?" (وصل "+o.n+")":"")+" — "+(o.what||o.from||"");
+  else{const lab=(col==="expenses"?"مصروف":col==="mgr"?(o.t==="r"?"إرجاع من المدير":"سحب المدير"):"وارد")+(o.n?" (وصل "+o.n+")":"")+" — "+(o.what||o.from||o.who||"");
     if(!n){if(!o.void)add(`${lab}: حُذف`,"a",o.a,null,"del")}else if(!o.void&&n.void)add(`${lab}: أُلغي${n.void.why?" — السبب: "+n.void.why:""}`,"a",o.a,null,"void");
-    else flds(lab,o,n,col==="expenses"?["a","d","who","what","cat"]:["a","d","from"]);E.forEach(e=>e.dd=[o.d,n&&n.d])}
+    else flds(lab,o,n,col==="expenses"?["a","d","who","what","cat"]:col==="mgr"?["a","d","who"]:["a","d","from"]);E.forEach(e=>e.dd=[o.d,n&&n.d])}
   if(!E.length)return;const LKN=[];E.forEach(e=>{const ld=e.c!=="void"&&(e.dd||[]).find(isLk);delete e.dd;if(ld){e.lk=ld;e.id=uid();LKN.push(e)}});
   if(LKN.length&&E.length<=25){LKQ.push(...LKN.map(e=>({id:e.id,w:e.w,lk:e.lk})));clearTimeout(LKT);LKT=setTimeout(lkAsk,450)}if(E.length>25){LQ.push({w:`تغيير جماعي (${E.length} تغييرًا) — مثل نقل السنة الجديدة`,o:"",n:"",c:"ed"})}else LQ.push(...E);
   clearTimeout(LT);LT=setTimeout(logFlush,0)}
@@ -1796,7 +1844,7 @@ function rcEdit(r,fn){
   if(r.sid){if(!S.staff[r.sid])return 0;const P=JSON.parse(JSON.stringify(S.staff[r.sid]));let it;
     if(r.lr){const L=(P.loans||[]).find(x=>x.id===r.pid);it=L&&(L.rp||[]).find(x=>x.id===r.rid)}else if(r.lo)it=(P.loans||[]).find(x=>x.id===r.pid);else if(r.adv)it=(P.adj||[]).find(x=>x.id===r.pid);else it=(P.pays||[]).find(x=>x.id===r.pid);
     if(!it)return 0;fn(it);put("staff",r.sid,P);return 1}
-  const col=r.t==="exp"?"expenses":"income";if(!S[col]||!S[col][r.id])return 0;const o=JSON.parse(JSON.stringify(S[col][r.id]));fn(o);put(col,r.id,o);return 1}
+  const col=r.t==="exp"?"expenses":r.t==="mw"||r.t==="mr"?"mgr":"income";if(!S[col]||!S[col][r.id])return 0;const o=JSON.parse(JSON.stringify(S[col][r.id]));fn(o);put(col,r.id,o);return 1}
 const rcLine=r=>`${esc(r.name)} — ${esc(r.sub)} — <b>${money(r.a)}</b> — ${dshow(r.d)}${r.v?" (ملغى)":""}`;
 function fxDup(n){const L=allReceipts().filter(r=>+r.n===n);if(L.length<2){toast("✅ هذا الخطأ صار مصحّحًا");return render()}
   const O=L.slice().sort((a,b)=>(a.v?1:0)-(b.v?1:0)||(a.d||"").localeCompare(b.d||"")),keep=O[0],oth=O.slice(1);
@@ -1850,7 +1898,8 @@ function rcScan(D){const M={},a=(n,o)=>{n=+n;if(n&&!M[n])M[n]=o},ok=x=>x&&!x._de
   Object.values(D.staff||{}).filter(ok).forEach(P=>{(P.pays||[]).forEach(x=>a(x.n,{name:P.name,sub:"راتب",a:x.a,d:x.d,v:x.void}));(P.adj||[]).forEach(x=>a(x.n,{name:P.name,sub:x.t==="adv"?"سلفة":"خصم",a:x.a,d:x.d,v:x.void}));
     (P.loans||[]).forEach(L=>{a(L.n,{name:P.name,sub:"قرض",a:L.a,d:L.d,v:L.void});(L.rp||[]).forEach(x=>a(x.n,{name:P.name,sub:"تسديد قرض",a:x.a,d:x.d,v:x.void}))})});
   Object.values(D.expenses||{}).filter(ok).forEach(e=>a(e.n,{name:e.who||"",sub:"مصروف · "+(e.what||""),a:e.a,d:e.d,v:e.void}));
-  Object.values(D.income||{}).filter(ok).forEach(e=>a(e.n,{name:e.from||"",sub:"وارد",a:e.a,d:e.d,v:e.void}));return M}
+  Object.values(D.income||{}).filter(ok).forEach(e=>a(e.n,{name:e.from||"",sub:"وارد",a:e.a,d:e.d,v:e.void}));
+  Object.values(D.mgr||{}).filter(ok).forEach(e=>a(e.n,{name:e.who||"المدير",sub:e.t==="r"?"إرجاع من المدير":"سحب المدير",a:e.a,d:e.d,v:e.void}));return M}
 function fxGap(miss,it){const LG=[];Object.keys(S.log||{}).sort().forEach(day=>(((S.log[day]||{}).e)||[]).forEach(e=>LG.push(Object.assign({day},e))));
   const fromLog=n=>{const re=new RegExp("وصل "+n+"\\)|وصولاته[^—]*\\b"+n+"\\b");return LG.filter(e=>re.test(e.w||"")).map(e=>`📜 ${dshow(e.day)}: ${esc(e.w)}`).join("<br>")};
   const RS=["من أيام تجربة البرنامج","حُذف صاحبه (طالب أو مصروف حُذف بالغلط أو عن قصد)","وصل ورقي تالف أو ضائع"];
@@ -1880,16 +1929,17 @@ function allReceipts(){const r=[];
     loansOf(p).forEach(L=>(L.rp||[]).filter(x=>!x.old).forEach(x=>r.push({t:"wr",lr:1,h:"lr",n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"تسديد قرض",sid,pid:L.id,rid:x.id})))});
   Object.entries(S.expenses).forEach(([id,e])=>r.push({t:"exp",n:e.n,d:e.d,a:+e.a,v:!!e.void,vd:e.void&&e.void.d,vw:e.void&&e.void.why,name:e.who||"",sub:"صرف · "+(e.what||""),id}));
   Object.entries(S.income||{}).forEach(([id,e])=>r.push({t:"wr",n:e.n,d:e.d,a:+e.a,v:!!e.void,vd:e.void&&e.void.d,vw:e.void&&e.void.why,name:e.from||"",sub:"وارد"+(e.who?" · سلّمه "+e.who:""),id}));
+  Object.entries(S.mgr||{}).forEach(([id,e])=>r.push({t:e.t==="r"?"mr":"mw",n:e.n,d:e.d,a:+e.a,v:!!e.void,vd:e.void&&e.void.d,vw:e.void&&e.void.why,name:e.who||"المدير",sub:e.t==="r"?"🏦 رجّع مبلغًا للقاصة":"🏦 سحب من القاصة",id}));
   return r.sort((a,b)=>(b.n||0)-(a.n||0)||(b.d||"").localeCompare(a.d||""))}
-function openRc(r){if(r.lo)return loanReceipt(r.pid,r.sid,1);if(r.lr)return repReceipt(r.pid,r.rid,r.sid,1);if(r.t==="wr")return incReceipt(r.id,1);if(r.g)famReceipt(r.g,1);else if(r.t==="st")stuReceipt(r.pid,r.cid,r.si,1);else if(r.adv)advReceipt(r.pid,r.sid,1);else if(r.t==="sal")salReceipt(r.pid,r.sid,1);else expReceipt(r.id,1)}
-const RT={st:["أقساط","in"],wr:["وارد","in"],sal:["رواتب","out"],exp:["مصاريف","out"]};
+function openRc(r){if(r.t==="mw"||r.t==="mr")return mgrReceipt(r.id,1);if(r.lo)return loanReceipt(r.pid,r.sid,1);if(r.lr)return repReceipt(r.pid,r.rid,r.sid,1);if(r.t==="wr")return incReceipt(r.id,1);if(r.g)famReceipt(r.g,1);else if(r.t==="st")stuReceipt(r.pid,r.cid,r.si,1);else if(r.adv)advReceipt(r.pid,r.sid,1);else if(r.t==="sal")salReceipt(r.pid,r.sid,1);else expReceipt(r.id,1)}
+const RT={st:["أقساط","in"],wr:["وارد","in"],sal:["رواتب","out"],exp:["مصاريف","out"],mw:["سحب المدير","out"],mr:["إرجاع المدير","in"]};
 function rcV(){const f=view.f||"",q=(view.q||"").trim();const qn=toEn(q).replace(/\s/g,"");const isN=/^\d+$/.test(qn);
   const all=allReceipts();const L=isN?all.filter(r=>String(r.n)===String(+qn)):all.filter(r=>(!f||r.t===f)&&(!q||hit(q,r.name,r.sub)));window.__rc=L;
   const big=isN&&L.length?L.map((r,i)=>{const vc=vcode(r.n,r.a,r.d),ok=!view.vc||view.vc===vc,bad=r.v||!ok;return `<div class="note" style="margin:10px 0;background:${bad?"var(--badbg)":"var(--goodbg)"};color:${bad?"var(--bad)":"var(--good)"}">${r.v?"🚫 هذا الوصل <b>ملغى</b>"+(r.vw?" — "+esc(r.vw):""):view.vc?(ok?"✅ <b>الوصل أصلي</b>: رمز التحقق مطابق للمسجَّل في التطبيق":"⚠️ <b>انتبه: رمز التحقق غير مطابق</b>. الوصل الأصلي بهذا الرقم معلوماته هي التالية، فقارن المبلغ والتاريخ والاسم مع الوصل الذي بيده."):"✅ الوصل موجود ومسجَّل في التطبيق"}<br><b>${esc(r.name)}</b> · ${esc(r.sub)} · ${dtext(r.d)} · <b>${money(r.a)}</b><br>🔐 رمز التحقق الصحيح: <b dir="ltr">${vc}</b> <small>(قارنه بالمكتوب على الوصل)</small>
     <button class="btn gold" style="display:block;width:100%;margin-top:8px" data-act="openRc" data-i="${i}">🧾 افتح الوصل رقم ${r.n}</button></div>`}).join(""):isN?((cfg().gapV||{})[+qn]?`<div class="note" style="margin:10px 0;background:#fdf1dc;color:#7a5200;font-weight:700">🕳️ الرقم ${esc(qn)} مسجّل «رقم ملغى» بلا وصل — السبب: ${esc(cfg().gapV[+qn].why)} (${dshow(cfg().gapV[+qn].d)})</div>`:"")+`<div class="note" style="margin:10px 0;background:var(--badbg);color:var(--bad);font-weight:700">⚠️ لا يوجد وصل بالرقم ${esc(qn)} في هذه السنة. إذا جاب أحد وصل بهذا الرقم فهو غير مسجَّل بالتطبيق.</div>`:"";
   const rows=L.slice(0,view.all?L.length:60).map((r,i)=>`<button class="stu" data-act="openRc" data-i="${i}"><span class="no num" style="font-size:12px">${r.n||"-"}</span>
     <span><div class="nm">${esc(r.name)}</div><div class="meta">${esc(r.sub)} · ${dtext(r.d)}</div></span>
-    <span class="rem"><div class="meta">${r.v?"<b style='color:var(--bad)'>ملغى</b>":r.t==="st"||r.t==="wr"?"قبض":"صرف"}</div><div class="${RT[r.t][1]}" style="${r.v?"text-decoration:line-through":""}">${money(r.a)}</div></span></button>`).join("");
+    <span class="rem"><div class="meta">${r.v?"<b style='color:var(--bad)'>ملغى</b>":r.t==="mw"?"للمدير":r.t==="mr"?"من المدير":inT(r.t)?"قبض":"صرف"}</div><div class="${RT[r.t][1]}" style="${r.v?"text-decoration:line-through":""}">${money(r.a)}</div></span></button>`).join("");
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">🗂️ الوصولات</h2></div>
   ${status()}
   <div class="hint">كل وصل يُسجَّل هنا تلقائيًا. إذا أضاع أحدهم وصله، ابحث عن اسمه واضغط على الوصل: يطلع من جديد مختومًا «نسخة مكررة» فتحفظه أو ترسله له.</div>
@@ -1899,26 +1949,26 @@ function rcV(){const f=view.f||"",q=(view.q||"").trim();const qn=toEn(q).replace
   ${L.length>60&&!view.all?`<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="allMv">اعرض كل الوصولات (${L.length})</button></div>`:""}`}
 
 /* ---------- daily handover to the manager ---------- */
-const HT={st:"قبض",wr:"وارد",sal:"راتب",exp:"صرف",lo:"قرض",lr:"تسديد قرض"};
+const HT={st:"قبض",wr:"وارد",sal:"راتب",exp:"صرف",lo:"قرض",lr:"تسديد قرض",mw:"سحب المدير",mr:"إرجاع المدير"};
 function handData(day){const all=allReceipts();const R=all.filter(r=>r.d===day).sort((a,b)=>(a.n||0)-(b.n||0));
   const VO=all.filter(r=>r.v&&r.vd===day&&r.d!==day).sort((a,b)=>(a.n||0)-(b.n||0));
   const L=R.filter(r=>!r.v);const sm=t=>L.filter(r=>r.t===t).reduce((s,r)=>s+r.a,0);
-  const ins=sm("st")+sm("wr"),outs=sm("sal")+sm("exp");
+  const ins=sm("st")+sm("wr")+sm("mr"),outs=sm("sal")+sm("exp")+sm("mw");
   const ns=R.map(r=>r.n).filter(n=>n);const lo=ns.length?Math.min(...ns):0,hi=ns.length?Math.max(...ns):0;
   const prev=all.filter(r=>r.d<day&&r.n).reduce((m,r)=>Math.max(m,r.n),0);
   const gaps=[];if(lo){const have=new Set(ns);for(let n=lo+1;n<hi;n++)if(!have.has(n)){const o=all.find(r=>r.n===n);gaps.push({n,o})}}
-  return{R,VO,ins,outs,st:sm("st"),wr:sm("wr"),sal:sm("sal"),exp:sm("exp"),lo,hi,prev,gaps,vc:R.filter(r=>r.v).length}}
+  return{R,VO,ins,outs,st:sm("st"),wr:sm("wr"),sal:sm("sal"),exp:sm("exp"),mw:sm("mw"),mr:sm("mr"),lo,hi,prev,gaps,vc:R.filter(r=>r.v).length}}
 function cntOf(day){const c=(cfg().cnt||{})[day];return c==null?null:Number(c)}
 function cntLine(day,D){const c=cntOf(day);if(c==null)return null;const df=c-(D.ins-D.outs);return{c,df,t:df===0?"✅ مطابق للحساب":df>0?"🔺 زيادة "+fmt(df)+" د.ع":"🔻 نقص "+fmt(-df)+" د.ع"}}
 function cntSave(){const day=view.d||today();const v=$("#cntA").value.trim();const c=JSON.parse(JSON.stringify(cfg()));c.cnt=c.cnt||{};
   if(v==="")delete c.cnt[day];else c.cnt[day]=pnum(v);Object.keys(c.cnt).sort().slice(0,-60).forEach(k=>delete c.cnt[k]);view.keep=1;put("cfg","main",c);toast(v===""?"مُسح العدّ":"حُفظ عدّ القاصة")}
 function handSheet(day){const D=handData(day);const CN=cntLine(day,D);
-  const rows=D.R.map(r=>`<tr class="${r.v?"vd":""}"><td class="num">${r.n||"-"}</td><td>${HT[r.h||r.t]}</td><td>${esc(r.name)}<small>${esc(r.sub)}</small></td><td class="num">${r.t==="st"||r.t==="wr"?fmt(r.a):""}</td><td class="num">${r.t==="sal"||r.t==="exp"?fmt(r.a):""}</td><td>${r.v?"<b>ملغى</b>"+(r.vw?"<small>"+esc(r.vw)+"</small>":""):"✓"}</td></tr>`).join("");
+  const rows=D.R.map(r=>`<tr class="${r.v?"vd":""}"><td class="num">${r.n||"-"}</td><td>${HT[r.h||r.t]}</td><td>${esc(r.name)}<small>${esc(r.sub)}</small></td><td class="num">${inT(r.t)?fmt(r.a):""}</td><td class="num">${inT(r.t)?"":fmt(r.a)}</td><td>${r.v?"<b>ملغى</b>"+(r.vw?"<small>"+esc(r.vw)+"</small>":""):"✓"}</td></tr>`).join("");
   const vo=D.VO.map(r=>`<tr class="vd"><td class="num">${r.n||"-"}</td><td>${HT[r.h||r.t]}</td><td>${esc(r.name)}<small>وصل بتاريخ ${dshow(r.d)} — ${esc(r.sub)}</small></td><td class="num" colspan="2">${fmt(r.a)}</td><td><b>أُلغي اليوم</b>${r.vw?"<small>"+esc(r.vw)+"</small>":""}</td></tr>`).join("");
   const cont=D.lo?(D.prev&&D.lo!==D.prev+1?`<b class="bad">انتبه: آخر وصل قبل هذا اليوم رقمه ${D.prev}، وأول وصل اليوم رقمه ${D.lo}.</b>`:`أول وصل اليوم رقم <b>${D.lo}</b> وآخر وصل رقم <b>${D.hi}</b>${D.prev?` · آخر وصل في اليوم السابق رقم ${D.prev}`:""}.`):"لا توجد وصولات بهذا التاريخ.";
   const gp=D.gaps.length?`<div class="hgap">أرقام غير موجودة ضمن وصولات اليوم: ${D.gaps.map(g=>`<b>${g.n}</b>${g.o?` (مؤرخ ${dshow(g.o.d)})`:" (غير مسجّل)"}`).join("، ")}</div>`:"";
   return `<div class="hsheet"><div class="hh"><span class="hhn">${LG}<b>${esc(schoolName())}</b></span><span>ورقة تسليم اليوم للمدير</span><span>${dtext(day)}</span></div>
-  <div class="hsum"><div><span>المقبوض من الطلاب</span><b>${fmt(D.st)}</b></div>${D.wr?`<div><span>الوارد (تبرعات وتسديد قروض)</span><b>${fmt(D.wr)}</b></div>`:""}<div><span>الرواتب والسلف والقروض</span><b>${fmt(D.sal)}</b></div><div><span>المصاريف</span><b>${fmt(D.exp)}</b></div><div class="net"><span>النقد المسلَّم للمدير (الداخل − الخارج)</span><b>${fmt(D.ins-D.outs)} د.ع</b></div>${CN?`<div class="net" style="${CN.df?"background:#fde8e6;border-color:#c2413a":""}"><span>💵 النقد المعدود فعلًا آخر اليوم</span><b style="${CN.df?"color:#c2413a":""}">${fmt(CN.c)} د.ع · ${CN.t}</b></div>`:""}</div>
+  <div class="hsum"><div><span>المقبوض من الطلاب</span><b>${fmt(D.st)}</b></div>${D.wr?`<div><span>الوارد (تبرعات وتسديد قروض)</span><b>${fmt(D.wr)}</b></div>`:""}<div><span>الرواتب والسلف والقروض</span><b>${fmt(D.sal)}</b></div><div><span>المصاريف</span><b>${fmt(D.exp)}</b></div>${D.mw?`<div><span>🏦 سحبه المدير من القاصة</span><b>${fmt(D.mw)}</b></div>`:""}${D.mr?`<div><span>🏦 رجّعه المدير إلى القاصة</span><b>${fmt(D.mr)}</b></div>`:""}<div class="net"><span>${D.mw||D.mr?"صافي نقد اليوم (الداخل − الخارج)":"النقد المسلَّم للمدير (الداخل − الخارج)"}</span><b>${fmt(D.ins-D.outs)} د.ع</b></div>${CN?`<div class="net" style="${CN.df?"background:#fde8e6;border-color:#c2413a":""}"><span>💵 النقد المعدود فعلًا آخر اليوم</span><b style="${CN.df?"color:#c2413a":""}">${fmt(CN.c)} د.ع · ${CN.t}</b></div>`:""}</div>
   <div class="hcont">${cont} عدد الوصولات الزرقاء المرفقة: <b>${D.R.length+D.VO.length}</b>${D.vc+D.VO.length?` (منها ملغاة: ${D.vc+D.VO.length})`:""}.</div>${gp}
   ${D.R.length||D.VO.length?`<table class="htbl"><thead><tr><th>رقم الوصل</th><th>النوع</th><th>الاسم والبيان</th><th>داخل</th><th>خارج</th><th>الحالة</th></tr></thead><tbody>${rows}${vo}</tbody></table>`:""}
   ${(()=>{const L=logOf(day).filter(x=>x.c!=="void");return L.length?`<div class="hcont" style="margin-top:8px"><b>✏️ تعديلات وحذف في هذا اليوم (${L.length}):</b></div><table class="htbl"><thead><tr><th>الوقت</th><th>ماذا تغيّر</th><th>كان</th><th>صار</th></tr></thead><tbody>${L.map(x=>`<tr><td class="num">${hm(x.t)}</td><td>${esc(x.w)}${x.lk?`<small class="lkR">🔒 على يوم مسلَّم ${dmyS(x.lk)} — السبب: ${esc(x.why||"لم يُكتب")}</small>`:""}</td><td>${esc(x.o||"")}</td><td>${x.c==="ed"?esc(x.n||""):"حُذف"}</td></tr>`).join("")}</tbody></table>`:""})()}
@@ -1929,7 +1979,7 @@ function handV(){const day=view.d||today();const D=handData(day);const mg=cfg().
   <div class="hint">آخر الدوام: اطبع ورقة التسليم، وسلّمها للمدير مع الوصولات الزرقاء والنقد. والمدير يستلم ملخص اليوم على الواتساب.</div>
   <div class="row"><div class="fld" style="flex:0 1 220px"><label for="repD">اختر اليوم</label><input id="repD" type="date" value="${esc(day)}"></div>
     <button class="btn ghost sm" data-act="repDay" data-s="-1">→ اليوم السابق</button><button class="btn ghost sm" data-act="repDay" data-s="1">اليوم التالي ←</button></div>
-  <div class="row" style="margin:12px 0"><button class="btn gold" data-act="handPr">🖨️ اطبع ورقة التسليم</button><button class="btn wa" data-act="handWa">💬 أرسل الملخص للمدير بالواتساب</button></div>
+  <div class="row" style="margin:12px 0"><button class="btn gold" data-act="handPr">🖨️ اطبع ورقة التسليم</button><button class="btn wa" data-act="handWa">💬 أرسل الملخص للمدير بالواتساب</button><button class="btn red" data-act="mgrAdd" data-t="w">🏦 المدير سحب النقد</button></div>
   ${isLk(day)?(()=>{const k=LKM()[day];return `<div class="lkS on">🔒 هذا اليوم سُلّم للمدير ومقفول${k.t?" — الساعة "+hm(k.t):""}${k.ac?" · المحاسب: "+esc(k.ac):""}.<small>أي تعديل أو حذف على وصولاته يطلب سببًا، ويظهر السبب للمدير.</small></div>`})()
     :day<=today()?`<div class="lkS"><div style="flex:1">بعد ما تسلّم الورقة والنقد للمدير، اقفل اليوم حتى لا تتغيّر وصولاته بدون سبب مكتوب.</div><button class="btn" data-act="lkDay">🔒 سلّمته للمدير — اقفل اليوم</button></div>`:""}
   ${(()=>{const CN=cntLine(day,D),c=cntOf(day);return `<div class="card" style="margin-bottom:12px"><h2 class="sec" style="margin-top:0">💵 جرد القاصة آخر اليوم</h2>
@@ -1942,7 +1992,7 @@ function handPrint(){const day=view.d||today();document.documentElement.classLis
   d.className="hp";d.innerHTML=handSheet(day);setTimeout(()=>window.print(),80)}
 function handWa(){const day=view.d||today();const D=handData(day);
   const t=[`السلام عليكم، ملخص يوم ${dtext(day)}`,schoolName(),"",
-   `المقبوض من الطلاب: ${fmt(D.st)} د.ع`].concat(D.wr?[`الوارد (تبرعات وتسديد قروض): ${fmt(D.wr)} د.ع`]:[]).concat(D.sal?[`الرواتب والسلف: ${fmt(D.sal)} د.ع`]:[]).concat(D.exp?[`المصاريف: ${fmt(D.exp)} د.ع`]:[]).concat([
+   `المقبوض من الطلاب: ${fmt(D.st)} د.ع`].concat(D.wr?[`الوارد (تبرعات وتسديد قروض): ${fmt(D.wr)} د.ع`]:[]).concat(D.sal?[`الرواتب والسلف: ${fmt(D.sal)} د.ع`]:[]).concat(D.exp?[`المصاريف: ${fmt(D.exp)} د.ع`]:[]).concat(D.mw?[`🏦 سحبه المدير من القاصة: ${fmt(D.mw)} د.ع`]:[]).concat(D.mr?[`🏦 رجّعه المدير إلى القاصة: ${fmt(D.mr)} د.ع`]:[]).concat([
    `النقد المسلَّم: ${fmt(D.ins-D.outs)} د.ع`].concat((()=>{const CN=cntLine(day,D);return CN?[`النقد المعدود فعلًا: ${fmt(CN.c)} د.ع (${CN.t.replace(/^\S+\s/,"")})`]:[]})()).concat(["",
    D.lo?`عدد الوصولات: ${D.R.length} (من رقم ${D.lo} إلى ${D.hi})`:"لا توجد وصولات بهذا اليوم"])).concat(D.vc+D.VO.length?[`الوصولات الملغاة: ${D.R.filter(r=>r.v).concat(D.VO).map(r=>r.n).join("، ")}`]:[]).concat(D.gaps.length?[`أرقام ناقصة: ${D.gaps.map(g=>g.n).join("، ")}`]:[]).concat(D.prev&&D.lo&&D.lo!==D.prev+1?[`تنبيه: آخر وصل قبل اليوم رقم ${D.prev}`]:[]).concat((()=>{const L=logOf(day).filter(x=>x.c!=="void");return L.length?["",`✏️ تعديلات وحذف اليوم (${L.length}):`].concat(L.slice(0,15).map(x=>`- ${x.w}${x.c==="ed"?`: ${x.o} ← ${x.n}`:x.o&&x.o!=="—"?` (${x.o})`:""}${lkTxt(x)}`)):[]})()).join("\n");
   const u=waLink(cfg().mgr,t)||"https://wa.me/?text="+encodeURIComponent(t);window.open(u,"_blank","noopener")}
@@ -1953,7 +2003,9 @@ function moves(){const mv=[];
   Object.values(S.staff).forEach(p=>{live(p.pays).forEach(x=>mv.push({t:"sal",d:x.d,a:+x.a,n:x.n,txt:p.name+" — راتب "+mlabel(x.m)}));live(p.adj).filter(x=>x.t==="adv").forEach(x=>mv.push({t:"sal",d:x.d,a:+x.a,n:x.n,txt:p.name+" — سلفة"}));loansOf(p).forEach(L=>{if(!L.void&&!L.old)mv.push({t:"sal",d:L.d,a:+L.a,n:L.n,txt:p.name+" — قرض"});live(L.rp).filter(x=>!x.old).forEach(x=>mv.push({t:"wr",d:x.d,a:+x.a,n:x.n,txt:p.name+" — تسديد قرض"}))})});
   liveExp().forEach(([,e])=>mv.push({t:"exp",c:e.cat||"",d:e.d,a:+e.a,n:e.n,txt:catName(e.cat)+" — "+(e.what||"")+(e.who?" — استلمه "+e.who:"")}));
   liveInc().forEach(([,e])=>mv.push({t:"wr",d:e.d,a:+e.a,n:e.n,txt:(e.from||"")+(e.who?" — سلّمه "+e.who:"")}));
+  liveMgr().forEach(([,e])=>mv.push({t:e.t==="r"?"mr":"mw",d:e.d,a:+e.a,n:e.n,txt:(e.t==="r"?"المدير رجّع مبلغًا للقاصة":"المدير سحب من القاصة")+(e.who?" — "+e.who:"")+(e.note?" — "+e.note:"")}));
   return mv}
+const mgTiles=L=>{const w=sumT(L,"mw"),r=sumT(L,"mr");return (w?`<div><div class="l">🏦 سحبه المدير</div><div class="v">${money(w)}</div></div>`:"")+(r?`<div><div class="l">🏦 رجّعه المدير</div><div class="v">${money(r)}</div></div>`:"")};
 const sumPV=L=>L.filter(m=>m.pv).reduce((s,m)=>s+m.a,0);
 const pvTile=L=>sumPV(L)?`<div><div class="l">📌 منها: ديون سابقة</div><div class="v">${money(sumPV(L))}</div></div>`:"";
 const sumT=(L,t)=>L.filter(m=>m.t===t).reduce((s,m)=>s+m.a,0);
@@ -1980,19 +2032,19 @@ function repV(){const k=view.k||"d";const mv=moves();
   const head=`<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">📊 التقارير</h2><button class="btn gold" data-act="printRep">🖨️ اطبع التقرير</button></div>${status()}
   <div class="tabs"><button class="tab ${k==="d"?"on":""}" data-act="go" data-v="rep" data-k="d">📅 التقرير اليومي</button><button class="tab ${k==="m"?"on":""}" data-act="go" data-v="rep" data-k="m">📆 التقرير الشهري</button><button class="tab ${k==="y"?"on":""}" data-act="go" data-v="rep" data-k="y">🗓️ التقرير السنوي</button></div>`;
   if(k==="d"){const day=view.d||today();const L=mv.filter(m=>m.d===day).sort((a,b)=>(a.n||0)-(b.n||0));
-    const upto=mv.filter(m=>m.d<=day);const bal=Number(cfg().carry||0)+sumT(upto,"st")+sumT(upto,"wr")-sumT(upto,"sal")-sumT(upto,"exp");
+    const upto=mv.filter(m=>m.d<=day);const bal=Number(cfg().carry||0)+sumT(upto,"st")+sumT(upto,"wr")-sumT(upto,"sal")-sumT(upto,"exp")-sumT(upto,"mw")+sumT(upto,"mr");
     const i=sumT(L,"st"),w=sumT(L,"wr"),sl=sumT(L,"sal"),x=sumT(L,"exp");
-    const sec=(t,ttl)=>{const R=L.filter(m=>m.t===t);return R.length?`<h2 class="sec">${ttl} <span class="tag">${R.length} عملية</span></h2><div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الوصل</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${R.map(m=>`<tr><td class="num">${m.n||""}</td><td style="min-width:180px">${esc(m.txt)}</td><td class="${t==="st"||t==="wr"?"in":"out"}">${money(m.a)}</td></tr>`).join("")}</tbody></table></div></div>`:""};
+    const sec=(t,ttl)=>{const R=L.filter(m=>m.t===t);return R.length?`<h2 class="sec">${ttl} <span class="tag">${R.length} عملية</span></h2><div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الوصل</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${R.map(m=>`<tr><td class="num">${m.n||""}</td><td style="min-width:180px">${esc(m.txt)}</td><td class="${inT(t)?"in":"out"}">${money(m.a)}</td></tr>`).join("")}</tbody></table></div></div>`:""};
     return head+`<div class="row"><div class="fld" style="flex:0 1 220px"><label for="repD">اختر اليوم</label><input id="repD" type="date" value="${esc(day)}"></div>
       <button class="btn ghost sm" data-act="repDay" data-s="-1">→ اليوم السابق</button><button class="btn ghost sm" data-act="repDay" data-s="1">اليوم التالي ←</button></div>
     <h2 class="sec">${dtext(day)}</h2>
     <div class="board"><div><div class="l">المقبوض من الطلاب</div><div class="v">${money(i)}</div></div>${pvTile(L)}<div><div class="l">الرواتب المدفوعة</div><div class="v">${money(sl)}</div></div>
-      <div><div class="l">المصاريف</div><div class="v">${money(x)}</div></div><div><div class="l">الوارد (من غير الطلاب)</div><div class="v">${money(w)}</div></div><div><div class="l">صافي اليوم</div><div class="v ch">${money(i+w-sl-x)}</div></div>
+      <div><div class="l">المصاريف</div><div class="v">${money(x)}</div></div><div><div class="l">الوارد (من غير الطلاب)</div><div class="v">${money(w)}</div></div><div><div class="l">صافي اليوم</div><div class="v ch">${money(i+w-sl-x)}</div></div>${mgTiles(L)}
       <div><div class="l">رصيد القاصة العامة نهاية اليوم</div><div class="v">${money(bal)}</div></div></div>
-    ${L.length?sec("st","المقبوض من الطلاب")+sec("wr","الوارد")+sec("sal","الرواتب")+sec("exp","المصاريف"):`<div class="empty">لا توجد حركات في هذا اليوم</div>`}
+    ${L.length?sec("st","المقبوض من الطلاب")+sec("wr","الوارد")+sec("sal","الرواتب")+sec("exp","المصاريف")+sec("mw","🏦 سحوبات المدير")+sec("mr","🏦 ما رجّعه المدير"):`<div class="empty">لا توجد حركات في هذا اليوم</div>`}
     <div class="row" style="margin-top:12px">${L.length?`<button class="btn gold" data-act="repCsv">💾 احفظ التقرير ملف Excel</button>`:""}<button class="btn" data-act="go" data-v="hand" data-d="${day}">🤝 ورقة تسليم هذا اليوم للمدير</button></div>`}
   if(k==="m"){const ym=yearMonths();const mo=view.mo||today().slice(0,7);const L=mv.filter(m=>(m.d||"").startsWith(mo));
-    const i=sumT(L,"st"),w=sumT(L,"wr"),sl=sumT(L,"sal"),x=sumT(L,"exp");const upto=mv.filter(m=>(m.d||"").slice(0,7)<=mo);const bal=Number(cfg().carry||0)+sumT(upto,"st")+sumT(upto,"wr")-sumT(upto,"sal")-sumT(upto,"exp");
+    const i=sumT(L,"st"),w=sumT(L,"wr"),sl=sumT(L,"sal"),x=sumT(L,"exp");const upto=mv.filter(m=>(m.d||"").slice(0,7)<=mo);const bal=Number(cfg().carry||0)+sumT(upto,"st")+sumT(upto,"wr")-sumT(upto,"sal")-sumT(upto,"exp")-sumT(upto,"mw")+sumT(upto,"mr");
     const opts=[...new Set(ym.concat([mo]))].sort();
     const dys=[...new Set(L.map(m=>m.d))].sort();
     const drows=dys.map(d=>{const D=L.filter(m=>m.d===d);const a=sumT(D,"st"),ww=sumT(D,"wr"),b=sumT(D,"sal"),c=sumT(D,"exp");return `<tr><td><button class="btn ghost sm" data-act="go" data-v="rep" data-k="d" data-d="${d}">${dtext(d)}</button></td><td class="in">${money(a)}</td><td class="in">${money(ww)}</td><td class="out">${money(b)}</td><td class="out">${money(c)}</td><td><b>${money(a+ww-b-c)}</b></td></tr>`}).join("");
@@ -2003,13 +2055,14 @@ function repV(){const k=view.k||"d";const mv=moves();
     ${monthChart(mv,mo)}
     <h2 class="sec">شهر ${mlabel(mo)}</h2>
     <div class="board"><div><div class="l">المقبوض من الطلاب</div><div class="v">${money(i)}</div></div>${pvTile(L)}<div><div class="l">الرواتب المدفوعة</div><div class="v">${money(sl)}</div></div>
-      <div><div class="l">المصاريف</div><div class="v">${money(x)}</div></div><div><div class="l">الوارد (من غير الطلاب)</div><div class="v">${money(w)}</div></div><div><div class="l">صافي الشهر</div><div class="v ch">${money(i+w-sl-x)}</div></div>
+      <div><div class="l">المصاريف</div><div class="v">${money(x)}</div></div><div><div class="l">الوارد (من غير الطلاب)</div><div class="v">${money(w)}</div></div><div><div class="l">صافي الشهر</div><div class="v ch">${money(i+w-sl-x)}</div></div>${mgTiles(L)}
       <div><div class="l">رصيد القاصة العامة نهاية الشهر</div><div class="v">${money(bal)}</div></div></div>
     ${L.length?`<h2 class="sec">حسب الأيام <span class="tag">اضغط على اليوم لتفتح تقريره</span></h2><div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>اليوم</th><th>الأقساط</th><th>الوارد</th><th>الرواتب</th><th>المصاريف</th><th>الصافي</th></tr></thead><tbody>${drows}</tbody></table></div></div>
     ${gr?`<h2 class="sec">أقساط الشهر حسب الصفوف</h2><div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الصف</th><th>عدد الدفعات</th><th>المبلغ</th></tr></thead><tbody>${gr}</tbody></table></div></div>`:""}
     ${wrl.length?`<h2 class="sec">الوارد <span class="tag">${wrl.length}</span></h2>`+lst(wrl,"in"):""}
     ${sal.length?`<h2 class="sec">الرواتب <span class="tag">${sal.length}</span></h2>`+lst(sal,"out"):""}
     ${exl.length?`<h2 class="sec">المصاريف حسب النوع</h2>`+catTable(exl)+`<h2 class="sec">المصاريف <span class="tag">${exl.length}</span></h2>`+lst(exl,"out"):""}
+    ${L.some(m=>m.t==="mw"||m.t==="mr")?`<h2 class="sec">🏦 سحوبات المدير <span class="tag">لا تدخل في صافي الشهر</span></h2>`+(()=>{const R2=L.filter(m=>m.t==="mw"||m.t==="mr");return `<div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الوصل</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${R2.map(m=>`<tr><td class="num">${m.n||""}</td><td>${dshow(m.d)}</td><td style="min-width:170px">${esc(m.txt)}</td><td class="${m.t==="mr"?"in":"out"}">${money(m.a)}</td></tr>`).join("")}</tbody></table></div></div>`})():""}
     <div class="row" style="margin-top:12px"><button class="btn gold" data-act="repCsv">💾 احفظ التقرير ملف Excel</button></div>`:`<div class="empty">لا توجد حركات في هذا الشهر</div>`}`}
   const ms=yearMonths();let T={i:0,w:0,s:0,x:0};
   const rows=ms.map(m=>{const L=mv.filter(z=>(z.d||"").startsWith(m));const i=sumT(L,"st"),w=sumT(L,"wr"),sl=sumT(L,"sal"),x=sumT(L,"exp");T.i+=i;T.w+=w;T.s+=sl;T.x+=x;
@@ -2019,7 +2072,7 @@ function repV(){const k=view.k||"d";const mv=moves();
   return head+`<h2 class="sec">السنة الدراسية ${esc(yearLabel())}</h2>
   <div class="board"><div><div class="l">مجموع الأقساط المقبوضة</div><div class="v">${money(T.i)}</div></div><div><div class="l">مجموع الرواتب</div><div class="v">${money(T.s)}</div></div>
     <div><div class="l">مجموع المصاريف</div><div class="v">${money(T.x)}</div></div><div><div class="l">مجموع الوارد</div><div class="v">${money(T.w)}</div></div><div><div class="l">صافي السنة</div><div class="v ch">${money(T.i+T.w-T.s-T.x)}</div></div>
-    <div><div class="l">الباقي على الطلاب</div><div class="v">${money(t.rem)}</div></div></div>
+    <div><div class="l">الباقي على الطلاب</div><div class="v">${money(t.rem)}</div></div>${t.mw||t.mr?`<div><div class="l">🏦 الأموال عند المدير الآن</div><div class="v">${money(t.mout)}</div></div>`:""}</div>
   <h2 class="sec">الداخل والخارج لكل شهر</h2>${monthChart(mv)}
   <h2 class="sec">حسب الأشهر</h2>
   <div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الشهر</th><th>الأقساط</th><th>الوارد</th><th>الرواتب</th><th>المصاريف</th><th>الصافي</th></tr></thead><tbody>${rows}
@@ -2031,12 +2084,12 @@ function repV(){const k=view.k||"d";const mv=moves();
 function repCsv(){const mv=moves();
   if((view.k||"d")==="d"){const day=view.d||today();const L=mv.filter(m=>m.d===day);
     const R=[[schoolName()],["التقرير اليومي",day],[],["رقم الوصل","النوع","البيان","داخل","خارج"]];
-    L.forEach(m=>{const inn=m.t==="st"||m.t==="wr";R.push([m.n||"",m.t==="st"?"قسط":m.t==="wr"?"وارد":m.t==="sal"?"راتب":"مصروف",m.txt,inn?m.a:"",inn?"":m.a])});
+    L.forEach(m=>{const inn=inT(m.t);R.push([m.n||"",MVL[m.t]||"مصروف",m.txt,inn?m.a:"",inn?"":m.a])});
     R.push([],["المجموع","","",sumT(L,"st")+sumT(L,"wr"),sumT(L,"sal")+sumT(L,"exp")]);
     saveFile(new Blob([csv(R)],{type:"text/csv"}),"تقرير-يومي-"+day+".csv");return}
   if(view.k==="m"){const mo=view.mo||today().slice(0,7);const L=mv.filter(m=>(m.d||"").startsWith(mo)).sort((a,b)=>(a.d||"").localeCompare(b.d||"")||(a.n||0)-(b.n||0));
     const R=[[schoolName()],["التقرير الشهري",mlabel(mo)],[],["رقم الوصل","التاريخ","النوع","البيان","داخل","خارج"]];
-    L.forEach(m=>{const inn=m.t==="st"||m.t==="wr";R.push([m.n||"",m.d,m.t==="st"?"قسط":m.t==="wr"?"وارد":m.t==="sal"?"راتب":"مصروف",m.txt,inn?m.a:"",inn?"":m.a])});
+    L.forEach(m=>{const inn=inT(m.t);R.push([m.n||"",m.d,MVL[m.t]||"مصروف",m.txt,inn?m.a:"",inn?"":m.a])});
     R.push([],["المجموع","","","",sumT(L,"st")+sumT(L,"wr"),sumT(L,"sal")+sumT(L,"exp")],["صافي الشهر","","","",sumT(L,"st")+sumT(L,"wr")-sumT(L,"sal")-sumT(L,"exp")]);
     saveFile(new Blob([csv(R)],{type:"text/csv"}),"تقرير-شهري-"+mo+".csv");return}
   const R=[[schoolName()],["التقرير السنوي",yearLabel()],[],["الشهر","الأقساط","الوارد","الرواتب","المصاريف","الصافي"]];
@@ -2432,6 +2485,9 @@ document.addEventListener("click",e=>{
     (async()=>{try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(e){}
       location.replace(location.pathname+"?u="+Date.now())})();return}
   if(a==="addInc")return incModal();
+  if(a==="mgrAdd")return mgrModal(d.t,null,d.pre?+d.pre:0);
+  if(a==="editMgr")return mgrModal(null,d.id);
+  if(a==="rcMgr")return mgrReceipt(d.id,1);
   if(a==="editInc")return incModal(d.id);
   if(a==="rcInc")return incReceipt(d.id,1);
   if(a==="printRep"){const k=view.k||"d";return printRep(k==="d"?"التقرير اليومي — "+dtext(view.d||today()):k==="m"?"التقرير الشهري — "+mlabel(view.mo||today().slice(0,7)):"التقرير السنوي — "+yearLabel())}
