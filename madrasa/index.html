@@ -564,7 +564,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="63";
+const APP_VER="64";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -673,8 +673,8 @@ function render(){
   const v=view.v;let h="";
   const dual=v==="stu"&&WIDE()&&(getCls(view.id).students||[])[view.i];a.classList.toggle("wide",!!dual);
   if(v==="home")h=homeV();else if(v==="cls")h=clsV();else if(v==="stu")h=dual?`<div class="dual"><aside class="dside">${sideList()}</aside><div>${stuV()}</div></div>`:stuV();else if(v==="staff")h=staffV();
-  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();else if(v==="qaid")h=qaidV();else if(v==="qrec")h=qrecV();
-  if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:v==="qrec"?{v:"qaid"}:{v:"home"};
+  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();else if(v==="qaid")h=qaidV();else if(v==="qrec")h=qrecV();else if(v==="qtr")h=qtrV();
+  if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:v==="qrec"||v==="qtr"?{v:"qaid"}:{v:"home"};
     window.__pv=pv;h+=`<button class="fback" data-act="fback" aria-label="رجوع">→ رجوع</button>`}
   const sy=window.scrollY;a.innerHTML=h;
   if(view.keep)window.scrollTo(0,sy);view.keep=false;
@@ -682,10 +682,10 @@ function render(){
 }
 /* phone back button: every screen and every open window is a step in the history (#name) */
 function v2h(v){switch(v.v){case"cls":return"cls-"+v.id;case"stu":return"stu-"+v.id+"-"+v.i;case"staff":return"staff-"+(v.k||"t");case"person":return"person-"+v.id;
-  case"exp":return"exp";case"inc":return"inc";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"qaid":return"qaid";case"qrec":return"qrec-"+v.id;case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
+  case"exp":return"exp";case"inc":return"inc";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"qaid":return"qaid";case"qtr":return"qtr-"+(v.k==="i"?"i":"o");case"qrec":return"qrec-"+v.id;case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
 function h2v(h){h=(h||"").replace(/^#/,"").replace(/-m$/,"");const p=h.split("-");
   if(p[0]==="v"&&p[1])return{v:"rc",q:p[1],vc:(p[2]||"").toUpperCase()};if(p[0]==="cls"&&p[1])return{v:"cls",id:p[1]};if(p[0]==="stu"&&p[1])return{v:"stu",id:p[1],i:+p[2]||0};
-  if(p[0]==="staff")return{v:"staff",k:p[1]==="w"?"w":"t"};if(p[0]==="person"&&p[1])return{v:"person",id:p.slice(1).join("-")};if(p[0]==="qrec"&&p[1])return{v:"qrec",id:p.slice(1).join("-")};
+  if(p[0]==="staff")return{v:"staff",k:p[1]==="w"?"w":"t"};if(p[0]==="person"&&p[1])return{v:"person",id:p.slice(1).join("-")};if(p[0]==="qrec"&&p[1])return{v:"qrec",id:p.slice(1).join("-")};if(p[0]==="qtr")return{v:"qtr",k:p[1]==="i"?"i":"o"};
   if(["exp","inc","cash","set","rc","late","ny","grads","hand","bus","fams","qaid"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
 let pendingBack=false,afterBack=[],backT=0;
 function flushBack(){pendingBack=false;clearTimeout(backT);const q=afterBack;afterBack=[];q.forEach(f=>f())}
@@ -1097,6 +1097,7 @@ function stuModal(i){const c=getCls(view.id);const s=i!=null?c.students[i]:{};co
     `<div class="fld"><label for="sDr">🚌 سائق الخط</label><select id="sDr"><option value="">— لا يركب الخط / لم يُحدَّد —</option>${drivers().map(([id,p])=>`<option value="${esc(id)}" ${s.drv===id?"selected":""}>${esc(p.name)}${p.job?" · "+esc(p.job):""}</option>`).join("")}</select>${drivers().length?"":`<div class="hint">لا يوجد سائقون بعد: أضفهم من «العاملون» بنوع «🚌 سائق».</div>`}</div>`+
     `<div class="fld"><label for="sD2">تاريخ الميلاد (اختياري)</label><input id="sD2" type="date" value="${esc(s.dob||"")}"></div>`+
     `<div class="fld sbF"><label>👨‍👩‍👦 هل عنده أخ أو أخت في المدرسة؟</label>${edit&&sibs(s).length?`<div class="hint">إخوته الآن: <b>${sibs(s).map(x=>esc(x.st.name)+" ("+clsName(x.cid)+")").join("، ")}</b></div>`:""}<div id="sbRows"></div><button class="btn ghost sm" id="sbAdd" type="button">＋ أضف أخًا أو أختًا</button><div class="hint">اكتب اسم الأخ واختر صفّه. إذا كان مسجّلًا بالتطبيق يُربط به، وإذا ما مسجّل يُسجَّل بصفّه بنفس اسم ولي الأمر وهاتفه. بعدها يدفعون بوصل واحد.</div></div>`+
+    (edit?"":`<div class="fld"><label for="sTi">🔁 هل هو منتقل إلينا من مدرسة أخرى؟</label><select id="sTi"><option value="">لا، طالب جديد</option><option value="1">نعم، جاء من مدرسة أخرى</option></select><div id="sTiB" style="display:none">${fld("sTiS","اسم المدرسة التي جاء منها","")}<div class="hint">يُفتح له قيد مكتوب عليه «منتقل إلينا». ورقة النقل وصورتها تُضاف من «📋 القيد المدرسي ← 🔁 المنتقلون».</div></div></div>`)+
     fld("sA2","العنوان (اختياري)",s.addr)+fld("sNt","ملاحظات (اختياري)",s.note)+
     `<div class="fld"><label for="sF">قسط مخفَّض لهذا الطالب (اتركه فارغًا إذا يدفع القسط كاملًا)</label><input id="sF" class="amt" inputmode="numeric" value="${s.fee!=null&&s.fee!==""?fmt(s.fee):""}"><div class="words" id="sFW"></div><div class="hint">القسط الكامل للصف ${fmt(c.fee||0)} د.ع. إذا عنده خصم (مثل الإخوة أو ابن موظف) اكتب هنا المبلغ الذي يدفعه بعد الخصم، فيُحسب عليه بدل القسط الكامل.</div></div>`+
     (edit?`<div class="fld"><label for="sMv">نقل إلى صف آخر</label><select id="sMv">${classIds().map(id=>`<option value="${id}" ${id===view.id?"selected":""}>${clsName(id)}</option>`).join("")}</select></div>`:"")+`<div class="err" id="er"></div>`,
@@ -1108,7 +1109,7 @@ function stuModal(i){const c=getCls(view.id);const s=i!=null?c.students[i]:{};co
     nm.addEventListener("input",look);cs.onchange=()=>{};
     hh.onclick=e=>{const b=e.target.closest("[data-sid]");if(!b)return;nm.value=b.dataset.n;cs.value=b.dataset.c.slice(0,2)+"a";d.dataset.id=b.dataset.sid;hh.innerHTML=`<div class="hint" style="color:var(--good);font-weight:700">✔ سيُربط بـ ${esc(b.dataset.n)} المسجّل في ${clsName(b.dataset.c)}</div>`};
     d.querySelector(".sbX").onclick=()=>d.remove();nm.focus()};
-  $("#sbAdd").onclick=sbRow;
+  $("#sbAdd").onclick=sbRow;if($("#sTi"))$("#sTi").onchange=()=>{$("#sTiB").style.display=$("#sTi").value?"block":"none"};
   const save=(again)=>{const n=$("#sN").value.trim();if(!n){$("#er").textContent="اكتب اسم الطالب";return}
     const SB=[...document.querySelectorAll("#sbRows .sbR")].map(d=>({id:d.dataset.id||"",n:d.querySelector(".sbNm").value.trim(),c:d.querySelector(".sbC").value})).filter(x=>x.n);
     if(SB.some(x=>!x.id&&!x.c)){$("#er").textContent="اختر صفّ الأخ (أو احذف السطر)";return}
@@ -1124,6 +1125,7 @@ function stuModal(i){const c=getCls(view.id);const s=i!=null?c.students[i]:{};co
         if(!id){const t=(getCls(x.c).students||[]).find(y=>nrm(y.name)===nrm(x.n));if(t)id=t.id}
         if(!id){id=uid();const t=JSON.parse(JSON.stringify(getCls(x.c)));t.students=t.students||[];t.students.push({id,name:x.n,parent:o.parent,phone:o.phone,pays:[],reg:o.reg||today()});put("classes",x.c,t)}
         if(!ids.includes(id))ids.push(id)});linkFam(ids);toast("رُبط الإخوة: "+SB.map(x=>x.n).join("، "))}
+    if(!edit&&$("#sTi")&&$("#sTi").value){const fr=$("#sTiS").value.trim();qPut(uid(),Object.assign(qFrom(o,view.id),{no:qNext(),tin:1,from:fr,fd:o.reg}))}
     if(again){stuModal();toast("أُضيف "+n)}else{close();toast(edit?"حُفظ":"أُضيف الطالب")}};
   $("#ok").onclick=()=>save(false);if($("#ok2"))$("#ok2").onclick=()=>save(true);
   if($("#dS"))$("#dS").onclick=()=>ask(`حذف الطالب <b>${esc(s.name)}</b> وكل دفعاته؟ لا يمكن التراجع.`,"احذف",()=>{const cc=JSON.parse(JSON.stringify(c));cc.students.splice(i,1);put("classes",view.id,cc);if(s.id&&S.photos[s.id])del("photos",s.id);go({v:"cls",id:view.id})})}
@@ -1765,7 +1767,7 @@ const qName=r=>{const x=qStu(r);return (r.name||"").trim()||(x?x.st.name:"")||"�
 const qNext=()=>qAll().reduce((m,r)=>Math.max(m,+r.no||0),0)+1;
 const qOf=st=>st&&st.id?qAll().find(r=>r.sid===st.id):null;
 function qStatus(r){const x=qStu(r);
-  if(r.lv)return{t:"انفكّ من المدرسة"+(r.lr?" — "+r.lr:""),c:"r",cls:""};
+  if(qOut(r))return{t:"⬅️ انتقل إلى "+(r.to||"مدرسة أخرى"),c:"r",cls:""};if(r.lv)return{t:"انفكّ من المدرسة"+(r.lr?" — "+r.lr:""),c:"r",cls:""};
   if(x&&x.cid==="gx")return{t:"تخرّج (عليه ديون سابقة)",c:"y",cls:"gx"};
   if(x)return{t:clsName(x.cid),c:"g",cls:x.cid};
   return{t:"غير موجود في قائمة الحسابات (تخرّج أو حُذف)",c:"y",cls:""}}
@@ -1788,7 +1790,7 @@ function qaidV(){const L=qAll(),q=(view.q||"").trim(),miss=qMissing(),fl=view.f|
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">📋 القيد المدرسي</h2></div>${status()}
   <div class="board"><div><div class="l">عدد القيود</div><div class="v"><span class="num">${L.length}</span></div></div><div><div class="l">في المدرسة الآن</div><div class="v"><span class="num">${act}</span></div></div>
     <div><div class="l">انفكّوا</div><div class="v"><span class="num">${lv}</span></div></div><div><div class="l">طلاب بلا قيد</div><div class="v ${miss.length?"ch":""}"><span class="num">${miss.length}</span></div></div></div>
-  <div class="row" style="margin-top:10px"><button class="btn" data-act="qNew">➕ قيد طالب جديد</button><button class="btn gold" data-act="qFih">📇 فهرست الأسماء</button>${L.length?`<button class="btn ghost" data-act="qAllPr">🖨️ اطبع كل السجلات</button>`:""}</div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-act="qNew">➕ قيد طالب جديد</button><button class="btn gold" data-act="qFih">📇 فهرست الأسماء</button><button class="btn" data-act="qtrK" data-k="o" style="background:#2f74c0">🔁 المنتقلون${(()=>{const n=qAll().filter(r=>qOut(r)||r.tin).length;return n?" ("+n+")":""})()}</button>${L.length?`<button class="btn ghost" data-act="qAllPr">🖨️ اطبع كل السجلات</button>`:""}</div>
   ${miss.length?`<div class="note" style="margin-top:10px">⚠️ في قائمة الحسابات <b>${miss.length}</b> طالبًا ليس لهم قيد بعد. <button class="btn sm" data-act="qBulk">📥 افتح لهم قيودًا كلهم</button> <span class="hint">تُرقَّم حسب تاريخ تسجيلهم، ثم تكمل بقية خانات كل طالب من صفحته.</span></div>`:""}
   <div class="hint" style="margin-top:8px">الاسم والصف وولي الأمر والهاتف وتاريخ التسجيل تُسحب من قائمة الطلاب في الحسابات. هنا تُكتب بقية خانات القيد: الاسم الرباعي، اسم الأم، السكن، صنعة الأب، الولادة، رقم دفتر النفوس، المتابعة الشهرية، والانفكاك.</div>
   <div class="row" style="margin-top:10px"><input class="search" id="q" type="search" autocomplete="off" placeholder="🔍 ابحث بالاسم أو رقم القيد أو اسم الأب أو الأم أو الهاتف…" value="${esc(view.q||"")}"></div>
@@ -1814,8 +1816,10 @@ function qrecV(){const r=(S.qaid||{})[view.id];if(!r||r._del||!r.no)return `<div
       ${f("📅","تاريخ دخوله المدرسة",R.ent?dtext(R.ent):st.reg?dtext(st.reg):"")}${f("🏫","الصف الذي دخل فيه",R.eg?"الصف "+GR[R.eg-1]:"")}${f("↪️","المدرسة التي جاء منها",esc(R.from))}
     </div>
     ${R.pre?`<div class="hint" style="margin-top:8px">📝 ملاحظات قبل دخوله المدرسة: ${esc(R.pre)}</div>`:""}
-    ${R.lv?`<div class="note" style="margin-top:8px;background:var(--badbg);color:var(--bad)">🚪 انفكّ من المدرسة ${R.ld?"بتاريخ "+dtext(R.ld):""}${R.lg?" من الصف "+GR[R.lg-1]:""}${R.lr?" · السبب: "+esc(R.lr):""}${R.to?" · ذهب إلى: "+esc(R.to):""}</div>`:""}
-    <div class="row" style="margin-top:10px"><button class="btn" data-act="qEdit">✎ أكمل / عدّل خانات القيد</button><button class="btn gold" data-act="qPr">🖨️ اطبع سجلّ القيد</button>${x?`<button class="btn ghost" data-act="lateOpen" data-c="${x.cid}" data-i="${x.si}">👤 صفحته في الحسابات</button>`:""}<button class="btn ${R.lv?"ghost":"red"}" data-act="qLeave">${R.lv?"↩️ ألغِ الانفكاك":"🚪 انفكاك (ترك المدرسة)"}</button></div>
+    ${R.tin?`<div class="note" style="margin-top:8px;background:#e3eefb;color:#21568f">➡️ منتقل إلينا من <b>${esc(R.from||"")}</b>${R.fd?" بتاريخ "+dtext(R.fd):""}${R.fn?" · رقم الورقة: "+esc(R.fn):""} ${R.fp?`<button class="btn ghost sm" data-act="qpS" data-k="${esc(view.id)}_i">📄 ورقة النقل</button>`:""}</div>`:""}
+    ${qOut(R)?`<div class="note" style="margin-top:8px;background:var(--badbg);color:var(--bad)">⬅️ انتقل إلى <b>${esc(R.to||"")}</b>${R.ld?" بتاريخ "+dtext(R.ld):""}${R.lg?" من الصف "+GR[R.lg-1]:""}${R.tn?" · رقم الورقة: "+esc(R.tn):""} ${R.tp?`<button class="btn ghost sm" data-act="qpS" data-k="${esc(view.id)}_o">📄 ورقة القبول</button>`:""}</div>`:""}
+    ${R.lv&&!qOut(R)?`<div class="note" style="margin-top:8px;background:var(--badbg);color:var(--bad)">🚪 انفكّ من المدرسة ${R.ld?"بتاريخ "+dtext(R.ld):""}${R.lg?" من الصف "+GR[R.lg-1]:""}${R.lr?" · السبب: "+esc(R.lr):""}${R.to?" · ذهب إلى: "+esc(R.to):""}</div>`:""}
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="qEdit">✎ أكمل / عدّل خانات القيد</button><button class="btn gold" data-act="qPr">🖨️ اطبع سجلّ القيد</button>${x?`<button class="btn ghost" data-act="lateOpen" data-c="${x.cid}" data-i="${x.si}">👤 صفحته في الحسابات</button>`:""}${R.lv&&!qOut(R)?"":`<button class="btn" style="background:#2f74c0" data-act="qOut">${qOut(R)?"✎ تعديل النقل":"⬅️ نقل إلى مدرسة أخرى"}</button>`}<button class="btn ghost" data-act="qIn">${R.tin?"✎ بيانات انتقاله إلينا":"➡️ منتقل إلينا؟"}</button>${qOut(R)?"":`<button class="btn ${R.lv?"ghost":"red"}" data-act="qLeave">${R.lv?"↩️ ألغِ الانفكاك":"🚪 انفكاك (ترك المدرسة)"}</button>`}</div>
   </div>
   <div class="card" style="margin-top:12px"><b>📚 سنوات دراسته ونتائجها</b>
     ${yr?`<div class="tblw" style="margin-top:8px"><table class="tbl tsm"><thead><tr><th>السنة الدراسية</th><th>الصف</th><th>النتيجة</th><th>ملاحظة</th><th></th></tr></thead><tbody>${yr}</tbody></table></div>`:`<div class="hint" style="margin-top:6px">لم تُسجَّل سنوات بعد.</div>`}
@@ -1887,9 +1891,9 @@ function qLeave(){const id=view.id,r=S.qaid[id],x=qStu(r);
   if(r.lv)return ask("إلغاء الانفكاك وإرجاع الطالب إلى قيد المدرسة؟","ألغِ الانفكاك",()=>{const o=JSON.parse(JSON.stringify(r));["lv","ld","lg","lr","to"].forEach(k=>delete o[k]);put("qaid",id,o);toast("أُلغي الانفكاك")});
   modal("🚪 انفكاك الطالب من المدرسة",`<div class="fld"><label for="qlD">تاريخ الانفكاك</label><input id="qlD" type="date" value="${today()}"></div>
     <div class="fld"><label for="qlG">الصف الذي انفكّ منه</label><select id="qlG">${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${x&&gOf(x.cid)===g?"selected":""}>الصف ${GR[g-1]}</option>`).join("")}</select></div>
-    <div class="fld"><label for="qlR">سبب الانفكاك</label><select id="qlR">${["نُقل إلى مدرسة أخرى","تخرّج من السادس","ترك الدراسة","سفر العائلة","وفاة","أخرى"].map(t=>`<option>${t}</option>`).join("")}</select></div>
-    ${fld("qlT","المدرسة التي ذهب إليها (إذا نُقل)","")}<div class="hint">القيد لا يُحذف؛ يبقى في السجل مكتوبًا عليه «انفكّ». حذف الطالب من الحسابات شيء منفصل.</div>`,`<button class="btn red" id="qlOk">سجّل الانفكاك</button>`);
-  $("#qlOk").onclick=()=>{const o=JSON.parse(JSON.stringify(r));Object.assign(o,{lv:1,ld:$("#qlD").value||today(),lg:+$("#qlG").value,lr:$("#qlR").value,to:$("#qlT").value.trim()});put("qaid",id,o);close();toast("سُجّل الانفكاك")}}
+    <div class="fld"><label for="qlR">سبب الانفكاك</label><select id="qlR">${["تخرّج من السادس","ترك الدراسة","سفر العائلة","وفاة","أخرى"].map(t=>`<option>${t}</option>`).join("")}</select></div>
+    <div class="hint">إذا أخذ نقلًا إلى مدرسة أخرى استعمل زر «⬅️ نقل إلى مدرسة أخرى» بدل هذا. القيد لا يُحذف؛ يبقى في السجل مكتوبًا عليه «انفكّ». حذف الطالب من الحسابات شيء منفصل.</div>`,`<button class="btn red" id="qlOk">سجّل الانفكاك</button>`);
+  $("#qlOk").onclick=()=>{const o=JSON.parse(JSON.stringify(r));Object.assign(o,{lv:1,ld:$("#qlD").value||today(),lg:+$("#qlG").value,lr:$("#qlR").value});put("qaid",id,o);close();toast("سُجّل الانفكاك")}}
 
 /* ---------- printing (A4 landscape, like the official paper forms) ---------- */
 function qPrint(html){document.documentElement.classList.add("printimg");let d=document.getElementById("pr");if(!d){d=document.createElement("div");d.id="pr";document.body.appendChild(d)}d.className="ql";d.innerHTML=html;setTimeout(()=>window.print(),80)}
@@ -1904,12 +1908,93 @@ function qSijil(id){const r=Object.assign({},S.qaid[id],{id}),x=qStu(r),st=x?x.s
     <tr><th>رقم الدار</th><th>المحلة</th><th>رقم الدار</th><th>المحلة</th></tr></thead><tbody><tr>
     <td class="num"><b>${r.no}</b></td><td><b>${esc(qName(r))}</b></td><td>${esc(r.father||"")}</td><td>${esc(r.mother||"")}</td><td>${esc(r.fh||"")}</td><td>${esc(r.fm||"")}</td><td>${esc(r.job||"")}</td><td>${esc(r.gh||"")}</td><td>${esc(r.gm||"")}</td>
     <td class="num">${esc(r.nfs||"")}</td><td>${esc(r.bp||"")}</td><td class="num">${(r.dob||st.dob||"").split("-").reverse().join("/")}</td><td>${esc(r.nat||"")}</td><td>${esc(r.rel||"")}</td><td class="num">${(r.ent||st.reg||"").split("-").reverse().join("/")}</td><td>${r.lv&&r.lg?"الصف "+GR[r.lg-1]:""}</td><td>${r.lv?esc(r.lr||""):""}</td></tr></tbody></table>`;
-  const extra=`<div class="qx"><span>ولي الأمر: <b>${esc(st.parent||"")}</b></span><span>هاتفه: <b class="num" dir="ltr">${esc(st.phone||"")}</b></span><span>الصف الآن: <b>${x&&!r.lv?clsName(x.cid):"—"}</b></span>${r.from?`<span>جاء من: <b>${esc(r.from)}</b></span>`:""}${r.to?`<span>ذهب إلى: <b>${esc(r.to)}</b></span>`:""}${r.ld?`<span>تاريخ الانفكاك: <b class="num">${r.ld.split("-").reverse().join("/")}</b></span>`:""}</div>`;
+  const extra=`<div class="qx"><span>ولي الأمر: <b>${esc(st.parent||"")}</b></span><span>هاتفه: <b class="num" dir="ltr">${esc(st.phone||"")}</b></span><span>الصف الآن: <b>${x&&!r.lv?clsName(x.cid):"—"}</b></span>${r.from?`<span>جاء من: <b>${esc(r.from)}</b></span>`:""}${r.tin&&r.fd?`<span>تاريخ انتقاله إلينا: <b class="num">${dNum(r.fd)}</b>${r.fn?" · الورقة "+esc(r.fn):""}</span>`:""}${r.to?`<span>انتقل إلى: <b>${esc(r.to)}</b>${r.tn?" · ورقة القبول "+esc(r.tn):""}</span>`:""}${r.ld?`<span>تاريخ الانفكاك: <b class="num">${r.ld.split("-").reverse().join("/")}</b></span>`:""}</div>`;
   const yrs=(r.yr||[]).length?`<table class="qsj qyr"><thead><tr><th>السنة الدراسية</th>${r.yr.map(y=>`<td class="num">${esc(y.y)}</td>`).join("")}</tr></thead><tbody><tr><th>الصف</th>${r.yr.map(y=>`<td>${GR[(+y.g||1)-1]}</td>`).join("")}</tr><tr><th>النتيجة</th>${r.yr.map(y=>`<td><b>${esc(QRES[y.r]||"")}</b></td>`).join("")}</tr></tbody></table>`:"";
   const fol=gs.map(g=>{const F=(r.fl||{})[g]||{};return `<tr class="qgh"><td colspan="${QF.length+1}">الصف ${GR[g-1]}</td></tr>`+QM.map((m,mi)=>{const e=F[mi]||{};return `<tr><td><b>${m}</b></td>${QF.map(([k])=>`<td>${esc(e[k]||"")}</td>`).join("")}</tr>`}).join("")}).join("");
   return `<div class="qpg"><div class="qttl">${LG}<b>سجل القيد العام للمدارس الابتدائية</b><span>${esc(schoolName())}</span></div>${top}${extra}${yrs}
     <div class="qpre"><b>ملاحظات عن الطالب قبل دخوله المدرسة:</b> ${esc(r.pre||"")}</div>
     <table class="qsj qfl"><thead><tr><th style="width:11%">الشهر</th>${QF.map(([,t])=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${fol}</tbody></table></div>`}
+
+/* ---------- v64: «🔁 المنتقلون» — students who moved OUT to another school (lv + lr transfer, to, ld, lg, tn paper no, tp has paper)
+   and students who came IN from another school (tin, from, fd, eg, fn paper no, fp has paper).
+   Paper photos are kept in the cloud at school/qp/<recordId>_o|_i (NOT in S/localStorage, which must stay small), loaded on demand. ---------- */
+const QTR="نُقل إلى مدرسة أخرى";
+const qOut=r=>r.lv&&r.lr===QTR;
+const dNum=d=>d?d.split("-").reverse().join("/"):"";
+function qPaperImg(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=1100,k=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement("canvas");
+    cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL("image/jpeg",.6))};
+  im.onerror=()=>cb(null);im.src=r.result};r.readAsDataURL(f)}
+function qPaperSave(key,img){if(!fbdb||!fbuser){toast("صورة الورقة تحتاج إنترنت وتسجيل الدخول");return Promise.resolve(false)}
+  return fbdb.ref("school/qp/"+key).set({img,_t:Date.now()}).then(()=>true).catch(()=>{toast("ما انحفظت صورة الورقة، جرّب مرة ثانية");return false})}
+function qPaperShow(key,title){if(!fbdb){toast("تحتاج إنترنت");return}
+  modal("📄 "+title,`<div id="qpV" class="hint">⏳ تُحمَّل الصورة…</div>`,`<button class="btn gold" id="qpP" type="button" hidden>🖨️ اطبعها</button>`,true);
+  fbdb.ref("school/qp/"+key).once("value").then(sn=>{const v=sn.val();const b=$("#qpV");if(!b)return;
+    if(!v||!v.img){b.textContent="لا توجد صورة محفوظة.";return}
+    b.innerHTML=`<img src="${v.img}" alt="" style="width:100%;border-radius:10px;border:1px solid var(--line)">`;const p=$("#qpP");p.hidden=false;p.onclick=()=>printImg(v.img)}).catch(()=>{const b=$("#qpV");if(b)b.textContent="لا يوجد إنترنت الآن، الصورة محفوظة في السحابة وتظهر عند الاتصال."})}
+const qPaperFld=(has)=>`<div class="fld"><label>📷 صورة ورقة النقل / القبول</label><input id="qpF" type="file" accept="image/*" hidden><input id="qpC" type="file" accept="image/*" capture="environment" hidden>
+  <div class="row"><button class="btn sm" id="qpCam" type="button">📷 صوّرها الآن</button><button class="btn gold sm" id="qpPick" type="button">🖼️ اختر من الصور</button></div><div class="hint" id="qpH">${has?"✔ للطالب صورة محفوظة، اختر صورة جديدة إذا تريد تبدّلها.":"اختياري. تُحفظ في السحابة."}</div><img id="qpI" alt="" style="max-width:100%;max-height:180px;margin-top:6px;border-radius:8px" hidden></div>`;
+function qPaperWire(){let img=null;const take=f=>{if(!f)return;$("#qpH").textContent="⏳ …";qPaperImg(f,u=>{if(!u){$("#qpH").textContent="ما انفتحت الصورة، جرّب صورة ثانية";return}img=u;const i=$("#qpI");i.src=u;i.hidden=false;$("#qpH").textContent="✔ جاهزة، تُحفظ عند الضغط على احفظ"})};
+  $("#qpCam").onclick=()=>$("#qpC").click();$("#qpPick").onclick=()=>$("#qpF").click();$("#qpF").onchange=e=>take(e.target.files[0]);$("#qpC").onchange=e=>take(e.target.files[0]);return()=>img}
+
+/* pick a student (registry record, or accounts student without one) then open fn(recordId) */
+function qPick(title,hint,fn,onlyIn){
+  modal(title,`<div class="hint">${hint}</div><input class="search" id="qkQ" style="width:100%;margin-top:8px" autocomplete="off" placeholder="🔍 اكتب اسم الطالب أو رقم قيده…"><div class="list" id="qkR" style="margin-top:8px"></div>`,"",true);
+  const draw=()=>{const q=$("#qkQ").value.trim();const A=qAll().filter(r=>!r.lv&&(!onlyIn||!r.tin)).filter(r=>{const x=qStu(r);return hit(q,qName(r),String(r.no),x&&x.st.parent)}).map(r=>({r}));
+    const B=qMissing().filter(o=>hit(q,o.st.name,o.st.parent)).map(o=>({o}));
+    $("#qkR").innerHTML=A.concat(B).slice(0,60).map(e=>{if(e.r){const s=qStatus(e.r);return `<button class="stu" type="button" data-r="${esc(e.r.id)}"><span class="no">${e.r.no}</span><span><div class="nm">${esc(qName(e.r))}</div><div class="meta">${cdot(s.cls)}${esc(s.t)}</div></span><span class="rem"><b>اختره ←</b></span></button>`}
+      return `<button class="stu" type="button" data-c="${e.o.cid}" data-i="${e.o.si}"><span class="no">＋</span><span><div class="nm">${esc(e.o.st.name)}</div><div class="meta">${cdot(e.o.cid)}${clsName(e.o.cid)} · بلا قيد بعد (يُفتح له قيد)</div></span><span class="rem"><b>اختره ←</b></span></button>`}).join("")||`<div class="empty">لا يوجد طالب بهذا الاسم</div>`};
+  $("#qkQ").addEventListener("input",draw);draw();
+  $("#qkR").onclick=e=>{const b=e.target.closest("[data-r],[data-c]");if(!b)return;let id=b.dataset.r;
+    if(!id){const cid=b.dataset.c,si=+b.dataset.i,sid=qEnsureId(cid,si);const st=getCls(cid).students[si];id=uid();qPut(id,Object.assign(qFrom(Object.assign({},st,{id:sid}),cid),{no:qNext()}))}
+    close();afterPB(()=>fn(id))}}
+
+/* moved OUT of this school */
+function qOutModal(id){const r=S.qaid[id];if(!r)return;const x=qStu(Object.assign({},r,{id}));
+  modal("🔁 نقل الطالب إلى مدرسة أخرى",`<div class="note"><b>${esc(qName(r))}</b> · قيد رقم ${r.no}${x?" · "+clsName(x.cid):""}</div>
+    <div class="fld"><label for="toD">تاريخ الانتقال</label><input id="toD" type="date" value="${esc(qOut(r)?r.ld:today())}"></div>
+    <div class="fld"><label for="toG">الصف الذي انتقل منه</label><select id="toG">${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${(qOut(r)?r.lg:x&&gOf(x.cid))===g?"selected":""}>الصف ${GR[g-1]}</option>`).join("")}</select></div>
+    ${fld("toS","المدرسة التي انتقل إليها",qOut(r)?r.to:"")}${fld("toN","رقم ورقة القبول / كتاب النقل وتاريخه (اختياري)",r.tn)}${qPaperFld(r.tp)}
+    <div class="hint">يبقى قيده في السجل مكتوبًا عليه «منتقل». قائمة الحسابات لا تتغيّر.</div><div class="err" id="er"></div>`,`<button class="btn" id="toOk">احفظ النقل</button>${qOut(r)?`<button class="btn red" id="toX" type="button">↩️ ألغِ النقل</button>`:""}`);
+  const img=qPaperWire();
+  $("#toOk").onclick=async()=>{const to=$("#toS").value.trim();if(!to){$("#er").textContent="اكتب اسم المدرسة التي انتقل إليها";return}
+    const o=JSON.parse(JSON.stringify(r));Object.assign(o,{lv:1,lr:QTR,ld:$("#toD").value||today(),lg:+$("#toG").value,to,tn:$("#toN").value.trim()});
+    const u=img();if(u&&await qPaperSave(id+"_o",u))o.tp=1;put("qaid",id,o);close();toast("سُجّل النقل")};
+  if($("#toX"))$("#toX").onclick=()=>{const o=JSON.parse(JSON.stringify(r));["lv","ld","lg","lr","to","tn"].forEach(k=>delete o[k]);put("qaid",id,o);close();toast("أُلغي النقل")}}
+/* came IN from another school */
+function qInModal(id){const r=S.qaid[id];if(!r)return;const x=qStu(Object.assign({},r,{id})),st=x?x.st:{};
+  modal("🔁 طالب منتقل إلينا من مدرسة أخرى",`<div class="note"><b>${esc(qName(r))}</b> · قيد رقم ${r.no}${x?" · "+clsName(x.cid):""}</div>
+    ${fld("tiS","المدرسة التي جاء منها",r.from)}
+    <div class="fld"><label for="tiD">تاريخ انتقاله إلينا</label><input id="tiD" type="date" value="${esc(r.fd||r.ent||st.reg||today())}"></div>
+    <div class="fld"><label for="tiG">الصف الذي قُبل فيه عندنا</label><select id="tiG">${[1,2,3,4,5,6].map(g=>`<option value="${g}" ${(+r.eg||(x&&gOf(x.cid)))===g?"selected":""}>الصف ${GR[g-1]}</option>`).join("")}</select></div>
+    ${fld("tiN","رقم ورقة النقل / القبول وتاريخها (اختياري)",r.fn)}${qPaperFld(r.fp)}<div class="err" id="er"></div>`,`<button class="btn" id="tiOk">احفظ</button>${r.tin?`<button class="btn red" id="tiX" type="button">ليس منتقلًا (طالب جديد)</button>`:""}`);
+  const img=qPaperWire();
+  $("#tiOk").onclick=async()=>{const fr=$("#tiS").value.trim();if(!fr){$("#er").textContent="اكتب اسم المدرسة التي جاء منها";return}
+    const o=JSON.parse(JSON.stringify(r));Object.assign(o,{tin:1,from:fr,fd:$("#tiD").value||today(),eg:+$("#tiG").value,fn:$("#tiN").value.trim()});if(!o.ent)o.ent=o.fd;
+    const u=img();if(u&&await qPaperSave(id+"_i",u))o.fp=1;put("qaid",id,o);close();toast("حُفظ")};
+  if($("#tiX"))$("#tiX").onclick=()=>{const o=JSON.parse(JSON.stringify(r));["tin","fd","fn"].forEach(k=>delete o[k]);put("qaid",id,o);close();toast("حُفظ")}}
+
+function qtrV(){const k=view.k==="i"?"i":"o",q=(view.q||"").trim();const L=qAll();
+  const O=L.filter(qOut).sort((a,b)=>(b.ld||"").localeCompare(a.ld||"")),I=L.filter(r=>r.tin).sort((a,b)=>(b.fd||"").localeCompare(a.fd||""));
+  const R=(k==="o"?O:I).filter(r=>hit(q,qName(r),String(r.no),r.to,r.from));
+  const row=r=>k==="o"?`<div class="stu"><button class="no" data-act="qrec" data-id="${esc(r.id)}">${r.no}</button><span><div class="nm">${esc(qName(r))}</div>
+      <div class="meta">⬅️ انتقل في <b>${dtext(r.ld)}</b>${r.lg?" من الصف "+GR[r.lg-1]:""} إلى <b>${esc(r.to||"")}</b>${r.tn?" · الورقة: "+esc(r.tn):""}</div></span>
+      <span class="rem">${r.tp?`<button class="btn ghost sm" data-act="qpS" data-k="${esc(r.id)}_o">📄 الورقة</button>`:""}<button class="btn ghost sm" data-act="qtrE" data-id="${esc(r.id)}" data-k="o">✎</button></span></div>`
+    :`<div class="stu"><button class="no" data-act="qrec" data-id="${esc(r.id)}">${r.no}</button><span><div class="nm">${esc(qName(r))}</div>
+      <div class="meta">➡️ جاء من <b>${esc(r.from||"")}</b> في <b>${dtext(r.fd)}</b>${r.eg?" · قُبل في الصف "+GR[r.eg-1]:""}${r.fn?" · الورقة: "+esc(r.fn):""}</div></span>
+      <span class="rem">${r.fp?`<button class="btn ghost sm" data-act="qpS" data-k="${esc(r.id)}_i">📄 الورقة</button>`:""}<button class="btn ghost sm" data-act="qtrE" data-id="${esc(r.id)}" data-k="i">✎</button></span></div>`;
+  return `<div class="top"><button class="back" data-act="go" data-v="qaid">→ القيود</button><h2 class="title">🔁 المنتقلون</h2></div>${status()}
+  <div class="board"><div><div class="l">⬅️ انتقلوا منّا إلى مدارس أخرى</div><div class="v"><span class="num">${O.length}</span></div></div><div><div class="l">➡️ جاؤوا إلينا من مدارس أخرى</div><div class="v"><span class="num">${I.length}</span></div></div></div>
+  <div class="row" style="margin-top:10px;gap:6px"><button class="btn ${k==="o"?"":"ghost"}" data-act="qtrK" data-k="o">⬅️ المنتقلون منّا</button><button class="btn ${k==="i"?"":"ghost"}" data-act="qtrK" data-k="i">➡️ المنتقلون إلينا</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn gold" data-act="qtrAdd" data-k="${k}">➕ ${k==="o"?"سجّل طالبًا انتقل منّا":"سجّل طالبًا انتقل إلينا"}</button>${R.length?`<button class="btn ghost" data-act="qtrPr" data-k="${k}">🖨️ اطبع القائمة</button>`:""}</div>
+  <div class="hint" style="margin-top:6px">${k==="o"?"الطالب الذي يأخذ نقلًا إلى مدرسة أخرى: يُكتب تاريخ انتقاله والمدرسة التي ذهب إليها وصورة ورقة القبول.":"الطالب الذي جاء من مدرسة أخرى (مثلًا للثالث أو الرابع): تُكتب المدرسة التي جاء منها وتاريخ انتقاله وصورة ورقة النقل. ويمكن تحديده أيضًا عند إضافة الطالب في الحسابات."}</div>
+  <div class="row" style="margin-top:10px"><input class="search" id="q" type="search" autocomplete="off" placeholder="🔍 ابحث بالاسم أو رقم القيد أو اسم المدرسة…" value="${esc(view.q||"")}"></div>
+  <div class="list" style="margin-top:10px">${R.map(row).join("")||`<div class="empty">${k==="o"?"لا يوجد طلاب انتقلوا منّا":"لا يوجد طلاب منتقلون إلينا"}</div>`}</div>`}
+function qtrSheet(k){const L=qAll().filter(k==="o"?qOut:r=>r.tin).sort((a,b)=>((k==="o"?a.ld:a.fd)||"").localeCompare((k==="o"?b.ld:b.fd)||""));
+  const rows=L.map((r,i)=>k==="o"?`<tr><td class="num">${i+1}</td><td class="num">${r.no}</td><td><b>${esc(qName(r))}</b></td><td>${r.lg?"الصف "+GR[r.lg-1]:""}</td><td class="num">${dNum(r.ld)}</td><td>${esc(r.to||"")}</td><td>${esc(r.tn||"")}</td></tr>`
+    :`<tr><td class="num">${i+1}</td><td class="num">${r.no}</td><td><b>${esc(qName(r))}</b></td><td>${esc(r.from||"")}</td><td class="num">${dNum(r.fd)}</td><td>${r.eg?"الصف "+GR[r.eg-1]:""}</td><td>${esc(r.fn||"")}</td></tr>`).join("");
+  return `<div class="hsheet"><div class="hh"><span class="hhn">${LG}<b>${esc(schoolName())}</b></span><span>${k==="o"?"⬅️ الطلاب المنتقلون من المدرسة":"➡️ الطلاب المنتقلون إلى المدرسة"}</span><span>${esc(yearLabel())}</span></div>
+  <table class="htbl"><thead><tr><th>ت</th><th>رقم القيد</th><th>اسم الطالب</th>${k==="o"?"<th>الصف</th><th>تاريخ الانتقال</th><th>المدرسة التي انتقل إليها</th>":"<th>المدرسة التي جاء منها</th><th>تاريخ الانتقال</th><th>الصف الذي قُبل فيه</th>"}<th>رقم الورقة</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="hsig"><div>المسجّل<i></i></div><div>مدير المدرسة<i></i></div></div><div class="hfoot">طُبع في ${dtext(today())}</div></div>`}
 
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
@@ -1917,6 +2002,9 @@ document.addEventListener("click",e=>{
   if(a==="close")return close();
   if(a==="fback")return go(window.__pv||{v:"home"});
   if(a==="qrec")return go({v:"qrec",id:d.id});if(a==="qf"){view.f=d.f;view.keep=1;return render()}
+  if(a==="qtrK")return go({v:"qtr",k:d.k});if(a==="qpS")return qPaperShow(d.k,"ورقة النقل");if(a==="qtrPr")return sheetPrint(qtrSheet(d.k));
+  if(a==="qtrE")return d.k==="o"?qOutModal(d.id):qInModal(d.id);if(a==="qOut")return qOutModal(view.id);if(a==="qIn")return qInModal(view.id);
+  if(a==="qtrAdd")return d.k==="o"?qPick("⬅️ طالب انتقل منّا","اختر الطالب الذي أخذ نقلًا إلى مدرسة أخرى.",qOutModal):qPick("➡️ طالب انتقل إلينا","اختر الطالب الذي جاء من مدرسة أخرى (سجّله أولًا في صفّه بالحسابات إذا لم يكن مسجّلًا).",qInModal,1);
   if(a==="qNew")return qNewModal();if(a==="qBulk")return qBulk();if(a==="qEdit")return qModal(view.id);
   if(a==="qFih")return qAll().length?qPrint(qFihSheet()):toast("لا توجد قيود بعد");if(a==="qAllPr")return qPrint(qAll().map(r=>qSijil(r.id)).join(""));
   if(a==="qPr")return qPrint(qSijil(view.id));if(a==="qLeave")return qLeave();if(a==="qYr")return qYrModal();
