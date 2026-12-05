@@ -564,7 +564,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="65";
+const APP_VER="66";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -689,16 +689,19 @@ function h2v(h){h=(h||"").replace(/^#/,"").replace(/-m$/,"");const p=h.split("-"
   if(["exp","inc","cash","set","rc","late","ny","grads","hand","bus","fams","qaid"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
 let pendingBack=false,afterBack=[],backT=0;
 function flushBack(){pendingBack=false;clearTimeout(backT);const q=afterBack;afterBack=[];q.forEach(f=>f())}
+/* v66: going back (الرئيسية / رجوع / phone back) returns to where the list was, not to the top */
+const SCR={};
 function go(v){
   if(pendingBack){afterBack.push(()=>go(v));return}
+  const from=v2h(view),pv=window.__pv?v2h(window.__pv):"";SCR[from]=window.scrollY;
   view=Object.assign({},v);const h=v2h(view);
   if(location.hash.replace(/^#/,"")!==h){try{location.hash=h}catch(e){}}
-  render();window.scrollTo(0,0)}
+  render();const back=h!==from&&(h==="home"||h===pv);window.scrollTo(0,back?(SCR[h]||0):0)}
 window.addEventListener("hashchange",()=>{
   if(pendingBack){flushBack();return}
   const h=location.hash;
   if(mclose&&!/-m$/.test(h)){$("#layer").innerHTML="";mclose=null}
-  const nv=h2v(h);if(v2h(nv)!==v2h(view)){view=nv;render();window.scrollTo(0,0)}});
+  const nv=h2v(h),from=v2h(view),to=v2h(nv);if(to!==from){SCR[from]=window.scrollY;view=nv;render();window.scrollTo(0,SCR[to]||0)}});
 function status(){
   if(mode==="loading"&&!loadNote)return `<div class="note">جارِ تحميل بيانات المدرسة…</div>`;
   if(loadNote)return `<div class="note">${esc(loadNote)}</div>`;
