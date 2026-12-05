@@ -210,6 +210,7 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .mdl .ft{position:sticky;bottom:0;background:var(--paper);padding:10px 16px 14px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start}
 .fld{display:grid;gap:4px}
 .fld label{font-size:13px;font-weight:700;color:var(--mute)}
+.dmyW{position:relative;display:flex;gap:6px;align-items:stretch;width:100%}.dmyW .dmyT{flex:1;min-width:0;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.5px}.dmyW .dmyT.bad{border-color:#d33;background:#fff3f3}.dmyB{flex:0 0 auto;border:0;border-radius:11px;padding:0 12px;font-size:18px;cursor:pointer;background:linear-gradient(#e8f6ee,#cfeedd);box-shadow:0 3px 0 #8cc9a6,0 4px 8px rgba(0,0,0,.12),inset 0 1px 0 #fff}.dmyB:active{transform:translateY(2px);box-shadow:0 1px 0 #8cc9a6}input.dmyN{position:absolute!important;left:0;bottom:0;width:100%!important;height:1px!important;opacity:0;pointer-events:none;padding:0!important;border:0!important}
 .fld input,.fld select,.fld textarea{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--bg);width:100%}
 .fld textarea{min-height:70px;resize:vertical}
 .hint{font-size:12.5px;color:var(--mute)}
@@ -614,7 +615,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="73";
+const APP_VER="74";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -2345,6 +2346,25 @@ document.addEventListener("click",e=>{if(e.target.id==="ov")close()});
 {let wv=WIDE();window.addEventListener("resize",()=>{const w=WIDE();if(w!==wv){wv=w;if(view.v==="stu"){view.keep=1;render()}}})}
 
 if(location.hash){view=h2v(location.hash);if(/-m$/.test(location.hash)){try{history.replaceState(null,"","#"+v2h(view))}catch(e){location.replace("#"+v2h(view))}}}
+/* v74: every date shows day/month/year (owner: the browser showed month/day/year) */
+const dmyS=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||"")?v.slice(8,10)+"/"+v.slice(5,7)+"/"+v.slice(0,4):"";
+function dmyP(t){t=toEn(t).trim();if(!t)return"";const m=t.match(/^(\d{1,2})\s*[\/\-.\s]\s*(\d{1,2})\s*[\/\-.\s]\s*(\d{4})$/);if(!m)return null;
+  const d=+m[1],mo=+m[2],y=+m[3];const x=new Date(y,mo-1,d);if(y<1900||y>2100||x.getFullYear()!==y||x.getMonth()!==mo-1||x.getDate()!==d)return null;
+  return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function dmyWrap(n){if(n.dataset.dmy)return;n.dataset.dmy=1;const w=document.createElement("span");w.className="dmyW";n.parentNode.insertBefore(w,n);
+  const t=document.createElement("input");t.type="text";t.className="dmyT";t.dir="ltr";t.inputMode="numeric";t.placeholder="يوم/شهر/سنة";t.autocomplete="off";
+  if(n.id){t.id=n.id+"_t";const l=document.querySelector('label[for="'+n.id+'"]');if(l)l.htmlFor=t.id}
+  const b=document.createElement("button");b.type="button";b.className="dmyB";b.textContent="📅";b.title="اختر من التقويم";
+  w.append(t,b,n);n.classList.add("dmyN");n.tabIndex=-1;t.value=dmyS(n.value);n.__last=n.value;
+  t.addEventListener("input",()=>{const v=dmyP(t.value);t.classList.toggle("bad",v===null);if(v!==null&&v!==n.value){n.value=v;n.__last=v;n.dispatchEvent(new Event("input",{bubbles:true}))}});
+  t.addEventListener("change",()=>{const v=dmyP(t.value);if(v===null)return;t.value=dmyS(v);n.dispatchEvent(new Event("change",{bubbles:true}))});
+  t.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();t.blur()}});
+  n.addEventListener("change",()=>{n.__last=n.value;t.value=dmyS(n.value);t.classList.remove("bad")});
+  b.addEventListener("click",()=>{try{n.showPicker()}catch(e){n.focus();n.click()}})}
+function dmyFix(){document.querySelectorAll('input[type=date]:not([data-dmy])').forEach(dmyWrap)}
+new MutationObserver(dmyFix).observe(document.body,{childList:true,subtree:true});
+setInterval(()=>{document.querySelectorAll("input.dmyN").forEach(n=>{if(n.value!==n.__last){n.__last=n.value;const t=n.parentNode.querySelector(".dmyT");if(t&&document.activeElement!==t){t.value=dmyS(n.value);t.classList.remove("bad")}}})},400);
+dmyFix();
 boot();
 lockScreen();
 })();
