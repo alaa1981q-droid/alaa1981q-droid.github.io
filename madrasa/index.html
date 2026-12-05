@@ -615,7 +615,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="74";
+const APP_VER="75";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -1698,14 +1698,14 @@ function logV(){const q=(view.q||"").trim();const days=Object.keys(S.log).sort()
   <div class="row" style="margin-top:10px"><input class="search" id="q" type="search" placeholder="ابحث في السجل: اسم أو رقم وصل…" value="${esc(view.q||"")}"></div>
   ${body||`<div class="ckOk" style="margin-top:12px">✅ لا توجد تعديلات${q?" تطابق البحث":" بعد"}</div>`}`}
 /* v70 «🔍 افحص الحسابات»: finds mistakes in the data (nothing is changed automatically) */
-function chkRun(){const I=[],td=today();const add=(lv,ic,t,d,fn,bl)=>I.push({lv,ic,t,d,fn,bl});
+function chkRun(){const I=[],td=today();const add=(lv,ic,t,d,fn,bl,ig)=>I.push({lv,ic,t,d,fn,bl,ig});const CI=cfg().ckIgn||{},CG=Number(cfg().ckGap)||0;
   const R=allReceipts();const byN={};
   R.forEach(r=>{const n=+r.n;if(r.n==null||r.n===""||!n)return;(byN[n]=byN[n]||[]).push(r)});
   Object.keys(byN).forEach(n=>{const L=byN[n];if(L.length>1)add("r","🔁",`رقم الوصل ${n} مكرّر (${L.length} وصولات بنفس الرقم)`,L.map(r=>`• ${esc(r.name)} — ${esc(r.sub)} — ${money(r.a)} — ${dshow(r.d)}${r.v?" (ملغى)":""}`).join("<br>")+`<br>يحدث هذا إذا طُلع وصلان على جهازين بلا إنترنت بنفس الوقت. اكتب على أحدهما بالقلم الرقم الصحيح وأخبر المدير.`,()=>go({v:"rc",q:String(n)}),"🧾 اعرض الوصولات")});
   const nums=Object.keys(byN).map(Number).sort((a,b)=>a-b);
-  if(nums.length>1){const miss=[];for(let i=nums[0];i<nums[nums.length-1]&&miss.length<61;i++)if(!byN[i])miss.push(i);
-    if(miss.length)add("y","🕳️",`أرقام وصولات ناقصة في التسلسل (${miss.length>60?"أكثر من ٦٠":miss.length})`,`الأرقام: <span class="num">${miss.slice(0,60).join("، ")}</span><br>الوصل لا يُحذف أبدًا بل يُلغى، فالرقم الناقص يعني وصلًا ضاع أو حُذف صاحبه (طالب أو مصروف محذوف).`)}
-  R.filter(r=>r.d&&r.d>td).forEach(r=>add("r","📆",`وصل رقم ${r.n||"—"} تاريخه بعد اليوم`,`${esc(r.name)} — ${esc(r.sub)} — التاريخ ${dshow(r.d)}. صحّح التاريخ.`,()=>openRc(r),"🧾 افتح الوصل"));
+  if(nums.length>1){const miss=[];for(let i=Math.max(nums[0],CG+1);i<nums[nums.length-1]&&miss.length<61;i++)if(!byN[i])miss.push(i);
+    if(miss.length)add("y","🕳️",`أرقام وصولات ناقصة في التسلسل (${miss.length>60?"أكثر من ٦٠":miss.length})`,`الأرقام: <span class="num">${miss.slice(0,60).join("، ")}</span><br>الوصل لا يُحذف أبدًا بل يُلغى، فالرقم الناقص يعني وصلًا ضاع أو حُذف صاحبه (طالب أو مصروف محذوف).<br>إذا كانت هذه الأرقام من أيام تجربة البرنامج اضغط «🙈 ليست خطأ».`,null,null,"gap:"+miss[miss.length-1])}
+  R.filter(r=>!r.v&&r.d&&r.d>td).forEach(r=>add("r","📆",`وصل رقم ${r.n||"—"} تاريخه بعد اليوم`,`${esc(r.name)} — ${esc(r.sub)} — التاريخ ${dshow(r.d)}.<br>صحّح تاريخه بزر ✏️ تعديل، أو إذا سوّيت وصلًا جديدًا بدله فـ<b>ألغِ هذا الوصل</b> (حتى لا يُحسب المبلغ مرّتين). الوصل الملغى يختفي من هنا.`,()=>openRc(r),"🧾 افتح الوصل"));
   R.filter(r=>!r.v&&!(Number(r.a)>0)).forEach(r=>add("r","⛔",`وصل رقم ${r.n||"—"} مبلغه صفر أو غير صحيح`,`${esc(r.name)} — ${esc(r.sub)}`,()=>openRc(r),"🧾 افتح الوصل"));
   const names={};
   Object.keys(S.classes).forEach(cid=>{const c=getCls(cid);(c.students||[]).forEach((st,si)=>{const op=()=>go({v:"stu",id:cid,i:si});
@@ -1713,7 +1713,7 @@ function chkRun(){const I=[],td=today();const add=(lv,ic,t,d,fn,bl)=>I.push({lv,
     const d=due(st,c),p=paid(st);if(p>d&&p>0)add("y","💰",`${esc(st.name)} دفع أكثر من المطلوب`,`${clsName(cid)} — المطلوب ${money(d)} والمدفوع ${money(p)} (زيادة ${money(p-d)}). تأكّد من القسط أو من مبلغ الدفعة.`,op,"👤 افتح الطالب");
     live(st.pays).filter(x=>!x.n).forEach(x=>add("y","🔢",`دفعة بلا رقم وصل: ${esc(st.name)}`,`${clsName(cid)} — ${money(x.a)} — ${dshow(x.d)}`,op,"👤 افتح الطالب"));
     if(!st.name||!String(st.name).trim())add("y","❔","طالب بلا اسم",clsName(cid),op,"👤 افتح الطالب")})});
-  Object.values(names).forEach(L=>{if(L.length>1)add("y","👥",`الاسم «${esc(L[0].st.name)}» مسجّل ${L.length} مرات`,L.map(x=>`• ${clsName(x.cid)} — ولي الأمر ${esc(x.st.parent||"—")} — دفع ${money(paid(x.st))}`).join("<br>")+"<br>إذا كان نفس الطالب سُجّل مرتين، انقل دفعاته واحذف المكرر.",()=>go({v:"stu",id:L[1].cid,i:L[1].si}),"👤 افتح الثاني")});
+  Object.values(names).forEach(L=>{if(L.length>1)add("y","👥",`الاسم «${esc(L[0].st.name)}» مسجّل ${L.length} مرات`,L.map(x=>`• ${clsName(x.cid)} — ولي الأمر ${esc(x.st.parent||"—")} — دفع ${money(paid(x.st))}`).join("<br>")+"<br>إذا كان نفس الطالب سُجّل مرتين، انقل دفعاته واحذف المكرر. وإذا كانا طالبين مختلفين بنفس الاسم اضغط «🙈 ليست خطأ».",()=>go({v:"stu",id:L[1].cid,i:L[1].si}),"👤 افتح الثاني","nm:"+nrm(L[0].st.name).replace(/\s/g,"")+":"+L.length)});
   classIds().forEach(cid=>{const c=getCls(cid);if(cid!=="gx"&&(c.students||[]).some(st=>!st.tr)&&!Number(c.fee))add("y","🏷️",`${clsName(cid)}: لم يُحدَّد القسط`,"الطلاب بلا قسط، فلا يظهر الباقي عليهم ولا المتأخرون.",()=>go({v:"cls",id:cid}),"🏫 افتح الصف")});
   Object.entries(S.staff).forEach(([id,p])=>{const op=()=>go({v:"person",id});const sal=Number(p.sal||0);
     const ms=new Set();live(p.pays).forEach(x=>x.m&&ms.add(x.m));live(p.adj).forEach(x=>x.m&&ms.add(x.m));
@@ -1722,15 +1722,15 @@ function chkRun(){const I=[],td=today();const add=(lv,ic,t,d,fn,bl)=>I.push({lv,
     loansOf(p).forEach(L=>{if(!L.void&&loanRep(L)>Number(L.a||0))add("y","🤝",`${esc(p.name)}: سدّد من القرض أكثر من مبلغه`,`القرض ${money(L.a)} والمسدَّد ${money(loanRep(L))}.`,op,"👤 افتح صفحته")})});
   const t=totals();if(t.bal<0)add("y","💰","رصيد القاصة العامة بالسالب",`الرصيد ${money(t.bal)}: المصروف أكثر من المقبوض. تأكّد أن كل الأقساط والوارد مسجّلة.`,()=>go({v:"cash"}),"💰 افتح القاصة");
   const nd=Object.keys(dirty).length;if(nd&&!online)add("y","📴",`${nd} تغييرات على هذا الجهاز لم تُرفع للسحابة بعد`,"اتصل بالإنترنت حتى تُرفع، ولا تمسح بيانات المتصفح قبلها.");
-  return I.sort((a,b)=>(a.lv==="r"?0:1)-(b.lv==="r"?0:1))}
-function chkV(){const I=chkRun();window.__ck=I;const nr=I.filter(x=>x.lv==="r").length,ny=I.length-nr;
+  const out=I.filter(x=>!(x.ig&&CI[x.ig]));out.hid=I.length-out.length;return out.sort((a,b)=>(a.lv==="r"?0:1)-(b.lv==="r"?0:1))}
+function chkV(){const I=chkRun();window.__ck=I;const hidL=I.hid?`<div class="hint" style="margin-top:10px;text-align:center">🙈 أخفيتَ ${I.hid} تنبيهات لأنها ليست أخطاء · <button class="btn ghost sm" data-act="ckShow">أظهرها من جديد</button></div>`:"";const nr=I.filter(x=>x.lv==="r").length,ny=I.length-nr;
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">🔍 افحص الحسابات</h2></div>
   ${status()}
   <div class="hint">يراجع التطبيق كل البيانات ويُظهر ما يحتاج انتباهك. لا يغيّر أي شيء بنفسه؛ أنت تفتح المكان وتصحّحه.</div>
   <div class="ckB"><div style="--c:#fbe6e4;--d:#eab3ad"><b class="num">${nr}</b><span>🔴 أخطاء</span></div><div style="--c:#fdf1dc;--d:#e8c98a"><b class="num">${ny}</b><span>🟡 تنبيهات</span></div><div style="--c:#e2f4ea;--d:#a9d8bd"><b class="num">${allReceipts().length}</b><span>🧾 وصل فُحص</span></div></div>
   <div class="row"><button class="btn" style="flex:1" data-act="go" data-v="chk">🔄 افحص من جديد</button><button class="btn gold" style="flex:1" data-act="go" data-v="log">📜 سجل التعديلات</button></div>
-  ${I.length?I.map((x,i)=>`<div class="ckC" style="--k:${x.lv==="r"?"var(--bad)":"#e0a526"};--d:${x.lv==="r"?"#eab3ad":"#e8c98a"}"><div class="ci">${x.ic}</div><div style="flex:1"><div class="ct">${x.lv==="r"?"🔴":"🟡"} ${x.t}</div>${x.d?`<div class="cd">${x.d}</div>`:""}${x.fn?`<button class="btn ghost sm" data-act="ckGo" data-i="${i}">${x.bl||"افتح"}</button>`:""}</div></div>`).join("")
-    :`<div class="ckOk" style="margin-top:12px">✅ كل الحسابات سليمة<div style="font-size:14px;margin-top:6px">لا وصولات مكررة، ولا أرقام ناقصة، ولا مبالغ أو تواريخ غلط</div></div>`}
+  ${I.length?I.map((x,i)=>`<div class="ckC" style="--k:${x.lv==="r"?"var(--bad)":"#e0a526"};--d:${x.lv==="r"?"#eab3ad":"#e8c98a"}"><div class="ci">${x.ic}</div><div style="flex:1"><div class="ct">${x.lv==="r"?"🔴":"🟡"} ${x.t}</div>${x.d?`<div class="cd">${x.d}</div>`:""}<div class="row" style="gap:8px;margin-top:6px">${x.fn?`<button class="btn ghost sm" data-act="ckGo" data-i="${i}">${x.bl||"افتح"}</button>`:""}${x.ig?`<button class="btn ghost sm" data-act="ckIg" data-i="${i}">🙈 ليست خطأ — أخفِها</button>`:""}</div></div></div>`).join("")
+    :`<div class="ckOk" style="margin-top:12px">✅ كل الحسابات سليمة<div style="font-size:14px;margin-top:6px">لا وصولات مكررة، ولا أرقام ناقصة، ولا مبالغ أو تواريخ غلط</div></div>`}${hidL}
   <div class="hint" style="margin-top:12px">يفحص: تكرار أرقام الوصولات، الأرقام الناقصة، التواريخ بعد اليوم، المبالغ الصفرية، من دفع أكثر من المطلوب، الأسماء المسجّلة مرتين، الصفوف بلا قسط، الرواتب والسلف الزائدة، القروض، رصيد القاصة، والتغييرات غير المرفوعة.</div>`}
 function allReceipts(){const r=[];
   const GR2={};classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>(st.pays||[]).forEach(p=>{
@@ -2273,6 +2273,8 @@ document.addEventListener("click",e=>{
   if(a==="editExp")return expModal(d.id);
   if(a==="rcExp")return expReceipt(d.id,1);
   if(a==="ckGo"){const f=(window.__ck||[])[+d.i];if(f&&f.fn)f.fn();return}
+  if(a==="ckIg"){const f=(window.__ck||[])[+d.i];if(!f||!f.ig)return;const c=cfg(),o=Object.assign({},c);o.ckIgn=Object.assign({},c.ckIgn||{},{[f.ig]:1});if(f.ig.startsWith("gap:"))o.ckGap=Math.max(Number(c.ckGap)||0,+f.ig.slice(4));put("cfg","main",o);return render()}
+  if(a==="ckShow"){const o=Object.assign({},cfg());delete o.ckIgn;delete o.ckGap;put("cfg","main",o);return render()}
   if(a==="openRc"){const r=(window.__rc||[])[+d.i];if(r)openRc(r);return}
   if(a==="rcF"){view.f=d.f;view.all=0;return render()}
   if(a==="repCsv")return repCsv();
