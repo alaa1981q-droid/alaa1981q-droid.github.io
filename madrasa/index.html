@@ -306,7 +306,9 @@ tr.void td{text-decoration:line-through;opacity:.6}
 .qsjh{display:flex;justify-content:space-between;font-family:Cairo,sans-serif;font-size:13px;margin-bottom:4px}.qsjh span{font-weight:400}
 .qtop,.qgrd{width:99.5%!important;margin-inline:auto}.qtop th{font-size:9.5px;line-height:1.15}.qtop td{height:11mm;font-size:10px}.qgrd{table-layout:fixed;margin-top:5px}.qgrd col.qcs{width:24mm}.qgrd col.qcn{width:8mm}.qgrd col.qcw{width:19mm}.qgrd col.qcm{width:33mm}
 .qgrd td,.qgrd th{height:6.6mm;padding:1px 2px;font-size:9.5px;line-height:1.1}.qgrd th.qsb{text-align:right;background:#fff;font-size:10px}.qgrd tr.qbig td,.qgrd tr.qbig th{height:8.5mm}.qgrd td.qnt{vertical-align:top;text-align:right;font-size:9.5px;line-height:1.35}.qgrd td.qnt img{display:block;width:22mm;height:26mm;object-fit:cover;margin:2px auto 4px;border:1px solid #000}
-.qfoot{font-size:10px;margin-top:3px}.qgr th,.qgr td{text-align:center;white-space:nowrap}.qgr tbody th{text-align:right;background:#f3f7f4}.qgin{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.qdw{min-height:1.2em}
+.qfoot{font-size:10px;margin-top:3px}
+/* v68: Ministry rule — everything written in the registry is BLUE (form labels stay black) */
+.qpg td,.qpg .qsjh span,.qpg .qx b{color:#0a3aa8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.qpg td b{color:#0a3aa8}.qgr th,.qgr td{text-align:center;white-space:nowrap}.qgr tbody th{text-align:right;background:#f3f7f4}.qgin{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.qdw{min-height:1.2em}
 .qx{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0;font-size:12px}.qpre{border:1px solid #000;padding:4px 6px;margin:6px 0;min-height:10mm;font-size:12px}.qyr{margin:6px 0}
 .famL{display:grid;gap:6px}.sbR{display:grid;gap:6px;background:#f4fbf6;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;box-shadow:0 3px 0 #d6e9df}.sbL{font-weight:700;color:var(--good)}.sbH{display:flex;flex-wrap:wrap;gap:6px}.sbX{justify-self:start}.famI{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.famI .btn:first-child{flex:1;text-align:right}
 .hcard{padding:10px}.hsheet{font-size:13.5px;color:#18302a}.hsheet .hh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;background:#1d3f7a;color:#fff;border-radius:10px;padding:8px 12px;font-weight:700}.hsheet .hh b{font-family:Cairo,sans-serif;font-size:16px}
@@ -568,7 +570,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="67";
+const APP_VER="68";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -1848,6 +1850,8 @@ function qGradesTbl(R){const Y=R.yr||[];if(!Y.length)return `<div class="hint" s
   return `<div class="tblw" style="margin-top:8px"><table class="tbl tsm qgr"><thead><tr><th>مواد الدراسة</th>${hd}</tr><tr><th></th>${Y.map(()=>`<th>رقمًا</th><th>كتابةً</th>`).join("")}</tr></thead><tbody>${rw}
     <tr><th>المجموع</th>${Y.map(y=>`<td class="num"><b>${qHas(y)?qSum(y):""}</b></td><td>${qHas(y)?words(qSum(y)):""}</td>`).join("")}</tr>
     <tr><th>السلوك</th>${Y.map(y=>`<td colspan="2">${esc(y.b||"")}</td>`).join("")}</tr>
+    <tr><th>النتيجة</th>${Y.map(y=>`<td colspan="2">${esc(QRES[y.r1]||"")}</td>`).join("")}</tr>
+    <tr><th>ملاحظات المكمل فيها</th>${Y.map(y=>`<td colspan="2" style="white-space:normal">${esc(y.mk||"")}</td>`).join("")}</tr>
     <tr><th>النتيجة النهائية</th>${Y.map(y=>`<td colspan="2"><b style="color:${y.r==="f"?"var(--bad)":"var(--good)"}">${esc(QRES[y.r]||"")}</b></td>`).join("")}</tr>
     ${Y.some(y=>y.n)?`<tr><th>ملاحظة</th>${Y.map(y=>`<td colspan="2">${esc(y.n||"")}</td>`).join("")}</tr>`:""}</tbody></table></div>`}
 
@@ -1915,6 +1919,8 @@ function qYrModal(ix){const id=view.id,r=S.qaid[id],x=qStu(r);const yl=yearLabel
     <div class="qgin">${QSUB.map(([k,t])=>`<div class="fld"><label for="qd_${k}">${t}</label><input id="qd_${k}" inputmode="numeric" autocomplete="off" value="${D[k]!=null?esc(D[k]):""}"><div class="hint qdw" id="qw_${k}"></div></div>`).join("")}</div>
     <div class="note" id="qySum" style="margin-top:6px"></div>
     <div class="fld"><label for="qyB">السلوك</label><input id="qyB" list="qyBl" value="${esc(y.b||"")}"><datalist id="qyBl">${bOpts.map(o=>`<option value="${o}">`).join("")}</datalist></div>
+    <div class="qtw"><div class="fld"><label for="qyR1">النتيجة (الأولى)</label><select id="qyR1">${[["","— فارغة —"],["p","ناجح"],["m","مكمل"],["f","راسب"]].map(([k,t])=>`<option value="${k}" ${(y.r1||"")===k?"selected":""}>${t}</option>`).join("")}</select></div>
+    ${fld("qyMk","ملاحظات عن الدروس المكمل فيها",y.mk||"",'placeholder="مثل: مكمل بالرياضيات، نجح في الدور الثاني"')}</div>
     <div class="fld"><label for="qyR">النتيجة النهائية</label><select id="qyR">${Object.entries(QRES2).map(([k,t])=>`<option value="${k}" ${y.r===k?"selected":""}>${t}</option>`).join("")}${y.r&&!QRES2[y.r]?`<option value="${y.r}" selected>${QRES[y.r]||y.r}</option>`:""}</select><div class="hint" id="qyHint"></div></div>
     ${fld("qyN","ملاحظة (اختياري)",y.n||"")}<div class="err" id="er"></div>`,
     `<button class="btn" id="qyOk">احفظ</button>${i>=0?`<button class="btn red" id="qyDel" type="button">🗑️ احذف هذه السنة</button>`:""}`,true);
@@ -1926,7 +1932,7 @@ function qYrModal(ix){const id=view.id,r=S.qaid[id],x=qStu(r);const yl=yearLabel
   $("#ov").addEventListener("input",upd);$("#qyG").onchange=upd;upd();
   $("#qyOk").onclick=()=>{if(upd()){$("#er").textContent="صحّح الدرجات المكتوب جنبها ⚠️";return}
     const o=JSON.parse(JSON.stringify(r));o.yr=o.yr||[];const d={};QSUB.forEach(([k])=>{const v=$("#qd_"+k).value.trim();if(v!=="")d[k]=+toEn(v)});
-    const n={y:$("#qyY").value.trim(),g:+$("#qyG").value,d,b:$("#qyB").value.trim(),r:$("#qyR").value,n:$("#qyN").value.trim()};
+    const n={y:$("#qyY").value.trim(),g:+$("#qyG").value,d,b:$("#qyB").value.trim(),r1:$("#qyR1").value,mk:$("#qyMk").value.trim(),r:$("#qyR").value,n:$("#qyN").value.trim()};
     if(i>=0)o.yr[i]=n;else o.yr.push(n);o.yr.sort((a,b)=>String(a.y).localeCompare(String(b.y))||a.g-b.g);put("qaid",id,o);close();toast("حُفظت")};
   if($("#qyDel"))$("#qyDel").onclick=()=>ask("حذف هذه السنة ودرجاتها من سجلّه؟","احذف",()=>{const o=JSON.parse(JSON.stringify(S.qaid[id]));o.yr.splice(i,1);put("qaid",id,o);toast("حُذفت")})}
 function qLeave(){const id=view.id,r=S.qaid[id],x=qStu(r);
@@ -1963,8 +1969,8 @@ function qSijil(id){const r=Object.assign({},S.qaid[id],{id}),x=qStu(r),st=x?x.s
       ${[1,2,3].map(()=>`<tr><th class="qsb"></th>${C.map(()=>`<td></td><td></td>`).join("")}</tr>`).join("")}
       <tr class="qbig"><th class="qsb">المجموع</th>${C.map(y=>cell(y,y=>qHas(y)?`<td class="num"><b>${qSum(y)}</b></td><td>${words(qSum(y))}</td>`:`<td></td><td></td>`)).join("")}</tr>
       <tr><th class="qsb">السلوك</th>${C.map(y=>span(y,y=>esc(y.b||""))).join("")}</tr>
-      <tr><th class="qsb">النتيجة</th>${C.map(y=>span(y,y=>`<b>${esc(QRES[y.r]||"")}</b>`)).join("")}</tr>
-      <tr class="qbig"><th class="qsb">ملاحظات عن نتائج الدروس المكمل فيها</th>${C.map(()=>`<td colspan="2"></td>`).join("")}</tr>
+      <tr><th class="qsb">النتيجة</th>${C.map(y=>span(y,y=>`<b>${esc(QRES[y.r1]||"")}</b>`)).join("")}</tr>
+      <tr class="qbig"><th class="qsb">ملاحظات عن نتائج الدروس المكمل فيها</th>${C.map(y=>span(y,y=>esc(y.mk||""))).join("")}</tr>
       <tr><th class="qsb">النتيجة النهائية</th>${C.map(y=>span(y,y=>`<b>${esc(QRES[y.r]||"")}</b>`)).join("")}</tr>
       <tr class="qbig"><th class="qsb">توقيع مدير المدرسة</th>${C.map(()=>`<td colspan="2"></td>`).join("")}</tr></tbody></table>`};
   return pages.map((B,p)=>`<div class="qpg"><div class="qsjh"><b>سجل القيد العام : <span>${esc(schoolName())}</span></b><b>رقم الصحيفة : <span class="num">${esc(r.sh||"……………")}</span></b></div>${p===0?top:`<div class="qx"><b>تابع — قيد رقم ${r.no}: ${esc(qName(r))}</b></div>`}${blk(B,p===0)}
