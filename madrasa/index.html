@@ -212,6 +212,7 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .fld label{font-size:13px;font-weight:700;color:var(--mute)}
 .dmyW{position:relative;display:flex;gap:6px;align-items:stretch;width:100%}.dmyW .dmyT{flex:1;min-width:0;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.5px}.dmyW .dmyT.bad{border-color:#d33;background:#fff3f3}.dmyB{flex:0 0 auto;border:0;border-radius:11px;padding:0 12px;font-size:18px;cursor:pointer;background:linear-gradient(#e8f6ee,#cfeedd);box-shadow:0 3px 0 #8cc9a6,0 4px 8px rgba(0,0,0,.12),inset 0 1px 0 #fff}.dmyB:active{transform:translateY(2px);box-shadow:0 1px 0 #8cc9a6}input.dmyN{position:absolute!important;left:0;bottom:0;width:100%!important;height:1px!important;opacity:0;pointer-events:none;padding:0!important;border:0!important}
 .snR{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-top:8px;border-radius:12px;background:#eef7f1;box-shadow:0 3px 0 #b9dcc6,0 4px 10px rgba(0,0,0,.06),inset 0 1px 0 #fff}
+.lkS{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin:0 0 12px;border-radius:14px;background:#fdf1dc;font-weight:700;box-shadow:0 4px 0 #e8c98a,0 6px 14px rgba(0,0,0,.07),inset 0 1px 0 #fff}.lkS.on{display:block;background:#e2f4ea;color:#14532d;box-shadow:0 4px 0 #a9d8bd,0 6px 14px rgba(0,0,0,.07),inset 0 1px 0 #fff}.lkS small{display:block;font-weight:600;margin-top:4px;color:#3d5a48}.lkR{display:block;color:#a12a22;font-weight:700}
 .fld input,.fld select,.fld textarea{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--bg);width:100%}
 .fld textarea{min-height:70px;resize:vertical}
 .hint{font-size:12.5px;color:var(--mute)}
@@ -641,7 +642,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="76";
+const APP_VER="77";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -1169,6 +1170,7 @@ function toast(t){const d=document.createElement("div");d.className="toast";d.te
 function gate(a,W,d){const b=$("#ok");if(!b||b.dataset.g)return false;
   if(d&&d>today()){$("#er").textContent="⚠️ التاريخ بعد اليوم ("+dtext(d)+") — صحّحه قبل الحفظ";return true}
   if(d&&days(d)>45)W.push(`التاريخ <b>${dtext(d)}</b> قديم (قبل ${days(d)} يومًا). تأكّد أنه صحيح.`);
+  if(isLk(d))W.push(`يوم <b>${dtext(d)}</b> سُلّم للمدير ومقفول. إذا سجّلت بتاريخه يتغيّر حساب يوم مسلَّم — الأفضل تاريخ اليوم.`);
   if(a%250)W.push("المبلغ فيه كسور أقل من ٢٥٠ دينار — ممكن رقم زائد أو ناقص.");
   if(!W.length)return false;
   const o=document.createElement("div");o.className="ov";o.style.zIndex=120;
@@ -1694,15 +1696,16 @@ const LN={a:"المبلغ",d:"التاريخ",m:"الشهر",fee:"القسط",sa
 function logDiff(col,id,o,n){if(!o||!["classes","staff","expenses","income"].includes(col))return;const E=[];
   const add=(w,k,ov,nv,c,x)=>E.push(Object.assign({w,o:k?LF(k,ov):"",n:k?LF(k,nv):"",c:c||"ed"},x||{}));
   const flds=(lab,a,b,F)=>F.forEach(k=>{if(String(a[k]==null?"":a[k])!==String(b[k]==null?"":b[k]))add(`${lab}: تغيّر ${LN[k]}`,k,a[k],b[k])});
-  const its=(lab,oA,nA,F)=>{const M={};(nA||[]).forEach(x=>{if(x&&x.id)M[x.id]=x});(oA||[]).forEach(x=>{if(!x||!x.id)return;const y=M[x.id],L=lab(x);
+  const its=(lab,oA,nA,F)=>{const M={};(nA||[]).forEach(x=>{if(x&&x.id)M[x.id]=x});(oA||[]).forEach(x=>{if(!x||!x.id)return;const y=M[x.id],L=lab(x);const k0=E.length;its1(x,y,L,F);E.slice(k0).forEach(e=>e.dd=[x.d,y&&y.d])})};
+  const its1=(x,y,L,F)=>{
     if(!y){if(!x.void)add(`${L}: حُذفت`,"a",x.a,null,"del");return}
     if(!x.void&&y.void){add(`${L}: أُلغيت${y.void.why?" — السبب: "+y.void.why:""}`,"a",x.a,null,"void");return}
-    flds(L,x,y,F)})};
+    flds(L,x,y,F)};
   const no=x=>x.n?" (وصل "+x.n+")":"";
   if(col==="classes"){const c=n||{},cn=clsName(id);if(n&&String(o.fee||"")!==String(n.fee||""))add(`${cn}: تغيّر قسط الصف`,"fee",o.fee,n.fee);
     const M={};(c.students||[]).forEach(st=>M[st.id]=st);
     (o.students||[]).forEach(st=>{const y=M[st.id],nm=st.name;
-      if(!y){const pd=paid(st);add(`حُذف الطالب ${nm} من ${cn}${pd?" وكان دافعًا "+fmt(pd)+" د.ع":""}`,"","","","delS",{sid:st.id});return}
+      if(!y){const pd=paid(st);add(`حُذف الطالب ${nm} من ${cn}${pd?" وكان دافعًا "+fmt(pd)+" د.ع":""}`,"","","","delS",{sid:st.id,dd:live(st.pays).map(x=>x.d)});return}
       const k0=E.length;flds(`${nm} (${cn})`,st,y,["name","fee","prev","bus"]);E.slice(k0).forEach(x=>{if(/تغيّر القسط$/.test(x.w)){x.w=x.w.replace(/القسط$/,"قسطه الخاص (المخفّض)");if(x.o==="—")x.o="قسط الصف";if(x.n==="—")x.n="قسط الصف"}});
       its(x=>`دفعة ${nm}${no(x)}`,st.pays,y.pays,["a","d"])})}
   else if(col==="staff"){const nm=o.name;if(!n){add(`حُذف ${nm} من ${(o.kind||"t")==="t"?"المعلّمين":"العاملين"}`,"sal",o.sal,null,"del");}else{
@@ -1712,17 +1715,34 @@ function logDiff(col,id,o,n){if(!o||!["classes","staff","expenses","income"].inc
     const LM={};(n.loans||[]).forEach(L=>LM[L.id]=L);(o.loans||[]).forEach(L=>{if(LM[L.id])its(x=>`تسديد قرض ${nm}${no(x)}`,L.rp,LM[L.id].rp,["a","d"])})}}
   else{const lab=(col==="expenses"?"مصروف":"وارد")+(o.n?" (وصل "+o.n+")":"")+" — "+(o.what||o.from||"");
     if(!n){if(!o.void)add(`${lab}: حُذف`,"a",o.a,null,"del")}else if(!o.void&&n.void)add(`${lab}: أُلغي${n.void.why?" — السبب: "+n.void.why:""}`,"a",o.a,null,"void");
-    else flds(lab,o,n,col==="expenses"?["a","d","who","what","cat"]:["a","d","from"])}
-  if(!E.length)return;if(E.length>25){LQ.push({w:`تغيير جماعي (${E.length} تغييرًا) — مثل نقل السنة الجديدة`,o:"",n:"",c:"ed"})}else LQ.push(...E);
+    else flds(lab,o,n,col==="expenses"?["a","d","who","what","cat"]:["a","d","from"]);E.forEach(e=>e.dd=[o.d,n&&n.d])}
+  if(!E.length)return;const LKN=[];E.forEach(e=>{const ld=e.c!=="void"&&(e.dd||[]).find(isLk);delete e.dd;if(ld){e.lk=ld;e.id=uid();LKN.push(e)}});
+  if(LKN.length&&E.length<=25){LKQ.push(...LKN.map(e=>({id:e.id,w:e.w,lk:e.lk})));clearTimeout(LKT);LKT=setTimeout(lkAsk,450)}if(E.length>25){LQ.push({w:`تغيير جماعي (${E.length} تغييرًا) — مثل نقل السنة الجديدة`,o:"",n:"",c:"ed"})}else LQ.push(...E);
   clearTimeout(LT);LT=setTimeout(logFlush,0)}
 function logFlush(){const Q=LQ;LQ=[];const E=Q.filter(x=>!(x.c==="delS"&&findStu(x.sid))).map(x=>{const y=Object.assign({id:uid(),t:Date.now(),ac:accName()},x);delete y.sid;return y});
   if(!E.length)return;const day=today();const d=S.log[day]?JSON.parse(JSON.stringify(S.log[day])):{e:[]};d.e=(d.e||[]).concat(E);put("log",day,d)}
+/* v77: a day handed over to the manager is locked: changing its receipts asks for a reason, shown to the manager */
+const LKM=()=>cfg().lk||{},isLk=d=>!!(d&&LKM()[d]);let LKQ=[],LKT=0;
+function lkAsk(){if(!LKQ.length||document.getElementById("lkOv"))return;const Q=LKQ.slice();
+  const o=document.createElement("div");o.className="ov";o.id="lkOv";o.style.zIndex=130;
+  o.innerHTML=`<div class="mdl" role="alertdialog" aria-label="سبب التعديل"><h3>🔒 تعديل على يوم مسلَّم للمدير</h3><div class="bd">
+    <div class="note">هذا التعديل على وصولات يوم <b>${[...new Set(Q.map(x=>dmyS(x.lk)))].join("، ")}</b>، وهذا اليوم سُلّم للمدير. اكتب سبب التعديل، ويظهر للمدير في ورقة التسليم والواتساب.</div>
+    ${Q.map(x=>`<div class="hint" style="margin-top:6px">✏️ ${esc(x.w)}</div>`).join("")}
+    <div class="fld" style="margin-top:10px"><label for="lkW">سبب التعديل</label><textarea id="lkW" rows="3" placeholder="مثلًا: كُتب المبلغ غلط، الصحيح ٢٥٠٬٠٠٠"></textarea></div><div class="err" id="lkE"></div></div>
+    <div class="ft"><button class="btn" id="lkOk" type="button">✔ احفظ السبب</button></div></div>`;
+  document.body.appendChild(o);const ta=o.querySelector("#lkW");setTimeout(()=>ta.focus(),50);
+  o.querySelector("#lkOk").onclick=()=>{const w=ta.value.trim();if(w.length<3){o.querySelector("#lkE").textContent="اكتب السبب (٣ أحرف على الأقل)";return}
+    const ids=new Set(Q.map(x=>x.id));const day=today();const d=S.log[day]?JSON.parse(JSON.stringify(S.log[day])):null;let hit=0;
+    if(d)(d.e||[]).forEach(e=>{if(ids.has(e.id)){e.why=w;hit++}});if(hit)put("log",day,d);
+    LKQ=LKQ.filter(x=>!ids.has(x.id));o.remove();toast("حُفظ سبب التعديل");if(LKQ.length)setTimeout(lkAsk,200)}}
+const lkTxt=x=>x.lk?` 🔒 (على يوم مسلَّم ${dmyS(x.lk)}) — السبب: ${x.why||"لم يُكتب"}`:"";
+function lkDay(day){const c=JSON.parse(JSON.stringify(cfg()));c.lk=c.lk||{};c.lk[day]={t:Date.now(),ac:accName()};Object.keys(c.lk).sort().slice(0,-400).forEach(k=>delete c.lk[k]);view.keep=1;put("cfg","main",c);toast("🔒 قُفل يوم "+dmyS(day))}
 const logOf=day=>((S.log[day]||{}).e||[]).slice().sort((a,b)=>a.t-b.t);
 const LIC={ed:"✏️",del:"🗑️",delS:"🗑️",void:"🚫"};
 const hm=t=>{const x=new Date(t);return String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0")};
 function logV(){const q=(view.q||"").trim();const days=Object.keys(S.log).sort().reverse();let n=0;
   const body=days.map(day=>{const L=logOf(day).reverse().filter(x=>!q||hit(q,x.w,x.o,x.n,x.ac));n+=L.length;if(!L.length)return"";
-    return `<h3 class="sec" style="margin-top:14px">${dtext(day)} <span class="tag">${L.length}</span></h3>`+L.map(x=>`<div class="ckC" style="--k:${x.c==="ed"?"#e0a526":"var(--bad)"};--d:${x.c==="ed"?"#e8c98a":"#eab3ad"}"><div class="ci">${LIC[x.c]||"✏️"}</div><div style="flex:1"><div class="ct">${esc(x.w)}</div>${x.o||x.n?`<div class="cd">${x.o&&x.o!=="—"||x.n&&x.n!=="—"?`كان: <b>${esc(x.o)}</b>${x.c==="ed"?` ← صار: <b>${esc(x.n)}</b>`:""}`:""}</div>`:""}<div class="cd">🕒 ${hm(x.t)}${x.ac?" · المحاسب: "+esc(x.ac):""}</div></div></div>`).join("")}).join("");
+    return `<h3 class="sec" style="margin-top:14px">${dtext(day)} <span class="tag">${L.length}</span></h3>`+L.map(x=>`<div class="ckC" style="--k:${x.c==="ed"?"#e0a526":"var(--bad)"};--d:${x.c==="ed"?"#e8c98a":"#eab3ad"}"><div class="ci">${LIC[x.c]||"✏️"}</div><div style="flex:1"><div class="ct">${esc(x.w)}</div>${x.o||x.n?`<div class="cd">${x.o&&x.o!=="—"||x.n&&x.n!=="—"?`كان: <b>${esc(x.o)}</b>${x.c==="ed"?` ← صار: <b>${esc(x.n)}</b>`:""}`:""}</div>`:""}${x.lk?`<div class="cd" style="color:var(--bad);font-weight:700">🔒 على يوم مسلَّم للمدير ${dmyS(x.lk)} — السبب: ${esc(x.why||"لم يُكتب")}</div>`:""}<div class="cd">🕒 ${hm(x.t)}${x.ac?" · المحاسب: "+esc(x.ac):""}</div></div></div>`).join("")}).join("");
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">📜 سجل التعديلات</h2></div>${status()}
   <div class="hint">كل تعديل أو حذف أو إلغاء على مبلغ مسجّل يُكتب هنا تلقائيًا مع قيمته القديمة والجديدة والوقت. لا يمكن تعديل هذا السجل. تعديلات اليوم تظهر أيضًا في ورقة «تسليم اليوم للمدير».</div>
   <div class="row" style="margin-top:10px"><input class="search" id="q" type="search" placeholder="ابحث في السجل: اسم أو رقم وصل…" value="${esc(view.q||"")}"></div>
@@ -1812,7 +1832,7 @@ function handSheet(day){const D=handData(day);const CN=cntLine(day,D);
   <div class="hsum"><div><span>المقبوض من الطلاب</span><b>${fmt(D.st)}</b></div>${D.wr?`<div><span>الوارد (تبرعات وتسديد قروض)</span><b>${fmt(D.wr)}</b></div>`:""}<div><span>الرواتب والسلف والقروض</span><b>${fmt(D.sal)}</b></div><div><span>المصاريف</span><b>${fmt(D.exp)}</b></div><div class="net"><span>النقد المسلَّم للمدير (الداخل − الخارج)</span><b>${fmt(D.ins-D.outs)} د.ع</b></div>${CN?`<div class="net" style="${CN.df?"background:#fde8e6;border-color:#c2413a":""}"><span>💵 النقد المعدود فعلًا آخر اليوم</span><b style="${CN.df?"color:#c2413a":""}">${fmt(CN.c)} د.ع · ${CN.t}</b></div>`:""}</div>
   <div class="hcont">${cont} عدد الوصولات الزرقاء المرفقة: <b>${D.R.length+D.VO.length}</b>${D.vc+D.VO.length?` (منها ملغاة: ${D.vc+D.VO.length})`:""}.</div>${gp}
   ${D.R.length||D.VO.length?`<table class="htbl"><thead><tr><th>رقم الوصل</th><th>النوع</th><th>الاسم والبيان</th><th>داخل</th><th>خارج</th><th>الحالة</th></tr></thead><tbody>${rows}${vo}</tbody></table>`:""}
-  ${(()=>{const L=logOf(day).filter(x=>x.c!=="void");return L.length?`<div class="hcont" style="margin-top:8px"><b>✏️ تعديلات وحذف في هذا اليوم (${L.length}):</b></div><table class="htbl"><thead><tr><th>الوقت</th><th>ماذا تغيّر</th><th>كان</th><th>صار</th></tr></thead><tbody>${L.map(x=>`<tr><td class="num">${hm(x.t)}</td><td>${esc(x.w)}</td><td>${esc(x.o||"")}</td><td>${x.c==="ed"?esc(x.n||""):"حُذف"}</td></tr>`).join("")}</tbody></table>`:""})()}
+  ${(()=>{const L=logOf(day).filter(x=>x.c!=="void");return L.length?`<div class="hcont" style="margin-top:8px"><b>✏️ تعديلات وحذف في هذا اليوم (${L.length}):</b></div><table class="htbl"><thead><tr><th>الوقت</th><th>ماذا تغيّر</th><th>كان</th><th>صار</th></tr></thead><tbody>${L.map(x=>`<tr><td class="num">${hm(x.t)}</td><td>${esc(x.w)}${x.lk?`<small class="lkR">🔒 على يوم مسلَّم ${dmyS(x.lk)} — السبب: ${esc(x.why||"لم يُكتب")}</small>`:""}</td><td>${esc(x.o||"")}</td><td>${x.c==="ed"?esc(x.n||""):"حُذف"}</td></tr>`).join("")}</tbody></table>`:""})()}
   <div class="hsig"><div>توقيع المحاسب (المسلِّم)<i></i></div><div>توقيع المدير (المستلم)<i></i></div></div>
   <div class="hfoot">طُبعت في ${dtext(today())} · يطابق المدير كل رقم في الجدول مع الوصل الأزرق، ويعدّ النقد قبل التوقيع.</div></div>`}
 function handV(){const day=view.d||today();const D=handData(day);const mg=cfg().mgr;
@@ -1821,6 +1841,8 @@ function handV(){const day=view.d||today();const D=handData(day);const mg=cfg().
   <div class="row"><div class="fld" style="flex:0 1 220px"><label for="repD">اختر اليوم</label><input id="repD" type="date" value="${esc(day)}"></div>
     <button class="btn ghost sm" data-act="repDay" data-s="-1">→ اليوم السابق</button><button class="btn ghost sm" data-act="repDay" data-s="1">اليوم التالي ←</button></div>
   <div class="row" style="margin:12px 0"><button class="btn gold" data-act="handPr">🖨️ اطبع ورقة التسليم</button><button class="btn wa" data-act="handWa">💬 أرسل الملخص للمدير بالواتساب</button></div>
+  ${isLk(day)?(()=>{const k=LKM()[day];return `<div class="lkS on">🔒 هذا اليوم سُلّم للمدير ومقفول${k.t?" — الساعة "+hm(k.t):""}${k.ac?" · المحاسب: "+esc(k.ac):""}.<small>أي تعديل أو حذف على وصولاته يطلب سببًا، ويظهر السبب للمدير.</small></div>`})()
+    :day<=today()?`<div class="lkS"><div style="flex:1">بعد ما تسلّم الورقة والنقد للمدير، اقفل اليوم حتى لا تتغيّر وصولاته بدون سبب مكتوب.</div><button class="btn" data-act="lkDay">🔒 سلّمته للمدير — اقفل اليوم</button></div>`:""}
   ${(()=>{const CN=cntLine(day,D),c=cntOf(day);return `<div class="card" style="margin-bottom:12px"><h2 class="sec" style="margin-top:0">💵 جرد القاصة آخر اليوم</h2>
     <div class="hint">عدّ الفلوس الموجودة بيدك فعلًا واكتب المبلغ. المفروض حسب الوصولات: <b>${fmt(D.ins-D.outs)}</b> د.ع</div>
     <div class="row" style="align-items:flex-end">${amtField("cntA","المبلغ الموجود فعلًا بعد العدّ",c||"")}<button class="btn gold" data-act="cntSave">احفظ العدّ</button></div>
@@ -1833,7 +1855,7 @@ function handWa(){const day=view.d||today();const D=handData(day);
   const t=[`السلام عليكم، ملخص يوم ${dtext(day)}`,schoolName(),"",
    `المقبوض من الطلاب: ${fmt(D.st)} د.ع`].concat(D.wr?[`الوارد (تبرعات وتسديد قروض): ${fmt(D.wr)} د.ع`]:[]).concat(D.sal?[`الرواتب والسلف: ${fmt(D.sal)} د.ع`]:[]).concat(D.exp?[`المصاريف: ${fmt(D.exp)} د.ع`]:[]).concat([
    `النقد المسلَّم: ${fmt(D.ins-D.outs)} د.ع`].concat((()=>{const CN=cntLine(day,D);return CN?[`النقد المعدود فعلًا: ${fmt(CN.c)} د.ع (${CN.t.replace(/^\S+\s/,"")})`]:[]})()).concat(["",
-   D.lo?`عدد الوصولات: ${D.R.length} (من رقم ${D.lo} إلى ${D.hi})`:"لا توجد وصولات بهذا اليوم"])).concat(D.vc+D.VO.length?[`الوصولات الملغاة: ${D.R.filter(r=>r.v).concat(D.VO).map(r=>r.n).join("، ")}`]:[]).concat(D.gaps.length?[`أرقام ناقصة: ${D.gaps.map(g=>g.n).join("، ")}`]:[]).concat(D.prev&&D.lo&&D.lo!==D.prev+1?[`تنبيه: آخر وصل قبل اليوم رقم ${D.prev}`]:[]).concat((()=>{const L=logOf(day).filter(x=>x.c!=="void");return L.length?["",`✏️ تعديلات وحذف اليوم (${L.length}):`].concat(L.slice(0,15).map(x=>`- ${x.w}${x.c==="ed"?`: ${x.o} ← ${x.n}`:x.o&&x.o!=="—"?` (${x.o})`:""}`)):[]})()).join("\n");
+   D.lo?`عدد الوصولات: ${D.R.length} (من رقم ${D.lo} إلى ${D.hi})`:"لا توجد وصولات بهذا اليوم"])).concat(D.vc+D.VO.length?[`الوصولات الملغاة: ${D.R.filter(r=>r.v).concat(D.VO).map(r=>r.n).join("، ")}`]:[]).concat(D.gaps.length?[`أرقام ناقصة: ${D.gaps.map(g=>g.n).join("، ")}`]:[]).concat(D.prev&&D.lo&&D.lo!==D.prev+1?[`تنبيه: آخر وصل قبل اليوم رقم ${D.prev}`]:[]).concat((()=>{const L=logOf(day).filter(x=>x.c!=="void");return L.length?["",`✏️ تعديلات وحذف اليوم (${L.length}):`].concat(L.slice(0,15).map(x=>`- ${x.w}${x.c==="ed"?`: ${x.o} ← ${x.n}`:x.o&&x.o!=="—"?` (${x.o})`:""}${lkTxt(x)}`)):[]})()).join("\n");
   const u=waLink(cfg().mgr,t)||"https://wa.me/?text="+encodeURIComponent(t);window.open(u,"_blank","noopener")}
 
 /* ---------- reports ---------- */
@@ -2359,6 +2381,7 @@ document.addEventListener("click",e=>{
       catch(e){toast("هذا الملف ليس نسخة احتياطية من التطبيق")}};r.readAsText(f)};i.click();return}
   if(a==="pinSet")return pinModal();
   if(a==="snaps")return snapList();
+  if(a==="lkDay"){const day=view.d||today();return ask(`قفل يوم <b>${dtext(day)}</b> بعد تسليمه للمدير؟<br>بعدها أي تعديل أو حذف على وصولات هذا اليوم يطلب كتابة السبب، ويظهر السبب للمدير في ورقة التسليم والواتساب. لا يُفكّ القفل.`,"🔒 اقفل اليوم",()=>lkDay(day))}
   if(a==="snapGo"){const k=d.k;close();return afterPB(()=>snapGo(k))}
   if(a==="clearDemo")return ask("حذف كل الأسماء والمصاريف المعلَّمة «مثال»؟","احذف الأمثلة",()=>{
     classIds().forEach(id=>{const c=S.classes[id];if(c&&(c.students||[]).some(s=>s.demo)){const cc=JSON.parse(JSON.stringify(c));cc.students=cc.students.filter(s=>!s.demo);put("classes",id,cc)}});
