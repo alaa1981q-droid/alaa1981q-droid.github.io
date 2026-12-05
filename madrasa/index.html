@@ -564,7 +564,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="62";
+const APP_VER="63";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -1867,7 +1867,11 @@ function qNewModal(){
 function qBulk(){const L=qMissing().slice().sort((a,b)=>(a.st.reg||"9").localeCompare(b.st.reg||"9")||gOf(a.cid)-gOf(b.cid)||String(a.st.name).localeCompare(String(b.st.name),"ar"));
   ask(`فتح <b>${L.length}</b> قيدًا جديدًا تبدأ من الرقم <b>${qNext()}</b> حسب تاريخ تسجيل الطلاب؟ بعدها تكمل خانات كل طالب من صفحته.`,"افتح القيود",()=>{
     const need=L.filter(o=>!o.st.id).map(o=>({cid:o.cid,si:o.si,fn:y=>{y.id=uid()}}));if(need.length)editStus(need);
-    let n=qNext();L.forEach(o=>{const st=getCls(o.cid).students[o.si];qPut(uid(),Object.assign(qFrom(st,o.cid),{no:n++}))});toast("فُتحت "+L.length+" قيود")})}
+    /* a record whose student link was lost (e.g. another device saved the class without the new id) is re-linked by the same name instead of opening a duplicate */
+    const lost=qAll().filter(r=>!r.lv&&!qStu(r));let n=qNext(),re=0,nw=0;
+    L.forEach(o=>{const st=getCls(o.cid).students[o.si];const k=lost.findIndex(r=>nrm(r.name)===nrm(st.name));
+      if(k>=0){const r=lost.splice(k,1)[0];qPut(r.id,Object.assign({},r,{sid:st.id}));re++}else{qPut(uid(),Object.assign(qFrom(st,o.cid),{no:n++}));nw++}});
+    toast((nw?"فُتحت "+nw+" قيود":"")+(nw&&re?" · ":"")+(re?"رُبط "+re+" قيدًا بطلابه":""))})}
 
 function qMoModal(g,mi){const id=view.id,r=S.qaid[id];const e=((r.fl||{})[g]||{})[mi]||{};
   modal(`🗓️ ${QM[mi]} — الصف ${GR[g-1]}`,QF.map(([k,t])=>`<div class="fld"><label for="qm_${k}">${t}</label><textarea id="qm_${k}" rows="${k==="n"?2:1}">${esc(e[k]||"")}</textarea></div>`).join("")+
