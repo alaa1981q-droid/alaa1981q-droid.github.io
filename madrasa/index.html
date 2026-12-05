@@ -72,7 +72,10 @@ button.kpi{cursor:pointer}button.kpi:active{transform:translateY(3px);box-shadow
 .kpi .kt{min-width:0}
 .kpi.big{grid-column:span 2}.kpi.big .v{font-size:23px}
 .kpi .v{white-space:nowrap}
-@media(max-width:520px){.kpi.big{grid-column:1/-1}.kpi{padding:9px 9px;gap:7px}.kpi .ki{flex-basis:32px;height:32px;font-size:17px;border-radius:10px}.kpi:not(.big) .v{font-size:15.5px}.kpi .l{font-size:12px}}
+@media(min-width:521px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi.big{grid-column:1/-1}}
+@media(min-width:800px){.kpis{grid-template-columns:repeat(4,1fr);gap:12px}.kpi.big{grid-column:span 2}.kpi.wide2{grid-column:span 2}}
+.kpi .kt{flex:1;overflow:hidden}
+@media(max-width:520px){.kpi.big{grid-column:1/-1}.kpi{padding:9px 9px;gap:7px}.kpi .ki{flex-basis:32px;height:32px;font-size:17px;border-radius:10px}.kpi:not(.big) .v{font-size:min(15.5px,3.7vw)}.kpi .l{font-size:12px}}
 .kpi .l{font-size:12.5px;color:var(--mute);font-weight:700}
 .kpi .v{font-size:19px;font-weight:700}
 .kpi .s{font-size:11.5px;color:var(--mute);font-weight:600}
@@ -83,6 +86,7 @@ button.kpi{cursor:pointer}button.kpi:active{transform:translateY(3px);box-shadow
 .cdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px;vertical-align:0;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.12)}
 .kpi .v.g{color:var(--good)} .kpi .v.r{color:var(--bad)}
 .nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+@media(min-width:800px){.nav{grid-template-columns:repeat(4,1fr);gap:12px}}
 @media(max-width:520px){.nav>.navb:last-child:nth-child(odd){grid-column:1/-1}}
 .navb{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;text-align:right;font-weight:700;font-size:16px}
 .navb:hover{border-color:var(--board)}
@@ -551,7 +555,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="60";
+const APP_VER="61";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -753,7 +757,7 @@ function homeV(){
   ${homeSearch()}
   <div class="qrow"><button class="qb" style="--c:#e2f4ea;--d:#a9d8bd" data-act="qPay">💵<span>دفعة جديدة<small>ابحث عن الطالب وسجّل دفعته</small></span></button><button class="qb" style="--c:#e3eefb;--d:#a9c4ea" data-act="lastRc">🧾<span>آخر وصل<small>${(()=>{const r=allReceipts()[0];return r?"رقم "+r.n+" · "+esc(r.name):"لا وصولات بعد"})()}</small></span></button></div>
   ${(()=>{const mv=moves(),td=today(),T=mv.filter(m=>m.d===td),ti=sumT(T,"st"),tn=T.filter(m=>m.t==="st").length,tw=sumT(T,"wr");
-    const k=(ic,l,v,cl,c,d,act,sub,big)=>`<${act?"button":"div"} class="kpi${big?" big":""}" style="--c:${c};--d:${d}" ${act||""}><span class="ki">${ic}</span><span class="kt"><div class="l">${l}</div><div class="v ${cl||""}">${v}</div>${sub?`<div class="s">${sub}</div>`:""}</span></${act?"button":"div"}>`;
+    const k=(ic,l,v,cl,c,d,act,sub,big)=>`<${act?"button":"div"} class="kpi${big===1?" big":big===2?" wide2":""}" style="--c:${c};--d:${d}" ${act||""}><span class="ki">${ic}</span><span class="kt"><div class="l">${l}</div><div class="v ${cl||""}">${v}</div>${sub?`<div class="s">${sub}</div>`:""}</span></${act?"button":"div"}>`;
     return `<div class="kpis">
     ${k("📅","المقبوض اليوم",money(ti+tw),"g","#e2f4ea","#a9d8bd",`data-act="go" data-v="rep" data-k="d"`,tn?`${tn} وصل من الطلاب${tw?" + وارد "+fmt(tw):""}`:"لا وصولات اليوم بعد",1)}
     ${k("💰","رصيد القاصة العامة",money(t.bal),t.bal<0?"r":"","#fdf1dc","#e8c98a",`data-act="go" data-v="cash"`,"الموجود الآن في القاصة",1)}
@@ -761,8 +765,8 @@ function homeV(){
     ${k("⏰","المتأخرون",`<span class="num">${t.late}</span>`,t.late?"r":"","#fbe6e4","#eab3ad",`data-act="go" data-v="late"`,t.late?"شهرين بلا تسديد":"لا يوجد متأخر")}
     ${k("✅","ما سدّده الطلاب",money(t.inc),"g","#e2f4ea","#a9d8bd",`data-act="go" data-v="cash"`)}
     ${k("🔴","الباقي على الطلاب",money(t.rem),"","#fbe6f0","#e7b3cb","")}
-    ${k("👨‍🏫","الرواتب المدفوعة",money(t.sal),"r","#efe8fb","#c8b6ea",`data-act="go" data-v="staff"`)}
-    ${k("🧾","المصاريف العامة",money(t.ex),"r","#dff4f3","#a3d6d3",`data-act="go" data-v="exp"`)}
+    ${k("👨‍🏫","الرواتب المدفوعة",money(t.sal),"r","#efe8fb","#c8b6ea",`data-act="go" data-v="staff"`,"",2)}
+    ${k("🧾","المصاريف العامة",money(t.ex),"r","#dff4f3","#a3d6d3",`data-act="go" data-v="exp"`,"",2)}
   </div>`})()}
   <div class="nav">
     <button class="navb" data-act="go" data-v="staff" data-k="t"><span class="ic">👨‍🏫</span><span>المعلّمون<small>الأسماء والرواتب</small></span></button>
