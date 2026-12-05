@@ -163,7 +163,7 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .bar{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--good);border-radius:9px}
 .ckB{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.ckB>div{border-radius:16px;padding:10px;text-align:center;background:var(--c);box-shadow:0 4px 0 var(--d),0 8px 16px rgba(0,0,0,.08),inset 0 2px 0 rgba(255,255,255,.7)}.ckB b{display:block;font-size:24px}.ckB span{font-size:13px;font-weight:700}
-.ckC{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-right:6px solid var(--k);border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 3px 0 var(--d),0 6px 14px rgba(0,0,0,.06),inset 0 2px 0 rgba(255,255,255,.7)}.ckC .ci{font-size:22px}.ckC .ct{font-weight:800}.ckC .cd{font-size:13.5px;color:var(--muted,#555);margin-top:3px;line-height:1.7}.ckC .btn{margin-top:6px}
+.ckC{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-right:6px solid var(--k);border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 3px 0 var(--d),0 6px 14px rgba(0,0,0,.06),inset 0 2px 0 rgba(255,255,255,.7)}.ckC .ci{font-size:22px}.ckC .ct{font-weight:800}.ckC .cd{font-size:13.5px;color:var(--muted,#555);margin-top:3px;line-height:1.7}.ckC .btn{margin-top:6px}.ckFx{background:linear-gradient(#f6c548,#e0a526);color:#3b2a00;box-shadow:0 3px 0 #b07d10,0 5px 10px rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.5)}.fxL{background:#fffaf0;border:1px solid #ecd9ad;border-radius:12px;padding:8px 10px;margin:6px 0;box-shadow:0 2px 0 #e8c98a}.fxL b{color:#5b3e00}
 .ckOk{text-align:center;padding:26px 14px;border-radius:18px;background:#e2f4ea;color:var(--good);font-weight:800;font-size:19px;box-shadow:0 4px 0 #a9d8bd,0 8px 18px rgba(0,0,0,.07),inset 0 2px 0 rgba(255,255,255,.7)}
 .navb .ckN{background:var(--bad);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;margin-inline-start:6px}
 .gAmt{font-size:30px;font-weight:900;text-align:center;color:var(--good)}.gWd{text-align:center;font-weight:700;margin-top:4px}
@@ -642,7 +642,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="77";
+const APP_VER="78";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -1705,7 +1705,7 @@ function logDiff(col,id,o,n){if(!o||!["classes","staff","expenses","income"].inc
   if(col==="classes"){const c=n||{},cn=clsName(id);if(n&&String(o.fee||"")!==String(n.fee||""))add(`${cn}: تغيّر قسط الصف`,"fee",o.fee,n.fee);
     const M={};(c.students||[]).forEach(st=>M[st.id]=st);
     (o.students||[]).forEach(st=>{const y=M[st.id],nm=st.name;
-      if(!y){const pd=paid(st);add(`حُذف الطالب ${nm} من ${cn}${pd?" وكان دافعًا "+fmt(pd)+" د.ع":""}`,"","","","delS",{sid:st.id,dd:live(st.pays).map(x=>x.d)});return}
+      if(!y){const pd=paid(st);const vn=(st.pays||[]).filter(x=>x.n).map(x=>x.n);add(`حُذف الطالب ${nm} من ${cn}${pd?" وكان دافعًا "+fmt(pd)+" د.ع":""}${vn.length?" — وصولاته "+vn.join("، "):""}`,"","","","delS",{sid:st.id,dd:live(st.pays).map(x=>x.d)});return}
       const k0=E.length;flds(`${nm} (${cn})`,st,y,["name","fee","prev","bus"]);E.slice(k0).forEach(x=>{if(/تغيّر القسط$/.test(x.w)){x.w=x.w.replace(/القسط$/,"قسطه الخاص (المخفّض)");if(x.o==="—")x.o="قسط الصف";if(x.n==="—")x.n="قسط الصف"}});
       its(x=>`دفعة ${nm}${no(x)}`,st.pays,y.pays,["a","d"])})}
   else if(col==="staff"){const nm=o.name;if(!n){add(`حُذف ${nm} من ${(o.kind||"t")==="t"?"المعلّمين":"العاملين"}`,"sal",o.sal,null,"del");}else{
@@ -1719,7 +1719,7 @@ function logDiff(col,id,o,n){if(!o||!["classes","staff","expenses","income"].inc
   if(!E.length)return;const LKN=[];E.forEach(e=>{const ld=e.c!=="void"&&(e.dd||[]).find(isLk);delete e.dd;if(ld){e.lk=ld;e.id=uid();LKN.push(e)}});
   if(LKN.length&&E.length<=25){LKQ.push(...LKN.map(e=>({id:e.id,w:e.w,lk:e.lk})));clearTimeout(LKT);LKT=setTimeout(lkAsk,450)}if(E.length>25){LQ.push({w:`تغيير جماعي (${E.length} تغييرًا) — مثل نقل السنة الجديدة`,o:"",n:"",c:"ed"})}else LQ.push(...E);
   clearTimeout(LT);LT=setTimeout(logFlush,0)}
-function logFlush(){const Q=LQ;LQ=[];const E=Q.filter(x=>!(x.c==="delS"&&findStu(x.sid))).map(x=>{const y=Object.assign({id:uid(),t:Date.now(),ac:accName()},x);delete y.sid;return y});
+function logFlush(){const Q=LQ;LQ=[];const E=Q.filter(x=>!(x.c==="delS"&&(findStu(x.sid)||MRG.has(x.sid)))).map(x=>{const y=Object.assign({id:uid(),t:Date.now(),ac:accName()},x);delete y.sid;return y});
   if(!E.length)return;const day=today();const d=S.log[day]?JSON.parse(JSON.stringify(S.log[day])):{e:[]};d.e=(d.e||[]).concat(E);put("log",day,d)}
 /* v77: a day handed over to the manager is locked: changing its receipts asks for a reason, shown to the manager */
 const LKM=()=>cfg().lk||{},isLk=d=>!!(d&&LKM()[d]);let LKQ=[],LKT=0;
@@ -1748,40 +1748,129 @@ function logV(){const q=(view.q||"").trim();const days=Object.keys(S.log).sort()
   <div class="row" style="margin-top:10px"><input class="search" id="q" type="search" placeholder="ابحث في السجل: اسم أو رقم وصل…" value="${esc(view.q||"")}"></div>
   ${body||`<div class="ckOk" style="margin-top:12px">✅ لا توجد تعديلات${q?" تطابق البحث":" بعد"}</div>`}`}
 /* v70 «🔍 افحص الحسابات»: finds mistakes in the data (nothing is changed automatically) */
-function chkRun(){const I=[],td=today();const add=(lv,ic,t,d,fn,bl,ig)=>I.push({lv,ic,t,d,fn,bl,ig});const CI=cfg().ckIgn||{},CG=Number(cfg().ckGap)||0;
+function chkRun(){const I=[],td=today();const add=(lv,ic,t,d,fn,bl,ig)=>{I.push({lv,ic,t,d,fn,bl,ig})};const FX=(f,h)=>{const x=I[I.length-1];if(f)x.fx=f;if(h)x.how=h};const CI=cfg().ckIgn||{},CG=Number(cfg().ckGap)||0,GV=cfg().gapV||{};
   const R=allReceipts();const byN={};
   R.forEach(r=>{const n=+r.n;if(r.n==null||r.n===""||!n)return;(byN[n]=byN[n]||[]).push(r)});
-  Object.keys(byN).forEach(n=>{const L=byN[n];if(L.length>1)add("r","🔁",`رقم الوصل ${n} مكرّر (${L.length} وصولات بنفس الرقم)`,L.map(r=>`• ${esc(r.name)} — ${esc(r.sub)} — ${money(r.a)} — ${dshow(r.d)}${r.v?" (ملغى)":""}`).join("<br>")+`<br>يحدث هذا إذا طُلع وصلان على جهازين بلا إنترنت بنفس الوقت. اكتب على أحدهما بالقلم الرقم الصحيح وأخبر المدير.`,()=>go({v:"rc",q:String(n)}),"🧾 اعرض الوصولات")});
+  Object.keys(byN).forEach(n=>{const L=byN[n];if(L.length>1){add("r","🔁",`رقم الوصل ${n} مكرّر (${L.length} وصولات بنفس الرقم)`,L.map(r=>`• ${esc(r.name)} — ${esc(r.sub)} — ${money(r.a)} — ${dshow(r.d)}${r.v?" (ملغى)":""}`).join("<br>")+`<br>يحدث هذا إذا طُلع وصلان على جهازين بلا إنترنت بنفس الوقت. اضغط «🛠️ صحّح الخطأ» ويأخذ الوصل الأحدث رقمًا جديدًا.`,()=>go({v:"rc",q:String(n)}),"🧾 اعرض الوصولات");FX(()=>fxDup(+n))}});
   const nums=Object.keys(byN).map(Number).sort((a,b)=>a-b);
-  if(nums.length>1){const miss=[];for(let i=Math.max(nums[0],CG+1);i<nums[nums.length-1]&&miss.length<61;i++)if(!byN[i])miss.push(i);
-    if(miss.length)add("y","🕳️",`أرقام وصولات ناقصة في التسلسل (${miss.length>60?"أكثر من ٦٠":miss.length})`,`الأرقام: <span class="num">${miss.slice(0,60).join("، ")}</span><br>الوصل لا يُحذف أبدًا بل يُلغى، فالرقم الناقص يعني وصلًا ضاع أو حُذف صاحبه (طالب أو مصروف محذوف).<br>إذا كانت هذه الأرقام من أيام تجربة البرنامج اضغط «🙈 ليست خطأ».`,null,null,"gap:"+miss[miss.length-1])}
-  R.filter(r=>!r.v&&r.d&&r.d>td).forEach(r=>add("r","📆",`وصل رقم ${r.n||"—"} تاريخه بعد اليوم`,`${esc(r.name)} — ${esc(r.sub)} — التاريخ ${dshow(r.d)}.<br>صحّح تاريخه بزر ✏️ تعديل، أو إذا سوّيت وصلًا جديدًا بدله فـ<b>ألغِ هذا الوصل</b> (حتى لا يُحسب المبلغ مرّتين). الوصل الملغى يختفي من هنا.`,()=>openRc(r),"🧾 افتح الوصل"));
-  R.filter(r=>!r.v&&!(Number(r.a)>0)).forEach(r=>add("r","⛔",`وصل رقم ${r.n||"—"} مبلغه صفر أو غير صحيح`,`${esc(r.name)} — ${esc(r.sub)}`,()=>openRc(r),"🧾 افتح الوصل"));
+  if(nums.length>1){const miss=[];for(let i=Math.max(nums[0],CG+1);i<nums[nums.length-1]&&miss.length<61;i++)if(!byN[i]&&!GV[i])miss.push(i);
+    if(miss.length)add("y","🕳️",`أرقام وصولات ناقصة في التسلسل (${miss.length>60?"أكثر من ٦٠":miss.length})`,`الأرقام: <span class="num">${miss.slice(0,60).join("، ")}</span><br>الوصل لا يُحذف أبدًا بل يُلغى، فالرقم الناقص يعني وصلًا ضاع أو حُذف صاحبه (طالب أو مصروف محذوف).<br>اضغط «🛠️ صحّح الخطأ» حتى تعرف أصلها وتسجّلها أرقامًا ملغاة.`,null,null,"gap:"+miss[miss.length-1]);if(miss.length)FX(it=>fxGap(miss.slice(0,60),it))}
+  R.filter(r=>!r.v&&r.d&&r.d>td).forEach(r=>add("r","📆",`وصل رقم ${r.n||"—"} تاريخه بعد اليوم`,`${esc(r.name)} — ${esc(r.sub)} — التاريخ ${dshow(r.d)}.<br>صحّح تاريخه بزر ✏️ تعديل، أو إذا سوّيت وصلًا جديدًا بدله فـ<b>ألغِ هذا الوصل</b> (حتى لا يُحسب المبلغ مرّتين). الوصل الملغى يختفي من هنا.`,()=>openRc(r),"🧾 افتح الوصل")||FX(()=>fxDate(r)));
+  R.filter(r=>!r.v&&!(Number(r.a)>0)).forEach(r=>add("r","⛔",`وصل رقم ${r.n||"—"} مبلغه صفر أو غير صحيح`,`${esc(r.name)} — ${esc(r.sub)}`,()=>openRc(r),"🧾 افتح الوصل")||FX(()=>fxAmt(r)));
   const names={};
   Object.keys(S.classes).forEach(cid=>{const c=getCls(cid);(c.students||[]).forEach((st,si)=>{const op=()=>go({v:"stu",id:cid,i:si});
     if(st.tr)return;const k=nrm(st.name).replace(/\s/g,"");if(k)(names[k]=names[k]||[]).push({st,cid,si});
-    const d=due(st,c),p=paid(st);if(p>d&&p>0)add("y","💰",`${esc(st.name)} دفع أكثر من المطلوب`,`${clsName(cid)} — المطلوب ${money(d)} والمدفوع ${money(p)} (زيادة ${money(p-d)}). تأكّد من القسط أو من مبلغ الدفعة.`,op,"👤 افتح الطالب");
-    live(st.pays).filter(x=>!x.n).forEach(x=>add("y","🔢",`دفعة بلا رقم وصل: ${esc(st.name)}`,`${clsName(cid)} — ${money(x.a)} — ${dshow(x.d)}`,op,"👤 افتح الطالب"));
-    if(!st.name||!String(st.name).trim())add("y","❔","طالب بلا اسم",clsName(cid),op,"👤 افتح الطالب")})});
-  Object.values(names).forEach(L=>{if(L.length>1)add("y","👥",`الاسم «${esc(L[0].st.name)}» مسجّل ${L.length} مرات`,L.map(x=>`• ${clsName(x.cid)} — ولي الأمر ${esc(x.st.parent||"—")} — دفع ${money(paid(x.st))}`).join("<br>")+"<br>إذا كان نفس الطالب سُجّل مرتين، انقل دفعاته واحذف المكرر. وإذا كانا طالبين مختلفين بنفس الاسم اضغط «🙈 ليست خطأ».",()=>go({v:"stu",id:L[1].cid,i:L[1].si}),"👤 افتح الثاني","nm:"+nrm(L[0].st.name).replace(/\s/g,"")+":"+L.length)});
-  classIds().forEach(cid=>{const c=getCls(cid);if(cid!=="gx"&&(c.students||[]).some(st=>!st.tr)&&!Number(c.fee))add("y","🏷️",`${clsName(cid)}: لم يُحدَّد القسط`,"الطلاب بلا قسط، فلا يظهر الباقي عليهم ولا المتأخرون.",()=>go({v:"cls",id:cid}),"🏫 افتح الصف")});
+    const d=due(st,c),p=paid(st);if(p>d&&p>0)add("y","💰",`${esc(st.name)} دفع أكثر من المطلوب`,`${clsName(cid)} — المطلوب ${money(d)} والمدفوع ${money(p)} (زيادة ${money(p-d)}). تأكّد من القسط أو من مبلغ الدفعة.`,op,"👤 افتح الطالب");if(p>d&&p>0)FX(()=>fxOver(cid,si));
+    live(st.pays).filter(x=>!x.n).forEach(x=>add("y","🔢",`دفعة بلا رقم وصل: ${esc(st.name)}`,`${clsName(cid)} — ${money(x.a)} — ${dshow(x.d)}`,op,"👤 افتح الطالب")||FX(()=>fxNoNum(cid,st.id,x.id)));
+    if(!st.name||!String(st.name).trim()){add("y","❔","طالب بلا اسم",clsName(cid),op,"👤 افتح الطالب");FX(null,"افتح الطالب، ثم اضغط ✎ تعديل واكتب اسمه واحفظ. وإذا كان سطرًا فارغًا سُجّل بالغلط وليس له دفعات فاحذفه من نفس الشاشة.")}})});
+  Object.values(names).forEach(L=>{if(L.length>1){add("y","👥",`الاسم «${esc(L[0].st.name)}» مسجّل ${L.length} مرات`,L.map(x=>`• ${clsName(x.cid)} — ولي الأمر ${esc(x.st.parent||"—")} — دفع ${money(paid(x.st))}`).join("<br>")+"<br>إذا كان نفس الطالب سُجّل مرتين، انقل دفعاته واحذف المكرر. وإذا كانا طالبين مختلفين بنفس الاسم اضغط «🙈 ليست خطأ».",()=>go({v:"stu",id:L[1].cid,i:L[1].si}),"👤 افتح الثاني","nm:"+nrm(L[0].st.name).replace(/\s/g,"")+":"+L.length);FX(it=>fxName(L.map(x=>x.st.id),it))}});
+  classIds().forEach(cid=>{const c=getCls(cid);if(cid!=="gx"&&(c.students||[]).some(st=>!st.tr)&&!Number(c.fee)){add("y","🏷️",`${clsName(cid)}: لم يُحدَّد القسط`,"الطلاب بلا قسط، فلا يظهر الباقي عليهم ولا المتأخرون.",()=>go({v:"cls",id:cid}),"🏫 افتح الصف");FX(()=>{close();go({v:"cls",id:cid});afterPB(()=>{view.id=cid;feeModal()})})}});
   Object.entries(S.staff).forEach(([id,p])=>{const op=()=>go({v:"person",id});const sal=Number(p.sal||0);
     const ms=new Set();live(p.pays).forEach(x=>x.m&&ms.add(x.m));live(p.adj).forEach(x=>x.m&&ms.add(x.m));
-    if(sal>0)[...ms].forEach(m=>{const t=salPaid(p,m)+advOf(p,m)+dedOf(p,m);if(t>sal)add("y","👨‍🏫",`${esc(p.name)}: ${mlabel(m)} صُرف له أكثر من راتبه`,`الراتب ${money(sal)}، والمصروف له مع السلف والخصومات ${money(t)}.`,op,"👤 افتح صفحته")});
-    live(p.pays).filter(x=>x.d&&x.d>td).forEach(x=>add("r","📆",`${esc(p.name)}: راتب تاريخه بعد اليوم`,dshow(x.d),op,"👤 افتح صفحته"));
-    loansOf(p).forEach(L=>{if(!L.void&&loanRep(L)>Number(L.a||0))add("y","🤝",`${esc(p.name)}: سدّد من القرض أكثر من مبلغه`,`القرض ${money(L.a)} والمسدَّد ${money(loanRep(L))}.`,op,"👤 افتح صفحته")})});
-  const t=totals();if(t.bal<0)add("y","💰","رصيد القاصة العامة بالسالب",`الرصيد ${money(t.bal)}: المصروف أكثر من المقبوض. تأكّد أن كل الأقساط والوارد مسجّلة.`,()=>go({v:"cash"}),"💰 افتح القاصة");
-  const nd=Object.keys(dirty).length;if(nd&&!online)add("y","📴",`${nd} تغييرات على هذا الجهاز لم تُرفع للسحابة بعد`,"اتصل بالإنترنت حتى تُرفع، ولا تمسح بيانات المتصفح قبلها.");
+    if(sal>0)[...ms].forEach(m=>{const t=salPaid(p,m)+advOf(p,m)+dedOf(p,m);if(t>sal){add("y","👨‍🏫",`${esc(p.name)}: ${mlabel(m)} صُرف له أكثر من راتبه`,`الراتب ${money(sal)}، والمصروف له مع السلف والخصومات ${money(t)}.`,op,"👤 افتح صفحته");FX(null,`افتح صفحته وانظر شهر ${mlabel(m)}: إذا الراتب أو السلفة أو الخصم مسجّل بمبلغ غلط اضغط ✏️ تعديل عليه وصحّح المبلغ، وإذا سُجّل مرتين ألغِ المكرّر (إلغاء الوصل يرجّع المبلغ للقاصة). وإذا الراتب نفسه تغيّر فصحّحه من ✎ تعديل بصفحته.`)}});
+    live(p.pays).filter(x=>x.d&&x.d>td).forEach(x=>add("r","📆",`${esc(p.name)}: راتب تاريخه بعد اليوم`,dshow(x.d),op,"👤 افتح صفحته")||FX(()=>fxDate({t:"sal",sid:id,pid:x.id,n:x.n,d:x.d,name:p.name,sub:"راتب"})));
+    loansOf(p).forEach(L=>{if(!L.void&&loanRep(L)>Number(L.a||0))add("y","🤝",`${esc(p.name)}: سدّد من القرض أكثر من مبلغه`,`القرض ${money(L.a)} والمسدَّد ${money(loanRep(L))}.`,op,"👤 افتح صفحته");if(!L.void&&loanRep(L)>Number(L.a||0))FX(null,"افتح صفحته، وفي «🤝 القروض» انظر التسديدات: التسديد المكرّر أو الزائد ألغِه من زر الإلغاء (يرجع المبلغ للقاصة)، أو صحّح مبلغه.")})});
+  const t=totals();if(t.bal<0)add("y","💰","رصيد القاصة العامة بالسالب",`الرصيد ${money(t.bal)}: المصروف أكثر من المقبوض. تأكّد أن كل الأقساط والوارد مسجّلة.`,()=>go({v:"cash"}),"💰 افتح القاصة");if(t.bal<0)FX(null,"هذا ليس رقمًا يُصحَّح بزر: معناه أن المصروف (رواتب، سلف، قروض، مصاريف) أكثر من المقبوض. سجّل كل الأقساط التي استلمتها ولم تسجّلها، وسجّل المبالغ التي دخلت القاصة من خارج الأقساط في «صندوق الوارد» (مثل رصيد بداية السنة أو مبلغ وضعه المدير). وإذا وجدت مصروفًا مسجّلًا مرتين فألغِ المكرّر.");
+  const nd=Object.keys(dirty).length;if(nd&&!online)add("y","📴",`${nd} تغييرات على هذا الجهاز لم تُرفع للسحابة بعد`,"اتصل بالإنترنت حتى تُرفع، ولا تمسح بيانات المتصفح قبلها.");if(nd&&!online)FX(null,"شغّل الإنترنت (واي فاي أو بيانات) وانتظر حتى يصير الشريط «☁️ محفوظ بالسحابة»، ثم اضغط «🔄 افحص من جديد». لا تمسح بيانات المتصفح ولا تحذف التطبيق قبل الرفع.");
   const out=I.filter(x=>!(x.ig&&CI[x.ig]));out.hid=I.length-out.length;return out.sort((a,b)=>(a.lv==="r"?0:1)-(b.lv==="r"?0:1))}
 function chkV(){const I=chkRun();window.__ck=I;const hidL=I.hid?`<div class="hint" style="margin-top:10px;text-align:center">🙈 أخفيتَ ${I.hid} تنبيهات لأنها ليست أخطاء · <button class="btn ghost sm" data-act="ckShow">أظهرها من جديد</button></div>`:"";const nr=I.filter(x=>x.lv==="r").length,ny=I.length-nr;
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">🔍 افحص الحسابات</h2></div>
   ${status()}
-  <div class="hint">يراجع التطبيق كل البيانات ويُظهر ما يحتاج انتباهك. لا يغيّر أي شيء بنفسه؛ أنت تفتح المكان وتصحّحه.</div>
+  <div class="hint">يراجع التطبيق كل البيانات ويُظهر ما يحتاج انتباهك. لا يغيّر شيئًا بنفسه: اضغط «🛠️ صحّح الخطأ» على أي تنبيه، فيشرح لك الخطأ ويصحّحه بعد موافقتك.</div>
   <div class="ckB"><div style="--c:#fbe6e4;--d:#eab3ad"><b class="num">${nr}</b><span>🔴 أخطاء</span></div><div style="--c:#fdf1dc;--d:#e8c98a"><b class="num">${ny}</b><span>🟡 تنبيهات</span></div><div style="--c:#e2f4ea;--d:#a9d8bd"><b class="num">${allReceipts().length}</b><span>🧾 وصل فُحص</span></div></div>
   <div class="row"><button class="btn" style="flex:1" data-act="go" data-v="chk">🔄 افحص من جديد</button><button class="btn gold" style="flex:1" data-act="go" data-v="log">📜 سجل التعديلات</button></div>
-  ${I.length?I.map((x,i)=>`<div class="ckC" style="--k:${x.lv==="r"?"var(--bad)":"#e0a526"};--d:${x.lv==="r"?"#eab3ad":"#e8c98a"}"><div class="ci">${x.ic}</div><div style="flex:1"><div class="ct">${x.lv==="r"?"🔴":"🟡"} ${x.t}</div>${x.d?`<div class="cd">${x.d}</div>`:""}<div class="row" style="gap:8px;margin-top:6px">${x.fn?`<button class="btn ghost sm" data-act="ckGo" data-i="${i}">${x.bl||"افتح"}</button>`:""}${x.ig?`<button class="btn ghost sm" data-act="ckIg" data-i="${i}">🙈 ليست خطأ — أخفِها</button>`:""}</div></div></div>`).join("")
+  ${I.length?I.map((x,i)=>`<div class="ckC" style="--k:${x.lv==="r"?"var(--bad)":"#e0a526"};--d:${x.lv==="r"?"#eab3ad":"#e8c98a"}"><div class="ci">${x.ic}</div><div style="flex:1"><div class="ct">${x.lv==="r"?"🔴":"🟡"} ${x.t}</div>${x.d?`<div class="cd">${x.d}</div>`:""}<div class="row" style="gap:8px;margin-top:6px"><button class="btn sm ckFx" data-act="ckFx" data-i="${i}">🛠️ صحّح الخطأ</button>${x.fn?`<button class="btn ghost sm" data-act="ckGo" data-i="${i}">${x.bl||"افتح"}</button>`:""}${x.ig?`<button class="btn ghost sm" data-act="ckIg" data-i="${i}">🙈 ليست خطأ — أخفِها</button>`:""}</div></div></div>`).join("")
     :`<div class="ckOk" style="margin-top:12px">✅ كل الحسابات سليمة<div style="font-size:14px;margin-top:6px">لا وصولات مكررة، ولا أرقام ناقصة، ولا مبالغ أو تواريخ غلط</div></div>`}${hidL}
   <div class="hint" style="margin-top:12px">يفحص: تكرار أرقام الوصولات، الأرقام الناقصة، التواريخ بعد اليوم، المبالغ الصفرية، من دفع أكثر من المطلوب، الأسماء المسجّلة مرتين، الصفوف بلا قسط، الرواتب والسلف الزائدة، القروض، رصيد القاصة، والتغييرات غير المرفوعة.</div>`}
+/* v78: «🛠️ صحّح الخطأ» on every check card: explains the problem in plain words and fixes it after the accountant agrees */
+var MRG=new Set();
+function ckIgItem(f){if(!f||!f.ig)return;const c=cfg(),o=Object.assign({},c);o.ckIgn=Object.assign({},c.ckIgn||{},{[f.ig]:1});if(f.ig.startsWith("gap:"))o.ckGap=Math.max(Number(c.ckGap)||0,+f.ig.slice(4));put("cfg","main",o)}
+function fxLog(w,o,n){LQ.push({c:"ed",w,o:o||"",n:n||""});logFlush()}
+function fxDone(t){close();afterPB(()=>{render();toast(t)})}
+function ckFix(x){if(x.fx)return x.fx(x);
+  modal("🛠️ تصحيح الخطأ",`<div class="fxL"><b>شنو الخطأ؟</b><br>${x.t}${x.d?`<div style="font-size:13.5px;margin-top:4px">${x.d}</div>`:""}</div><div class="fxL" style="background:#eef8f1;border-color:#bfe3cb;box-shadow:0 2px 0 #a9d8bd"><b>✅ كيف تصحّحه؟</b><br>${x.how||"اضغط الزر تحت، يفتح لك المكان، وصحّح المعلومة الغلط واحفظ. بعدها ارجع واضغط «🔄 افحص من جديد»."}</div>`,
+    x.fn?`<button class="btn gold" id="fxGo">${x.bl||"افتح"}</button>`:"");if($("#fxGo"))$("#fxGo").onclick=()=>{close();afterPB(x.fn)}}
+/* change one receipt's item (any kind) — r as allReceipts gives it */
+function rcEdit(r,fn){
+  if(r.t==="st"){const L=[];classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>(st.pays||[]).forEach(p=>{if(r.g?p.g===r.g:(p.id===r.pid&&cid===r.cid))L.push({cid,si,fn:x=>{const q=(x.pays||[]).find(y=>y.id===p.id);if(q)fn(q)}})})));editStus(L);return L.length}
+  if(r.sid){if(!S.staff[r.sid])return 0;const P=JSON.parse(JSON.stringify(S.staff[r.sid]));let it;
+    if(r.lr){const L=(P.loans||[]).find(x=>x.id===r.pid);it=L&&(L.rp||[]).find(x=>x.id===r.rid)}else if(r.lo)it=(P.loans||[]).find(x=>x.id===r.pid);else if(r.adv)it=(P.adj||[]).find(x=>x.id===r.pid);else it=(P.pays||[]).find(x=>x.id===r.pid);
+    if(!it)return 0;fn(it);put("staff",r.sid,P);return 1}
+  const col=r.t==="exp"?"expenses":"income";if(!S[col]||!S[col][r.id])return 0;const o=JSON.parse(JSON.stringify(S[col][r.id]));fn(o);put(col,r.id,o);return 1}
+const rcLine=r=>`${esc(r.name)} — ${esc(r.sub)} — <b>${money(r.a)}</b> — ${dshow(r.d)}${r.v?" (ملغى)":""}`;
+function fxDup(n){const L=allReceipts().filter(r=>+r.n===n);if(L.length<2){toast("✅ هذا الخطأ صار مصحّحًا");return render()}
+  const O=L.slice().sort((a,b)=>(a.v?1:0)-(b.v?1:0)||(a.d||"").localeCompare(b.d||"")),keep=O[0],oth=O.slice(1);
+  modal("🛠️ تصحيح رقم وصل مكرّر",`<div class="hint"><b>شنو الخطأ؟</b> ${L.length} وصولات أخذت نفس الرقم <b class="num">${n}</b>، والرقم لازم يكون لوصل واحد فقط. يصير هذا إذا طُلع وصلان على جهازين بلا إنترنت بنفس الوقت.</div>
+    <div class="fxL">✅ <b>يبقى برقم ${n}</b> (الأقدم):<br>${rcLine(keep)}</div>${oth.map(r=>`<div class="fxL">🔢 <b>يأخذ رقمًا جديدًا</b>:<br>${rcLine(r)}</div>`).join("")}
+    <div class="hint">المبالغ والحسابات لا تتغيّر، يتغيّر رقم الوصل فقط. بعد التصحيح اكتب الرقم الجديد بالقلم على الوصل الورقي، أو اطبع الوصل من جديد وأعطه لصاحبه.</div>`,`<button class="btn gold" id="fxOk">🛠️ صحّحه الآن</button>`);
+  $("#fxOk").onclick=()=>{const R=oth.map(r=>{const m=nextNo();rcEdit(r,x=>{x.n=m});fxLog(`🔁 تصحيح رقم مكرّر: وصل ${r.name} (${r.sub}) كان رقمه ${n} وصار ${m}`,String(n),String(m));return {r,m}});
+    close();afterPB(()=>{render();modal("✅ صُحّح الرقم المكرّر",`<div class="hint">الآن كل وصل برقم واحد. اكتب الرقم الجديد على الوصل الورقي أو اطبعه من جديد:</div>${R.map((x,i)=>`<div class="fxL">${rcLine(x.r)}<br>الرقم القديم <b class="num">${n}</b> ← الرقم الجديد <b class="num" style="color:var(--good)">${x.m}</b><br><button class="btn ghost sm" data-fxo="${i}" type="button">🧾 افتح الوصل الجديد واطبعه</button></div>`).join("")}`,"");
+      document.querySelectorAll("[data-fxo]").forEach(b=>b.onclick=()=>{const x=R[+b.dataset.fxo];close();afterPB(()=>openRc(x.r))})})}}
+function fxDate(r){modal("🛠️ تصحيح تاريخ الوصل",`<div class="hint"><b>شنو الخطأ؟</b> هذا الوصل تاريخه <b>${dtext(r.d)}</b>، وهو يوم ما جاء بعد. غالبًا انكتب اليوم أو الشهر بالغلط.</div><div class="fxL">${r.n?`وصل رقم <b class="num">${r.n}</b> — `:""}${esc(r.name||"")} — ${esc(r.sub||"")}</div>
+  <div class="fld"><label for="fxD">التاريخ الصحيح (اليوم الذي استلمت فيه المبلغ)</label><input id="fxD" type="date" value="${today()}"></div><div class="err" id="er"></div>
+  <div class="hint">وإذا كنت سوّيت وصلًا جديدًا بدل هذا الوصل فلا تصحّح التاريخ، بل اضغط «🚫 ألغِ هذا الوصل» حتى لا يُحسب المبلغ مرتين.</div>`,
+  `<button class="btn gold" id="fxOk">📅 صحّح التاريخ</button><button class="btn red" id="fxV" type="button">🚫 ألغِ هذا الوصل</button>`);
+  $("#fxOk").onclick=()=>{const v=$("#fxD").value;if(!v||v>today()){$("#er").textContent="⚠️ اختر تاريخًا صحيحًا، اليوم أو قبله";return}if(!rcEdit(r,x=>{x.d=v})){$("#er").textContent="ما لقينا الوصل — اضغط «🔄 افحص من جديد»";return}fxDone("✅ صُحّح التاريخ")};
+  $("#fxV").onclick=()=>{close();afterPB(()=>openRc(r))}}
+function fxAmt(r){modal("🛠️ تصحيح مبلغ الوصل",`<div class="hint"><b>شنو الخطأ؟</b> هذا الوصل مبلغه صفر أو مكتوب غلط، والوصل لازم يكون بمبلغ.</div><div class="fxL">${r.n?`وصل رقم <b class="num">${r.n}</b> — `:""}${esc(r.name)} — ${esc(r.sub)} — ${dshow(r.d)}</div>
+  ${amtField("fxA","المبلغ الصحيح الذي استُلم أو صُرف",0)}<div class="err" id="er"></div><div class="hint">وإذا كان الوصل انعمل بالغلط وما أكو مبلغ أصلًا، اضغط «🚫 ألغِ هذا الوصل».</div>`,
+  `<button class="btn gold" id="fxOk">💵 صحّح المبلغ</button><button class="btn red" id="fxV" type="button">🚫 ألغِ هذا الوصل</button>`);
+  $("#fxOk").onclick=()=>{const a=pnum($("#fxA").value);if(!(a>0)){$("#er").textContent="⚠️ اكتب المبلغ";return}rcEdit(r,x=>{x.a=a});fxDone("✅ صُحّح المبلغ")};
+  $("#fxV").onclick=()=>{close();afterPB(()=>openRc(r))}}
+function fxNoNum(cid,sid,pid){const f=findStu(sid);if(!f)return render();const p=(f.st.pays||[]).find(x=>x.id===pid);if(!p||p.n)return render();
+  modal("🛠️ دفعة بلا رقم وصل",`<div class="hint"><b>شنو الخطأ؟</b> هذه الدفعة مسجّلة لكن ما عندها رقم وصل، فلا تظهر بالتسلسل ولا بتسليم اليوم.</div><div class="fxL">${esc(f.st.name)} — ${clsName(f.cid)} — <b>${money(p.a)}</b> — ${dshow(p.d)}</div><div class="hint">التصحيح: تأخذ الدفعة رقم الوصل التالي، وبعدها تقدر تطبع وصلها.</div>`,`<button class="btn gold" id="fxOk">🔢 أعطها رقم وصل</button>`);
+  $("#fxOk").onclick=()=>{const m=nextNo();rcEdit({t:"st",cid:f.cid,pid},x=>{x.n=m});fxLog(`🔢 دفعة ${f.st.name} (${fmt(p.a)} د.ع) أخذت رقم الوصل ${m}`,"",String(m));fxDone("✅ أخذت الدفعة رقم الوصل "+m)}}
+function fxOver(cid,si){const c=getCls(cid),st=(c.students||[])[si];if(!st)return render();const d=due(st,c),p=paid(st);const P=live(st.pays);
+  const dupK={};P.forEach(x=>{const k=x.a+"|"+x.d;dupK[k]=(dupK[k]||0)+1});
+  modal("🛠️ دفع أكثر من المطلوب",`<div class="hint"><b>شنو الخطأ؟</b> <b>${esc(st.name)}</b> (${clsName(cid)}) المطلوب منه <b>${money(d)}</b> والمسجّل أنه دفع <b>${money(p)}</b>، يعني زيادة <b>${money(p-d)}</b>.</div>
+  <div class="hint"><b>✅ كيف تصحّحه؟</b> شوف أي سبب من هذه:<br>١- <b>دفعة مكرّرة أو مبلغها غلط</b>: افتح وصلها من القائمة تحت، وألغِه إذا مكرّر.<br>٢- <b>قسطه مسجّل أقل من الحقيقي</b>: اضغط «✎ صحّح قسطه».<br>٣- <b>الزيادة صحيحة</b> (مثلًا دفع مقدّمًا): اتركها.</div>
+  ${P.map((x,i)=>`<div class="fxL">${x.n?`وصل <b class="num">${x.n}</b> — `:""}<b>${money(x.a)}</b> — ${dshow(x.d)}${x.k&&x.k!=="q"?" — "+KN[x.k]:""}${dupK[x.a+"|"+x.d]>1?` <b style="color:var(--bad)">⚠️ تشبه دفعة ثانية (نفس المبلغ والتاريخ)</b>`:""}<br><button class="btn ghost sm" data-fxp="${i}" type="button">🧾 افتح الوصل</button></div>`).join("")}`,
+  `<button class="btn gold" id="fxF" type="button">✎ صحّح قسطه</button>`);
+  document.querySelectorAll("[data-fxp]").forEach(b=>b.onclick=()=>{const x=P[+b.dataset.fxp];close();afterPB(()=>openRc({t:"st",pid:x.id,cid,si,g:x.g}))});
+  $("#fxF").onclick=()=>{close();afterPB(()=>{go({v:"stu",id:cid,i:si});afterPB(()=>{view.id=cid;stuModal(si)})})}}
+function fxName(ids,it){const L=ids.map(findStu).filter(Boolean);if(L.length<2){toast("✅ هذا الخطأ صار مصحّحًا");return render()}
+  modal("🛠️ اسم مسجّل أكثر من مرة",`<div class="hint"><b>شنو الخطأ؟</b> الاسم <b>${esc(L[0].st.name)}</b> مسجّل ${L.length} مرات. إذا هو نفس الطالب انسجّل مرتين، اختر التسجيل الصحيح: يبقى هو، والباقي يُحذف <b>وتنتقل كل دفعاته ووصولاته إليه</b> (ما يضيع أي فلس ولا وصل).</div>
+  ${L.map((x,i)=>{const pp=live(x.st.pays);return `<div class="fxL"><b>${i+1}- ${clsName(x.cid)}</b> — ولي الأمر ${esc(x.st.parent||"—")}${x.st.phone?` — <span dir="ltr">${esc(x.st.phone)}</span>`:""}<br>${x.st.reg?"سُجّل "+dshow(x.st.reg)+" — ":""}دفعاته: ${pp.length} — دفع ${money(paid(x.st))}<br><button class="btn sm" data-fxk="${i}" type="button">✅ هذا الصحيح — احذف الباقي وانقل دفعاتهم إليه</button></div>`}).join("")}
+  <div class="hint">وإذا كانا <b>طالبين مختلفين</b> بنفس الاسم (مثلًا ابن عم)، فما أكو خطأ: اضغط «👥 طالبان مختلفان».</div>`,
+  `<button class="btn ghost" id="fxI" type="button">👥 طالبان مختلفان — أخفِ التنبيه</button>`);
+  $("#fxI").onclick=()=>{ckIgItem(it);fxDone("تمام، أُخفي التنبيه")};
+  document.querySelectorAll("[data-fxk]").forEach(b=>b.onclick=()=>{const K=L[+b.dataset.fxk],oth=L.filter(x=>x!==K);const cross=oth.some(x=>x.cid!==K.cid);
+    close();afterPB(()=>ask(`يبقى <b>${esc(K.st.name)}</b> في <b>${clsName(K.cid)}</b>، ويُحذف ${oth.length===1?"التسجيل الثاني":"التسجيلات الثانية"} (${oth.map(x=>clsName(x.cid)).join("، ")}) وتنتقل دفعاته إليه.${cross?"<br>⚠️ الدفعات المنقولة من صف آخر تُحسب بعدها لخزينة "+clsName(K.cid)+".":""}`,"✅ نعم، ادمجهم",()=>{stuMerge(K.st.id,oth.map(x=>x.st.id));render();toast("✅ صار الطالب مسجّلًا مرة واحدة")}))})}
+function stuMerge(keepId,ids){const C={},get=cid=>C[cid]||(C[cid]=JSON.parse(JSON.stringify(getCls(cid))));const k=findStu(keepId);if(!k)return;const K=get(k.cid).students.find(x=>x.id===keepId);
+  ids.forEach(id=>{const f=findStu(id);if(!f||id===keepId)return;const cc=get(f.cid);const j=cc.students.findIndex(x=>x.id===id);if(j<0)return;const O=cc.students[j];
+    K.pays=(K.pays||[]).concat(O.pays||[]);["parent","phone","reg","fam","father","drv"].forEach(q=>{if(!K[q]&&O[q])K[q]=O[q]});["prev","bus"].forEach(q=>{if(!Number(K[q])&&Number(O[q]))K[q]=O[q]});
+    cc.students.splice(j,1);MRG.add(id);
+    if(S.photos&&S.photos[id]){if(!S.photos[keepId])put("photos",keepId,Object.assign({},S.photos[id],{cid:k.cid}));del("photos",id)}
+    Object.entries(S.qaid||{}).forEach(([qid,q])=>{if(q&&q.sid===id&&!Object.values(S.qaid).some(z=>z&&z.sid===keepId))put("qaid",qid,Object.assign({},q,{sid:keepId}))});
+    fxLog(`👥 طالب مكرّر: ${O.name} (${clsName(f.cid)}) دُمج في تسجيله بـ${clsName(k.cid)} وانتقلت دفعاته (${live(O.pays).length}) إليه`)});
+  Object.entries(C).forEach(([cid,cc])=>put("classes",cid,cc))}
+/* missing receipt numbers: what were they? (log + daily cloud snapshots), then record them as cancelled numbers with a reason */
+function rcScan(D){const M={},a=(n,o)=>{n=+n;if(n&&!M[n])M[n]=o},ok=x=>x&&!x._del;
+  Object.values(D.classes||{}).filter(ok).forEach(c=>(c.students||[]).forEach(st=>(st.pays||[]).forEach(p=>a(p.n,{name:st.name,sub:"دفعة طالب",a:p.a,d:p.d,v:p.void}))));
+  Object.values(D.staff||{}).filter(ok).forEach(P=>{(P.pays||[]).forEach(x=>a(x.n,{name:P.name,sub:"راتب",a:x.a,d:x.d,v:x.void}));(P.adj||[]).forEach(x=>a(x.n,{name:P.name,sub:x.t==="adv"?"سلفة":"خصم",a:x.a,d:x.d,v:x.void}));
+    (P.loans||[]).forEach(L=>{a(L.n,{name:P.name,sub:"قرض",a:L.a,d:L.d,v:L.void});(L.rp||[]).forEach(x=>a(x.n,{name:P.name,sub:"تسديد قرض",a:x.a,d:x.d,v:x.void}))})});
+  Object.values(D.expenses||{}).filter(ok).forEach(e=>a(e.n,{name:e.who||"",sub:"مصروف · "+(e.what||""),a:e.a,d:e.d,v:e.void}));
+  Object.values(D.income||{}).filter(ok).forEach(e=>a(e.n,{name:e.from||"",sub:"وارد",a:e.a,d:e.d,v:e.void}));return M}
+function fxGap(miss,it){const LG=[];Object.keys(S.log||{}).sort().forEach(day=>(((S.log[day]||{}).e)||[]).forEach(e=>LG.push(Object.assign({day},e))));
+  const fromLog=n=>{const re=new RegExp("وصل "+n+"\\)|وصولاته[^—]*\\b"+n+"\\b");return LG.filter(e=>re.test(e.w||"")).map(e=>`📜 ${dshow(e.day)}: ${esc(e.w)}`).join("<br>")};
+  const RS=["من أيام تجربة البرنامج","حُذف صاحبه (طالب أو مصروف حُذف بالغلط أو عن قصد)","وصل ورقي تالف أو ضائع"];
+  modal("🛠️ أرقام وصولات ناقصة",`<div class="hint"><b>شنو الخطأ؟</b> الوصولات مرقّمة بالتسلسل، وهذه الأرقام ما لها وصل الآن. الوصل الصحيح لا يُحذف أبدًا بل يُلغى، فالرقم الناقص معناه وصل حُذف صاحبه أو انعمل أيام التجربة.</div>
+  ${miss.map(n=>`<div class="fxL"><b>الرقم <span class="num">${n}</span></b><div class="gpI" data-gn="${n}" style="font-size:13.5px">${fromLog(n)||"لم يُعرف أصله بعد."}</div></div>`).join("")}
+  <button class="btn ghost" id="fxS" type="button" style="width:100%">🔎 ابحث عن أصلها في النسخ اليومية بالسحابة</button><div class="hint" id="fxSm"></div>
+  <div class="hint"><b>✅ كيف تصحّحه؟</b> ما نقدر نرجّع وصلًا محذوفًا، فالتصحيح الصحيح محاسبيًا: <b>نسجّل هذه الأرقام «أرقامًا ملغاة» مع السبب</b>، فيعرف المدير والمدقّق ليش ناقصة، وتنحفظ بسجل التعديلات وتظهر بتسليم اليوم.</div>
+  <div class="fld"><label for="fxR">السبب</label><input id="fxR" value="${esc(RS[0])}"></div><div class="row" style="gap:6px;flex-wrap:wrap">${RS.map((t,i)=>`<button class="btn ghost sm" type="button" data-fxr="${i}">${esc(t.split(" (")[0])}</button>`).join("")}</div><div class="err" id="er"></div>`,
+  `<button class="btn gold" id="fxOk">📝 سجّلها أرقامًا ملغاة</button>`);
+  document.querySelectorAll("[data-fxr]").forEach(b=>b.onclick=()=>{$("#fxR").value=RS[+b.dataset.fxr]});
+  $("#fxS").onclick=()=>gapScan(miss);
+  $("#fxOk").onclick=()=>{const why=$("#fxR").value.trim();if(why.length<3){$("#er").textContent="اكتب السبب";return}const c=cfg(),o=Object.assign({},c);o.gapV=Object.assign({},c.gapV||{});
+    miss.forEach(n=>{o.gapV[n]={d:today(),why,ac:accName()}});put("cfg","main",o);fxLog(`🕳️ الأرقام الناقصة ${miss.join("، ")} سُجّلت أرقامًا ملغاة — السبب: ${why}`);fxDone("✅ سُجّلت الأرقام الناقصة ملغاة")}}
+function gapScan(miss){const m=$("#fxSm");if(!fbdb||!fbuser||!online){if(m)m.textContent="📴 البحث بالنسخ اليومية يحتاج إنترنت.";return}
+  if(m)m.textContent="⏳ يبحث بالنسخ اليومية…";const left=new Set(miss);
+  fbdb.ref("school/snapIdx").once("value").then(sn=>{const ks=Object.keys(sn.val()||{}).sort().reverse();let i=0,seen=0;
+    const step=()=>{if(!left.size||i>=ks.length||!$("#fxSm")){if($("#fxSm"))$("#fxSm").innerHTML=left.size?`بُحث في ${seen} نسخة. ${left.size===miss.length?"ما لقينا أي رقم منها — غالبًا أقدم من النسخ اليومية (من أيام التجربة).":"الأرقام الباقية أقدم من النسخ اليومية."}`:"✅ لقينا أصل كل الأرقام.";return}
+      const k=ks[i++];fbdb.ref("school/snap/"+k).once("value").then(s=>{const v=s.val();seen++;if(v&&v.d){let M={};try{M=rcScan(JSON.parse(v.d))}catch(e){}
+        [...left].forEach(n=>{if(M[n]){left.delete(n);const o=M[n],el=document.querySelector(`[data-gn="${n}"]`);if(el)el.innerHTML=`☁️ بنسخة يوم ${dshow(k.slice(0,10))} كان: <b>${esc(o.name)}</b> — ${esc(o.sub)} — ${money(o.a)} — ${dshow(o.d)}${o.v?" (ملغى)":""}<br>والآن غير موجود، يعني حُذف بعد ذلك اليوم.`}})}
+        if($("#fxSm"))$("#fxSm").textContent=`⏳ يبحث… (${seen} من ${ks.length})`;step()}).catch(()=>{if($("#fxSm"))$("#fxSm").textContent="ما قدرنا نقرأ النسخ، جرّب مرة ثانية"})};step()}).catch(()=>{if(m)m.textContent="ما قدرنا نقرأ النسخ، جرّب مرة ثانية"})}
 function allReceipts(){const r=[];
   const GR2={};classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>(st.pays||[]).forEach(p=>{
     if(p.g&&GR2[p.g]){const o=GR2[p.g];o.a+=+p.a;o.name+=" + "+st.name;o.sub+=" + "+clsName(cid);o.v=o.v||!!p.void;if(p.void){o.vd=p.void.d;o.vw=p.void.why}return}
@@ -1797,7 +1886,7 @@ const RT={st:["أقساط","in"],wr:["وارد","in"],sal:["رواتب","out"],e
 function rcV(){const f=view.f||"",q=(view.q||"").trim();const qn=toEn(q).replace(/\s/g,"");const isN=/^\d+$/.test(qn);
   const all=allReceipts();const L=isN?all.filter(r=>String(r.n)===String(+qn)):all.filter(r=>(!f||r.t===f)&&(!q||hit(q,r.name,r.sub)));window.__rc=L;
   const big=isN&&L.length?L.map((r,i)=>{const vc=vcode(r.n,r.a,r.d),ok=!view.vc||view.vc===vc,bad=r.v||!ok;return `<div class="note" style="margin:10px 0;background:${bad?"var(--badbg)":"var(--goodbg)"};color:${bad?"var(--bad)":"var(--good)"}">${r.v?"🚫 هذا الوصل <b>ملغى</b>"+(r.vw?" — "+esc(r.vw):""):view.vc?(ok?"✅ <b>الوصل أصلي</b>: رمز التحقق مطابق للمسجَّل في التطبيق":"⚠️ <b>انتبه: رمز التحقق غير مطابق</b>. الوصل الأصلي بهذا الرقم معلوماته هي التالية، فقارن المبلغ والتاريخ والاسم مع الوصل الذي بيده."):"✅ الوصل موجود ومسجَّل في التطبيق"}<br><b>${esc(r.name)}</b> · ${esc(r.sub)} · ${dtext(r.d)} · <b>${money(r.a)}</b><br>🔐 رمز التحقق الصحيح: <b dir="ltr">${vc}</b> <small>(قارنه بالمكتوب على الوصل)</small>
-    <button class="btn gold" style="display:block;width:100%;margin-top:8px" data-act="openRc" data-i="${i}">🧾 افتح الوصل رقم ${r.n}</button></div>`}).join(""):isN?`<div class="note" style="margin:10px 0;background:var(--badbg);color:var(--bad);font-weight:700">⚠️ لا يوجد وصل بالرقم ${esc(qn)} في هذه السنة. إذا جاب أحد وصل بهذا الرقم فهو غير مسجَّل بالتطبيق.</div>`:"";
+    <button class="btn gold" style="display:block;width:100%;margin-top:8px" data-act="openRc" data-i="${i}">🧾 افتح الوصل رقم ${r.n}</button></div>`}).join(""):isN?((cfg().gapV||{})[+qn]?`<div class="note" style="margin:10px 0;background:#fdf1dc;color:#7a5200;font-weight:700">🕳️ الرقم ${esc(qn)} مسجّل «رقم ملغى» بلا وصل — السبب: ${esc(cfg().gapV[+qn].why)} (${dshow(cfg().gapV[+qn].d)})</div>`:"")+`<div class="note" style="margin:10px 0;background:var(--badbg);color:var(--bad);font-weight:700">⚠️ لا يوجد وصل بالرقم ${esc(qn)} في هذه السنة. إذا جاب أحد وصل بهذا الرقم فهو غير مسجَّل بالتطبيق.</div>`:"";
   const rows=L.slice(0,view.all?L.length:60).map((r,i)=>`<button class="stu" data-act="openRc" data-i="${i}"><span class="no num" style="font-size:12px">${r.n||"-"}</span>
     <span><div class="nm">${esc(r.name)}</div><div class="meta">${esc(r.sub)} · ${dtext(r.d)}</div></span>
     <span class="rem"><div class="meta">${r.v?"<b style='color:var(--bad)'>ملغى</b>":r.t==="st"||r.t==="wr"?"قبض":"صرف"}</div><div class="${RT[r.t][1]}" style="${r.v?"text-decoration:line-through":""}">${money(r.a)}</div></span></button>`).join("");
@@ -2324,8 +2413,9 @@ document.addEventListener("click",e=>{
   if(a==="addExp")return expModal();
   if(a==="editExp")return expModal(d.id);
   if(a==="rcExp")return expReceipt(d.id,1);
+  if(a==="ckFx"){const f=(window.__ck||[])[+d.i];if(f)ckFix(f);return}
   if(a==="ckGo"){const f=(window.__ck||[])[+d.i];if(f&&f.fn)f.fn();return}
-  if(a==="ckIg"){const f=(window.__ck||[])[+d.i];if(!f||!f.ig)return;const c=cfg(),o=Object.assign({},c);o.ckIgn=Object.assign({},c.ckIgn||{},{[f.ig]:1});if(f.ig.startsWith("gap:"))o.ckGap=Math.max(Number(c.ckGap)||0,+f.ig.slice(4));put("cfg","main",o);return render()}
+  if(a==="ckIg"){const f=(window.__ck||[])[+d.i];if(!f||!f.ig)return;ckIgItem(f);return render()}
   if(a==="ckShow"){const o=Object.assign({},cfg());delete o.ckIgn;delete o.ckGap;put("cfg","main",o);return render()}
   if(a==="openRc"){const r=(window.__rc||[])[+d.i];if(r)openRc(r);return}
   if(a==="rcF"){view.f=d.f;view.all=0;return render()}
