@@ -162,6 +162,10 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .stu.late{border-color:var(--bad);background:linear-gradient(90deg,var(--paper),var(--badbg))}
 .bar{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--good);border-radius:9px}
+.ckB{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.ckB>div{border-radius:16px;padding:10px;text-align:center;background:var(--c);box-shadow:0 4px 0 var(--d),0 8px 16px rgba(0,0,0,.08),inset 0 2px 0 rgba(255,255,255,.7)}.ckB b{display:block;font-size:24px}.ckB span{font-size:13px;font-weight:700}
+.ckC{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-right:6px solid var(--k);border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 3px 0 var(--d),0 6px 14px rgba(0,0,0,.06),inset 0 2px 0 rgba(255,255,255,.7)}.ckC .ci{font-size:22px}.ckC .ct{font-weight:800}.ckC .cd{font-size:13.5px;color:var(--muted,#555);margin-top:3px;line-height:1.7}.ckC .btn{margin-top:6px}
+.ckOk{text-align:center;padding:26px 14px;border-radius:18px;background:#e2f4ea;color:var(--good);font-weight:800;font-size:19px;box-shadow:0 4px 0 #a9d8bd,0 8px 18px rgba(0,0,0,.07),inset 0 2px 0 rgba(255,255,255,.7)}
+.navb .ckN{background:var(--bad);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;margin-inline-start:6px}
 .pill{display:inline-block;border-radius:99px;padding:0 9px;font-size:12px;font-weight:700}
 .pill.r{background:var(--badbg);color:var(--bad)} .pill.g{background:var(--goodbg);color:var(--good)} .pill.y{background:var(--warnbg);color:var(--warn)}
 
@@ -609,7 +613,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="69";
+const APP_VER="70";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -718,7 +722,7 @@ function render(){
   const v=view.v;let h="";
   const dual=v==="stu"&&WIDE()&&(getCls(view.id).students||[])[view.i];a.classList.toggle("wide",!!dual);
   if(v==="home")h=homeV();else if(v==="cls")h=clsV();else if(v==="stu")h=dual?`<div class="dual"><aside class="dside">${sideList()}</aside><div>${stuV()}</div></div>`:stuV();else if(v==="staff")h=staffV();
-  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();else if(v==="qaid")h=qaidV();else if(v==="qrec")h=qrecV();else if(v==="qtr")h=qtrV();else if(v==="trs")h=trsV();
+  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();else if(v==="chk")h=chkV();else if(v==="qaid")h=qaidV();else if(v==="qrec")h=qrecV();else if(v==="qtr")h=qtrV();else if(v==="trs")h=trsV();
   if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:v==="qrec"||v==="qtr"?{v:"qaid"}:{v:"home"};
     window.__pv=pv;h+=`<button class="fback" data-act="fback" aria-label="رجوع">→ رجوع</button>`}
   const sy=window.scrollY;a.innerHTML=h;
@@ -727,11 +731,11 @@ function render(){
 }
 /* phone back button: every screen and every open window is a step in the history (#name) */
 function v2h(v){switch(v.v){case"cls":return"cls-"+v.id;case"stu":return"stu-"+v.id+"-"+v.i;case"staff":return"staff-"+(v.k||"t");case"person":return"person-"+v.id;
-  case"exp":return"exp";case"inc":return"inc";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"qaid":return"qaid";case"trs":return"trs-"+(v.k==="i"?"i":"o");case"qtr":return"qtr-"+(v.k==="i"?"i":"o");case"qrec":return"qrec-"+v.id;case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
+  case"exp":return"exp";case"inc":return"inc";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"chk":return"chk";case"qaid":return"qaid";case"trs":return"trs-"+(v.k==="i"?"i":"o");case"qtr":return"qtr-"+(v.k==="i"?"i":"o");case"qrec":return"qrec-"+v.id;case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
 function h2v(h){h=(h||"").replace(/^#/,"").replace(/-m$/,"");const p=h.split("-");
   if(p[0]==="v"&&p[1])return{v:"rc",q:p[1],vc:(p[2]||"").toUpperCase()};if(p[0]==="cls"&&p[1])return{v:"cls",id:p[1]};if(p[0]==="stu"&&p[1])return{v:"stu",id:p[1],i:+p[2]||0};
   if(p[0]==="staff")return{v:"staff",k:p[1]==="w"?"w":"t"};if(p[0]==="person"&&p[1])return{v:"person",id:p.slice(1).join("-")};if(p[0]==="qrec"&&p[1])return{v:"qrec",id:p.slice(1).join("-")};if(p[0]==="qtr")return{v:"qtr",k:p[1]==="i"?"i":"o"};if(p[0]==="trs")return{v:"trs",k:p[1]==="i"?"i":"o"};
-  if(["exp","inc","cash","set","rc","late","ny","grads","hand","bus","fams","qaid"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
+  if(["exp","inc","cash","set","rc","late","ny","grads","hand","bus","fams","chk","qaid"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
 let pendingBack=false,afterBack=[],backT=0;
 function flushBack(){pendingBack=false;clearTimeout(backT);const q=afterBack;afterBack=[];q.forEach(f=>f())}
 /* v66: going back (الرئيسية / رجوع / phone back) returns to where the list was, not to the top */
@@ -836,6 +840,7 @@ function homeV(){
     <button class="navb" data-act="go" data-v="inc"><span class="ic" style="background:var(--goodbg)">📥</span><span>صندوق الوارد<small>أموال من غير الطلاب: تبرعات وغيرها</small></span></button>
     <button class="navb" data-act="go" data-v="qaid"><span class="ic" style="background:#e3eefb">📋</span><span>القيد المدرسي<small>${(()=>{const n=qAll().length,m=qMissing().length;return n?n+" قيدًا"+(m?" · "+m+" بلا قيد":""):"سجل القيد العام وفهرست الأسماء"})()}</small></span></button>
     <button class="navb" data-act="go" data-v="rc"><span class="ic">🗂️</span><span>الوصولات<small>كل الوصولات المحفوظة</small></span></button>
+    <button class="navb" data-act="go" data-v="chk"><span class="ic" style="background:#fbe6e4">🔍</span><span>افحص الحسابات${(()=>{try{const n=chkRun().filter(x=>x.lv==="r").length;return n?`<b class="ckN">${n}</b>`:""}catch(e){return""}})()}<small>يكشف الأخطاء: وصولات مكررة، مبالغ غلط…</small></span></button>
     <button class="navb" data-act="go" data-v="hand"><span class="ic" style="background:#e3ebfb">🤝</span><span>تسليم اليوم للمدير<small>ورقة التسليم وملخص الواتساب</small></span></button>
     <button class="navb" data-act="go" data-v="rep" data-k="d"><span class="ic">📊</span><span>التقارير<small>يومي وشهري وسنوي</small></span></button>
     <button class="navb" data-act="go" data-v="ny"><span class="ic">🎓</span><span>السنة الجديدة<small>نقل الناجحين وأرشيف السنوات</small></span></button>
@@ -1637,6 +1642,41 @@ function gradOpen(g){const d=gradDebt(g);const h=g.hist||[];const tp=h.reduce((s
   if(d&&d.rem>0)$("#gpay").onclick=()=>{close();go({v:"stu",id:"gx",i:d.i})}}
 
 /* ---------- receipts archive ---------- */
+/* v70 «🔍 افحص الحسابات»: finds mistakes in the data (nothing is changed automatically) */
+function chkRun(){const I=[],td=today();const add=(lv,ic,t,d,fn,bl)=>I.push({lv,ic,t,d,fn,bl});
+  const R=allReceipts();const byN={};
+  R.forEach(r=>{const n=+r.n;if(r.n==null||r.n===""||!n)return;(byN[n]=byN[n]||[]).push(r)});
+  Object.keys(byN).forEach(n=>{const L=byN[n];if(L.length>1)add("r","🔁",`رقم الوصل ${n} مكرّر (${L.length} وصولات بنفس الرقم)`,L.map(r=>`• ${esc(r.name)} — ${esc(r.sub)} — ${money(r.a)} — ${dshow(r.d)}${r.v?" (ملغى)":""}`).join("<br>")+`<br>يحدث هذا إذا طُلع وصلان على جهازين بلا إنترنت بنفس الوقت. اكتب على أحدهما بالقلم الرقم الصحيح وأخبر المدير.`,()=>go({v:"rc",q:String(n)}),"🧾 اعرض الوصولات")});
+  const nums=Object.keys(byN).map(Number).sort((a,b)=>a-b);
+  if(nums.length>1){const miss=[];for(let i=nums[0];i<nums[nums.length-1]&&miss.length<61;i++)if(!byN[i])miss.push(i);
+    if(miss.length)add("y","🕳️",`أرقام وصولات ناقصة في التسلسل (${miss.length>60?"أكثر من ٦٠":miss.length})`,`الأرقام: <span class="num">${miss.slice(0,60).join("، ")}</span><br>الوصل لا يُحذف أبدًا بل يُلغى، فالرقم الناقص يعني وصلًا ضاع أو حُذف صاحبه (طالب أو مصروف محذوف).`)}
+  R.filter(r=>r.d&&r.d>td).forEach(r=>add("r","📆",`وصل رقم ${r.n||"—"} تاريخه بعد اليوم`,`${esc(r.name)} — ${esc(r.sub)} — التاريخ ${dshow(r.d)}. صحّح التاريخ.`,()=>openRc(r),"🧾 افتح الوصل"));
+  R.filter(r=>!r.v&&!(Number(r.a)>0)).forEach(r=>add("r","⛔",`وصل رقم ${r.n||"—"} مبلغه صفر أو غير صحيح`,`${esc(r.name)} — ${esc(r.sub)}`,()=>openRc(r),"🧾 افتح الوصل"));
+  const names={};
+  Object.keys(S.classes).forEach(cid=>{const c=getCls(cid);(c.students||[]).forEach((st,si)=>{const op=()=>go({v:"stu",id:cid,i:si});
+    if(st.tr)return;const k=nrm(st.name).replace(/\s/g,"");if(k)(names[k]=names[k]||[]).push({st,cid,si});
+    const d=due(st,c),p=paid(st);if(p>d&&p>0)add("y","💰",`${esc(st.name)} دفع أكثر من المطلوب`,`${clsName(cid)} — المطلوب ${money(d)} والمدفوع ${money(p)} (زيادة ${money(p-d)}). تأكّد من القسط أو من مبلغ الدفعة.`,op,"👤 افتح الطالب");
+    live(st.pays).filter(x=>!x.n).forEach(x=>add("y","🔢",`دفعة بلا رقم وصل: ${esc(st.name)}`,`${clsName(cid)} — ${money(x.a)} — ${dshow(x.d)}`,op,"👤 افتح الطالب"));
+    if(!st.name||!String(st.name).trim())add("y","❔","طالب بلا اسم",clsName(cid),op,"👤 افتح الطالب")})});
+  Object.values(names).forEach(L=>{if(L.length>1)add("y","👥",`الاسم «${esc(L[0].st.name)}» مسجّل ${L.length} مرات`,L.map(x=>`• ${clsName(x.cid)} — ولي الأمر ${esc(x.st.parent||"—")} — دفع ${money(paid(x.st))}`).join("<br>")+"<br>إذا كان نفس الطالب سُجّل مرتين، انقل دفعاته واحذف المكرر.",()=>go({v:"stu",id:L[1].cid,i:L[1].si}),"👤 افتح الثاني")});
+  classIds().forEach(cid=>{const c=getCls(cid);if(cid!=="gx"&&(c.students||[]).some(st=>!st.tr)&&!Number(c.fee))add("y","🏷️",`${clsName(cid)}: لم يُحدَّد القسط`,"الطلاب بلا قسط، فلا يظهر الباقي عليهم ولا المتأخرون.",()=>go({v:"cls",id:cid}),"🏫 افتح الصف")});
+  Object.entries(S.staff).forEach(([id,p])=>{const op=()=>go({v:"person",id});const sal=Number(p.sal||0);
+    const ms=new Set();live(p.pays).forEach(x=>x.m&&ms.add(x.m));live(p.adj).forEach(x=>x.m&&ms.add(x.m));
+    if(sal>0)[...ms].forEach(m=>{const t=salPaid(p,m)+advOf(p,m)+dedOf(p,m);if(t>sal)add("y","👨‍🏫",`${esc(p.name)}: ${mlabel(m)} صُرف له أكثر من راتبه`,`الراتب ${money(sal)}، والمصروف له مع السلف والخصومات ${money(t)}.`,op,"👤 افتح صفحته")});
+    live(p.pays).filter(x=>x.d&&x.d>td).forEach(x=>add("r","📆",`${esc(p.name)}: راتب تاريخه بعد اليوم`,dshow(x.d),op,"👤 افتح صفحته"));
+    loansOf(p).forEach(L=>{if(!L.void&&loanRep(L)>Number(L.a||0))add("y","🤝",`${esc(p.name)}: سدّد من القرض أكثر من مبلغه`,`القرض ${money(L.a)} والمسدَّد ${money(loanRep(L))}.`,op,"👤 افتح صفحته")})});
+  const t=totals();if(t.bal<0)add("y","💰","رصيد القاصة العامة بالسالب",`الرصيد ${money(t.bal)}: المصروف أكثر من المقبوض. تأكّد أن كل الأقساط والوارد مسجّلة.`,()=>go({v:"cash"}),"💰 افتح القاصة");
+  const nd=Object.keys(dirty).length;if(nd&&!online)add("y","📴",`${nd} تغييرات على هذا الجهاز لم تُرفع للسحابة بعد`,"اتصل بالإنترنت حتى تُرفع، ولا تمسح بيانات المتصفح قبلها.");
+  return I.sort((a,b)=>(a.lv==="r"?0:1)-(b.lv==="r"?0:1))}
+function chkV(){const I=chkRun();window.__ck=I;const nr=I.filter(x=>x.lv==="r").length,ny=I.length-nr;
+  return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">🔍 افحص الحسابات</h2></div>
+  ${status()}
+  <div class="hint">يراجع التطبيق كل البيانات ويُظهر ما يحتاج انتباهك. لا يغيّر أي شيء بنفسه؛ أنت تفتح المكان وتصحّحه.</div>
+  <div class="ckB"><div style="--c:#fbe6e4;--d:#eab3ad"><b class="num">${nr}</b><span>🔴 أخطاء</span></div><div style="--c:#fdf1dc;--d:#e8c98a"><b class="num">${ny}</b><span>🟡 تنبيهات</span></div><div style="--c:#e2f4ea;--d:#a9d8bd"><b class="num">${allReceipts().length}</b><span>🧾 وصل فُحص</span></div></div>
+  <button class="btn" style="width:100%" data-act="go" data-v="chk">🔄 افحص من جديد</button>
+  ${I.length?I.map((x,i)=>`<div class="ckC" style="--k:${x.lv==="r"?"var(--bad)":"#e0a526"};--d:${x.lv==="r"?"#eab3ad":"#e8c98a"}"><div class="ci">${x.ic}</div><div style="flex:1"><div class="ct">${x.lv==="r"?"🔴":"🟡"} ${x.t}</div>${x.d?`<div class="cd">${x.d}</div>`:""}${x.fn?`<button class="btn ghost sm" data-act="ckGo" data-i="${i}">${x.bl||"افتح"}</button>`:""}</div></div>`).join("")
+    :`<div class="ckOk" style="margin-top:12px">✅ كل الحسابات سليمة<div style="font-size:14px;margin-top:6px">لا وصولات مكررة، ولا أرقام ناقصة، ولا مبالغ أو تواريخ غلط</div></div>`}
+  <div class="hint" style="margin-top:12px">يفحص: تكرار أرقام الوصولات، الأرقام الناقصة، التواريخ بعد اليوم، المبالغ الصفرية، من دفع أكثر من المطلوب، الأسماء المسجّلة مرتين، الصفوف بلا قسط، الرواتب والسلف الزائدة، القروض، رصيد القاصة، والتغييرات غير المرفوعة.</div>`}
 function allReceipts(){const r=[];
   const GR2={};classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>(st.pays||[]).forEach(p=>{
     if(p.g&&GR2[p.g]){const o=GR2[p.g];o.a+=+p.a;o.name+=" + "+st.name;o.sub+=" + "+clsName(cid);o.v=o.v||!!p.void;if(p.void){o.vd=p.void.d;o.vw=p.void.why}return}
@@ -2176,6 +2216,7 @@ document.addEventListener("click",e=>{
   if(a==="addExp")return expModal();
   if(a==="editExp")return expModal(d.id);
   if(a==="rcExp")return expReceipt(d.id,1);
+  if(a==="ckGo"){const f=(window.__ck||[])[+d.i];if(f&&f.fn)f.fn();return}
   if(a==="openRc"){const r=(window.__rc||[])[+d.i];if(r)openRc(r);return}
   if(a==="rcF"){view.f=d.f;view.all=0;return render()}
   if(a==="repCsv")return repCsv();
