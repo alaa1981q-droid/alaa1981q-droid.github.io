@@ -483,21 +483,60 @@ const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let dirty=jget(DKEY,{}),tomb=jget(TKEY,{});
 function markDirty(k,t){dirty[k]=t;jset(DKEY,dirty)}
+/* v69: 3-way merge — a doc changed on two devices keeps BOTH changes (payments, students, salaries…).
+   base = the doc as it was before this device's first unsynced edit; the push is a transaction that merges
+   base / this device / the server, so nothing written by another device is overwritten. */
+const BKEY="school_base_v1";let base=jget(BKEY,{});const inflight={};
+const isE=v=>v==null||(Array.isArray(v)&&!v.length)||(typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length);
+function deq(a,b){if(isE(a)&&isE(b))return true;if(a===b)return true;
+  if(typeof a!=="object"||typeof b!=="object"||!a||!b)return typeof a!=="object"&&typeof b!=="object"&&String(a)===String(b)&&typeof a===typeof b;
+  if(Array.isArray(a)!==Array.isArray(b))return false;
+  const ks=new Set(Object.keys(a).concat(Object.keys(b)));ks.delete("_t");for(const k of ks)if(!deq(a[k],b[k]))return false;return true}
+const idA=a=>Array.isArray(a)&&a.length>0&&a.every(x=>x&&typeof x==="object"&&x.id!=null);
+const okA=a=>a==null||(Array.isArray(a)&&(!a.length||idA(a)));
+const cl=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+function m3(b,l,r,lNew,key){
+  if(deq(l,r))return l===undefined?r:l;if(deq(l,b))return r;if(deq(r,b))return l;
+  if(key==="seq")return Math.max(Number(l)||0,Number(r)||0);
+  if((idA(l)||idA(r))&&okA(l)&&okA(r)&&okA(b)){l=l||[];r=r||[];const B={};(b||[]).forEach(x=>B[x.id]=x);
+    const L={},R={};l.forEach(x=>L[x.id]=x);r.forEach(x=>R[x.id]=x);const out=[],seen={};
+    const one=id=>{if(seen[id])return;seen[id]=1;const x=L[id],y=R[id],z=B[id];
+      if(x&&y){out.push(m3(z,x,y,lNew));return}
+      if(z)return;/* it was here before and one device removed it → stays removed */
+      out.push(x||y)};
+    r.forEach(y=>{one(y.id);l.forEach((x,i)=>{if(!R[x.id]&&!seen[x.id]&&i>0&&l[i-1].id===y.id)one(x.id)})});
+    l.forEach(x=>one(x.id));return out}
+  if(l&&r&&typeof l==="object"&&typeof r==="object"&&!Array.isArray(l)&&!Array.isArray(r)){
+    const bb=b&&typeof b==="object"&&!Array.isArray(b)?b:{};const o={};
+    new Set(Object.keys(l).concat(Object.keys(r))).forEach(k=>{if(k==="_t")return;const v=m3(bb[k],l[k],r[k],lNew,k);if(v!==undefined)o[k]=v});return o}
+  return lNew?l:r}
+function mergeDocs(b,l,r){if(!r||r._del)return l;if(!l||l._del)return l;
+  const lNew=(l._t||0)>=(r._t||0);const o=m3(b===null?undefined:b,cl(l),cl(r),lNew);o._t=Math.max(Date.now(),(l._t||0)+1,(r._t||0)+1);return o}
+function keepBase(col,id){const k=col+"/"+id;if(dirty[k]||k in base)return;base[k]=S[col][id]?cl(S[col][id]):null;jset(BKEY,base)}
 function pushDoc(col,id){if(!fbdb||!fbuser||!cloudReady)return;const k=col+"/"+id;const t=dirty[k];if(!t)return;
-  const body=tomb[k]?{_del:1,_t:tomb[k]}:S[col][id];if(!body)return;
-  fbdb.ref("school/"+k).set(JSON.parse(JSON.stringify(body))).then(()=>{if(dirty[k]===t){delete dirty[k];jset(DKEY,dirty);render()}}).catch(e=>console.error(e))}
+  if(inflight[k]){inflight[k]=2;return}inflight[k]=1;
+  let out=null;const ref=fbdb.ref("school/"+k);
+  const fin=()=>{const again=inflight[k]===2;delete inflight[k];if(again)pushDoc(col,id)};
+  ref.transaction(cur=>{const l=tomb[k]?{_del:1,_t:tomb[k]}:S[col][id];if(!l){out=undefined;return}
+    if(!cur)out=l;else if(cur._del&&!l._del)out=base[k]?cur:l;/* deleted on the other device after we read it */
+    else out=mergeDocs(k in base?base[k]:undefined,l,cur);
+    out=JSON.parse(JSON.stringify(out));return out},null,false)
+  .then(res=>{if(!res||!res.committed){fin();return}const v=res.snapshot&&res.snapshot.val?res.snapshot.val():out;
+    if(dirty[k]===t){delete dirty[k];delete base[k];jset(DKEY,dirty);jset(BKEY,base);
+      if(v&&v._del){delete S[col][id];tomb[k]=v._t}else if(v){S[col][id]=v;if(tomb[k])delete tomb[k]}jset(TKEY,tomb);localSave();render()}
+    else if(v&&!v._del){base[k]=cl(v);jset(BKEY,base)}
+    fin()}).catch(e=>{console.error(e);fin()})}
 function pushAll(){Object.keys(dirty).forEach(k=>{const [c,i]=k.split("/");pushDoc(c,i)})}
 function put(col,id,data){
-  const t=Date.now();data._t=t;S[col][id]=data;const k=col+"/"+id;if(tomb[k]){delete tomb[k];jset(TKEY,tomb)}
+  keepBase(col,id);const t=Date.now();data._t=t;S[col][id]=data;const k=col+"/"+id;if(tomb[k]){delete tomb[k];jset(TKEY,tomb)}
   localSave();markDirty(k,t);render();pushDoc(col,id);return Promise.resolve()}
 function del(col,id){
-  const t=Date.now();delete S[col][id];const k=col+"/"+id;tomb[k]=t;jset(TKEY,tomb);
+  keepBase(col,id);const t=Date.now();delete S[col][id];const k=col+"/"+id;tomb[k]=t;jset(TKEY,tomb);
   localSave();markDirty(k,t);render();pushDoc(col,id);return Promise.resolve()}
 function mergeRemote(R){R=R||{};
   COLS.forEach(c=>{const rc=R[c]||{},lc=S[c]||{};const ids=new Set(Object.keys(rc).concat(Object.keys(lc)));
     ids.forEach(id=>{const k=c+"/"+id,r=rc[id],l=lc[id];const lt=tomb[k]||(l&&l._t)||0,rt=(r&&r._t)||0;
-      if(dirty[k]&&lt>=rt){pushDoc(c,id);return}
-      if(dirty[k]){delete dirty[k]}
+      if(dirty[k]){pushDoc(c,id);return}/* v69: never drop an unsynced local edit — the push merges it */
       if(!r){if(l){markDirty(k,l._t||Date.now());pushDoc(c,id)}return}
       if(r._del){delete lc[id];tomb[k]=rt}else{lc[id]=r;if(tomb[k])delete tomb[k]}});
     S[c]=lc});
@@ -570,7 +609,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="68";
+const APP_VER="69";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -639,7 +678,7 @@ function totals(){let inc=0,dueAll=0,n=0,late=0,pv=0,remAll=0;classIds().forEach
   let lo=0,lr=0,lout=0;Object.values(S.staff).forEach(p=>loansOf(p).forEach(L=>{if(!L.void&&!L.old)lo+=Number(L.a||0);live(L.rp).forEach(x=>{if(!x.old)lr+=Number(x.a||0)});lout+=loanRem(L)}));
   const carry=Number(cfg().carry||0);
   return {inc,pv,dueAll,rem:remAll,sal,ex,wr,lo,lr,lout,carry,bal:carry+inc+wr+lr-sal-ex-lo,n,late,staffN:Object.keys(S.staff).length}}
-function nextNo(){const c=cfg();const n=(Number(c.seq)||0)+1;put("cfg","main",Object.assign({},c,{seq:n}));return n}
+function nextNo(){const c=cfg();let mx=0;try{allReceipts().forEach(r=>{const v=+r.n;if(v>mx)mx=v})}catch(e){}const n=Math.max(Number(c.seq)||0,mx)+1;put("cfg","main",Object.assign({},c,{seq:n}));return n}
 function yearMonths(){const c=cfg();const y=Number(c.y0)||new Date().getFullYear()-(new Date().getMonth()<8?1:0);const sm=Number(c.sm)||9;
   const a=[];for(let i=0;i<12;i++){const m=(sm-1+i)%12+1,yy=y+Math.floor((sm-1+i)/12);a.push(yy+"-"+String(m).padStart(2,"0"))}return a}
 const schoolName=()=>cfg().name||"مدرسة الأوائل الابتدائية الأهلية";
