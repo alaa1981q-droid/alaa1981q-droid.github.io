@@ -211,6 +211,7 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .fld{display:grid;gap:4px}
 .fld label{font-size:13px;font-weight:700;color:var(--mute)}
 .dmyW{position:relative;display:flex;gap:6px;align-items:stretch;width:100%}.dmyW .dmyT{flex:1;min-width:0;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.5px}.dmyW .dmyT.bad{border-color:#d33;background:#fff3f3}.dmyB{flex:0 0 auto;border:0;border-radius:11px;padding:0 12px;font-size:18px;cursor:pointer;background:linear-gradient(#e8f6ee,#cfeedd);box-shadow:0 3px 0 #8cc9a6,0 4px 8px rgba(0,0,0,.12),inset 0 1px 0 #fff}.dmyB:active{transform:translateY(2px);box-shadow:0 1px 0 #8cc9a6}input.dmyN{position:absolute!important;left:0;bottom:0;width:100%!important;height:1px!important;opacity:0;pointer-events:none;padding:0!important;border:0!important}
+.snR{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-top:8px;border-radius:12px;background:#eef7f1;box-shadow:0 3px 0 #b9dcc6,0 4px 10px rgba(0,0,0,.06),inset 0 1px 0 #fff}
 .fld input,.fld select,.fld textarea{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--bg);width:100%}
 .fld textarea{min-height:70px;resize:vertical}
 .hint{font-size:12.5px;color:var(--mute)}
@@ -539,15 +540,40 @@ function put(col,id,data){
 function del(col,id){
   try{logDiff(col,id,S[col][id],null)}catch(e){console.error(e)}keepBase(col,id);const t=Date.now();delete S[col][id];const k=col+"/"+id;tomb[k]=t;jset(TKEY,tomb);
   localSave();markDirty(k,t);render();pushDoc(col,id);return Promise.resolve()}
-function mergeRemote(R){R=R||{};
-  COLS.forEach(c=>{const rc=R[c]||{},lc=S[c]||{};const ids=new Set(Object.keys(rc).concat(Object.keys(lc)));
+function mergeRemote(R){R=R||{};COLS.forEach(c=>mergeCol(c,R[c]));jset(DKEY,dirty);jset(TKEY,tomb);localSave()}
+function mergeCol(c,rc){rc=rc||{};{const lc=S[c]||{};const ids=new Set(Object.keys(rc).concat(Object.keys(lc)));
     ids.forEach(id=>{const k=c+"/"+id,r=rc[id],l=lc[id];const lt=tomb[k]||(l&&l._t)||0,rt=(r&&r._t)||0;
       if(dirty[k]){pushDoc(c,id);return}/* v69: never drop an unsynced local edit — the push merges it */
       if(!r){if(l){markDirty(k,l._t||Date.now());pushDoc(c,id)}return}
       if(r._del){delete lc[id];tomb[k]=rt}else{lc[id]=r;if(tomb[k])delete tomb[k]}});
-    S[c]=lc});
-  jset(DKEY,dirty);jset(TKEY,tomb);localSave()}
+    S[c]=lc}}
 function hasLocal(){return COLS.some(c=>Object.keys(S[c]||{}).length)}
+/* v76: daily cloud snapshot, last 30 days (school/snap/<day> + small index school/snapIdx) */
+const SNK="school_snapday_v1";let snapBusy=0;
+const snapData=()=>{const D={};COLS.forEach(c=>{if(c!=="photos")D[c]=S[c]||{}});return JSON.stringify(D)};
+const stuN=()=>classIds().reduce((n,cid)=>n+(getCls(cid).students||[]).filter(x=>!x.tr).length,0);
+function snapCut(){const d=new Date();d.setDate(d.getDate()-29);return d.toISOString().slice(0,10)}
+function snapWrite(key,extra){const s=snapData(),t=Date.now();
+  return fbdb.ref("school/snap/"+key).set({t,v:APP_VER,d:s}).then(()=>fbdb.ref("school/snapIdx/"+key).set(Object.assign({t,n:stuN(),r:(S.classes?allReceipts().length:0),sz:s.length},extra||{})))}
+function snapTick(){if(snapBusy||!fbdb||!fbuser||!cloudReady||!online)return;const td=today();if(localStorage.getItem(SNK)===td||Object.keys(dirty).length)return;snapBusy=1;
+  fbdb.ref("school/snapIdx").once("value").then(sn=>{const I=sn.val()||{};const cut=snapCut();
+    Object.keys(I).filter(k=>k.slice(0,10)<cut).forEach(k=>{fbdb.ref("school/snap/"+k).set(null);fbdb.ref("school/snapIdx/"+k).set(null)});
+    if(I[td])return;return snapWrite(td)}).then(()=>{localStorage.setItem(SNK,td)}).catch(e=>console.error(e)).then(()=>{snapBusy=0})}
+setInterval(snapTick,120000);
+function applyData(D,skip){const t=Date.now();COLS.forEach(c=>{if(skip&&skip.includes(c))return;const N=D[c]||{};
+  Object.keys(S[c]||{}).forEach(id=>keepBase(c,id));Object.keys(N).forEach(id=>keepBase(c,id));Object.keys(S[c]||{}).forEach(id=>{if(!N[id]){tomb[c+"/"+id]=t;markDirty(c+"/"+id,t)}});S[c]=N;Object.keys(N).forEach(id=>{N[id]._t=t;markDirty(c+"/"+id,t)})});
+  jset(TKEY,tomb);localSave();pushAll()}
+function snapList(){if(!fbdb||!fbuser||!online){toast("النسخ اليومية تحتاج إنترنت");return}
+  modal("☁️ النسخ اليومية بالسحابة",`<div class="hint">جاري التحميل…</div>`,"");
+  fbdb.ref("school/snapIdx").once("value").then(sn=>{const I=sn.val()||{};const ks=Object.keys(I).filter(k=>I[k]).sort().reverse();const b=$(".mdl .bd");if(!b)return;
+    b.innerHTML=`<div class="hint">كل يوم يحفظ التطبيق نسخة كاملة من الحسابات بالسحابة بنفسه، ويحتفظ بآخر ٣٠ يومًا (الأقدم يُمسح تلقائيًا). إذا صار خطأ كبير ترجّع الحسابات مثل ما كانت بذاك اليوم.</div>`+
+    (ks.length?ks.map(k=>{const x=I[k];return `<div class="snR"><div style="flex:1"><b>${x.pre?"🛟 قبل الاسترجاع · ":"📅 "}${dshow(k.slice(0,10))}</b><div class="hint" style="margin:2px 0 0">${x.t?"الساعة "+hm(x.t)+" · ":""}${fmt(x.n||0)} طالب · ${fmt(x.r||0)} وصل</div></div><button class="btn ghost sm" type="button" data-act="snapGo" data-k="${esc(k)}">↩️ ارجع لهذا اليوم</button></div>`}).join("")
+      :`<div class="note">لا توجد نسخ بعد. أول نسخة تُحفظ اليوم تلقائيًا بعد دقائق من فتح التطبيق مع الإنترنت.</div>`)}).catch(()=>toast("ما قدرنا نقرأ النسخ، جرّب مرة ثانية"))}
+function snapGo(k){ask(`<b>ترجيع الحسابات إلى نسخة ${dshow(k.slice(0,10))}؟</b><br>كل ما سُجّل بعد ذلك اليوم (دفعات، رواتب، مصاريف، طلاب جدد…) يرجع مثل ما كان بتلك النسخة، على كل الأجهزة.<br>🛟 قبلها يحفظ التطبيق نسخة من الحسابات الحالية، فإذا ندمت ترجع لها من نفس القائمة.<br>سجل التعديلات وصور الطلاب لا تتغيّر.`,"↩️ نعم، رجّعها",()=>{
+  if(!online){toast("يحتاج إنترنت");return}toast("جاري الاسترجاع…");const td=today();
+  fbdb.ref("school/snap/"+k).once("value").then(sn=>{const v=sn.val();if(!v||!v.d)throw 0;const D=JSON.parse(v.d);if(!D.classes)throw 0;
+    return snapWrite(td+"_"+Date.now().toString(36),{pre:1}).then(()=>{applyData(D,["photos","log"]);LQ.push({c:"ed",w:"↩️ رُجّعت الحسابات إلى نسخة يوم "+dmyS(k.slice(0,10)),o:"",n:""});logFlush();go({v:"home"});toast("✅ رجعت الحسابات إلى نسخة "+dmyS(k.slice(0,10)))})})
+  .catch(e=>{console.error(e);toast("ما نجح الاسترجاع، جرّب مرة ثانية")})})}
 function cloudStart(){
   if(typeof firebase==="undefined")return;
   try{firebase.initializeApp(FB)}catch(e){}
@@ -556,9 +582,9 @@ function cloudStart(){
   firebase.auth().onAuthStateChanged(u=>{fbuser=u;cloudReady=false;
     if(!u){render();loginScreen();return}
     const lg=document.getElementById("lgOv");if(lg)lg.remove();
-    fbdb.ref("school").once("value").then(sn=>{const R=sn.val();const first=localStorage.getItem(UKEY)!==u.uid;
+    Promise.all(COLS.map(c=>fbdb.ref("school/"+c).once("value").then(sn=>[c,sn.val()]))).then(L=>{let R=null;L.forEach(([c,v])=>{if(v){R=R||{};R[c]=v}});const first=localStorage.getItem(UKEY)!==u.uid;
       const go2=()=>{localStorage.setItem(UKEY,u.uid);cloudReady=true;
-        fbdb.ref("school").on("value",x=>{mergeRemote(x.val());render()});pushAll()};
+        COLS.forEach(c=>fbdb.ref("school/"+c).on("value",x=>{mergeCol(c,x.val());jset(DKEY,dirty);jset(TKEY,tomb);localSave();render()}));pushAll();setTimeout(snapTick,6000)};
       if(first&&hasLocal()){
         if(R){jset("school_before_cloud",S);COLS.forEach(c=>S[c]={});dirty={};tomb={};jset(DKEY,dirty);jset(TKEY,tomb);localSave();go2();toast("نُزّلت بيانات المدرسة من السحابة")}
         else{modal("بيانات على هذا الجهاز",`<div>على هذا الجهاز بيانات محفوظة سابقًا، والسحابة فارغة. ماذا تريد؟</div>`,`<button class="btn" id="up1" type="button">⬆️ ارفعها إلى السحابة</button><button class="btn red" id="fr1" type="button">🗑️ امسحها وابدأ فارغًا</button>`);
@@ -615,7 +641,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="75";
+const APP_VER="76";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -1114,6 +1140,10 @@ function setV(){
   <div class="card" style="margin-top:12px;display:grid;gap:8px">
     <b>🔒 رمز الدخول</b><div class="hint">${pinGet()?"التطبيق مقفول برمز، ويطلبه كل مرة تفتحه.":"ضع رمزًا من 4 أرقام حتى لا يفتح أحد الحسابات غيرك."}</div>
     <div class="row"><button class="btn ghost" data-act="pinSet">${pinGet()?"غيّر الرمز أو ألغِه":"ضع رمز دخول"}</button></div>
+  </div>
+  <div class="card" style="margin-top:12px;display:grid;gap:8px">
+    <b>☁️ النسخ اليومية بالسحابة</b><div class="hint">كل يوم يحفظ التطبيق بنفسه نسخة كاملة من الحسابات بالسحابة، ويبقي آخر ٣٠ يومًا. منها ترجّع الحسابات ليوم معيّن إذا صار خطأ كبير.${localStorage.getItem(SNK)?" آخر نسخة: "+dshow(localStorage.getItem(SNK))+".":""}</div>
+    <div class="row"><button class="btn" data-act="snaps">📅 اعرض النسخ اليومية</button></div>
   </div>
   <div class="card" style="margin-top:12px;display:grid;gap:8px">
     <b>نسخة احتياطية</b>
@@ -2325,9 +2355,11 @@ document.addEventListener("click",e=>{
     if(d.share)shareBlob(b,fn,"نسخة احتياطية");else saveBlob(b,fn);return}
   if(a==="restore"){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{
       try{const o=JSON.parse(r.result);if(!o||!o.data||!o.data.classes)throw 0;
-        ask(`استرجاع نسخة «${esc(o.school||"")}» المحفوظة بتاريخ ${esc(o.saved||"")}؟ ستحلّ محل كل البيانات الموجودة الآن على هذا الجهاز.`,"استرجع النسخة",()=>{const t=Date.now();COLS.forEach(c=>{Object.keys(S[c]||{}).forEach(id=>{if(!(o.data[c]||{})[id]){tomb[c+"/"+id]=t;markDirty(c+"/"+id,t)}});S[c]=o.data[c]||{};Object.keys(S[c]).forEach(id=>{S[c][id]._t=t;markDirty(c+"/"+id,t)})});jset(TKEY,tomb);localSave();pushAll();go({v:"home"});toast("استُرجعت البيانات")})}
+        ask(`استرجاع نسخة «${esc(o.school||"")}» المحفوظة بتاريخ ${esc(o.saved||"")}؟ ستحلّ محل كل البيانات الموجودة الآن على هذا الجهاز.`,"استرجع النسخة",()=>{applyData(o.data);go({v:"home"});toast("استُرجعت البيانات")})}
       catch(e){toast("هذا الملف ليس نسخة احتياطية من التطبيق")}};r.readAsText(f)};i.click();return}
   if(a==="pinSet")return pinModal();
+  if(a==="snaps")return snapList();
+  if(a==="snapGo"){const k=d.k;close();return afterPB(()=>snapGo(k))}
   if(a==="clearDemo")return ask("حذف كل الأسماء والمصاريف المعلَّمة «مثال»؟","احذف الأمثلة",()=>{
     classIds().forEach(id=>{const c=S.classes[id];if(c&&(c.students||[]).some(s=>s.demo)){const cc=JSON.parse(JSON.stringify(c));cc.students=cc.students.filter(s=>!s.demo);put("classes",id,cc)}});
     Object.entries(S.staff).forEach(([id,p])=>{if(p.demo)del("staff",id)});Object.entries(S.expenses).forEach(([id,x])=>{if(x.demo)del("expenses",id)});toast("حُذفت الأمثلة")});
