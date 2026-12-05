@@ -166,6 +166,7 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .ckC{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-right:6px solid var(--k);border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 3px 0 var(--d),0 6px 14px rgba(0,0,0,.06),inset 0 2px 0 rgba(255,255,255,.7)}.ckC .ci{font-size:22px}.ckC .ct{font-weight:800}.ckC .cd{font-size:13.5px;color:var(--muted,#555);margin-top:3px;line-height:1.7}.ckC .btn{margin-top:6px}
 .ckOk{text-align:center;padding:26px 14px;border-radius:18px;background:#e2f4ea;color:var(--good);font-weight:800;font-size:19px;box-shadow:0 4px 0 #a9d8bd,0 8px 18px rgba(0,0,0,.07),inset 0 2px 0 rgba(255,255,255,.7)}
 .navb .ckN{background:var(--bad);color:#fff;border-radius:99px;padding:0 8px;font-size:12px;margin-inline-start:6px}
+.gAmt{font-size:30px;font-weight:900;text-align:center;color:var(--good)}.gWd{text-align:center;font-weight:700;margin-top:4px}
 .pill{display:inline-block;border-radius:99px;padding:0 9px;font-size:12px;font-weight:700}
 .pill.r{background:var(--badbg);color:var(--bad)} .pill.g{background:var(--goodbg);color:var(--good)} .pill.y{background:var(--warnbg);color:var(--warn)}
 
@@ -613,7 +614,7 @@ const getCls=id=>S.classes[id]||{fee:0,students:[]};
 const live=a=>(a||[]).filter(x=>!x.void);
 const liveExp=()=>Object.entries(S.expenses).filter(([,e])=>!e.void);
 const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
-const APP_VER="71";
+const APP_VER="72";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -1039,6 +1040,7 @@ function incModal(id){const e=id?S.income[id]:{};
     `<div class="fld"><label for="wN">ملاحظة أو الغرض (اختياري)</label><textarea id="wN">${esc(e.note||"")}</textarea></div><div class="err" id="er"></div>`,
     `<button class="btn" id="ok">${id?"احفظ":"سجّل الوارد وأخرج الوصل"}</button>${id?`<button class="btn red" id="dW" type="button">إلغاء الوصل</button>`:""}`);
   $("#ok").onclick=()=>{const a=pnum($("#wA").value),f=$("#wF").value.trim();if(!a||!f){$("#er").textContent="اكتب المبلغ ومن أين جاء";return}
+    if(gate(a,a>=5000000?["مبلغ كبير — تأكّد من عدد الأصفار."]:[],$("#wD").value))return;
     const o=Object.assign({},e,{a,d:$("#wD").value||today(),from:f,who:$("#wW").value.trim(),rcv:$("#wR").value.trim(),note:$("#wN").value.trim()});if(!o.n)o.n=nextNo();const nid=id||uid();put("income",nid,o);close();if(!id)incReceipt(nid);else toast("حُفظ")};
   if($("#dW"))$("#dW").onclick=()=>{close();setTimeout(()=>voidAsk("إلغاء وصل وارد",v=>{const o=JSON.parse(JSON.stringify(S.income[id]));o.void=v;put("income",id,o);voidShow(()=>incReceipt(id))}),80)}}
 function incReceipt(id,copy){const e=S.income[id];if(!e)return;
@@ -1132,6 +1134,16 @@ function afterPB(f,k){k=k||0;if(pendingBack&&k<60)return setTimeout(()=>afterPB(
 function close(){if(!mclose)return;mclose();if(/-m$/.test(location.hash)){pendingBack=true;backT=setTimeout(flushBack,600);history.back()}}
 function ask(text,yesLabel,fn){modal("تأكيد",`<div>${text}</div>`,`<button class="btn red" id="yes" type="button">${esc(yesLabel)}</button>`);$("#yes").onclick=()=>{close();fn()}}
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+/* v72: before any receipt is saved — date after today is refused; a doubtful amount/date asks once in a clear window with the amount in words */
+function gate(a,W,d){const b=$("#ok");if(!b||b.dataset.g)return false;
+  if(d&&d>today()){$("#er").textContent="⚠️ التاريخ بعد اليوم ("+dtext(d)+") — صحّحه قبل الحفظ";return true}
+  if(d&&days(d)>45)W.push(`التاريخ <b>${dtext(d)}</b> قديم (قبل ${days(d)} يومًا). تأكّد أنه صحيح.`);
+  if(a%250)W.push("المبلغ فيه كسور أقل من ٢٥٠ دينار — ممكن رقم زائد أو ناقص.");
+  if(!W.length)return false;
+  const o=document.createElement("div");o.className="ov";o.style.zIndex=120;
+  o.innerHTML=`<div class="mdl" role="alertdialog" aria-label="تأكّد من المبلغ"><h3>⚠️ تأكّد قبل الحفظ</h3><div class="bd"><div class="gAmt">${money(a)}</div><div class="gWd">${esc(wordsIQD(a))}</div>${W.map(w=>`<div class="note" style="margin-top:8px">⚠️ ${w}</div>`).join("")}</div><div class="ft"><button class="btn" id="gOk" type="button">✔ نعم، صحيح — احفظه</button><button class="btn ghost" id="gNo" type="button">✏️ رجوع أصحّحه</button></div></div>`;
+  document.body.appendChild(o);o.querySelector("#gNo").onclick=()=>{o.remove();const i=document.querySelector(".mdl input.amt");if(i)i.focus()};
+  o.querySelector("#gOk").onclick=()=>{o.remove();b.dataset.g=1;b.click();b.dataset.g=""};o.querySelector("#gNo").focus();return true}
 function amtField(id,label,val,hint){return `<div class="fld"><label for="${id}">${label}</label><input id="${id}" class="amt" inputmode="numeric" autocomplete="off" value="${val?fmt(val):""}"><div class="words" id="${id}W">${val?esc(wordsIQD(val)):""}</div>${hint?`<div class="hint">${hint}</div>`:""}</div>`}
 const fld=(id,label,val,extra)=>`<div class="fld"><label for="${id}">${label}</label><input id="${id}" value="${esc(val||"")}" ${extra||""}></div>`;
 const dateFld=(id,val)=>`<div class="fld"><label for="${id}">تاريخ الدفع</label><input id="${id}" type="date" value="${esc(val||today())}"></div>`;
@@ -1235,7 +1247,7 @@ function famPayModal(){const c=getCls(view.id),s=c.students[view.i];const M=[{st
   const sum=()=>{const t=M.reduce((a,m,i)=>a+amt(i),0);$("#fT").innerHTML=`المجموع في الوصل: <b>${fmt(t)}</b> د.ع`;$("#ok").dataset.f=""};
   M.forEach((m,i)=>{if($("#fA"+i))$("#fA"+i).addEventListener("input",()=>setTimeout(sum,0));if($("#fK"+i))$("#fK"+i).onchange=sum});
   $("#ok").onclick=()=>{const P=M.map((m,i)=>({m,i,a:amt(i),k:kk(i)})).filter(x=>x.a>0);if(!P.length){$("#er").textContent="اكتب مبلغ واحد منهم على الأقل";return}
-    const over=P.filter(x=>x.a>remK(x.m,x.k));if(over.length&&!$("#ok").dataset.f){$("#er").textContent=`مبلغ ${over.map(x=>x.m.st.name).join(" و ")} أكبر من الباقي عليه. اضغط مرة ثانية إذا كان صحيحًا.`;$("#ok").dataset.f=1;return}
+    const over=P.filter(x=>x.a>remK(x.m,x.k));if(gate(P.reduce((t,x)=>t+x.a,0),over.map(x=>`مبلغ ${esc(x.m.st.name)} (${fmt(x.a)}) أكبر من الباقي عليه (${fmt(remK(x.m,x.k))} د.ع).`).concat(P.filter(x=>x.a%250).map(x=>`مبلغ ${esc(x.m.st.name)} فيه كسور.`)),$("#fD").value||today()))return;
     const d=$("#fD").value||today(),n=nextNo(),g=uid(),note=$("#fN").value.trim();
     const b0=P.map(x=>({cid:x.m.cid,si:x.m.si,b:remOf(x.m.cid,x.m.si)}));
     editStus(P.map(x=>({cid:x.m.cid,si:x.m.si,fn:y=>{const p={id:uid(),a:x.a,d,n,g,note,ac:accName()};if(x.k!=="q")p.k=x.k;y.pays=(y.pays||[]).concat(p)}})));
@@ -1258,7 +1270,7 @@ function payModal(kd){const c=getCls(view.id),s=c.students[view.i];
     `<div class="hint">${kd==="pv"?"الباقي من الديون السابقة":"الباقي عليه الآن"}: <b id="pR">${fmt(remK(ks[0]))}</b> د.ع</div>`+amtField("pA","المبلغ المدفوع","")+dateFld("pD")+fld("pN","ملاحظة (اختياري)","")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل الدفعة وأخرج الوصل</button>`);
   const kk=()=>$("#pK")?$("#pK").value:ks[0];if($("#pK"))$("#pK").onchange=()=>{$("#pR").textContent=fmt(remK(kk()));$("#ok").dataset.f=""};
   $("#ok").onclick=()=>{const a=pnum($("#pA").value),d=$("#pD").value||today();if(!a){$("#er").textContent="اكتب المبلغ";return}const r=remK(kk());
-    if(a>r&&!$("#ok").dataset.f){$("#er").textContent=`المبلغ أكبر من الباقي (${fmt(r)}). اضغط مرة ثانية إذا كان صحيحًا.`;$("#ok").dataset.f=1;return}
+    if(gate(a,a>r?[`المبلغ أكبر من الباقي عليه (${fmt(r)} د.ع) بـ ${fmt(a-r)} د.ع.`]:[],d))return;
     const cc=JSON.parse(JSON.stringify(c));const p={id:uid(),a,d,n:nextNo(),note:$("#pN").value.trim(),ac:accName()};if(kk()!=="q")p.k=kk();cc.students[view.i].pays=(cc.students[view.i].pays||[]).concat(p);
     const b0=[{cid:view.id,si:view.i,b:remOf(view.id,view.i)}];put("classes",view.id,cc);close();stuReceipt(p.id);celeb(b0)}}
 function stuReceipt(pid,cid,si,copy){cid=cid||view.id;si=si==null?view.i:si;const c=getCls(cid),s=c.students[si];const ps=(s.pays||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
@@ -1302,7 +1314,7 @@ function salModal(m){const p=S.staff[view.id];const ps=salPaid(p,m);const left=M
   document.querySelectorAll("[data-qe]").forEach(b=>b.onclick=()=>{close();afterPB(()=>adjModal(null,b.dataset.qe))});
   document.querySelectorAll("[data-qd]").forEach(b=>b.onclick=()=>{close();afterPB(()=>delAdj(b.dataset.qd))});
   $("#ok").onclick=()=>{const a=pnum($("#sA").value);if(!a){$("#er").textContent="اكتب المبلغ";return}
-    if(a>bal&&!$("#ok").dataset.f){$("#er").textContent="المبلغ أكبر من رصيد القاصة. اضغط مرة ثانية للتأكيد.";$("#ok").dataset.f=1;return}
+    if(gate(a,(a>left?[`المبلغ أكثر من الباقي من راتب ${mlabel(m)} (${fmt(left)} د.ع).`]:[]).concat(a>bal?[`المبلغ أكبر من رصيد القاصة (${fmt(bal)} د.ع).`]:[]),$("#sD").value))return;
     const x={id:uid(),a,m,d:$("#sD").value||today(),n:nextNo(),note:$("#sNo").value.trim()};const o=JSON.parse(JSON.stringify(p));o.pays=(o.pays||[]).concat(x);put("staff",view.id,o);close();salReceipt(x.id)}}
 function salReceipt(pid,sid,copy){const p=S.staff[sid||view.id];const x=(p.pays||[]).find(y=>y.id===pid);if(!x)return;const av=advOf(p,x.m),dd=dedOf(p,x.m);
   receipt({kind:"وصل استلام راتب",no:x.n,date:x.d,amount:x.a,voided:!!x.void,rows:[["الاسم",p.name],[(p.kind||"t")==="t"?"المادة":"العمل",(p.kind||"t")==="t"?(p.job||"—"):ROLES[roleOf(p)][0]+(p.job?" · "+p.job:"")],["عن شهر",mlabel(x.m)],["الراتب الشهري",fmt(p.sal||0)+" د.ع"]].concat(av?[["سلفة مخصومة",fmt(av)+" د.ع"]]:[]).concat(dd?[["خصم",fmt(dd)+" د.ع"]]:[]).concat(av||dd?[["صافي الراتب",fmt(salNet(p,x.m))+" د.ع"]]:[]).concat(x.note?[["ملاحظة",x.note]]:[]).concat(x.void?[["سبب الإلغاء",x.void.why+" — "+dtext(x.void.d)]]:[]),
@@ -1314,7 +1326,7 @@ function adjModal(t,eid){const p=S.staff[view.id];const ms=yearMonths();const cu
   modal((E?"تعديل ":"")+(t==="adv"?"سلفة لـ ":"خصم من راتب ")+p.name,(E?`<div class="note">غيّر ما تريد ثم اضغط «احفظ التعديل». إذا كانت السلفة غلطًا من الأساس استعمل زر «🗑️ امسح السلفة».</div>`:"")+(t==="adv"?`<div class="hint">السلفة تُصرف الآن من القاصة العامة، وتُخصم تلقائيًا من راتب الشهر الذي تختاره.</div>`:`<div class="hint">الخصم لا يُخرج مالًا من القاصة، بل يُنقص راتب الشهر الذي تختاره.</div>`)+
     amtField("jA","المبلغ",E?E.a:"")+`<div class="fld"><label for="jM">يُخصم من راتب شهر</label><select id="jM">${ms.map(m=>`<option value="${m}" ${m===def?"selected":""}>${mlabel(m)}</option>`).join("")}</select></div>`+
     (t==="adv"?dateFld("jD",E&&E.d):"")+fld("jN",t==="adv"?"ملاحظة (اختياري)":"السبب (مثل: غياب 3 أيام)",E?E.note:"")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">${E?"احفظ التعديل":t==="adv"?"اصرف السلفة وأخرج الوصل":"سجّل الخصم"}</button>`);
-  $("#ok").onclick=()=>{const a=pnum($("#jA").value);if(!a){$("#er").textContent="اكتب المبلغ";return}
+  $("#ok").onclick=()=>{const a=pnum($("#jA").value);if(!a){$("#er").textContent="اكتب المبلغ";return}{const sl=Number(p.sal||0);if(gate(a,sl&&a>sl?[`المبلغ أكبر من راتبه الشهري (${fmt(sl)} د.ع).`]:[],$("#jD")?$("#jD").value:""))return}
     if(E){const o=JSON.parse(JSON.stringify(S.staff[view.id]));const y=o.adj.find(q=>q.id===eid);Object.assign(y,{a,m:$("#jM").value,note:$("#jN").value.trim(),ed:today()});if(t==="adv")y.d=$("#jD").value||y.d;
       put("staff",view.id,o);close();if(t==="adv")advReceipt(eid,null,1);else toast("عُدّل الخصم");return}
     const x={id:uid(),t,a,m:$("#jM").value,d:t==="adv"?($("#jD").value||today()):today(),note:$("#jN").value.trim()};if(t==="adv")x.n=nextNo();
@@ -1330,7 +1342,7 @@ function delAdj(xid){const p=S.staff[view.id];const x=(p.adj||[]).find(y=>y.id==
 function loanModal(){const p=S.staff[view.id];if(!p)return;const bal=totals().bal;
   modal("🤝 قرض لـ "+p.name,`<div class="hint">القرض يُصرف الآن من القاصة العامة للمدرسة، و<b>لا يُخصم من الراتب</b>. يبقى مفتوحًا، ومتى ما جاء ليسدّد (كله أو جزءًا منه) اضغط «💵 سدّد القرض».<br>رصيد القاصة العامة: <b>${fmt(bal)}</b> د.ع</div>`+amtField("lA","مبلغ القرض","")+dateFld("lD")+fld("lN","ملاحظة (اختياري)","")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">اصرف القرض وأخرج الوصل</button>`);
   $("#ok").onclick=()=>{const a=pnum($("#lA").value);if(!a){$("#er").textContent="اكتب مبلغ القرض";return}
-    if(a>bal&&!$("#ok").dataset.f){$("#er").textContent=`المبلغ أكبر من رصيد القاصة (${fmt(bal)}). اضغط مرة ثانية إذا كان صحيحًا.`;$("#ok").dataset.f=1;return}
+    if(gate(a,a>bal?[`المبلغ أكبر من رصيد القاصة (${fmt(bal)} د.ع).`]:[],$("#lD").value))return;
     const x={id:uid(),a,d:$("#lD").value||today(),n:nextNo(),note:$("#lN").value.trim(),rp:[]};const o=JSON.parse(JSON.stringify(p));o.loans=(o.loans||[]).concat(x);put("staff",view.id,o);close();loanReceipt(x.id)}}
 function repModal(lid){const p=S.staff[view.id];const L=p&&loansOf(p).find(y=>y.id===lid);if(!L)return;const rm=loanRem(L);
   modal("💵 تسديد قرض — "+p.name,`<div class="hint">مبلغ القرض ${fmt(L.a)} د.ع · سدّد قبل ${fmt(loanRep(L))} · <b>الباقي ${fmt(rm)} د.ع</b><br>المبلغ المسدَّد يرجع إلى القاصة العامة للمدرسة.</div>`+amtField("rA","المبلغ المسدَّد",rm)+dateFld("rD")+fld("rN","ملاحظة (اختياري)","")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل التسديد وأخرج الوصل</button>`);
@@ -1357,6 +1369,7 @@ function expModal(id){const e=id?S.expenses[id]:{};const bal=totals().bal+(id?Nu
     `<button class="btn" id="ok">${id?"احفظ":"سجّل المصروف"}</button>${id?`<button class="btn red" id="dX" type="button">إلغاء السند</button>`:""}`);
   $("#ok").onclick=()=>{const a=pnum($("#xA").value),w=$("#xW").value.trim(),t=$("#xT").value.trim();
     const ct=$("#xC").value;if(!a||!w||!t||!ct){$("#er").textContent="اكتب المبلغ، ومن أخذه، ونوع المصروف، وعلى ماذا صُرف";return}
+    if(gate(a,(a>bal?[`المبلغ أكبر من رصيد القاصة (${fmt(bal)} د.ع).`]:[]).concat(a>=2000000?["مبلغ كبير — تأكّد من عدد الأصفار."]:[]),$("#xD").value))return;
     const o=Object.assign({},e,{a,d:$("#xD").value||today(),who:w,what:t,cat:ct});delete o.demo;if(!o.n)o.n=nextNo();const nid=id||uid();put("expenses",nid,o);close();toast("سُجّل المصروف")};
   if($("#dX"))$("#dX").onclick=()=>{close();setTimeout(()=>voidAsk("إلغاء سند صرف",v=>{const o=JSON.parse(JSON.stringify(S.expenses[id]));o.void=v;put("expenses",id,o);voidShow(()=>expReceipt(id))}),80)}}
 function expReceipt(id,copy){const e=S.expenses[id];
