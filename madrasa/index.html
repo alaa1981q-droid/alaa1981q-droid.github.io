@@ -84,6 +84,7 @@ button.kpi{cursor:pointer}button.kpi:active{transform:translateY(3px);box-shadow
 .chart .lg{display:flex;gap:14px;justify-content:center;font-size:13px;font-weight:700;color:var(--mute);margin-top:4px}
 .chart .lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:5px;vertical-align:-1px}
 .cdot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px;vertical-align:0;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.12)}
+.kpi .v .tpn{display:block;overflow:hidden;text-overflow:ellipsis;font-size:.85em}
 .kpi .v.g{color:var(--good)} .kpi .v.r{color:var(--bad)}
 .nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
 @media(min-width:800px){.nav{grid-template-columns:repeat(4,1fr);gap:12px}}
@@ -656,7 +657,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="80";
+const APP_VER="81";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -866,7 +867,8 @@ function homeV(){
   ${(()=>{const mv=moves(),td=today(),T=mv.filter(m=>m.d===td),ti=sumT(T,"st"),tn=T.filter(m=>m.t==="st").length,tw=sumT(T,"wr");
     const k=(ic,l,v,cl,c,d,act,sub,big)=>`<${act?"button":"div"} class="kpi${big===1?" big":big===2?" wide2":""}" style="--c:${c};--d:${d}" ${act||""}><span class="ki">${ic}</span><span class="kt"><div class="l">${l}</div><div class="v ${cl||""}">${v}</div>${sub?`<div class="s">${sub}</div>`:""}</span></${act?"button":"div"}>`;
     return `<div class="kpis">
-    ${k("📅","المقبوض اليوم",money(ti+tw),"g","#e2f4ea","#a9d8bd",`data-act="go" data-v="rep" data-k="d"`,tn?`${tn} وصل من الطلاب${tw?" + وارد "+fmt(tw):""}`:"لا وصولات اليوم بعد",1)}
+    ${k("📅","المقبوض اليوم",money(ti+tw),"g","#e2f4ea","#a9d8bd",`data-act="go" data-v="rep" data-k="d"`,tn?`${tn} وصل من الطلاب${tw?" + وارد "+fmt(tw):""}`:"لا وصولات اليوم بعد")}
+    ${(()=>{const T=topList(0);return k("🏆","العشرة الأوائل",T.length?`<span class="tpn">🥇 ${esc(T[0].st.name)}</span>`:`<span class="tpn">—</span>`,"","#fff8e1","#e8c766",`data-act="go" data-v="top" data-k="0"`,T.length?"المعدل "+esc(T[0].st.avg)+" · اضغط للقائمة":"اكتب المعدلات من نتائج آخر السنة")})()}
     ${k("💰","رصيد القاصة العامة",money(t.bal),t.bal<0?"r":"","#fdf1dc","#e8c98a",`data-act="go" data-v="cash"`,"الموجود الآن في القاصة",1)}
     ${k("👥","عدد الطلاب",`<span class="num">${t.n}</span>`,"","#e3eefb","#a9c4ea","","")}
     ${k("⏰","المتأخرون",`<span class="num">${t.late}</span>`,t.late?"r":"","#fbe6e4","#eab3ad",`data-act="go" data-v="late"`,t.late?"شهرين بلا تسديد":"لا يوجد متأخر")}
@@ -890,7 +892,6 @@ function homeV(){
     <button class="navb" data-act="go" data-v="ny"><span class="ic">🎓</span><span>السنة الجديدة والخريجون<small>نقل الناجحين وأرشيف الخريجين</small></span></button>
     <button class="navb" data-act="go" data-v="set"><span class="ic">⚙️</span><span>الإعدادات<small>اسم المدرسة والسنة</small></span></button>
   </div>
-  ${(()=>{const T=topList(0);return `<button class="navb topb" data-act="go" data-v="top" data-k="0"><span class="ic">🏆</span><span>العشرة الأوائل في المدرسة<small>${T.length?"الأول: "+esc(T[0].st.name)+" · المعدل "+esc(T[0].st.avg):"اكتب المعدلات من «📝 نتائج آخر السنة» في كل صف"}</small></span></button>`})()}
   <h2 class="sec">الصفوف <span class="tag">ستة صفوف · اضغط على الصف لتسجيل الطلبة</span></h2>
   <div class="grades">${g}</div>
   ${S.classes.gx&&(S.classes.gx.students||[]).length?(()=>{const x=clsStats("gx");return `<button class="navb" style="width:100%;margin-top:12px" data-act="cls" data-id="gx"><span class="ic">🎓</span><span>الخريجون — ديون سابقة<small>${x.n} خرّيجًا · الباقي عليهم ${fmt(x.rem)} د.ع</small></span></button>`})():""}
