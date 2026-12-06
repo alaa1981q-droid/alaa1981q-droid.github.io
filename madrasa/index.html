@@ -154,6 +154,11 @@ h2.sec .tag{font-family:var(--fb);font-size:13px;font-weight:600;color:var(--mut
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .tab{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 16px;font-weight:700}
 .tab.on{background:var(--board);color:#fff;border-color:var(--board)}
+.avgIn{width:84px;flex:none;text-align:center;font:inherit;font-weight:700;border:2px solid var(--line);border-radius:12px;padding:7px 6px;background:var(--paper);box-shadow:inset 0 2px 0 rgba(0,0,0,.04),0 3px 0 #c9d3ce}
+.avgIn:focus{outline:none;border-color:var(--board)}
+@media(max-width:600px){.stu.resRow{grid-template-columns:34px 1fr}.stu.resRow>.row{grid-column:1/-1;justify-content:flex-start}}
+.navb.topb{width:100%;margin:0 0 6px;background:linear-gradient(180deg,#fff8e1,#fdecb8);border-color:#e8c766;box-shadow:0 4px 0 #d9b24a,var(--shadow)}
+.navb.topb .ic{background:#fff3c4}
 .search{flex:1;min-width:160px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--paper)}
 
 /* student list */
@@ -651,7 +656,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="79";
+const APP_VER="80";
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -761,7 +766,7 @@ function render(){
   const v=view.v;let h="";
   const dual=v==="stu"&&WIDE()&&(getCls(view.id).students||[])[view.i];a.classList.toggle("wide",!!dual);
   if(v==="home")h=homeV();else if(v==="cls")h=clsV();else if(v==="stu")h=dual?`<div class="dual"><aside class="dside">${sideList()}</aside><div>${stuV()}</div></div>`:stuV();else if(v==="staff")h=staffV();
-  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="mgr")h=mgrV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();else if(v==="chk")h=chkV();else if(v==="log")h=logV();else if(v==="qaid")h=qaidV();else if(v==="qrec")h=qrecV();else if(v==="qtr")h=qtrV();else if(v==="trs")h=trsV();
+  else if(v==="person")h=personV();else if(v==="exp")h=expV();else if(v==="inc")h=incV();else if(v==="mgr")h=mgrV();else if(v==="cash")h=cashV();else if(v==="set")h=setV();else if(v==="rc")h=rcV();else if(v==="late")h=lateV();else if(v==="ny")h=nyV();else if(v==="grads")h=gradsV();else if(v==="top")h=topV();else if(v==="rep")h=repV();else if(v==="hand")h=handV();else if(v==="bus")h=busV();else if(v==="fams")h=famsV();else if(v==="chk")h=chkV();else if(v==="log")h=logV();else if(v==="qaid")h=qaidV();else if(v==="qrec")h=qrecV();else if(v==="qtr")h=qtrV();else if(v==="trs")h=trsV();
   if(v!=="home"){const pv=v==="stu"?{v:"cls",id:view.id}:v==="person"?{v:"staff",k:(S.staff[view.id]||{}).kind||"t"}:v==="qrec"||v==="qtr"?{v:"qaid"}:v==="grads"?{v:"ny"}:v==="log"?{v:"chk"}:{v:"home"};
     window.__pv=pv;h+=`<button class="fback" data-act="fback" aria-label="رجوع">→ رجوع</button>`}
   const sy=window.scrollY;a.innerHTML=h;
@@ -770,11 +775,11 @@ function render(){
 }
 /* phone back button: every screen and every open window is a step in the history (#name) */
 function v2h(v){switch(v.v){case"cls":return"cls-"+v.id;case"stu":return"stu-"+v.id+"-"+v.i;case"staff":return"staff-"+(v.k||"t");case"person":return"person-"+v.id;
-  case"exp":return"exp";case"inc":return"inc";case"mgr":return"mgr";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"chk":return"chk";case"log":return"log";case"qaid":return"qaid";case"trs":return"trs-"+(v.k==="i"?"i":"o");case"qtr":return"qtr-"+(v.k==="i"?"i":"o");case"qrec":return"qrec-"+v.id;case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
+  case"exp":return"exp";case"inc":return"inc";case"mgr":return"mgr";case"cash":return"cash";case"set":return"set";case"rc":return"rc";case"late":return"late";case"ny":return"ny";case"grads":return"grads";case"top":return"top-"+(+v.k||0);case"hand":return"hand";case"bus":return"bus";case"fams":return"fams";case"chk":return"chk";case"log":return"log";case"qaid":return"qaid";case"trs":return"trs-"+(v.k==="i"?"i":"o");case"qtr":return"qtr-"+(v.k==="i"?"i":"o");case"qrec":return"qrec-"+v.id;case"rep":return"rep-"+({m:"month",y:"year"}[v.k]||"day");default:return"home"}}
 function h2v(h){h=(h||"").replace(/^#/,"").replace(/-m$/,"");const p=h.split("-");
   if(p[0]==="v"&&p[1])return{v:"rc",q:p[1],vc:(p[2]||"").toUpperCase()};if(p[0]==="cls"&&p[1])return{v:"cls",id:p[1]};if(p[0]==="stu"&&p[1])return{v:"stu",id:p[1],i:+p[2]||0};
   if(p[0]==="staff")return{v:"staff",k:p[1]==="w"?"w":"t"};if(p[0]==="person"&&p[1])return{v:"person",id:p.slice(1).join("-")};if(p[0]==="qrec"&&p[1])return{v:"qrec",id:p.slice(1).join("-")};if(p[0]==="qtr")return{v:"qtr",k:p[1]==="i"?"i":"o"};if(p[0]==="trs")return{v:"trs",k:p[1]==="i"?"i":"o"};
-  if(["exp","inc","mgr","cash","set","rc","late","ny","grads","hand","bus","fams","chk","log","qaid"].includes(p[0]))return{v:p[0]};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
+  if(["exp","inc","mgr","cash","set","rc","late","ny","grads","hand","bus","fams","chk","log","qaid"].includes(p[0]))return{v:p[0]};if(p[0]==="top")return{v:"top",k:+p[1]||0};if(p[0]==="rep")return{v:"rep",k:p[1]==="month"?"m":p[1]==="year"?"y":"d"};return{v:"home"}}
 let pendingBack=false,afterBack=[],backT=0;
 function flushBack(){pendingBack=false;clearTimeout(backT);const q=afterBack;afterBack=[];q.forEach(f=>f())}
 /* v66: going back (الرئيسية / رجوع / phone back) returns to where the list was, not to the top */
@@ -885,6 +890,7 @@ function homeV(){
     <button class="navb" data-act="go" data-v="ny"><span class="ic">🎓</span><span>السنة الجديدة والخريجون<small>نقل الناجحين وأرشيف الخريجين</small></span></button>
     <button class="navb" data-act="go" data-v="set"><span class="ic">⚙️</span><span>الإعدادات<small>اسم المدرسة والسنة</small></span></button>
   </div>
+  ${(()=>{const T=topList(0);return `<button class="navb topb" data-act="go" data-v="top" data-k="0"><span class="ic">🏆</span><span>العشرة الأوائل في المدرسة<small>${T.length?"الأول: "+esc(T[0].st.name)+" · المعدل "+esc(T[0].st.avg):"اكتب المعدلات من «📝 نتائج آخر السنة» في كل صف"}</small></span></button>`})()}
   <h2 class="sec">الصفوف <span class="tag">ستة صفوف · اضغط على الصف لتسجيل الطلبة</span></h2>
   <div class="grades">${g}</div>
   ${S.classes.gx&&(S.classes.gx.students||[]).length?(()=>{const x=clsStats("gx");return `<button class="navb" style="width:100%;margin-top:12px" data-act="cls" data-id="gx"><span class="ic">🎓</span><span>الخريجون — ديون سابقة<small>${x.n} خرّيجًا · الباقي عليهم ${fmt(x.rem)} د.ع</small></span></button>`})():""}
@@ -907,12 +913,12 @@ function clsV(){
   const sts=(c.students||[]).map((s,i)=>({s,i})).filter(x=>!x.s.tr&&(!q||hit(q,x.s.name,x.s.parent,x.s.phone)));
   if(id==="gx")return gxV(c,st,list0(id,c,sts));
   const other=id.slice(0,2)+(id[2]==="a"?"b":"a");
-  if(view.res){const rl=sts.map(({s,i})=>`<div class="stu" style="cursor:default"><span class="no num">${i+1}</span><span><div class="nm">${esc(s.name)}</div><div class="meta">${s.res?resBadge(s,id):"لم تُسجَّل النتيجة"}</div></span>
-      <span class="row" style="flex-wrap:nowrap"><button class="btn sm ${s.res==="p"?"":"ghost"}" data-act="setRes" data-i="${i}" data-r="p">✅ ناجح</button><button class="btn sm ${s.res==="f"?"red":"ghost"}" data-act="setRes" data-i="${i}" data-r="f">❌ راسب</button></span></div>`).join("");
+  if(view.res){const rl=sts.map(({s,i})=>`<div class="stu resRow" style="cursor:default"><span class="no num">${i+1}</span><span><div class="nm">${esc(s.name)}</div><div class="meta">${s.res?resBadge(s,id):"لم تُسجَّل النتيجة"}${s.avg!=null?` · المعدل <b class="num">${esc(s.avg)}</b>`:""}</div></span>
+      <span class="row" style="flex-wrap:nowrap"><input class="avgIn" data-avg="${i}" inputmode="decimal" placeholder="المعدل" value="${s.avg!=null?esc(s.avg):""}" aria-label="معدل ${esc(s.name)}"><button class="btn sm ${s.res==="p"?"":"ghost"}" data-act="setRes" data-i="${i}" data-r="p">✅ ناجح</button><button class="btn sm ${s.res==="f"?"red":"ghost"}" data-act="setRes" data-i="${i}" data-r="f">❌ راسب</button></span></div>`).join("");
     const np=(c.students||[]).filter(x=>x.res==="p").length,nf=(c.students||[]).filter(x=>x.res==="f").length,nn=(c.students||[]).length-np-nf;
     return `<div class="top"><button class="back" data-act="cls" data-id="${id}">→ ${clsName(id)}</button><h2 class="title">📝 نتائج ${clsName(id)}</h2></div>
     <div class="board"><div><div class="l">ناجح</div><div class="v"><span class="num">${np}</span></div></div><div><div class="l">راسب</div><div class="v"><span class="num">${nf}</span></div></div><div><div class="l">بلا نتيجة</div><div class="v ch"><span class="num">${nn}</span></div></div></div>
-    <div class="hint" style="margin-top:8px">اضغط «ناجح» أو «راسب» لكل طالب. في بداية السنة الجديدة: الناجح ينتقل للصف الذي بعده${id[1]==="6"?"، وناجح السادس يتخرّج":""}، والراسب يبقى في صفه.</div>
+    <div class="hint" style="margin-top:8px">اكتب معدل كل طالب في خانة «المعدل» (من 100)، واضغط «ناجح» أو «راسب». أعلى المعدلات تظهر في «🏆 العشرة الأوائل» بالواجهة. في بداية السنة الجديدة: الناجح ينتقل للصف الذي بعده${id[1]==="6"?"، وناجح السادس يتخرّج":""}، والراسب يبقى في صفه.</div>
     <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="allRes" data-r="p">✅ اجعل الكل ناجحًا</button><button class="btn ghost sm" data-act="allRes" data-r="">↺ امسح النتائج</button></div>
     <div class="list">${rl||`<div class="empty">لا يوجد طلاب</div>`}</div>`}
   const list=sts.slice().reverse().map(({s,i})=>{const d=due(s,c),p=paid(s),r=d-p,l=isLate(s,c);const pc=d?Math.min(100,p/d*100):0;
@@ -962,7 +968,7 @@ function stuV(){
   ${infoCard(s,c,view.id,view.i,0)}
   ${famCard(s)}
   ${view.id==="gx"?`<div class="note">🎓 خرّيج ${esc(s.grad||"")}: المبلغ المكتوب هو الدَّين الباقي عليه من المدرسة.</div>`:`<div class="card" style="margin-top:10px;display:grid;gap:8px"><b>📝 نتيجة آخر السنة</b>
-    <div class="row"><button class="btn ${s.res==="p"?"":"ghost"}" data-act="setRes" data-i="${view.i}" data-r="p">✅ ناجح${view.id[1]==="6"?" (يتخرّج)":""}</button><button class="btn ${s.res==="f"?"red":"ghost"}" data-act="setRes" data-i="${view.i}" data-r="f">❌ راسب</button>${s.res?`<button class="btn ghost sm" data-act="setRes" data-i="${view.i}" data-r="">إلغاء</button>`:""}</div>
+    <div class="row"><input class="avgIn" data-avg="${view.i}" inputmode="decimal" placeholder="المعدل" value="${s.avg!=null?esc(s.avg):""}" aria-label="المعدل"><button class="btn ${s.res==="p"?"":"ghost"}" data-act="setRes" data-i="${view.i}" data-r="p">✅ ناجح${view.id[1]==="6"?" (يتخرّج)":""}</button><button class="btn ${s.res==="f"?"red":"ghost"}" data-act="setRes" data-i="${view.i}" data-r="f">❌ راسب</button>${s.res?`<button class="btn ghost sm" data-act="setRes" data-i="${view.i}" data-r="">إلغاء</button>`:""}</div>
     <div class="hint">${s.res==="p"?(view.id[1]==="6"?"سيتخرّج من المدرسة عند الانتقال للسنة الجديدة.":"سينتقل إلى الصف "+GR[+view.id[1]]+" عند الانتقال للسنة الجديدة."):s.res==="f"?"سيبقى في "+clsName(view.id)+" في السنة الجديدة.":"لم تُسجَّل النتيجة بعد."}</div></div>
 `}
   ${view.id==="gx"?"":`<div class="card" style="margin-top:10px;display:grid;gap:8px"><b>🧾 رسوم أخرى (تسجيل، كتب، زي مدرسي…)</b>
@@ -1659,6 +1665,19 @@ function busV(){const {G,none}=busGroups();
   ${G.map(g=>card(g,g.id)).join("")}${none.length?card({L:none},""):""}`}
 
 /* ---------- results & new year ---------- */
+/* v80: المعدل next to ناجح + «🏆 العشرة الأوائل» */
+function setAvg(i,v){v=toEn(v).replace(/[٫,]/g,".").trim();const cc=JSON.parse(JSON.stringify(getCls(view.id)));const st=cc.students[i];if(!st)return;
+  const n=v===""?null:Number(v);if(n!=null&&(!isFinite(n)||n<0||n>100)){toast("المعدل يكون رقمًا من 0 إلى 100");view.keep=1;return render()}
+  if(n==null){if(st.avg==null)return;delete st.avg}else{if(st.avg===n)return;st.avg=n}view.keep=1;put("classes",view.id,cc)}
+function topList(g){const L=[];classIds().filter(id=>id!=="gx"&&(!g||id[1]===String(g))).forEach(id=>(getCls(id).students||[]).forEach((st,i)=>{if(st.tr||st.avg==null||st.avg==="")return;L.push({st,id,i,a:Number(st.avg)})}));
+  L.sort((x,y)=>y.a-x.a||String(x.st.name).localeCompare(String(y.st.name),"ar"));let r=0,last=null;L.forEach((x,k)=>{if(x.a!==last){r=k+1;last=x.a}x.r=r});return L.filter(x=>x.r<=10)}
+function topV(){const g=+view.k||0;const L=topList(g);const M=["🥇","🥈","🥉"];
+  const chips=[0,1,2,3,4,5,6].map(k=>`<button class="btn sm ${k===g?"":"ghost"}" data-act="go" data-v="top" data-k="${k}">${k?"الصف "+GR[k-1]:"المدرسة كلها"}</button>`).join("");
+  const rows=L.map(x=>`<button class="stu" data-act="stuAt" data-id="${x.id}" data-i="${x.i}"><span class="no">${M[x.r-1]||`<span class="num">${x.r}</span>`}</span><span><div class="nm">${esc(x.st.name)}</div><div class="meta">${clsName(x.id)}${x.st.res==="p"?" · ✅ ناجح":x.st.res==="f"?" · ❌ راسب":""}</div></span><span class="rem"><div class="meta">المعدل</div><div class="in num">${esc(x.st.avg)}</div></span></button>`).join("");
+  return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">🏆 العشرة الأوائل${g?" — الصف "+GR[g-1]:" في المدرسة"}</h2></div>
+  <div class="row" style="margin-top:8px">${chips}</div>
+  <div class="hint" style="margin-top:8px">الترتيب حسب المعدل. يُكتب المعدل من شاشة الصف ← «📝 نتائج آخر السنة» (الخانة جنب «ناجح»)، أو من صفحة الطالب. من يتساوى معدله يأخذ نفس المرتبة.</div>
+  <div class="list">${rows||`<div class="empty">لم يُكتب معدل لأي طالب بعد${g?" في هذا الصف":""}.</div>`}</div>`}
 function setRes(i,r){const cc=JSON.parse(JSON.stringify(getCls(view.id)));const st=cc.students[i];if(!st)return;if(r)st.res=r;else delete st.res;view.keep=1;put("classes",view.id,cc)}
 function nyStats(){let p=0,f=0,n=0,gr=0;classIds().filter(id=>id!=="gx").forEach(id=>(getCls(id).students||[]).forEach(st=>{if(st.tr)return;if(st.res==="p"){p++;if(id[1]==="6")gr++}else if(st.res==="f")f++;else n++}));return{p,f,n,gr}}
 function nyV(){const z=nyStats(),t=totals(),ms=yearMonths(),nxt=(+ms[0].slice(0,4)+1)+" – "+(+ms[0].slice(0,4)+2);
@@ -1687,7 +1706,7 @@ function rollover(){const t=totals(),ms=yearMonths(),y0=+ms[0].slice(0,4),z=nySt
     const nw={};classIds().forEach(id=>nw[id]={fee:old[id].fee||0,students:[]});nw.gx={fee:0,students:[]};
     const start=(y0+1)+"-"+String(Number(cfg().sm)||9).padStart(2,"0")+"-01";const grads=[];
     classIds().forEach(id=>(old[id].students||[]).forEach(st=>{if(st.tr)return;const c=old[id];const rem=Math.max(due(st,c)-paid(st),0);
-      const h=(st.hist||[]).concat([{y:yearLabel(),cls:clsName(id),due:due(st,c),paid:paid(st),res:st.res||"",pays:st.pays||[]}]).slice(-6);
+      const h=(st.hist||[]).concat([{y:yearLabel(),cls:clsName(id),due:due(st,c),paid:paid(st),res:st.res||"",avg:st.avg,pays:st.pays||[]}]).slice(-6);
       const g=+id[1];let to=id;
       if(id==="gx"){if(rem<=0)return;}
       else if(st.res==="p"){if(g===6){grads.push({id:st.id,name:st.name,parent:st.parent||"",phone:st.phone||"",rem,cls:clsName(id),year:yearLabel(),hist:h.map(x=>({y:x.y,cls:x.cls,due:x.due,paid:x.paid,res:x.res,n:(x.pays||[]).length}))});if(rem<=0)return;
@@ -2444,6 +2463,7 @@ document.addEventListener("click",e=>{
   if(a==="go")return go({v:d.v,k:d.k,d:d.d});
   if(a==="cls")return go({v:"cls",id:d.id});
   if(a==="stu")return go({v:"stu",id:view.id,i:+d.i});
+  if(a==="stuAt")return go({v:"stu",id:d.id,i:+d.i});
   if(a==="person")return go({v:"person",id:d.id});
   if(a==="fee")return feeModal();
   if(a==="addStu")return stuModal();
@@ -2546,6 +2566,8 @@ document.addEventListener("submit",e=>{if(e.target.id==="setF"){e.preventDefault
   put("cfg","main",o);toast("حُفظت الإعدادات")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close();if(e.key==="Enter"&&e.target.closest(".mdl")&&e.target.tagName==="INPUT"){const ok=$("#ok");if(ok){e.preventDefault();ok.click()}}});
 document.addEventListener("click",e=>{if(e.target.id==="ov")close()});
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("avgIn"))setAvg(+t.dataset.avg,t.value)});
+document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t&&t.classList&&t.classList.contains("avgIn")){e.preventDefault();t.blur()}});
 {let wv=WIDE();window.addEventListener("resize",()=>{const w=WIDE();if(w!==wv){wv=w;if(view.v==="stu"){view.keep=1;render()}}})}
 
 if(location.hash){view=h2v(location.hash);if(/-m$/.test(location.hash)){try{history.replaceState(null,"","#"+v2h(view))}catch(e){location.replace("#"+v2h(view))}}}
