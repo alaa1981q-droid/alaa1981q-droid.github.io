@@ -18,6 +18,7 @@ sed -e '/^const FB={/,/appId:/{/^const FB={/r '"$H"'/fb.js' -e 'd;}' \
     -e 's#مبنى مدرسة الأوائل#مبنى مدرسة الحشد المبارك#g' \
     -e 's#const VURL="https://alaa1981q-droid.github.io/madrasa/"#const VURL="https://alaa1981q-droid.github.io/hashd/"#' \
     -e 's#for(const ch of "awael|"#for(const ch of "hashd|"#' \
+    -e 's#^const ACC_STAMP=".*";#const ACC_STAMP="";#' \
     -e 's#firebase\.initializeApp(FB)#firebase.initializeApp(FB,"hashd")#g' \
     -e 's#firebase\.auth()#firebase.app("hashd").auth()#g' \
     -e 's#firebase\.database()#firebase.app("hashd").database()#g' \
@@ -35,4 +36,5 @@ grep -q 'hashd-v' $D/sw.js || { echo "ERROR: cache name"; exit 1; }
 if grep -Fq -e "firebase.auth()" -e "firebase.database()" $D/index.html; then echo "ERROR: shared login left"; exit 1; fi
 grep -q 'initializeApp(FB,"hashd")' $D/index.html || { echo "ERROR: app name"; exit 1; }
 grep -q 07729000455 $D/index.html || { echo "ERROR: designer credit"; exit 1; }
+grep -q '^const ACC_STAMP="";' $D/index.html || { echo "ERROR: accountant stamp must be morning-only"; exit 1; }
 echo "OK: $D built from $S"

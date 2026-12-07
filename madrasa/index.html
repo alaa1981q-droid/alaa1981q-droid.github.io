@@ -658,7 +658,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="83";
+const APP_VER="84";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -685,6 +685,9 @@ const loanRep=L=>live(L.rp).reduce((s,x)=>s+Number(x.a||0),0);
 const loanRem=L=>L.void?0:Math.max(Number(L.a||0)-loanRep(L),0);
 const loanOut=p=>loansOf(p).reduce((s,L)=>s+loanRem(L),0);
 const accName=()=>cfg().acc||"";
+/* v84: accountant stamp on installment receipts — morning section only (make-zuhr/make-hashd set it to "") */
+const ACC_STAMP="مرتضى نعيش شيلاخ";
+const stampOf=ac=>ACC_STAMP?(ac||accName()||ACC_STAMP):"";
 const accLine=n=>{n=n||accName();const ph=cfg().accP||"";return n?n+(ph&&n===accName()?"\nهاتف المحاسب: "+ph:""):""};
 const salPaid=(p,m)=>live(p.pays).filter(x=>!m||x.m===m).reduce((s,x)=>s+Number(x.a),0);
 /* expense categories */
@@ -1349,7 +1352,7 @@ function famReceipt(g,copy){const G=grpPays(g);if(!G.length)return;const p0=G[0]
   const pr=G.map(x=>x.st.parent).find(Boolean);if(pr)rows.push(["ولي الأمر",pr]);
   if(accLine(p0.ac))rows.push(["المحاسب",accLine(p0.ac)]);if(p0.note)rows.push(["ملاحظة",p0.note]);if(vd)rows.push(["سبب الإلغاء",(vd.p.void.why||"—")+" — "+dtext(vd.p.void.d)]);
   const ph=G.map(x=>x.st.phone).find(x=>waNum(x));
-  receipt({kind:"وصل قبض — إخوة",no:p0.n,date:p0.d,amount:T,rows,voided:!!vd,lead:"استلمنا عن الإخوة مبلغ",
+  receipt({kind:"وصل قبض — إخوة",no:p0.n,date:p0.d,amount:T,rows,voided:!!vd,stamp:stampOf(p0.ac),lead:"استلمنا عن الإخوة مبلغ",
     who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:"وصل-"+p0.n+(copy?"-نسخة":""),copy,
     wa:vd||!ph?"":waLink(ph,`السلام عليكم، وصل رقم ${p0.n} من ${schoolName()}\n${G.map(x=>x.st.name+": "+fmt(x.p.a)+" د.ع").join("\n")}\nالمجموع: ${fmt(T)} د.ع\nالباقي على الإخوة: ${fmt(R)} د.ع${accLine(p0.ac)?"\nالمحاسب: "+accLine(p0.ac):""}\nشكرًا لكم.`)})}
 function payModal(kd){const c=getCls(view.id),s=c.students[view.i];
@@ -1369,7 +1372,7 @@ function stuReceipt(pid,cid,si,copy){cid=cid||view.id;si=si==null?view.i:si;cons
   const rows=[["اسم الطالب",s.name],["الصف",clsName(cid)],["عن",KN[k]],[k==="pv"?"رقم تسديد الديون":"رقم الدفعة",p.void?"—":String(idx+1)],["مطلوب "+KS[k],fmt(dK)+" د.ع"],["مدفوع "+KS[k],fmt(pK)+" د.ع"],["باقي "+KS[k],fmt(Math.max(dK-pK,0))+" د.ع"]];
   if(k!=="q"||dueB(s)||dueX(s))rows.push(["الباقي الكلي",fmt(Math.max(after,0))+" د.ع"]);
   if(accLine(p.ac))rows.push(["المحاسب",accLine(p.ac)]);if(p.note)rows.push(["ملاحظة",p.note]);if(p.void)rows.push(["سبب الإلغاء",(p.void.why||"—")+" — "+dtext(p.void.d)]);
-  receipt({kind,no:p.n,date:p.d,amount:p.a,rows,voided:!!p.void,
+  receipt({kind,no:p.n,date:p.d,amount:p.a,rows,voided:!!p.void,stamp:stampOf(p.ac),
     who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:"وصل-"+p.n+(copy?"-نسخة":""),copy,wa:p.void?"":waLink(s.phone,`السلام عليكم، وصل رقم ${p.n} من ${schoolName()}\nالطالب/ة: ${s.name}\nالمبلغ المدفوع: ${fmt(p.a)} د.ع (${KN[k]})\nالباقي عليه: ${fmt(Math.max(after,0))} د.ع${accLine(p.ac)?"\nالمحاسب: "+accLine(p.ac):""}\nشكرًا لكم.`)})}
 function voidAsk(title,fn){modal(title,`<div class="hint">الوصل لا يُحذف، بل يبقى في السجل مكتوبًا عليه «ملغى» ولا يُحسب في الحسابات. اكتب سبب الإلغاء.</div>`+fld("vW","سبب الإلغاء","")+`<div class="err" id="er"></div>`,`<button class="btn red" id="ok">ألغِ الوصل</button>`);
   $("#ok").onclick=()=>{const w=$("#vW").value.trim();if(!w){$("#er").textContent="اكتب سبب الإلغاء";return}close();fn({d:today(),why:w});toast("أُلغي الوصل")}}
@@ -1504,12 +1507,23 @@ function drawR(o,tk,lab,W){
   y+=60;ctx.font="600 22px "+F;ctx.fillStyle="#18302a";
   const sx=Math.min(230,W*0.25);ctx.textAlign="center";ctx.fillText(o.sign[0],W-sx,y);ctx.fillText(o.sign[1],sx,y);
   ctx.strokeStyle="#18302a";ctx.beginPath();ctx.moveTo(W-sx-120,y+60);ctx.lineTo(W-sx+120,y+60);ctx.moveTo(sx-120,y+60);ctx.lineTo(sx+120,y+60);ctx.stroke();
+  if(o.stamp&&!o.voided)drawStamp(ctx,o.stamp,W/2,y+34,W>800?72:62,FD);else{
   ctx.strokeStyle=T.m;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(W/2,y+30,52,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle="#9db1a8";ctx.font="500 18px "+F;ctx.fillText("الختم",W/2,y+36);
+  ctx.fillStyle="#9db1a8";ctx.font="500 18px "+F;ctx.fillText("الختم",W/2,y+36)}
   if(QR){const qy=y+110,code=vcode(o.no,o.amount,o.date);qrDraw(ctx,VURL+"#v-"+o.no+"-"+code,60,qy,QS);ctx.strokeStyle="#d6dfda";ctx.lineWidth=1;ctx.strokeRect(60,qy,QS,QS);
     ctx.textAlign="right";ctx.fillStyle="#18302a";ctx.font="700 22px "+F;ctx.fillText("🔐 رمز التحقق: "+code,W-70,qy+50);
     ctx.font="500 19px "+F;ctx.fillStyle="#5d6f68";wrapLines(ctx,"للتأكد أن الوصل أصلي: امسح المربع بكاميرا الموبايل، أو اكتب رقم الوصل في «الوصولات» وقارن رمز التحقق.",W-QS-170).forEach((l,i)=>ctx.fillText(l,W-70,qy+90+i*30))}
   return cv}
+/* round ink stamp: «المحاسب» on top, the name in the middle, school name at the bottom */
+function drawStamp(ctx,name,cx,cy,r,FD){ctx.save();ctx.translate(cx,cy);ctx.rotate(-0.18);const ink="rgba(32,58,170,.82)";
+  ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.stroke();ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,r-8,0,7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-r+14,-r*.3);ctx.lineTo(r-14,-r*.3);ctx.moveTo(-r+14,r*.42);ctx.lineTo(r-14,r*.42);ctx.stroke();
+  ctx.textAlign="center";ctx.direction="rtl";ctx.font="700 "+Math.round(r*.24)+"px "+FD;ctx.fillText("المحاسب",0,-r*.42);
+  const w=String(name).trim().split(/\s+/),L=w.length>2?[w.slice(0,2).join(" "),w.slice(2).join(" ")]:[w.join(" ")];
+  let fs=Math.round(r*(L.length>1?.25:.3));ctx.font="800 "+fs+"px "+FD;while(Math.max(...L.map(l=>ctx.measureText(l).width))>r*1.6&&fs>10){fs--;ctx.font="800 "+fs+"px "+FD}
+  L.forEach((l,i)=>ctx.fillText(l,0,(L.length>1?-r*.04+i*fs*1.15:r*.15)));
+  let sn=schoolName().replace(/^مدرسة\s*/,"");let s2=Math.round(r*.17);ctx.font="700 "+s2+"px "+FD;while(ctx.measureText(sn).width>r*1.02&&s2>8){s2--;ctx.font="700 "+s2+"px "+FD}ctx.fillText(sn,0,r*.63);
+  ctx.restore()}
 async function receipt(o){
   try{await document.fonts.ready}catch(e){}
   if(!logoOk())await new Promise(r=>{LOGO.addEventListener("load",r,{once:true});LOGO.addEventListener("error",r,{once:true});setTimeout(r,1500)});
