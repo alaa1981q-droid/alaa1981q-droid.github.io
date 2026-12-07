@@ -6,7 +6,7 @@
 <title>مكتب الحوراء</title>
 <meta name="theme-color" content="#0f766e"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-database-compat.js"></script>
-<script src="config.js?v=3"></script><script src="cloud.js?v=4"></script><script src="qufl.js?v=1"></script>
+<script src="config.js?v=3"></script><script src="cloud.js?v=4"></script><script src="qufl.js?v=1"></script><script src="vendor/qrcode.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: ledger app — dark teal sidebar on the right (computer), white work area with tidy panels; bottom bar on phones */
@@ -404,7 +404,7 @@ var lateW=function(n){return moTxt(n,'قسط')+(n>=3&&n<=10?' متأخرة':' م
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 
 var S={stock:[],docs:null,docsFor:'',cashTab:'prf',cmonth:todayISO().slice(0,7),expenses:[],income:[],staff:[],salaries:[],hist:[],customers:[],sales:[],payments:[],shop:{},ready:{c:false,s:false,p:false,h:false},admin:false,canWrite:true,view:'home',cid:null,q:'',mode:'month',day:todayISO(),wk:'',month:todayISO().slice(0,7),year:new Date().getFullYear(),timeout:false,err:''};
-var APP_VER='35.4',APP_DATE='2026-12-08';
+var APP_VER='35.5',APP_DATE='2026-12-08';
 var DESIGNER='<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></div>';
 var cmap={},smap={};
 var PCSS="@page{size:A4;margin:10mm}.pa .bcb{margin:2px auto 4px;text-align:center}.pa .bcs{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pa{font-family:'Tajawal',Tahoma,sans-serif;color:#111;direction:rtl;font-size:13px;line-height:1.45}.pa *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pa .rc{border:2px solid var(--k);border-radius:10px;padding:7mm 8mm;height:128mm;overflow:hidden}.pa .rh{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;border-bottom:2px solid var(--k);padding-bottom:3mm}.pa .shop{font-size:20px;font-weight:700}.pa .cp{background:var(--k);color:#fff;padding:1.8mm 4mm;border-radius:6px;font-weight:700;font-size:14px;white-space:nowrap}.pa .tt{text-align:center;font-size:18px;font-weight:700;margin:3mm 0 2.5mm}.pa table{width:100%;border-collapse:collapse;margin:1mm 0}.pa td,.pa th{border:1px solid #9a9a9a;padding:1.5mm 2.4mm;text-align:right;vertical-align:top}.pa th{background:#eef2ee;font-weight:700}.pa tr{break-inside:avoid}.pa .big td,.pa .big th{font-size:15.5px;font-weight:700}.pa .sig{display:flex;justify-content:space-between;margin-top:8mm;font-size:13px}.pa .sig span{border-top:1px solid #333;padding-top:1.5mm;width:38%;text-align:center}.pa .cut{text-align:center;color:#666;font-size:12px;height:10mm;line-height:10mm;border-top:1.5px dashed #777;margin-top:3mm}.pa .ft{text-align:center;font-size:12px;color:#444;margin-top:2.5mm}.pa h1{font-size:20px;margin:0}.pa h2{font-size:15px;margin:5mm 0 1.5mm;border-right:4px solid #1f7a4d;padding-right:2mm}.pa .meta{color:#444;font-size:12.5px}.pa .tot td{font-weight:700;background:#f6f6f6}.pa ol.cl{margin:1mm 0;padding-right:6mm;font-size:12.5px}.pa ol.cl li{margin:.8mm 0}.pa .sm3 td,.pa .sm3 th{padding:1mm 1.5mm;font-size:11.5px}.pa .sig3 span{width:30%}.pa .sig small{color:#555}.pa .none{color:#666;font-size:12.5px;padding:1mm 0}.pa .rc{position:relative}.pa .wm{position:absolute;left:50%;top:56%;width:62mm;height:62mm;transform:translate(-50%,-50%);opacity:.06;pointer-events:none}.pa .wm img,.pa .wm svg{width:100%;height:100%;object-fit:contain}.pa .bl{display:flex;align-items:center;gap:3mm}.pa .lg{display:inline-flex;width:15mm;height:15mm;border-radius:50%;overflow:hidden;flex:none;background:#fff}.pa .lg img,.pa .lg svg{width:100%;height:100%;object-fit:contain}";
@@ -702,7 +702,7 @@ function rcV(){var K=S.rk||'q';if(!S.voidsL){S.voidsL=1;loadVoids().then(functio
   return h+'<div id="rcL">'+rcRows()+'</div>'}
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='rcq'){S.rq=e.target.value;if(rcScan(S.rq))return;var l=$('#rcL');if(l)l.innerHTML=rcRows()}});
 /* قراءة الباركود: «Q-12» ينقلك لتبويب الأقساط ويفتح وصل 12 مباشرة */
-function rcScan(v){var m=String(v||'').trim().toUpperCase().match(/^([QAN])-(\d+)$/);if(!m)return false;var K={Q:'q',A:'a',N:'n'}[m[1]];S.rk=K;S.rq=m[2];render();
+function rcScan(v){var m=String(v||'').trim().toUpperCase().match(/(?:^|\s)([QAN])-(\d+)(?:\s|$)/);if(!m)return false;var K={Q:'q',A:'a',N:'n'}[m[1]];S.rk=K;S.rq=m[2];render();
   var L=rcAll(K).filter(function(x){return String(x.no)===m[2]&&!x.vd});if(L.length===1){var e=document.querySelector('#rcL [data-act="rcopen"]');if(e)e.click()}else if(!L.length&&rcAll(K).some(function(x){return String(x.no)===m[2]}))toast('هذا الوصل ملغي');return true}
 function lastRc(){
   var bp=null,bs=null;S.payments.forEach(function(p){if(!bp||(p.createdAt||0)>(bp.createdAt||0))bp=p});S.sales.forEach(function(s){if(!bs||(s.createdAt||0)>(bs.createdAt||0))bs=s});
@@ -1637,7 +1637,19 @@ function bcSVG(t,h){var v=[104],sum=104;for(var i=0;i<t.length;i++){var c=t.char
   var x=10,r='';v.forEach(function(c){var p=C128[c];for(var j=0;j<p.length;j++){var w=+p[j];if(j%2===0)r+='<rect x="'+x+'" y="0" width="'+w+'" height="'+h+'"/>';x+=w}});x+=10;
   return '<svg class="bcs" viewBox="0 0 '+x+' '+h+'" width="'+(x*1.6)+'" height="'+h+'" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="background:#fff;display:block;margin:0 auto"><g fill="#000">'+r+'</g></svg>'}
 function recCode(R){var K=R.K||'q',n=String(R.no||'');return /^\d+$/.test(n)?({q:'Q',a:'A',n:'N'}[K]||'Q')+'-'+n:''}
-function bcBox(R){var c=recCode(R);return c?'<div class="bcb">'+bcSVG(c,38)+'<div style="font:700 11px monospace;letter-spacing:2px;text-align:center;direction:ltr">'+c+'</div></div>':''}
+/* (v35.5) رمز QR مربع بالوصل: الزبون يصوّره بكاميرا موبايله فيطلع له كل تفاصيل الوصل والدين (مكتوبة لحظة الوصل) */
+function qrTxt(R){var shop=S.shop||{},L=[],c=recCode(R),P=null;L.push((shop.name||window.AQ_SHOP||'المحل')+(c?' · '+c:''));L.push(R.title+' · رقم '+R.no+' · '+fdate(R.date));L.push('الزبون: '+(R.c&&R.c.name||''));
+  if(R.lines){R.lines.forEach(function(l){L.push(l.item+': دفع '+fmt(l.amount)+' · الباقي '+fmt(l.remaining)+(l.P?' · مسدَّد '+progTxt(l.P)+(l.P.next?' · القادم '+fdate(l.P.next.date):''):''))});L.push('المقبوض: '+money(R.amount));L.push('الباقي عليه: '+money(R.remaining))}
+  else{P=recProg(R);L.push('المادة: '+(R.item||''));L.push('السعر الكلي: '+money(R.price));
+    if(R.K==='n')L.push('المدفوع: '+money(R.amount));
+    else{L.push(R.amtLbl+': '+money(R.amount));L.push('مجموع ما دفعه: '+money(R.paid));L.push('المتبقي عليه: '+money(R.remaining));
+      if(R.K==='a')L.push(R.remaining>0.5?'موعد السداد: '+fdate(R.due):'✅ مسدَّد بالكامل');
+      else{L.push('القسط الشهري: '+money(R.monthly)+' × '+R.months);if(P)L.push('الأشهر المسدَّدة: '+progTxt(P));L.push(P&&P.next?'القسط القادم: '+fdate(P.next.date)+' · '+money(P.next.amt):'✅ مسدَّد بالكامل')}}}
+  return L.join('\n')}
+function qrSVG(t,px){if(typeof qrcode!=='function')return '';try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];var q=qrcode(0,'L');q.addData(t,'Byte');q.make();var n=q.getModuleCount(),d='';
+  for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))d+='M'+(k+4)+' '+(r+4)+'h1v1h-1z';var w=n+8;
+  return '<svg class="bcs" viewBox="0 0 '+w+' '+w+'" width="'+px+'" height="'+px+'" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" style="background:#fff;display:block;margin:0 auto"><path fill="#000" d="'+d+'"/></svg>'}catch(e){return ''}}
+function bcBox(R){var c=recCode(R),q=qrSVG(qrTxt(R),160);if(!q)return c?'<div class="bcb">'+bcSVG(c,38)+'</div>':'';return '<div class="bcb">'+q+'<div style="font:700 11px monospace;letter-spacing:2px;text-align:center;direction:ltr">'+c+'</div><div style="font-size:11px;color:#555">📱 صوّر الرمز بكاميرا الموبايل تطلع لك تفاصيل الوصل</div></div>'}
 function recCopy(R,lab,k){
   if(R.lines)return grpCopy(R,lab,k);
   var P=recProg(R);
