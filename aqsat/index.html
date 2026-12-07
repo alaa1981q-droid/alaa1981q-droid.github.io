@@ -453,7 +453,7 @@ sub('sales','sales',softRender);
 sub('payments','payments',softRender);
 ['expenses','income','staff','salaries','stock'].forEach(function(k){db.collection(k).onSnapshot(function(snap){S[k]=mapDocs(snap);softRender()},function(){})});
 if(S.admin){db.collection('log').orderBy('t','desc').limit(400).onSnapshot(function(snap){S.log=mapDocs(snap);if(S.view==='log')softRender()},function(){});db.collection('trash').onSnapshot(function(snap){S.trash=mapDocs(snap);if(S.view==='trash'||S.view==='settings')softRender()},function(){})}
-db.doc('settings/shop').onSnapshot(function(d){S.shop=d.exists?(d.data()||{}):{};S.ready.h=true;softRender()},function(){S.ready.h=true});
+db.doc('settings/shop').onSnapshot(function(d){S.shop=d.exists?(d.data()||{}):{};if(!S.shop.name&&window.AQ_SHOP)S.shop.name=window.AQ_SHOP;S.ready.h=true;softRender()},function(){S.ready.h=true});
 setTimeout(function(){S.timeout=true;render()},10000);
 
 /* ---------- calculations ---------- */
@@ -913,7 +913,7 @@ function cashV(){
 /* (v33) القاصة: أرباح كل نوع بيع + المجموع + الوارد، والخارج = مصاريف + سلع تالفة (+ رواتب إن وجدت). الربح = من المال المقبوض فقط */
 function kProfit(a,b,lab){var P=periodStats(a,b),ex=0,tl=0;(S.expenses||[]).forEach(function(x){if(x.date>=a&&x.date<=b){if(x.tlf)tl+=+x.amount||0;else ex+=+x.amount||0}});
   var sal=sumIn('salaries',a,b),inc=sumIn('income',a,b),tot=P.realized,net=tot-ex-tl-sal;
-  return '<div class="card pbox"><h3>📈 أرباح '+esc(lab)+'</h3>'+['q','a','n'].map(function(K){return '<div class="kv"><span><span class="kbadge" style="--k:'+KC[K]+'">'+KI[K]+' '+KN[K]+'</span> أرباح بيع '+KN[K]+'</span><b>'+money(P.k[K].realized)+'</b></div>'}).join('')+
+  return '<div class="card pbox"><h3>📈 أرباح '+esc(lab)+'</h3>'+['q','a','n'].map(function(K){var x=P.k[K];return '<div class="kv"><span><span class="kbadge" style="--k:'+KC[K]+'">'+KI[K]+' '+KN[K]+'</span> أرباح بيع '+KN[K]+'<br><small class="mut">'+x.count+' بيعة بـ '+fmt(x.total)+' · المقبوض '+fmt(x.collected)+'</small></span><b>'+money(x.realized)+'</b></div>'}).join('')+
   '<div class="kv" style="font-size:17px"><span>🧮 مجموع الأرباح</span><b style="color:var(--g)">'+money(tot)+'</b></div><div class="kv"><span>📥 الوارد (دعم وغيره)</span><b>+ '+money(inc)+'</b></div>'+
   '<div class="kv"><span>🧾 المصاريف</span><b style="color:var(--red)">− '+money(ex)+'</b></div><div class="kv"><span>🗑️ السلع التالفة</span><b style="color:var(--red)">− '+money(tl)+'</b></div>'+(sal?'<div class="kv"><span>👥 الرواتب</span><b style="color:var(--red)">− '+money(sal)+'</b></div>':'')+
   '<div class="kv" style="font-size:18px"><span>✅ الربح الصافي</span><b>'+money(net)+'</b></div><div class="mut sm">الربح ينحسب من الفلوس اللي دخلت فعلًا: النقدي يوم البيع، والأقساط والآجل بنسبتها من كل دفعة.</div></div>'}
@@ -961,7 +961,8 @@ function profitAllBox(pr){
   '<div class="pr"><span>المتحقّق منها لحد الآن<b>'+money(A.got)+'</b></span><span>الباقي يأتي مع التسديد<b>'+money(A.left)+'</b></span><span class="pn">الربح المتوقّع كل شهر<b>'+money(A.mon)+'</b></span></div>'+
   '<div class="pm">مجموع ربح كل البيعات (سعر البيع − السعر الأصلي). الربح المتوقّع كل شهر = ربح الأقساط الشهرية للزبائن الذين عليهم باقٍ ('+A.n+' بيعة).</div></div>';
 }
-function profitBox(){
+function profitBox(){var g=rptRange();return kProfit(g.a,g.b,S.mode==='day'?'اليوم':S.mode==='week'?'الأسبوع':S.mode==='month'?'الشهر':'السنة')}
+function profitBoxOld(){
   var g=rptRange(),st=periodStats(g.a,g.b),T=cashTotals(g.a,g.b),day=S.mode==='day';
   var nm=S.mode==='day'?'اليوم':S.mode==='week'?'الأسبوع':S.mode==='month'?'هذا الشهر':'هذه السنة';
   var net=st.realized-T.ex-(day?0:T.sl);
@@ -1360,7 +1361,10 @@ function setV(){
   h+='<div class="hgrid"><button class="btn cbig" data-act="go" data-v="log">سجل العمليات<small>منو سوّى شنو وشوكت</small></button><button class="btn lbig" data-act="go" data-v="trash">سلة المحذوفات<small>'+(S.trash.length?S.trash.length+' شي محذوف · تكدر ترجعه':'فارغة')+'</small></button></div>';
   h+='<div class="card" style="text-align:center"><h3>🏷️ الإصدار '+APP_VER+'</h3><div class="mut">آخر تحديث: '+fdate(APP_DATE)+'</div></div>';
   h+='<div class="card"><h3>📊 نسخة احتياط Excel</h3><p class="mut" style="margin:6px 0">ملف Excel واحد بيه كل البيانات: الزبائن، المبيعات، الدفعات، المصاريف، الوارد، الموظفون، الرواتب، المخزن. احتفظ بيه بالحاسبة كنسخة احتياط.</p><button class="btn"  data-act="xlsx">📊 تنزيل نسخة Excel</button></div>';
-  h+='<div class="card"><h3>إضافة موظف</h3><p class="mut" style="margin:6px 0">من زر المشاركة (Share) في صفحة هذا التطبيق على claude.ai، أضف الموظف بإيميله بصلاحية «مساهم» (Contributor). المساهم يضيف الزبائن والمبيعات والدفعات فقط، ولا يعدّل ولا يحذف بعد الحفظ، ولا يفتح التقارير. من تعطيه صلاحية «محرر» (Editor) يصبح مديراً.</p></div>';
+  var SJ=(S.shop.sijil&&S.shop.sijil.length)?S.shop.sijil:['السجل القديم','السجل الجديد'];
+  h+='<div class="card"><h3>📒 السجلات الورقية</h3><div class="mut sm">أسماء سجلاتك الورقية (لحد 5). تطلع كاختيار بوصل الأقساط والآجل، وتنطبع على الوصل ويّه رقم الصفحة. اترك الخانة فارغة إذا ما تحتاجها.</div>'+[0,1,2,3,4].map(function(i){return '<input type="text" class="sjI" value="'+esc(SJ[i]||'')+'" placeholder="سجل '+(i+1)+' (احتياط)" style="width:100%;margin-top:6px">'}).join('')+'<button class="btn" style="margin-top:8px" data-act="savesj">حفظ السجلات</button></div>';
+  h+='<div class="card"><h3>👥 الموظفون</h3><p class="mut" style="margin:6px 0">حاليًا الحساب واحد (صاحب المحل). من يصير عندك موظف، نسوي له دخول خاص بصلاحيات أقل.</p></div>';
+  if(window.AQ_FB)h+='<div class="card"><h3>🚪 تسجيل الخروج</h3><p class="mut" style="margin:6px 0">استعمله إذا تريد تطلع من هذا الجهاز. البيانات محفوظة بالسحابة.</p><button class="btn red" data-act="logout">تسجيل الخروج</button></div>';
   return h;
 }
 function render(){
@@ -1719,6 +1723,8 @@ document.addEventListener('click',async function(e){
     if(has){openModal('<h3>لا يمكن الحذف</h3><p>لهذا الزبون مبيعات. احذف مبيعاته أولاً.</p><button class="btn gray block" data-act="close">حسناً</button>');return}
     ask('حذف هذا الزبون؟ (يروح لسلة المحذوفات)',async function(){var cc=cmap[id];if(!cc)return;await toTrash('customer','customers',id,rawOf(cc),'زبون: '+cc.name+(cc.phone?' · '+cc.phone:''));await db.doc('customers/'+id).delete();dropLocal('customers',id);goHome()});return
   }
+  if(a==='savesj'&&S.admin){var L=Array.prototype.map.call(document.querySelectorAll('.sjI'),function(x){return x.value.trim()}).filter(Boolean).slice(0,5);if(!L.length){toast('اكتب سجل واحد على الأقل');return}await saveShopPart({sijil:L},'تعديل أسماء السجلات');return}
+  if(a==='logout'){if(AQ.pending()){toast('انتظر… بعد أكو تغييرات ما ترفعت');return}ask('تطلع من الحساب على هذا الجهاز؟',async function(){await AQ.wipeLocal();AQ.logout()},'نعم، اطلع');return}
   if(a==='saveshop'&&S.admin){
     var gv=Math.max(0,Math.min(59,Math.round(num($('#sg').value))));var nd=Object.assign({},S.shop,{name:$('#sn').value.trim(),phone:$('#sp').value.trim(),footer:$('#sf').value.trim(),grace:gv,mgr:($('#smg')?$('#smg').value.trim():'')});
     try{await db.doc('settings/shop').set(nd);var og=graceDays();S.shop=nd;logIt('edit','settings','حفظ بيانات المحل'+(og!==gv?' · أيام السماح '+og+' ← '+gv:''));toast('تم الحفظ');render()}catch(err){toast('تعذّر الحفظ')}
