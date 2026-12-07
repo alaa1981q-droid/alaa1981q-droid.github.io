@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "school": {
+      ".read": "auth != null && auth.token.email != 'zuhr@school.com'",
+      ".write": "auth != null && auth.token.email != 'zuhr@school.com'"
+    },
+    "school_z": {
+      ".read": "auth != null && auth.token.email == 'zuhr@school.com'",
+      ".write": "auth != null && auth.token.email == 'zuhr@school.com'"
+    }
+  }
+}
