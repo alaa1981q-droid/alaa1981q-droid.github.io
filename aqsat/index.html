@@ -196,11 +196,11 @@ nav.tabs button.act svg{background:var(--brand);border-radius:6px;padding:2px}
 .btn.sec:hover,.btn[data-tone=alt]:hover{background:linear-gradient(180deg,var(--c1),var(--c2))}
 .btn.gray{--c3:#b9c3c8;background:linear-gradient(180deg,#ffffff,#e9eef0);color:var(--ink);text-shadow:none}
 .btn.gray:hover{background:linear-gradient(180deg,#ffffff,#e9eef0)}
-.btn.red,.btn[data-tone=danger]{--c1:#e5675c;--c2:#c0392b;--c3:#8b2318;color:#fff}
+.btn.red,.btn[data-tone=danger]{--c1:#e5675c;--c2:#c0392b;--c3:#8b2318;color:#fff;background:linear-gradient(180deg,var(--c1),var(--c2));border:0}
 .btn.red:hover,.btn[data-tone=danger]:hover{background:linear-gradient(180deg,var(--c1),var(--c2))}
-.btn.paybig{--c1:#f3b23a;--c2:#d98a0b;--c3:#9a5f00;border:0}
+.btn.paybig{--c1:#c98d14;--c2:#9a6a06;--c3:#6b4800;border:0;background:linear-gradient(180deg,var(--c1),var(--c2))}
 .btn.paybig:hover{background:linear-gradient(180deg,var(--c1),var(--c2))}
-.btn.wa{--c1:#3ccb6c;--c2:#1f9e52;--c3:#136c36;border:0}
+.btn.wa{--c1:#3ccb6c;--c2:#1f9e52;--c3:#136c36;border:0;background:linear-gradient(180deg,var(--c1),var(--c2))}
 .hgrid .btn,.btn.kbig{color:#fff;border:0;border-radius:14px;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 5px 0 var(--c3),0 10px 18px #14232a26,inset 0 1px 0 #ffffff59;margin-bottom:6px}
 .hgrid .btn:hover,.btn.kbig:hover{background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 5px 0 var(--c3),0 12px 22px #14232a33,inset 0 1px 0 #ffffff59}
 .hgrid .btn:active,.btn.kbig:active{box-shadow:0 1px 0 var(--c3),0 3px 6px #14232a26}
@@ -404,7 +404,7 @@ var lateW=function(n){return moTxt(n,'قسط')+(n>=3&&n<=10?' متأخرة':' م
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 
 var S={stock:[],docs:null,docsFor:'',cashTab:'prf',cmonth:todayISO().slice(0,7),expenses:[],income:[],staff:[],salaries:[],hist:[],customers:[],sales:[],payments:[],shop:{},ready:{c:false,s:false,p:false,h:false},admin:false,canWrite:true,view:'home',cid:null,q:'',mode:'month',day:todayISO(),wk:'',month:todayISO().slice(0,7),year:new Date().getFullYear(),timeout:false,err:''};
-var APP_VER='35.3',APP_DATE='2026-12-08';
+var APP_VER='35.4',APP_DATE='2026-12-08';
 var DESIGNER='<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></div>';
 var cmap={},smap={};
 var PCSS="@page{size:A4;margin:10mm}.pa .bcb{margin:2px auto 4px;text-align:center}.pa .bcs{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pa{font-family:'Tajawal',Tahoma,sans-serif;color:#111;direction:rtl;font-size:13px;line-height:1.45}.pa *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pa .rc{border:2px solid var(--k);border-radius:10px;padding:7mm 8mm;height:128mm;overflow:hidden}.pa .rh{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;border-bottom:2px solid var(--k);padding-bottom:3mm}.pa .shop{font-size:20px;font-weight:700}.pa .cp{background:var(--k);color:#fff;padding:1.8mm 4mm;border-radius:6px;font-weight:700;font-size:14px;white-space:nowrap}.pa .tt{text-align:center;font-size:18px;font-weight:700;margin:3mm 0 2.5mm}.pa table{width:100%;border-collapse:collapse;margin:1mm 0}.pa td,.pa th{border:1px solid #9a9a9a;padding:1.5mm 2.4mm;text-align:right;vertical-align:top}.pa th{background:#eef2ee;font-weight:700}.pa tr{break-inside:avoid}.pa .big td,.pa .big th{font-size:15.5px;font-weight:700}.pa .sig{display:flex;justify-content:space-between;margin-top:8mm;font-size:13px}.pa .sig span{border-top:1px solid #333;padding-top:1.5mm;width:38%;text-align:center}.pa .cut{text-align:center;color:#666;font-size:12px;height:10mm;line-height:10mm;border-top:1.5px dashed #777;margin-top:3mm}.pa .ft{text-align:center;font-size:12px;color:#444;margin-top:2.5mm}.pa h1{font-size:20px;margin:0}.pa h2{font-size:15px;margin:5mm 0 1.5mm;border-right:4px solid #1f7a4d;padding-right:2mm}.pa .meta{color:#444;font-size:12.5px}.pa .tot td{font-weight:700;background:#f6f6f6}.pa ol.cl{margin:1mm 0;padding-right:6mm;font-size:12.5px}.pa ol.cl li{margin:.8mm 0}.pa .sm3 td,.pa .sm3 th{padding:1mm 1.5mm;font-size:11.5px}.pa .sig3 span{width:30%}.pa .sig small{color:#555}.pa .none{color:#666;font-size:12.5px;padding:1mm 0}.pa .rc{position:relative}.pa .wm{position:absolute;left:50%;top:56%;width:62mm;height:62mm;transform:translate(-50%,-50%);opacity:.06;pointer-events:none}.pa .wm img,.pa .wm svg{width:100%;height:100%;object-fit:contain}.pa .bl{display:flex;align-items:center;gap:3mm}.pa .lg{display:inline-flex;width:15mm;height:15mm;border-radius:50%;overflow:hidden;flex:none;background:#fff}.pa .lg img,.pa .lg svg{width:100%;height:100%;object-fit:contain}";
