@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "school": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}
