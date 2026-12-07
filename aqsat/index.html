@@ -365,6 +365,7 @@ nav.tabs .brand .lg{width:44px;height:44px;box-shadow:0 0 0 2px #ffffff40}
 #printArea th,#printArea td{white-space:normal}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block}html,body{background:#fff}}
 /* (v33) أنواع البيع */
+.alrt{display:block;width:100%;text-align:right;font:inherit;font-weight:600;font-size:15px;color:var(--a);background:var(--ab);border:1.5px solid var(--a);border-radius:14px;padding:10px 12px;margin:8px 0;cursor:pointer;box-shadow:0 3px 0 var(--a)}
 .ktabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 10px}.ktabs button{font:inherit;font-weight:700;font-size:14px;padding:10px 4px;border-radius:12px;border:2px solid var(--k);background:#fff;color:var(--k);cursor:pointer}.ktabs button.on{background:var(--k);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .ktag{display:inline-block;font-weight:700;padding:4px 12px;border-radius:20px;background:var(--k);color:#fff;margin-bottom:8px}
 .sheet .k-q,.sheet .k-a{display:none}.sheet[data-k=q] .k-q{display:block}.sheet[data-k=a] .k-a{display:block}.sheet[data-k=n] .kq-only,.sheet[data-k=n] #cwrap{display:none}
@@ -477,13 +478,13 @@ function sched(s){var K=kindOf(s);
   if(K==='a'){var r=Math.max(0,s.price-s.down);return [{k:1,due:s.dueDate||addDays(s.startDate,Math.max(1,+s.days||30)),amt:r,cum:r}]}
   if(K==='n')return [];
   var I=instOf(s.price,s.down,s.months),out=[],cum=0;for(var k=1;k<=I.m;k++){var a=k===I.m?I.last:I.mon;cum+=a;out.push({k:k,due:dueK(s,k),amt:a,cum:cum})}return out}
-function graceDays(){var g=Math.round(+((S.shop||{}).grace)||0);return g>0&&g<60?g:0}
+function graceDays(){var v=(S.shop||{}).grace;if(v===undefined||v===null||v==='')return 30;var g=Math.round(+v||0);return g>0&&g<=60?g:0}
 /* one lateness rule for the whole app: an installment is late when its date (+ grace days) has passed and the money paid does not cover it */
 function saleLate(s,asOf){
   asOf=asOf||todayISO();
   if(s.startDate>asOf)return null;
   var cov=sumPays(s.id,asOf),rest=s.price-s.down;if(rest-cov<=0.5)return null;
-  var cut=addDays(asOf,-graceDays()),behind=0,first='',dueAmt=0,mon=0;
+  var cut=addDays(asOf,kindOf(s)==='a'?-1:-graceDays()),behind=0,first='',dueAmt=0,mon=0;
   sched(s).forEach(function(x){if(!mon)mon=x.amt;if(x.due<=cut){dueAmt=x.cum;if(x.cum>cov+0.5){behind++;if(!first)first=x.due}}});
   var req=Math.max(0,Math.min(rest-cov,dueAmt-cov));
   if(req<=0.5||!behind)return null;
@@ -787,11 +788,15 @@ function custRows(q,compact){
 function homeV(){
   var h=heroH();
   h+='<div class="row" style="margin:12px 0 4px"><input type="search" id="q" placeholder="ابحث عن الزبون بالاسم أو الرقم أو المنطقة" value="'+esc(S.q)+'" class="grow">'+(S.canWrite?'<button class="btn" data-act="newcust">زبون جديد</button>':'')+'</div>';
-  h+='<div id="dashW"'+(S.q.trim()?' style="display:none"':'')+'>'+quickH()+kpiH()+homePanels()+'</div>';
+  h+='<div id="dashW"'+(S.q.trim()?' style="display:none"':'')+'>'+alertH()+quickH()+kpiH()+homePanels()+'</div>';
   h+='<div id="list">'+(S.q.trim()?custRows():'')+'</div>';
   h+='<div class="ver">🏷️ الإصدار '+APP_VER+' · آخر تحديث '+fdate(APP_DATE)+'</div>';
   return h;
 }
+function alertH(){var td=todayISO(),tm=dueList().filter(function(x){return dayDiff(td,x.date)===1}).length,ao=lateList().filter(function(x){return x.L.items.some(function(i){return kindOf(i.s)==='a'})}).length,h='';
+  if(tm)h+='<button class="alrt" style="--a:#0f6b66;--ab:#eefaf8" data-act="go" data-v="due">🔔 باچر موعد سداد <b>'+tm+'</b> زبون — ذكّرهم ‹</button>';
+  if(ao)h+='<button class="alrt" style="--a:#b9770e;--ab:#fff6e5" data-act="go" data-v="late">⏳ <b>'+ao+'</b> زبون آجل فات موعد تسديده ‹</button>';
+  return h}
 function dbox(title,m,c,d,st,sub){
   return '<div class="dsec" style="--c:'+c+';--d:'+d+'" data-act="dash" data-m="'+m+'"><div class="row between"><h3>'+title+'</h3><span class="go">'+esc(sub)+' ‹</span></div><div class="g4"><div><b>'+st.count+'</b><span>عدد البيعات</span></div><div><b>'+fmt(st.total)+'</b><span>مجموع المبيعات</span></div><div><b>'+fmt(st.collected)+'</b><span>المبلغ المحصَّل</span></div><div><b style="color:var(--g)">'+fmt(st.realized)+'</b><span>أرباح المستلم</span></div></div></div>';
 }
@@ -976,12 +981,12 @@ function cashRep(pr){
 function waNum(ph){var d=String(ph||'').replace(/[٠-٩]/g,function(x){return AR.indexOf(x)}).replace(/[^0-9]/g,'');if(d.length<7)return '';if(d.indexOf('00')===0)d=d.slice(2);if(d.indexOf('964')===0)return d;if(d[0]==='0')d=d.slice(1);return '964'+d}
 function waBtn(ph,msg,lbl,cls){var n=waNum(ph);if(!n)return '';return '<a class="btn wa '+(cls||'sm')+'" data-act="ext" href="'+esc('https://wa.me/'+n+'?text='+encodeURIComponent(msg))+'" target="_blank" rel="noopener">'+(lbl||'💬 واتساب')+'</a>'}
 function shopSig(){var sh=S.shop||{};return (sh.name?'\n'+sh.name:'')+(sh.phone?' — '+sh.phone:'')}
-function lateMsg(c,L){return 'السلام عليكم '+c.name+'،\nنذكّركم بأن عليكم '+moTxt(L.months,'قسط')+' متأخر ('+L.items.map(function(i){return i.s.item}).join('، ')+').\nالمبلغ المطلوب: '+fmt(L.req)+' دينار.\nنرجو مراجعتنا لتسديدها، وشكرًا لتعاونكم.'+shopSig()}
+function lateMsg(c,L){if(L.items.every(function(i){return kindOf(i.s)==='a'}))return 'السلام عليكم '+c.name+'،\nنذكّركم بأن موعد تسديد المبلغ الآجل ('+L.items.map(function(i){return i.s.item}).join('، ')+') قد فات.\nالمبلغ المطلوب: '+fmt(L.req)+' دينار.\nنرجو مراجعتنا لتسديده، وشكرًا لتعاونكم.'+shopSig();return 'السلام عليكم '+c.name+'،\nنذكّركم بأن عليكم '+moTxt(L.months,'قسط')+' متأخر ('+L.items.map(function(i){return i.s.item}).join('، ')+').\nالمبلغ المطلوب: '+fmt(L.req)+' دينار.\nنرجو مراجعتنا لتسديدها، وشكرًا لتعاونكم.'+shopSig()}
 function dueMsg(c,d){return 'السلام عليكم '+c.name+'،\nنذكّركم بموعد قسطكم القادم يوم '+dayName(d.date)+' '+fdate(d.date)+' بمبلغ '+fmt(d.amt)+' دينار ('+d.items.join('، ')+').\nشكرًا لكم.'+shopSig()}
 function nextDue(s){var i=info(s);if(i.remaining<=0.5||i.monthly<=0)return null;var cov=sumPays(s.id),sc=sched(s);for(var j=0;j<sc.length;j++){if(sc[j].cum>cov+0.5)return {date:sc[j].due,amt:Math.min(i.remaining,sc[j].cum-cov),k:sc[j].k}}return null}
 function dueList(){
   var t=todayISO(),e=addDays(t,7),by={};
-  S.sales.forEach(function(s){var d=nextDue(s);if(!d||d.date<t||d.date>e)return;var x=by[s.customerId]=by[s.customerId]||{c:cmap[s.customerId],date:d.date,amt:0,items:[]};if(!x.c)return;x.amt+=d.amt;x.items.push(s.item);if(d.date<x.date)x.date=d.date});
+  S.sales.forEach(function(s){var d=nextDue(s);if(!d||d.date<t||d.date>e)return;var x=by[s.customerId]=by[s.customerId]||{c:cmap[s.customerId],date:d.date,amt:0,items:[],a:0};if(kindOf(s)==='a')x.a=1;if(!x.c)return;x.amt+=d.amt;x.items.push(s.item);if(d.date<x.date)x.date=d.date});
   return Object.keys(by).map(function(k){return by[k]}).filter(function(x){return x.c}).sort(function(a,b){return a.date.localeCompare(b.date)});
 }
 function dueBtn(){var l=dueList(),t=0;l.forEach(function(x){t+=x.amt});return '<button class="btn dbig" data-act="go" data-v="due">المستحقون هذا الأسبوع ('+l.length+')<small>'+(l.length?'المجموع '+money(t):'لا أقساط مستحقة')+'</small></button>'}
@@ -990,8 +995,10 @@ function dueV(){
   var h='<div class="lsum dsum"><div><b>'+l.length+'</b><span>زبون قسطه خلال 7 أيام</span></div><div><b>'+fmt(t)+'</b><span>مجموع الأقساط (د.ع)</span></div></div>';
   h+='<div class="mut sm" style="margin:0 4px 6px">الأقساط اللي موعدها من اليوم إلى '+fdate(addDays(td,7))+'. ذكّرهم بالواتساب قبل لا يتأخرون.</div>';
   if(!l.length)return h+'<div class="empty">لا توجد أقساط مستحقة هذا الأسبوع.</div>';
+  var tm=l.filter(function(x){return dayDiff(td,x.date)===1});
+  h+='<div class="card" style="border:2px solid #0f6b66;background:#eefaf8"><h3>🔔 مستحقّو السداد باچر ('+tm.length+')</h3><div class="sm">'+(tm.length?tm.map(function(x){return '<b>'+esc(x.c.name)+'</b> '+fmt(x.amt)}).join(' · '):'لا أحد موعده باچر.')+'</div></div>';
   l.forEach(function(x){var c=x.c,dd=dayDiff(td,x.date);
-    h+='<div class="lcard dcard" data-act="opencust" data-id="'+esc(c.id)+'"><div class="row">'+avatar(c)+'<div class="grow"><h3>'+esc(c.name)+'</h3><div class="mut sm">📞 '+esc(c.phone||'لا يوجد رقم')+' · '+x.items.map(esc).join('، ')+'</div></div><div class="lreq"><b style="color:#0f6b66">'+money(x.amt)+'</b><span>'+(dd===0?'اليوم':dd===1?'باچر':'بعد '+dd+' أيام')+' · '+dayName(x.date)+' '+fdate(x.date)+'</span></div></div>'+
+    h+='<div class="lcard dcard" data-act="opencust" data-id="'+esc(c.id)+'"><div class="row">'+avatar(c)+'<div class="grow"><h3>'+esc(c.name)+'</h3><div class="mut sm">'+(x.a?'<span class="kbadge" style="--k:'+KC.a+'">⏳ آجل</span> ':'')+'📞 '+esc(c.phone||'لا يوجد رقم')+' · '+x.items.map(esc).join('، ')+'</div></div><div class="lreq"><b style="color:#0f6b66">'+money(x.amt)+'</b><span>'+(dd===0?'اليوم':dd===1?'باچر':'بعد '+dd+' أيام')+' · '+dayName(x.date)+' '+fdate(x.date)+'</span></div></div>'+
     '<div class="row wrap lmeta">'+waBtn(c.phone,dueMsg(c,x),'💬 ذكّره بالواتساب')+(c.phone?'<a class="btn sec sm" data-act="ext" href="tel:'+esc(c.phone)+'">📞 اتصال</a>':'')+'</div></div>'});
   return h;
 }
@@ -1071,16 +1078,17 @@ function colSel(id){var el=$('#'+id),v=el?el.value:'adm';try{localStorage.setIte
 function stockV(){
   var L=(S.stock||[]).slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ar')}),n=0,val=0;L.forEach(function(x){n+=(+x.qty||0);val+=(+x.qty||0)*(+x.cost||0)});
   var h='<div class="lsum ksum"><div><b>'+L.length+'</b><span>صنف</span></div><div><b>'+n+'</b><span>قطعة بالمخزن</span></div></div><div class="stat" style="margin-bottom:8px"><b>'+money(val)+'</b><span>قيمة المخزن بسعر الشراء</span></div>';
+  var need=L.filter(function(x){return (+x.qty||0)<=1});if(need.length)h+='<div class="card" style="border:2px solid #d9850b;background:#fff8eb"><h3>🛒 يحتاج بضاعة ('+need.length+')</h3><div class="sm">'+need.map(function(x){return '<b>'+esc(x.name)+'</b> ('+((+x.qty||0)<=0?'نفدت':'باقي 1')+')'}).join(' · ')+'</div></div>';
   h+='<button class="btn block" data-act="addstock">➕ أضف بضاعة جديدة</button><div class="mut sm" style="margin:6px 4px">من تبيع حاجة وتختارها من المخزن بنافذة البيع، تنقص قطعة وحدها. ومن تحذف البيعة ترجع.</div>';
   if(!L.length)return h+'<div class="empty">المخزن فارغ. أضف أول بضاعة.</div>';
   L.forEach(function(x){var q=+x.qty||0,cl=q<=0?'#c0392b':q<=2?'#d9850b':'#17663f';
-    h+='<div class="card"><div class="row between"><div><h3>📦 '+esc(x.name)+'</h3><div class="mut sm">سعر الشراء '+money(+x.cost||0)+(x.price?' · سعر البيع بالأقساط '+money(+x.price):'')+'</div></div><div class="qty" style="--q:'+cl+'"><b>'+q+'</b><span>'+(q<=0?'نفدت':q<=2?'قليلة':'قطعة')+'</span></div></div><div class="row wrap" style="margin-top:8px"><button class="btn sm" data-act="stockin" data-id="'+esc(x.id)+'">➕ أضف كمية</button><button class="btn sec sm" data-act="editstock" data-id="'+esc(x.id)+'">تعديل</button><button class="btn red sm" data-act="delstock" data-id="'+esc(x.id)+'">حذف</button></div></div>'});
+    h+='<div class="card"><div class="row between"><div><h3>📦 '+esc(x.name)+'</h3>'+(x.spec?'<div class="sm">'+esc(x.spec)+'</div>':'')+'<div class="mut sm">شراء '+money(+x.cost||0)+((x.priceQ||x.price)?' · أقساط '+money(+(x.priceQ||x.price)):'')+(x.priceA?' · آجل '+money(+x.priceA):'')+(x.priceN?' · نقدي '+money(+x.priceN):'')+'</div></div><div class="qty" style="--q:'+cl+'"><b>'+q+'</b><span>'+(q<=0?'نفدت':q<=2?'قليلة':'قطعة')+'</span></div></div><div class="row wrap" style="margin-top:8px"><button class="btn sm" data-act="stockin" data-id="'+esc(x.id)+'">➕ أضف كمية</button><button class="btn sec sm" data-act="editstock" data-id="'+esc(x.id)+'">تعديل</button><button class="btn red sm" data-act="delstock" data-id="'+esc(x.id)+'">حذف</button></div></div>'});
   return h;
 }
 function stockForm(x){
-  openModal('<h3>'+(x?'تعديل البضاعة':'📦 بضاعة جديدة')+'</h3><label>اسم البضاعة *</label><input type="text" id="kn" value="'+esc(x&&x.name||'')+'" placeholder="مثال: ثلاجة سامسونج 18 قدم"><div class="grid"><div><label>سعر الشراء *</label><input type="text" inputmode="decimal" id="kc" value="'+(x?x.cost:'')+'"></div><div><label>سعر البيع بالأقساط</label><input type="text" inputmode="decimal" id="kp" value="'+(x&&x.price?x.price:'')+'"></div></div><label>الكمية</label><input type="text" inputmode="numeric" id="kq" value="'+(x?x.qty:'1')+'"><div class="row" style="margin-top:14px"><button class="btn grow" id="ok">حفظ</button><button class="btn gray" data-act="close">إلغاء</button></div>');
+  openModal('<h3>'+(x?'تعديل البضاعة':'📦 بضاعة جديدة')+'</h3><label>اسم البضاعة *</label><input type="text" id="kn" value="'+esc(x&&x.name||'')+'" placeholder="مثال: مجمّدة"><label>المواصفات</label><input type="text" id="ksp" value="'+esc(x&&x.spec||'')+'" placeholder="مثال: سامسونج 7 أدراج، لون فضي"><label>سعر الشراء *</label><input type="text" inputmode="decimal" id="kc" value="'+(x?x.cost:'')+'"><div class="grid"><div><label>📅 سعر بيع الأقساط</label><input type="text" inputmode="decimal" id="kp" value="'+(x?(x.priceQ||x.price||''):'')+'"></div><div><label>⏳ سعر بيع الآجل</label><input type="text" inputmode="decimal" id="kpa" value="'+(x&&x.priceA?x.priceA:'')+'"></div></div><label>💵 سعر البيع النقدي</label><input type="text" inputmode="decimal" id="kpn" value="'+(x&&x.priceN?x.priceN:'')+'"><div class="mut sm">السعر اللي تتركه فارغ ينحسب بسعر الأقساط.</div><label>الكمية</label><input type="text" inputmode="numeric" id="kq" value="'+(x?x.qty:'1')+'"><div class="row" style="margin-top:14px"><button class="btn grow" id="ok">حفظ</button><button class="btn gray" data-act="close">إلغاء</button></div>');
   $('#ok').onclick=async function(){var n=$('#kn').value.trim();if(!n){toast('اكتب اسم البضاعة');return}this.disabled=true;
-    var data={name:n,cost:num($('#kc').value),price:num($('#kp').value),qty:Math.max(0,Math.round(num($('#kq').value))),createdAt:x?x.createdAt||Date.now():Date.now()};
+    var data={name:n,spec:$('#ksp').value.trim(),cost:num($('#kc').value),price:num($('#kp').value),priceQ:num($('#kp').value),priceA:num($('#kpa').value),priceN:num($('#kpn').value),qty:Math.max(0,Math.round(num($('#kq').value))),createdAt:x?x.createdAt||Date.now():Date.now()};
     try{var ref=x?db.doc('stock/'+x.id):db.collection('stock').doc();await ref.set(data);upsert('stock',ref.id,data);logIt(x?'edit':'add','stock',(x?'تعديل بضاعة: ':'بضاعة جديدة: ')+n+' · الكمية '+data.qty);closeModal();toast('تم الحفظ');render()}catch(e){toast('تعذّر الحفظ');this.disabled=false}};
 }
 function stockIn(x){
@@ -1114,12 +1122,12 @@ function lateV(){
   var ll=lateList(),t=0;ll.forEach(function(x){t+=x.L.req});
   var h='<div class="lsum"><div><b>'+ll.length+'</b><span>زبون متأخر</span></div><div><b>'+fmt(t)+'</b><span>المطلوب منهم (د.ع)</span></div></div>';
   h+='<div class="row wrap" style="margin:4px 0 8px"><button class="btn grow pbig" data-act="lprint">🖨️ طباعة تقرير المتأخرين</button>'+(DL?'<button class="btn sec grow" data-act="lsave">💾 احفظه ملفًا للطباعة</button>':'')+'</div>';
-  h+='<div class="mut sm" style="margin:0 4px 6px">المتأخر: من فات موعد قسطه'+(graceDays()?' بأكثر من '+graceDays()+' يوم (أيام السماح)':'')+' وما دفعه كامل. المطلوب = الأقساط اللي فات موعدها − اللي دفعه منها. الدفعة الصغيرة تنقص المطلوب بس ما تمسح التأخير.</div>';
+  h+='<div class="mut sm" style="margin:0 4px 6px">المتأخر: 📅 الأقساط: من فات موعد قسطه'+(graceDays()?' بأكثر من '+graceDays()+' يوم':'')+' وما دفعه كامل. ⏳ الآجل: من فات تاريخ تسديده. المطلوب = الأقساط اللي فات موعدها − اللي دفعه منها. الدفعة الصغيرة تنقص المطلوب بس ما تمسح التأخير.</div>';
   if(!ll.length)return h+'<div class="empty">لا يوجد متأخرون اليوم 👌</div>';
   ll.forEach(function(x){var c=x.c,L=x.L;
     h+='<div class="lcard" data-act="opencust" data-id="'+esc(c.id)+'"><div class="row">'+avatar(c)+'<div class="grow"><h3>'+esc(c.name)+'</h3><div class="mut sm">📞 '+esc(c.phone||'لا يوجد رقم')+'</div></div><div class="lreq"><b>'+money(L.req)+'</b><span>مطلوب منه</span></div></div>'+
-    '<div class="row wrap lmeta"><span class="tag late">'+lateW(L.months)+'</span><span class="tag done">متأخر من '+L.days+' يوم</span><span class="tag done">آخر دفعة: '+(L.lastPaid?fdate(L.lastPaid):'لم يدفع بعد')+'</span></div>'+
-    '<div class="sm" style="margin-top:6px">'+L.items.map(function(i){return esc(i.s.item)+': '+lateW(i.behind)+' · المطلوب <b>'+fmt(i.req)+'</b>'}).join(' · ')+'</div>'+L.items.map(function(i){return guarHTML(i.s)}).join('')+
+    '<div class="row wrap lmeta"><span class="tag late">'+(L.items.every(function(i){return kindOf(i.s)==='a'})?'آجل فات موعده':lateW(L.months))+'</span><span class="tag done">متأخر من '+L.days+' يوم</span><span class="tag done">آخر دفعة: '+(L.lastPaid?fdate(L.lastPaid):'لم يدفع بعد')+'</span></div>'+
+    '<div class="sm" style="margin-top:6px">'+L.items.map(function(i){var k=kindOf(i.s);return '<span class="kbadge" style="--k:'+KC[k]+'">'+KI[k]+' '+KN[k]+'</span> '+esc(i.s.item)+': '+(k==='a'?'فات موعده':lateW(i.behind))+' · المطلوب <b>'+fmt(i.req)+'</b>'}).join(' · ')+'</div>'+L.items.map(function(i){return guarHTML(i.s)}).join('')+
     '<div class="row wrap lmeta">'+waBtn(c.phone,lateMsg(c,L),'💬 ذكّره بالواتساب')+(c.phone?'<a class="btn sec sm" data-act="ext" href="tel:'+esc(c.phone)+'">📞 اتصال</a>':'')+'</div></div>';
   });
   return h;
@@ -1342,6 +1350,7 @@ function render(){
   else if(S.view==='customer')body=WIDE()?dualV():custV();
   else if(S.view==='customers')body=custListV();
   else if(S.view==='late')body=lateV();
+  else if(S.view==='due')body=dueV();
   else if(S.view==='stock'&&S.admin)body=stockV();
   else if(S.view==='cash'&&S.admin)body=cashV();
   else if(S.view==='reports'&&S.admin)body=repV();
