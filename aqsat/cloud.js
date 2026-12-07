@@ -64,7 +64,7 @@ const DL={save({filename,data}){const b=data instanceof Blob?data:new Blob([data
 function loginBox(msg){const app=document.getElementById('app');
   app.innerHTML=`<div class="lgw"><div class="lgc"><div class="lgi">🏪</div><h2>${window.AQ_SHOP||"تسجيل الدخول"}</h2><p class="mut">سجّل الدخول بحساب محلّك</p>
   <input id="lgE" type="email" placeholder="البريد الإلكتروني" autocomplete="username" dir="ltr"><input id="lgP" type="password" placeholder="الرمز" autocomplete="current-password" dir="ltr">
-  <button id="lgB" class="btn">دخول</button><div id="lgM" class="lgm">${msg||''}</div></div></div>`;
+  <button id="lgB" class="btn">دخول</button><div id="lgM" class="lgm">${msg||''}</div><div style="margin-top:14px;font-size:13px;font-weight:700;color:#777">تصميم: علاء المطوري · <a href="tel:07729000455" style="color:inherit;text-decoration:none">07729000455</a></div></div></div>`;
   const go=()=>{const b=document.getElementById('lgB');b.disabled=true;b.textContent='…';
     firebase.auth().signInWithEmailAndPassword(document.getElementById('lgE').value.trim(),document.getElementById('lgP').value).catch(e=>{b.disabled=false;b.textContent='دخول';
       document.getElementById('lgM').textContent=/network/.test(e&&e.code||'')?'ما في إنترنت، الدخول أول مرة يحتاج إنترنت':'البريد أو الرمز غير صحيح'})};
