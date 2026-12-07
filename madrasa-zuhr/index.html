@@ -362,6 +362,7 @@ tr.void td{text-decoration:line-through;opacity:.6}
 .phead b{display:block;font-size:22px}.phead span{font-size:14px}
 .cpill{display:inline-block;border-radius:99px;padding:3px 12px;font-weight:700;font-size:13px}.cpill.g{background:var(--goodbg);color:var(--good)}.cpill.y{background:var(--warnbg);color:var(--warn)}.cpill.r{background:var(--badbg);color:var(--bad)}
 .foot{margin-top:28px;text-align:center;font-size:12.5px;color:var(--mute)}
+.dsg{margin-top:8px;text-align:center;font-size:13px;font-weight:700;color:var(--mute)}.dsg a{color:inherit;text-decoration:none}
 /* every button is 3D: darker bottom edge + soft drop shadow + inner top highlight, presses down on tap */
 .btn,.back,.tab,.navb,button.kpi,.stu,.slot.add,.secb{--e:var(--line);position:relative;border-radius:14px;
   box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 var(--e),0 8px 16px rgba(24,48,42,.14);transition:transform .08s,box-shadow .08s}
@@ -611,7 +612,7 @@ function loginScreen(){if(document.getElementById("lgOv"))return;
     <div class="fld"><label for="lgE">البريد الإلكتروني</label><input id="lgE" type="email" autocomplete="username" dir="ltr" required></div>
     <div class="fld"><label for="lgP">كلمة السر</label><input id="lgP" type="password" autocomplete="current-password" dir="ltr" required></div>
     <div class="err" id="lgErr"></div><div class="hint">يُطلب الدخول مرة واحدة فقط على كل جهاز، ويحتاج إنترنت أول مرة.</div></div>
-    <div class="ft"><button class="btn" type="submit" id="lgB">دخول</button></div></form>`;
+    <div class="ft"><button class="btn" type="submit" id="lgB">دخول</button></div>${DESIGNER}</form>`;
   document.body.appendChild(d);
   d.querySelector("#lgF").onsubmit=ev=>{ev.preventDefault();const b=d.querySelector("#lgB");b.disabled=true;b.textContent="…";
     firebase.app("zuhr").auth().signInWithEmailAndPassword(d.querySelector("#lgE").value.trim(),d.querySelector("#lgP").value).catch(e=>{b.disabled=false;b.textContent="دخول";
@@ -657,7 +658,8 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="82";
+const APP_VER="83";
+const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
@@ -895,7 +897,7 @@ function homeV(){
   <h2 class="sec">الصفوف <span class="tag">ستة صفوف · اضغط على الصف لتسجيل الطلبة</span></h2>
   <div class="grades">${g}</div>
   ${S.classes.gx&&(S.classes.gx.students||[]).length?(()=>{const x=clsStats("gx");return `<button class="navb" style="width:100%;margin-top:12px" data-act="cls" data-id="gx"><span class="ic">🎓</span><span>الخريجون — ديون سابقة<small>${x.n} خرّيجًا · الباقي عليهم ${fmt(x.rem)} د.ع</small></span></button>`})():""}
-  <div class="foot">الإصدار ${APP_VER} · ${esc(schoolName())} · كل وصل يُرقَّم تلقائيًا · الطالب الذي يمضي عليه شهران بلا تسديد يُعلَّم بالأحمر</div>`}
+  <div class="foot">الإصدار ${APP_VER} · ${esc(schoolName())} · كل وصل يُرقَّم تلقائيًا · الطالب الذي يمضي عليه شهران بلا تسديد يُعلَّم بالأحمر</div>${DESIGNER}`}
 
 function list0(id,c,sts){return sts.map(({s,i})=>{const d=due(s,c),p=paid(s),r=d-p,l=isLate(s,c);
     return `<button class="stu ${l?"late":""}" data-act="stu" data-i="${i}"><span class="no">🎓</span><span><div class="nm">${esc(s.name)} ${l?`<span class="pill r">متأخر ${moTxt(lateMonths(s))}</span>`:""}${r<=0?` <span class="pill g">سدّد دَينه</span>`:""}</div>
