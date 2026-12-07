@@ -62,7 +62,7 @@ const DL={save({filename,data}){const b=data instanceof Blob?data:new Blob([data
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return Promise.resolve()}};
 /* ---------- الدخول ---------- */
 function loginBox(msg){const app=document.getElementById('app');
-  app.innerHTML=`<div class="lgw"><div class="lgc"><div class="lgi">🏪</div><h2>نظام البيع بالأقساط</h2><p class="mut">سجّل الدخول بحساب محلّك</p>
+  app.innerHTML=`<div class="lgw"><div class="lgc"><div class="lgi">🏪</div><h2>${window.AQ_SHOP||"تسجيل الدخول"}</h2><p class="mut">سجّل الدخول بحساب محلّك</p>
   <input id="lgE" type="email" placeholder="البريد الإلكتروني" autocomplete="username" dir="ltr"><input id="lgP" type="password" placeholder="الرمز" autocomplete="current-password" dir="ltr">
   <button id="lgB" class="btn">دخول</button><div id="lgM" class="lgm">${msg||''}</div></div></div>`;
   const go=()=>{const b=document.getElementById('lgB');b.disabled=true;b.textContent='…';
