@@ -6,7 +6,7 @@
 <title>نظام البيع بالأقساط</title>
 <meta name="theme-color" content="#0f766e"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-database-compat.js"></script>
-<script src="config.js?v=1"></script><script src="cloud.js?v=1"></script>
+<script src="config.js?v=2"></script><script src="cloud.js?v=2"></script><script src="qufl.js?v=1"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: ledger app — dark teal sidebar on the right (computer), white work area with tidy panels; bottom bar on phones */
@@ -365,6 +365,7 @@ nav.tabs .brand .lg{width:44px;height:44px;box-shadow:0 0 0 2px #ffffff40}
 #printArea th,#printArea td{white-space:normal}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block}html,body{background:#fff}}
 /* (v33) أنواع البيع */
+.lwarn{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fdecea;border:2px solid #c0392b;color:#8e1b10;font-weight:600}
 .alrt{display:block;width:100%;text-align:right;font:inherit;font-weight:600;font-size:15px;color:var(--a);background:var(--ab);border:1.5px solid var(--a);border-radius:14px;padding:10px 12px;margin:8px 0;cursor:pointer;box-shadow:0 3px 0 var(--a)}
 .ktabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 10px}.ktabs button{font:inherit;font-weight:700;font-size:14px;padding:10px 4px;border-radius:12px;border:2px solid var(--k);background:#fff;color:var(--k);cursor:pointer}.ktabs button.on{background:var(--k);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .ktag{display:inline-block;font-weight:700;padding:4px 12px;border-radius:20px;background:var(--k);color:#fff;margin-bottom:8px}
@@ -407,7 +408,7 @@ var app=$('#app'),modal=$('#modal');
 
 /* (v33) تطبيق مستقل: الدخول والبيانات من cloud.js (Firebase خاص بالأقساط + حفظ بالجهاز). حساب واحد = صاحب المحل */
 var user=null;
-var AQC=await AQ.start();var db=AQC.db,DL=AQC.DL;
+var AQC=await AQ.start();var db=AQC.db,DL=AQC.DL;if(window.AQLock)AQLock.show();
 S.admin=true;S.canWrite=true;S.uid=AQC.uid;S.email=AQC.email||'';S.local=!!AQC.local;
 var TAB='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 S.log=[];S.trash=[];S.names={};S.nameAsk={};
@@ -1363,6 +1364,8 @@ function setV(){
   h+='<div class="card"><h3>📊 نسخة احتياط Excel</h3><p class="mut" style="margin:6px 0">ملف Excel واحد بيه كل البيانات: الزبائن، المبيعات، الدفعات، المصاريف، الوارد، الموظفون، الرواتب، المخزن. احتفظ بيه بالحاسبة كنسخة احتياط.</p><button class="btn"  data-act="xlsx">📊 تنزيل نسخة Excel</button></div>';
   var SJ=(S.shop.sijil&&S.shop.sijil.length)?S.shop.sijil:['السجل القديم','السجل الجديد'];
   h+='<div class="card"><h3>📒 السجلات الورقية</h3><div class="mut sm">أسماء سجلاتك الورقية (لحد 5). تطلع كاختيار بوصل الأقساط والآجل، وتنطبع على الوصل ويّه رقم الصفحة. اترك الخانة فارغة إذا ما تحتاجها.</div>'+[0,1,2,3,4].map(function(i){return '<input type="text" class="sjI" value="'+esc(SJ[i]||'')+'" placeholder="سجل '+(i+1)+' (احتياط)" style="width:100%;margin-top:6px">'}).join('')+'<button class="btn" style="margin-top:8px" data-act="savesj">حفظ السجلات</button></div>';
+  h+='<div class="card"><h3>🔒 قفل التطبيق برمز</h3><p class="mut" style="margin:6px 0">رمز من 4 أرقام يُطلب كل ما تفتح التطبيق على هذا الجهاز (وإذا تركته أكثر من 3 دقائق). '+(window.AQLock&&AQLock.on()?'<b style="color:var(--g)">✅ القفل شغّال</b>':'القفل مطفي')+'</p><div class="row wrap"><button class="btn" data-act="pinset">'+(window.AQLock&&AQLock.on()?'غيّر الرمز':'شغّل القفل')+'</button>'+(window.AQLock&&AQLock.on()?'<button class="btn gray" data-act="pinoff">أطفي القفل</button>':'')+'</div></div>';
+  h+='<div class="card"><h3>💾 النسخ الاحتياطية</h3><p class="mut" style="margin:6px 0">كل شي محفوظ بالسحابة. وفوقها التطبيق يحفظ نسخة كل يوم بهذا الجهاز (آخر 7 أيام). تكدر تنزّل نسخة كملف وتحتفظ بيها.</p><div class="row wrap"><button class="btn" data-act="bakfile">💾 نزّل نسخة الآن</button><button class="btn sec" data-act="baklist">📅 نسخ الأيام السابقة</button></div></div>';
   h+='<div class="card"><h3>👥 الموظفون</h3><p class="mut" style="margin:6px 0">حاليًا الحساب واحد (صاحب المحل). من يصير عندك موظف، نسوي له دخول خاص بصلاحيات أقل.</p></div>';
   if(window.AQ_FB)h+='<div class="card"><h3>🚪 تسجيل الخروج</h3><p class="mut" style="margin:6px 0">استعمله إذا تريد تطلع من هذا الجهاز. البيانات محفوظة بالسحابة.</p><button class="btn red" data-act="logout">تسجيل الخروج</button></div>';
   return h;
@@ -1404,7 +1407,7 @@ function custForm(c){
   };
 }
 function custPick(pool,after){
-  function showCI(){var c=cmap[$('#c').value];$('#ci').innerHTML=c?custCard(c):'';if(after)after()}
+  function showCI(){var c=cmap[$('#c').value],L=c?lateOf(c.id):null;$('#ci').innerHTML=c?custCard(c)+(L?'<div class="lwarn">⚠️ انتبه: هذا الزبون متأخر — مطلوب منه <b>'+money(L.req)+'</b> ('+L.items.map(function(i){return esc(i.s.item)}).join('، ')+'). فكّر قبل لا تبيعه بعد.</div>':''):'';if(after)after()}
   $('#cs').oninput=function(){var q=this.value,cur=$('#c').value;var l=pool.filter(function(c){return custMatch(c,q)}).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ar')});
     $('#c').innerHTML=(l.length?'':'<option value="">لا توجد نتائج</option>')+(after&&l.length?'<option value="">اختر الزبون…</option>':'')+l.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===cur?' selected':'')+'>'+esc(c.name)+(c.phone?' — '+esc(c.phone):'')+'</option>'}).join('');
     if(l.length===1)$('#c').value=l[0].id;showCI()};
@@ -1723,6 +1726,12 @@ document.addEventListener('click',async function(e){
     if(has){openModal('<h3>لا يمكن الحذف</h3><p>لهذا الزبون مبيعات. احذف مبيعاته أولاً.</p><button class="btn gray block" data-act="close">حسناً</button>');return}
     ask('حذف هذا الزبون؟ (يروح لسلة المحذوفات)',async function(){var cc=cmap[id];if(!cc)return;await toTrash('customer','customers',id,rawOf(cc),'زبون: '+cc.name+(cc.phone?' · '+cc.phone:''));await db.doc('customers/'+id).delete();dropLocal('customers',id);goHome()});return
   }
+  if(a==='pinset'&&S.admin){openModal('<h3>🔒 الرمز السري</h3><label>اكتب رمز من 4 أرقام</label><input type="password" inputmode="numeric" maxlength="4" id="pn1" style="font-size:22px;letter-spacing:8px;text-align:center"><label>أعد كتابته</label><input type="password" inputmode="numeric" maxlength="4" id="pn2" style="font-size:22px;letter-spacing:8px;text-align:center"><div class="mut sm">احفظه زين. إذا نسيته تطلع من الحساب وترجع تدخل بالبريد والرمز.</div><div class="row" style="margin-top:14px"><button class="btn grow" id="ok">حفظ</button><button class="btn gray" data-act="close">إلغاء</button></div>');
+    $('#ok').onclick=async function(){var p1=AN($('#pn1').value),p2=AN($('#pn2').value);if(!/^\d{4}$/.test(p1)){toast('الرمز لازم 4 أرقام');return}if(p1!==p2){toast('الرمزين مو نفس الشي');return}await AQLock.set(p1);logIt('edit','settings','تشغيل/تغيير قفل الرمز');closeModal();toast('🔒 القفل شغّال');render()};return}
+  if(a==='pinoff'&&S.admin){ask('تطفي قفل الرمز على هذا الجهاز؟',function(){AQLock.off();logIt('edit','settings','إطفاء قفل الرمز');render()},'نعم، أطفيه');return}
+  if(a==='bakfile'&&S.admin){await AQ.saveBackup();toast('تم تنزيل النسخة');return}
+  if(a==='baklist'&&S.admin){var bl=await AQ.backups();openModal('<h3>📅 نسخ الأيام السابقة</h3>'+(bl.length?bl.map(function(d){return '<button class="btn sec block" style="margin:6px 0" data-act="bakday" data-d="'+d+'">💾 نسخة '+fdate(d)+'</button>'}).join(''):'<p class="mut">بعد ما انحفظت نسخة. تنحفظ تلقائيًا بعد ثواني من فتح التطبيق كل يوم.</p>')+'<button class="btn gray block" data-act="close">إغلاق</button>');return}
+  if(a==='bakday'&&S.admin){await AQ.saveBackup(el.getAttribute('data-d'));toast('تم التنزيل');return}
   if(a==='savesj'&&S.admin){var L=Array.prototype.map.call(document.querySelectorAll('.sjI'),function(x){return x.value.trim()}).filter(Boolean).slice(0,5);if(!L.length){toast('اكتب سجل واحد على الأقل');return}await saveShopPart({sijil:L},'تعديل أسماء السجلات');return}
   if(a==='logout'){if(AQ.pending()){toast('انتظر… بعد أكو تغييرات ما ترفعت');return}ask('تطلع من الحساب على هذا الجهاز؟',async function(){await AQ.wipeLocal();AQ.logout()},'نعم، اطلع');return}
   if(a==='saveshop'&&S.admin){

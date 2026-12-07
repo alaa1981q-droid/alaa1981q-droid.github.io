@@ -5,12 +5,18 @@
 (function(){
 const COLS=['customers','sales','payments','expenses','income','staff','salaries','stock','docs','log','trash','settings','meta','closes'];
 const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
+const locDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 /* ---------- تخزين الجهاز (IndexedDB، يتحمّل الصور) ---------- */
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('aqsat',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 let IDB=null;
 async function kvGet(k){IDB=IDB||await idb();return new Promise(res=>{const t=IDB.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(undefined)})}
 async function kvSet(k,v){IDB=IDB||await idb();return new Promise(res=>{const t=IDB.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()})}
+async function kvKeys(){IDB=IDB||await idb();return new Promise(res=>{const t=IDB.transaction('kv').objectStore('kv').getAllKeys();t.onsuccess=()=>res(t.result||[]);t.onerror=()=>res([])})}
+/* نسخة احتياط يومية تلقائية بالجهاز (آخر 7 أيام) */
+async function dailyBak(){const td=locDay(),pre='bak_'+cid+'_';if(await kvGet('baklast_'+cid)===td)return;
+  await kvSet(pre+td,{t:Date.now(),D:clone(D)});await kvSet('baklast_'+cid,td);
+  const old=(await kvKeys()).filter(k=>String(k).indexOf(pre)===0).sort().reverse().slice(7);for(const k of old)await kvDel(k)}
 async function kvDel(k){IDB=IDB||await idb();return new Promise(res=>{const t=IDB.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}
 
 let cid=null,D={},dirty={},seq=0,fbdb=null,online=false,subs=[],saveT=0;
@@ -64,7 +70,8 @@ function loginBox(msg){const app=document.getElementById('app');
       document.getElementById('lgM').textContent=/network/.test(e&&e.code||'')?'ما في إنترنت، الدخول أول مرة يحتاج إنترنت':'البريد أو الرمز غير صحيح'})};
   document.getElementById('lgB').onclick=go;document.getElementById('lgP').onkeydown=e=>{if(e.key==='Enter')go()}}
 async function open(uid){cid=uid;const st=await kvGet('store_'+cid);if(st&&st.D){COLS.forEach(c=>D[c]=st.D[c]||{});dirty=st.dirty||{}}
-  if(!document.getElementById('aqNet')){const n=document.createElement('div');n.id='aqNet';document.body.appendChild(n)}status()}
+  if(!document.getElementById('aqNet')){const n=document.createElement('div');n.id='aqNet';document.body.appendChild(n)}status();
+  setTimeout(()=>dailyBak().catch(()=>{}),8000)}
 function start(){const FB=window.AQ_FB;
   if(!FB||!window.firebase){return open('local').then(()=>({db,DL,uid:'local',local:true}))}
   try{firebase.initializeApp(FB)}catch(e){}
@@ -77,6 +84,9 @@ function start(){const FB=window.AQ_FB;
 window.AQ={start,db,
   logout(){if(window.firebase&&window.AQ_FB)firebase.auth().signOut();else location.reload()},
   pending:()=>Object.keys(dirty).length,
+  async backups(){const pre='bak_'+cid+'_';return (await kvKeys()).filter(k=>String(k).indexOf(pre)===0).map(k=>String(k).slice(pre.length)).sort().reverse()},
+  async saveBackup(day){const b=day?await kvGet('bak_'+cid+'_'+day):{t:Date.now(),D};if(!b)return false;
+    await DL.save({filename:'نسخة-احتياط-'+(day||locDay())+'.json',data:new Blob([JSON.stringify(b.D)],{type:'application/json'})});return true},
   async wipeLocal(){if(cid)await kvDel('store_'+cid)}};
 })();
 /* شكل شاشة الدخول وشريط الاتصال + تسجيل عامل الأوفلاين */
