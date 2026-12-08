@@ -1,4 +1,4 @@
-const CACHE="madrasa-zuhr-v96";
+const CACHE="madrasa-zuhr-v97";
 const FILES=["./","index.html","manifest.json","icon-192.png","icon-512.png","school.jpg","logo.png","vendor/firebase-app-compat.js","vendor/firebase-auth-compat.js","vendor/firebase-database-compat.js","vendor/qrcode.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x.split("-v")[0]===CACHE.split("-v")[0]).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
