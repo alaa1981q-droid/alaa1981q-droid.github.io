@@ -639,7 +639,7 @@ const xLab=p=>XPF[p.f]+"-"+p.n;
 const xAll=()=>Object.entries(XD.p||{}).map(([id,p])=>Object.assign({id},p));
 const xOut=()=>xAll().filter(p=>p.f===XSEC);/* I collected for the other section */
 const xIn=()=>xAll().filter(p=>p.o===XSEC);/* the other section collected for my students */
-const xHeld=()=>xOut().filter(p=>!p.void&&!p.rv).reduce((s,p)=>s+Number(p.a||0),0);
+const xHeld=()=>xOut().filter(p=>!p.void).reduce((s,p)=>s+Number(p.a||0),0);
 function xStart(){if(!XSEC||xOn||!fbdb)return;xOn=true;
   fbdb.ref("cross/dir/"+XO).on("value",s=>{XD.d=s.val()||{};jset(XK,XD);if(view.q||view.v==="xp")render()},e=>console.error(e));
   fbdb.ref("cross/pay").on("value",s=>{XD.p=s.val()||{};jset(XK,XD);xApply();render()},e=>console.error(e))}
@@ -658,14 +658,17 @@ function xApply(){if(!XSEC||!cloudReady||xBusy)return;xBusy=true;try{const ch={}
     else if(y){if(p.void&&!y.void){y.void={d:p.void.d,why:"ألغاه "+XNM[p.f]+": "+(p.void.why||"")};chg=true}if(p.rv&&!y.xr){y.xr=p.rv;chg=true}}
     if(chg)ch[r.cid]=cc});
   Object.keys(ch).forEach(cid=>put("classes",cid,ch[cid]))}finally{xBusy=false}}
-const xPend=()=>{let s=0;classIds().forEach(cid=>(getCls(cid).students||[]).forEach(st=>live(st.pays).forEach(p=>{if(p.x&&!p.xr)s+=Number(p.a||0)})));return s};
+const xPend=()=>{let s=0;classIds().forEach(cid=>(getCls(cid).students||[]).forEach(st=>live(st.pays).forEach(p=>{if(p.x)s+=Number(p.a||0)})));return s};
+const XSK="schoolz_xseen_v1";const xSeen=()=>jget(XSK,{});
+function xNew(){const sn=xSeen();return xIn().filter(p=>!p.void&&!sn[p.id])}
+function xSeeAll(){const sn=xSeen();let c=0;xIn().forEach(p=>{if(!sn[p.id]){sn[p.id]=1;c=1}});if(c)jset(XSK,sn)}
 function xFind(q){if(!XSEC||!q)return[];return Object.entries(XD.d||{}).filter(([,s])=>hit(q,s.n,s.p,s.ph)).map(([sid,s])=>Object.assign({sid},s)).slice(0,20)}
 function xRow(s){return `<button type="button" class="qpr xr" data-act="xPay" data-sid="${esc(s.sid)}"><span class="av" style="background:#efe8fb;color:#5b3f9e;border-color:#c8b6ea">${XIC[XO]}</span><span style="flex:1;min-width:0"><b>${esc(s.n)}</b><div class="m"><span class="xtag">${XIC[XO]} ${XNM[XO]}</span> ${esc(s.cn)}${s.p?" · "+esc(s.p):""}</div></span><span class="m" style="text-align:left">الباقي<br><b class="${s.r>0?"out":"in"}">${s.r>0?fmt(s.r):"✔"}</b></span></button>`}
-function xList(q){const L=xFind(q);return L.length?`<div class="xhd">${XIC[XO]} طلاب ${XNM[XO]} <small>(اضغط على الطالب وسجّل دفعته هنا، ويستلمها محاسب ${XNM[XO]})</small></div>`+L.map(xRow).join(""):""}
+function xList(q){const L=xFind(q);return L.length?`<div class="xhd">${XIC[XO]} طلاب ${XNM[XO]} <small>(اضغط على الطالب وسجّل دفعته هنا، والمبلغ يدخل قاصتك)</small></div>`+L.map(xRow).join(""):""}
 function xPayModal(sid){const s=(XD.d||{})[sid];if(!s)return;
   if(!fbuser||!online||!cloudReady){toast("دفعة طالب "+XNM[XO]+" تحتاج إنترنت");return}
   const ks=["q","bus","x"].filter(k=>k==="q"||(k==="bus"?s.rb:s.rx));const rk=k=>k==="bus"?s.rb||0:k==="x"?s.rx||0:s.rq||0;
-  modal(`${XIC[XO]} دفعة لطالب من ${XNM[XO]}`,`<div class="note xnote">الطالب <b>${esc(s.n)}</b> من <b>${XNM[XO]}</b> · ${esc(s.cn)}${s.p?" · ولي الأمر: "+esc(s.p):""}<br>المبلغ يُسجَّل في حسابه بـ${XNM[XO]}، والنقد يبقى <b>أمانة عندك</b> حتى تسلّمه لمحاسب ${XNM[XO]}.</div>`+
+  modal(`${XIC[XO]} دفعة لطالب من ${XNM[XO]}`,`<div class="note xnote">الطالب <b>${esc(s.n)}</b> من <b>${XNM[XO]}</b> · ${esc(s.cn)}${s.p?" · ولي الأمر: "+esc(s.p):""}<br>المبلغ يُسجَّل في حسابه بـ${XNM[XO]}، والمبلغ <b>يدخل قاصتك</b> ويُجمع معها، بعلامة أنه لطلاب ${XNM[XO]}.</div>`+
     (ks.length>1?`<div class="fld"><label for="pK">عن ماذا يدفع؟</label><select id="pK">${ks.map(k=>`<option value="${k}">${KN[k]} — الباقي ${fmt(rk(k))} د.ع</option>`).join("")}</select></div>`:"")+
     `<div class="hint">الباقي عليه الآن: <b id="pR">${fmt(rk(ks[0]))}</b> د.ع</div>`+amtField("pA","المبلغ المدفوع","")+fld("pN","ملاحظة (اختياري)","")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل الدفعة وأخرج الوصل</button>`);
   const kk=()=>$("#pK")?$("#pK").value:ks[0];if($("#pK"))$("#pK").onchange=()=>{$("#pR").textContent=fmt(rk(kk()))};
@@ -682,33 +685,24 @@ function xReceipt(id,copy){const p=(XD.p||{})[id];if(!p){toast("هذا الوص�
   const rows=[["اسم الطالب",p.nm],["القسم",XIC[p.o]+" "+XNM[p.o]],["الصف",p.cn||"—"],["عن",KN[k]],["باقي "+KS[k]+" بعد الدفعة",fmt(p.rm||0)+" د.ع"]];
   if((p.rt||0)!==(p.rm||0))rows.push(["الباقي الكلي",fmt(p.rt||0)+" د.ع"]);
   rows.push(["قُبض في",XNM[p.f]+" نيابةً عن "+XNM[p.o]]);if(p.ac)rows.push(["المحاسب (القابض)",p.ac]);if(p.note)rows.push(["ملاحظة",p.note]);
-  rows.push(["تسليم النقد",p.rv?"✔ استلمه محاسب "+XNM[p.o]+(p.rv.ac?" ("+p.rv.ac+")":"")+" — "+dtext(p.rv.d):"⏳ لم يُسلَّم بعد لمحاسب "+XNM[p.o]]);
   if(p.void)rows.push(["سبب الإلغاء",(p.void.why||"—")+" — "+dtext(p.void.d)]);
   receipt({kind:"وصل قبض — "+XNM[p.o],no:xLab(p),date:p.d,amount:p.a,rows,qx:[["ولي الأمر",p.pr]],voided:!!p.void,stamp:p.f===XSEC?stampOf(p.ac):"",
     who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(p.ac?": "+p.ac:"")],file:"وصل-"+xLab(p)+(copy?"-نسخة":""),copy,
     wa:p.void?"":waLink(p.ph,`السلام عليكم، وصل رقم ${xLab(p)} من ${schoolName()} — ${XNM[p.o]}\nالطالب/ة: ${p.nm}\nالمبلغ المدفوع: ${fmt(p.a)} د.ع (${KN[k]})\nقُبض في ${XNM[p.f]}\nالباقي عليه: ${fmt(p.rt||0)} د.ع\nشكرًا لكم.`)})}
-function xVoid(id){const p=XD.p[id];if(!p)return;if(p.rv){toast("استلمه محاسب "+XNM[p.o]+"، ما يتلغى من هنا");return}if(!online){toast("الإلغاء يحتاج إنترنت");return}
+function xVoid(id){const p=XD.p[id];if(!p)return;if(!online){toast("الإلغاء يحتاج إنترنت");return}
   voidAsk("إلغاء وصل "+xLab(p)+" — "+p.nm,v=>{v.ac=accName()||"";fbdb.ref("cross/pay/"+id+"/void").set(v).then(()=>{p.void=v;jset(XK,XD);render();voidShow(()=>xReceipt(id))}).catch(()=>toast("ما نجح الإلغاء، تأكد من الإنترنت"))})}
-function xRecv(id){const p=XD.p[id];if(!p||p.rv||p.void)return;if(!online){toast("يحتاج إنترنت");return}
-  ask(`استلمتَ نقدًا <b>${fmt(p.a)} د.ع</b> من محاسب ${XNM[p.f]}؟<br>(وصل ${xLab(p)} · الطالب ${esc(p.nm)})<br>بعدها يدخل المبلغ قاصة مدرستك.`,"✔ نعم، استلمته",()=>{
-    const rv={t:Date.now(),d:today(),ac:accName()||""};fbdb.ref("cross/pay/"+id+"/rv").set(rv).then(()=>{p.rv=rv;jset(XK,XD);xApply();render();toast("✅ دخل المبلغ القاصة")}).catch(()=>toast("ما انحفظ، تأكد من الإنترنت"))})}
-function xRecvAll(){const L=xIn().filter(p=>!p.rv&&!p.void);if(!L.length)return;if(!online){toast("يحتاج إنترنت");return}const s=L.reduce((t,p)=>t+Number(p.a),0);
-  ask(`استلمتَ نقدًا <b>${fmt(s)} د.ع</b> من محاسب ${XNM[XO]} عن ${L.length} ${L.length>2&&L.length<11?"دفعات":"دفعة"}؟`,"✔ نعم، استلمتها كلها",()=>{const rv={t:Date.now(),d:today(),ac:accName()||""};
-    Promise.all(L.map(p=>fbdb.ref("cross/pay/"+p.id+"/rv").set(rv).then(()=>{XD.p[p.id].rv=rv}))).then(()=>{jset(XK,XD);xApply();render();toast("✅ دخلت المبالغ القاصة")}).catch(()=>toast("ما انحفظ كله، تأكد من الإنترنت"))})}
 /* home + cash notes */
-function xNote(){if(!XSEC)return"";const I=xIn().filter(p=>!p.rv&&!p.void),h=xHeld(),n=xOut().filter(p=>!p.rv&&!p.void).length;let s="";
-  if(I.length)s+=`<button class="xbar in" data-act="go" data-v="xp" data-k="i">📥 ${XNM[XO]} قبض ${I.length} ${I.length>2&&I.length<11?"دفعات":"دفعة"} لطلابك بمبلغ <b>${fmt(I.reduce((t,p)=>t+Number(p.a),0))}</b> د.ع — استلمها من محاسبه واضغط هنا</button>`;
-  if(h)s+=`<button class="xbar out" data-act="go" data-v="xp" data-k="o">🔁 عندك أمانة لـ${XNM[XO]}: <b>${fmt(h)}</b> د.ع (${n} ${n>2&&n<11?"دفعات":"دفعة"}) — سلّمها لمحاسبه</button>`;return s}
-function xpV(){const k=view.k==="i"?"i":"o";const L=(k==="i"?xIn():xOut()).sort((a,b)=>(b.t||0)-(a.t||0));const P=L.filter(p=>!p.rv&&!p.void),ps=P.reduce((t,p)=>t+Number(p.a),0);
-  const rows=L.map(p=>{const st=p.void?`<b style="color:var(--bad)">ملغى</b>`:p.rv?`<span class="pill g">✔ استُلم ${dshow(p.rv.d)}</span>`:`<span class="pill r">⏳ لم يُسلَّم</span>`;
+function xNote(){if(!XSEC)return"";const I=xNew();if(!I.length)return"";
+  return `<button class="xbar in" data-act="go" data-v="xp" data-k="i">📥 ${XNM[XO]} سوّى وصولات لطلابك: ${I.length} ${I.length>2&&I.length<11?"دفعات":"دفعة"} بمبلغ <b>${fmt(I.reduce((t,p)=>t+Number(p.a),0))}</b> د.ع — سدّدوا عندهم ونزلت بحساب كل طالب، والمبلغ بقاصتهم. اضغط للعرض</button>`}
+function xpV(){const k=view.k==="i"?"i":"o";if(k==="i")xSeeAll();const L=(k==="i"?xIn():xOut()).sort((a,b)=>(b.t||0)-(a.t||0));const P=L.filter(p=>!p.void),ps=P.reduce((t,p)=>t+Number(p.a),0);
+  const rows=L.map(p=>{const st=p.void?`<b style="color:var(--bad)">ملغى</b>`:`<span class="pill g">${k==="o"?"💰 بقاصتك":"💰 بقاصة "+XNM[XO]}</span>`;
     const miss=k==="i"&&!p.void&&!findStu(p.sid)?`<div class="hint" style="color:var(--bad)">⚠️ ما لگينا هذا الطالب بصفوفك (ربما حُذف)، فما نزلت الدفعة بحسابه.</div>`:"";
     return `<div class="card xcard${p.void?" vd":""}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><b>${esc(p.nm)}</b> <span class="hint">· ${esc(p.cn||"")}</span><div class="hint" style="margin:2px 0 0">وصل <b class="num">${xLab(p)}</b> · ${dtext(p.d)} · ${KN[p.k||"q"]}${p.ac?" · قبضه "+esc(p.ac):""}</div>${miss}</div><div style="text-align:left"><div class="in" style="${p.void?"text-decoration:line-through":""}">${money(p.a)}</div>${st}</div></div>
-    <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="xRc" data-id="${esc(p.id)}">🧾 الوصل</button>${k==="o"&&!p.rv&&!p.void?`<button class="btn ghost sm" data-act="xVoid" data-id="${esc(p.id)}">إلغاء الوصل</button>`:""}${k==="i"&&!p.rv&&!p.void?`<button class="btn sm" data-act="xRecv" data-id="${esc(p.id)}">✔ استلمت المبلغ</button>`:""}</div></div>`}).join("");
+    <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="xRc" data-id="${esc(p.id)}">🧾 الوصل</button>${k==="o"&&!p.void?`<button class="btn ghost sm" data-act="xVoid" data-id="${esc(p.id)}">إلغاء الوصل</button>`:""}</div></div>`}).join("");
   return `<div class="top"><button class="back" data-act="go" data-v="cash">→ القاصة</button><h2 class="title">🔁 دفعات ${XNM[XO]}</h2></div>${status()}
-  <div class="tabs"><button class="tab ${k==="o"?"on":""}" data-act="go" data-v="xp" data-k="o">📤 قبضتها لـ${XNM[XO]} (${xOut().length})</button><button class="tab ${k==="i"?"on":""}" data-act="go" data-v="xp" data-k="i">📥 قبضها ${XNM[XO]} لطلابي (${xIn().length})</button></div>
-  <div class="hint">${k==="o"?`طالب من ${XNM[XO]} يدفع عندك: ابحث عن اسمه بالواجهة أو بـ«💵 دفعة جديدة» ويطلع اسمه بعلامة ${XIC[XO]}. الدفعة تنزل بحسابه هناك، والنقد يبقى أمانة عندك (لا يُحسب من قاصتك) حتى يضغط محاسب ${XNM[XO]} «استلمت».`:`هذه دفعات طلابك التي قبضها محاسب ${XNM[XO]}. نزلت بحساب كل طالب مباشرة، لكنها لا تدخل قاصتك إلا بعد ما تستلم النقد وتضغط «✔ استلمت المبلغ».`}</div>
-  <div class="board"><div><div class="l">${k==="o"?"أمانة عندك لم تُسلَّم":"عند "+XNM[XO]+" لم تستلمه"}</div><div class="v ${ps?"out":""}">${money(ps)}</div></div><div><div class="l">عدد الدفعات غير المسلَّمة</div><div class="v num">${P.length}</div></div></div>
-  ${k==="i"&&P.length>1?`<button class="btn gold" style="width:100%;margin:8px 0" data-act="xRecvAll">✔ استلمت المبالغ كلها (${fmt(ps)} د.ع)</button>`:""}
+  <div class="tabs"><button class="tab ${k==="o"?"on":""}" data-act="go" data-v="xp" data-k="o">📤 قبضتها لطلاب ${XNM[XO]} (${xOut().length})</button><button class="tab ${k==="i"?"on":""}" data-act="go" data-v="xp" data-k="i">📥 سدّدوها لطلابي عند ${XNM[XO]} (${xIn().length})</button></div>
+  <div class="hint">${k==="o"?`طالب من ${XNM[XO]} يدفع عندك: ابحث عن اسمه بالواجهة أو بـ«💵 دفعة جديدة» ويطلع اسمه بعلامة ${XIC[XO]}. الدفعة تنزل بحسابه هناك، والمبلغ يدخل قاصتك ويُجمع معها.`:`هذه دفعات طلابك التي قبضها محاسب ${XNM[XO]}. نزلت بحساب كل طالب مباشرة، والمبلغ بقاصة ${XNM[XO]}.`}</div>
+  <div class="board"><div><div class="l">${k==="o"?"المجموع (داخل قاصتك)":"المجموع (بقاصة "+XNM[XO]+")"}</div><div class="v in">${money(ps)}</div></div><div><div class="l">عدد الدفعات</div><div class="v num">${P.length}</div></div></div>
   ${rows||`<div class="empty">لا توجد دفعات بعد</div>`}`}
 
 async function boot(){
@@ -749,7 +743,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="86";
+const APP_VER="87";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -828,7 +822,7 @@ function totals(){let inc=0,dueAll=0,n=0,late=0,pv=0,remAll=0;classIds().forEach
   let lo=0,lr=0,lout=0;Object.values(S.staff).forEach(p=>loansOf(p).forEach(L=>{if(!L.void&&!L.old)lo+=Number(L.a||0);live(L.rp).forEach(x=>{if(!x.old)lr+=Number(x.a||0)});lout+=loanRem(L)}));
   let mw=0,mr=0;liveMgr().forEach(([,e])=>{if(e.t==="r")mr+=Number(e.a||0);else mw+=Number(e.a||0)});
   const carry=Number(cfg().carry||0);const xp=XSEC?xPend():0;
-  return {xp,xh:XSEC?xHeld():0,inc,pv,dueAll,rem:remAll,sal,ex,wr,lo,lr,lout,mw,mr,mout:mw-mr,carry,bal:carry+inc+wr+lr-sal-ex-lo-mw+mr-xp,n,late,staffN:Object.keys(S.staff).length}}
+  return {xp,xh:XSEC?xHeld():0,inc,pv,dueAll,rem:remAll,sal,ex,wr,lo,lr,lout,mw,mr,mout:mw-mr,carry,bal:carry+inc+wr+lr-sal-ex-lo-mw+mr-xp+(XSEC?xHeld():0),n,late,staffN:Object.keys(S.staff).length}}
 function nextNo(){const c=cfg();let mx=0;try{allReceipts().forEach(r=>{const v=+r.n;if(v>mx)mx=v})}catch(e){}const n=Math.max(Number(c.seq)||0,mx)+1;put("cfg","main",Object.assign({},c,{seq:n}));return n}
 function yearMonths(){const c=cfg();const y=Number(c.y0)||new Date().getFullYear()-(new Date().getMonth()<8?1:0);const sm=Number(c.sm)||9;
   const a=[];for(let i=0;i<12;i++){const m=(sm-1+i)%12+1,yy=y+Math.floor((sm-1+i)/12);a.push(yy+"-"+String(m).padStart(2,"0"))}return a}
@@ -1062,8 +1056,8 @@ function stuV(){
       <div class="a">${money(p.a)}</div><div class="d">${dtext(p.d)}</div>
       <div class="after">الباقي بعدها: <b class="${run>0?"out":"in"}">${money(Math.max(run,0))}</b></div>
       ${p.note?`<div class="d">${esc(p.note)}</div>`:""}
-      ${p.x?`<div class="d xd">🔁 قُبض في ${XNM[p.x]}${p.ac?" ("+esc(p.ac)+")":""} — ${p.xr?"✔ استلمتَ النقد "+dshow(p.xr.d):"⏳ النقد ما زال عند محاسبه"}</div>`:""}
-      <div class="acts"><button class="btn sm" data-act="rc" data-pid="${esc(p.id)}">🧾 الوصل</button>${p.x?(p.xr?"":`<button class="btn ghost sm" data-act="xRecv" data-id="${esc(p.id)}">✔ استلمت المبلغ</button>`):`<button class="btn ghost sm" data-act="delPay" data-pid="${esc(p.id)}">إلغاء الوصل</button>`}</div></div>`}
+      ${p.x?`<div class="d xd">🔁 قُبض في ${XNM[p.x]}${p.ac?" ("+esc(p.ac)+")":""} — المبلغ بقاصتهم</div>`:""}
+      <div class="acts"><button class="btn sm" data-act="rc" data-pid="${esc(p.id)}">🧾 الوصل</button>${p.x?"":`<button class="btn ghost sm" data-act="delPay" data-pid="${esc(p.id)}">إلغاء الوصل</button>`}</div></div>`}
     else if(k===pays.length&&nLive<10)slots+=`<button class="slot add" data-act="pay">＋ سجّل الدفعة ${nLive+1}</button>`;
     else slots+=`<div class="slot off"><div class="k">الدفعة ${nLive+1+(k-pays.length)}</div><div class="d">فارغة</div></div>`}
   const p=paid(s),r=d-p,l=isLate(s,c);
@@ -1235,7 +1229,8 @@ function cashV(){
   const t=totals();
   const cls=[1,2,3,4,5,6].map(g=>{const a=clsStats("g"+g+"a"),b=clsStats("g"+g+"b");return a.n+b.n||a.paid+b.paid?`<tr><td><b>الصف ${GR[g-1]}</b></td><td class="num">${a.n+b.n}</td><td class="in">${money(a.paid+b.paid)}</td><td>${money(a.rem+b.rem)}</td></tr>`:""}).join("");
   const mv=[];
-  classIds().forEach(id=>(getCls(id).students||[]).forEach(st=>live(st.pays).forEach(p=>mv.push({d:p.d,a:+p.a,t:(p.k&&p.k!=="q"?KN[p.k]:"قسط")+": "+st.name+" — "+clsName(id)+(p.x?" — 🔁 قُبض في "+XNM[p.x]+(p.xr?"":" (لم يُستلم بعد)"):""),in:1}))));
+  classIds().forEach(id=>(getCls(id).students||[]).forEach(st=>live(st.pays).forEach(p=>mv.push({d:p.d,a:+p.a,t:(p.k&&p.k!=="q"?KN[p.k]:"قسط")+": "+st.name+" — "+clsName(id)+(p.x?" — 🔁 قُبض في "+XNM[p.x]+" (بقاصتهم)":""),in:1}))));
+  if(XSEC)xOut().filter(p=>!p.void).forEach(p=>mv.push({d:p.d,a:+p.a,t:"🔁 "+(p.k&&p.k!=="q"?KN[p.k]:"قسط")+" لطالب "+XNM[XO]+": "+p.nm+" — "+(p.cn||"")+" (وصل "+xLab(p)+")",in:1}));
   Object.values(S.staff).forEach(p=>{live(p.pays).forEach(x=>mv.push({d:x.d,a:+x.a,t:"راتب: "+p.name+" عن "+mlabel(x.m)}));live(p.adj).filter(x=>x.t==="adv").forEach(x=>mv.push({d:x.d,a:+x.a,t:"سلفة: "+p.name}));loansOf(p).forEach(L=>{if(!L.void&&!L.old)mv.push({d:L.d,a:+L.a,t:"قرض: "+p.name});live(L.rp).filter(x=>!x.old).forEach(x=>mv.push({d:x.d,a:+x.a,t:"تسديد قرض: "+p.name,in:1}))})});
   liveExp().forEach(([,e])=>mv.push({d:e.d,a:+e.a,t:"مصروف: "+(e.what||"")+(e.who?" — استلمه "+e.who:"")}));
   liveInc().forEach(([,e])=>mv.push({d:e.d,a:+e.a,t:"وارد: "+(e.from||"")+(e.who?" — سلّمه "+e.who:""),in:1}));
@@ -1243,24 +1238,24 @@ function cashV(){
   mv.sort((a,b)=>(b.d||"").localeCompare(a.d||""));
   const lim=view.all?mv:mv.slice(0,40);
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">القاصة العامة للمدرسة</h2></div>
-  ${status()}
+  ${status()}${xNote()}
   ${(()=>{const R=(ic,l,v,z)=>`<div class="cbR${z&&!v?" z":""}"><span><i>${ic}</i>${l}</span><b class="num">${fmt(v)}</b></div>`;
-    const tin=t.carry+t.inc+t.wr+t.mr,tout=t.sal+t.ex+(t.lo-t.lr)+t.mw+t.xp;
+    const tin=t.carry+t.inc+t.wr+t.mr+t.xh,tout=t.sal+t.ex+(t.lo-t.lr)+t.mw+t.xp;
     return `<div class="cashB">
     <div class="cbBal"><div class="l">💰 الرصيد الحالي في القاصة</div><div class="v num${t.bal<0?" neg":""}">${fmt(t.bal)}</div><div class="u">دينار عراقي</div></div>
     <div class="cbCols">
       <div class="cbSec in"><h4>⬇️ الداخل إلى القاصة</h4>
         ${t.carry?R("🔁","رصيد مدوَّر من السنة الماضية",t.carry):""}
-        ${R("🎒","أقساط كل الصفوف",t.inc-t.pv)}${R("📌","ديون سابقة",t.pv,1)}${R("📥","صندوق الوارد",t.wr,1)}${t.mr?R("↩️","ما رجّعه المدير",t.mr):""}
+        ${R("🎒","أقساط كل الصفوف",t.inc-t.pv)}${R("📌","ديون سابقة",t.pv,1)}${R("📥","صندوق الوارد",t.wr,1)}${t.mr?R("↩️","ما رجّعه المدير",t.mr):""}${t.xh?R("🔁","أقساط طلاب "+XNM[XO]+" قبضتها أنت",t.xh):""}
         <div class="cbT"><span>مجموع الداخل</span><b class="num">${fmt(tin)}</b></div></div>
       <div class="cbSec out"><h4>⬆️ الخارج من القاصة</h4>
-        ${R("👩‍🏫","رواتب وسلف",t.sal)}${R("🧾","مصاريف عامة",t.ex,1)}${R("🤝","قروض لم تُسدَّد",t.lo-t.lr,1)}${R("🏦","سحوبات المدير",t.mw,1)}${t.xp?R("⏳","أقساط لطلابنا ما زالت عند "+XNM[XO],t.xp):""}
+        ${R("👩‍🏫","رواتب وسلف",t.sal)}${R("🧾","مصاريف عامة",t.ex,1)}${R("🤝","قروض لم تُسدَّد",t.lo-t.lr,1)}${R("🏦","سحوبات المدير",t.mw,1)}${t.xp?R("🔁","أقساط طلابنا قبضها "+XNM[XO]+" (بقاصته)",t.xp):""}
         <div class="cbT"><span>مجموع الخارج</span><b class="num">${fmt(tout)}</b></div></div>
     </div>
     <div class="cbEq">الداخل <b class="num">${fmt(tin)}</b> − الخارج <b class="num">${fmt(tout)}</b> = الرصيد <b class="num">${fmt(t.bal)}</b> د.ع</div>
   </div>`})()}
   ${mgrBox(t)}
-  ${XSEC?`<div class="card xbox"><b>🔁 دفعات بين القسمين</b><div class="hint" style="margin:4px 0 8px">أهل طلاب ${XNM[XO]} يسدّدون عندك، وأهل طلابك يسدّدون عند ${XNM[XO]}.</div><div class="board" style="margin:0"><div><div class="l">أمانة عندك لـ${XNM[XO]}</div><div class="v">${money(t.xh)}</div></div><div><div class="l">عند ${XNM[XO]} لطلابك</div><div class="v">${money(t.xp)}</div></div></div><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="go" data-v="xp" data-k="o">📤 ما قبضته لـ${XNM[XO]}</button><button class="btn ghost" data-act="go" data-v="xp" data-k="i">📥 ما قبضه ${XNM[XO]} لطلابي</button></div><div class="hint" style="margin-top:6px">الأمانة لا تُحسب من رصيد قاصتك؛ تبقى بيدك وتسلّمها لمحاسب ${XNM[XO]}.</div></div>`:""}
+  ${XSEC?`<div class="card xbox"><b>🔁 دفعات بين القسمين</b><div class="hint" style="margin:4px 0 8px">أهل طلاب ${XNM[XO]} يسدّدون عندك، وأهل طلابك يسدّدون عند ${XNM[XO]}. كل قسم يجمع المبلغ مع قاصته.</div><div class="board" style="margin:0"><div><div class="l">قبضته لطلاب ${XNM[XO]} (بقاصتك)</div><div class="v">${money(t.xh)}</div></div><div><div class="l">قبضه ${XNM[XO]} لطلابك (بقاصته)</div><div class="v">${money(t.xp)}</div></div></div><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="go" data-v="xp" data-k="o">📤 ما قبضته لـ${XNM[XO]}</button><button class="btn ghost" data-act="go" data-v="xp" data-k="i">📥 ما قبضه ${XNM[XO]} لطلابي</button></div></div>`:""}
   <h2 class="sec">قاصات الصفوف <span class="tag">تزيد مع كل قسط ولا تنقص بالرواتب أو المصاريف</span></h2>
   <div class="card" style="padding:6px 8px">${cls?`<div class="tblw"><table class="tbl"><thead><tr><th>الصف</th><th>الطلاب</th><th>قاصة الصف</th><th>الباقي</th></tr></thead><tbody>${cls}</tbody></table></div>`:`<div class="empty">لا توجد أقساط بعد</div>`}</div>
   ${(()=>{const P=[];classIds().forEach(id=>(getCls(id).students||[]).forEach(st=>live(st.pays).filter(isPV).forEach(p=>P.push({p,st,id}))));P.sort((x,y)=>(y.p.d||"").localeCompare(x.p.d||""));
@@ -2090,13 +2085,12 @@ const HT={st:"قبض",wr:"وارد",sal:"راتب",exp:"صرف",lo:"قرض",lr:"
 function handData(day){const all=allReceipts();const R=all.filter(r=>r.d===day).sort((a,b)=>(a.n||0)-(b.n||0));
   const VO=all.filter(r=>r.v&&r.vd===day&&r.d!==day).sort((a,b)=>(a.n||0)-(b.n||0));
   const L=R.filter(r=>!r.v);const sm=t=>L.filter(r=>r.t===t).reduce((s,r)=>s+r.a,0);
-  let xin=0;if(XSEC)classIds().forEach(cid=>(getCls(cid).students||[]).forEach(st=>live(st.pays).forEach(p=>{if(p.x&&p.xr&&p.xr.d===day)xin+=Number(p.a||0)})));
   const XC=XSEC?xOut().filter(p=>p.d===day).sort((a,b)=>a.n-b.n):[],xc=XC.filter(p=>!p.void).reduce((t,p)=>t+Number(p.a),0);
-  const ins=sm("st")+sm("wr")+sm("mr")+xin,outs=sm("sal")+sm("exp")+sm("mw");
+  const ins=sm("st")+sm("wr")+sm("mr")+xc,outs=sm("sal")+sm("exp")+sm("mw");
   const ns=R.map(r=>r.n).filter(n=>n);const lo=ns.length?Math.min(...ns):0,hi=ns.length?Math.max(...ns):0;
   const prev=all.filter(r=>r.d<day&&r.n).reduce((m,r)=>Math.max(m,r.n),0);
   const gaps=[];if(lo){const have=new Set(ns);for(let n=lo+1;n<hi;n++)if(!have.has(n)){const o=all.find(r=>r.n===n);gaps.push({n,o})}}
-  return{R,VO,xin,XC,xc,ins,outs,st:sm("st"),wr:sm("wr"),sal:sm("sal"),exp:sm("exp"),mw:sm("mw"),mr:sm("mr"),lo,hi,prev,gaps,vc:R.filter(r=>r.v).length}}
+  return{R,VO,XC,xc,ins,outs,st:sm("st"),wr:sm("wr"),sal:sm("sal"),exp:sm("exp"),mw:sm("mw"),mr:sm("mr"),lo,hi,prev,gaps,vc:R.filter(r=>r.v).length}}
 function cntOf(day){const c=(cfg().cnt||{})[day];return c==null?null:Number(c)}
 function cntLine(day,D){const c=cntOf(day);if(c==null)return null;const df=c-(D.ins-D.outs);return{c,df,t:df===0?"✅ مطابق للحساب":df>0?"🔺 زيادة "+fmt(df)+" د.ع":"🔻 نقص "+fmt(-df)+" د.ع"}}
 function cntSave(){const day=view.d||today();const v=$("#cntA").value.trim();const c=JSON.parse(JSON.stringify(cfg()));c.cnt=c.cnt||{};
@@ -2107,8 +2101,8 @@ function handSheet(day){const D=handData(day);const CN=cntLine(day,D);
   const cont=D.lo?(D.prev&&D.lo!==D.prev+1?`<b class="bad">انتبه: آخر وصل قبل هذا اليوم رقمه ${D.prev}، وأول وصل اليوم رقمه ${D.lo}.</b>`:`أول وصل اليوم رقم <b>${D.lo}</b> وآخر وصل رقم <b>${D.hi}</b>${D.prev?` · آخر وصل في اليوم السابق رقم ${D.prev}`:""}.`):"لا توجد وصولات بهذا التاريخ.";
   const gp=D.gaps.length?`<div class="hgap">أرقام غير موجودة ضمن وصولات اليوم: ${D.gaps.map(g=>`<b>${g.n}</b>${g.o?` (مؤرخ ${dshow(g.o.d)})`:" (غير مسجّل)"}`).join("، ")}</div>`:"";
   return `<div class="hsheet"><div class="hh"><span class="hhn">${LG}<b>${esc(schoolName())}</b></span><span>ورقة تسليم اليوم للمدير</span><span>${dtext(day)}</span></div>
-  <div class="hsum"><div><span>المقبوض من الطلاب</span><b>${fmt(D.st)}</b></div>${D.xin?`<div><span>🔁 استلمته من محاسب ${XNM[XO]} (أقساط طلابنا)</span><b>${fmt(D.xin)}</b></div>`:""}${D.wr?`<div><span>الوارد (تبرعات وتسديد قروض)</span><b>${fmt(D.wr)}</b></div>`:""}<div><span>الرواتب والسلف والقروض</span><b>${fmt(D.sal)}</b></div><div><span>المصاريف</span><b>${fmt(D.exp)}</b></div>${D.mw?`<div><span>🏦 سحبه المدير من القاصة</span><b>${fmt(D.mw)}</b></div>`:""}${D.mr?`<div><span>🏦 رجّعه المدير إلى القاصة</span><b>${fmt(D.mr)}</b></div>`:""}<div class="net"><span>${D.mw||D.mr?"صافي نقد اليوم (الداخل − الخارج)":"النقد المسلَّم للمدير (الداخل − الخارج)"}</span><b>${fmt(D.ins-D.outs)} د.ع</b></div>${CN?`<div class="net" style="${CN.df?"background:#fde8e6;border-color:#c2413a":""}"><span>💵 النقد المعدود فعلًا آخر اليوم</span><b style="${CN.df?"color:#c2413a":""}">${fmt(CN.c)} د.ع · ${CN.t}</b></div>`:""}</div>
-  ${D.XC.length?`<div class="hcont" style="background:#efe8fb"><b>🔁 أمانات قُبضت اليوم لطلاب ${XNM[XO]}: ${fmt(D.xc)} د.ع</b> — ليست من نقد المدير، تُسلَّم لمحاسب ${XNM[XO]}. الوصولات: ${D.XC.map(p=>xLab(p)+(p.void?" (ملغى)":"")+" "+esc(p.nm)+" "+fmt(p.a)).join("، ")}</div>`:""}
+  <div class="hsum"><div><span>المقبوض من الطلاب</span><b>${fmt(D.st)}</b></div>${D.xc?`<div><span>🔁 أقساط طلاب ${XNM[XO]} قبضناها (مع القاصة)</span><b>${fmt(D.xc)}</b></div>`:""}${D.wr?`<div><span>الوارد (تبرعات وتسديد قروض)</span><b>${fmt(D.wr)}</b></div>`:""}<div><span>الرواتب والسلف والقروض</span><b>${fmt(D.sal)}</b></div><div><span>المصاريف</span><b>${fmt(D.exp)}</b></div>${D.mw?`<div><span>🏦 سحبه المدير من القاصة</span><b>${fmt(D.mw)}</b></div>`:""}${D.mr?`<div><span>🏦 رجّعه المدير إلى القاصة</span><b>${fmt(D.mr)}</b></div>`:""}<div class="net"><span>${D.mw||D.mr?"صافي نقد اليوم (الداخل − الخارج)":"النقد المسلَّم للمدير (الداخل − الخارج)"}</span><b>${fmt(D.ins-D.outs)} د.ع</b></div>${CN?`<div class="net" style="${CN.df?"background:#fde8e6;border-color:#c2413a":""}"><span>💵 النقد المعدود فعلًا آخر اليوم</span><b style="${CN.df?"color:#c2413a":""}">${fmt(CN.c)} د.ع · ${CN.t}</b></div>`:""}</div>
+  ${D.XC.length?`<div class="hcont" style="background:#efe8fb"><b>🔁 قُبض اليوم لطلاب ${XNM[XO]}: ${fmt(D.xc)} د.ع</b> — دخل قاصتنا ومحسوب بالنقد أعلاه. الوصولات: ${D.XC.map(p=>xLab(p)+(p.void?" (ملغى)":"")+" "+esc(p.nm)+" "+fmt(p.a)).join("، ")}</div>`:""}
   <div class="hcont">${cont} عدد الوصولات الزرقاء المرفقة: <b>${D.R.length+D.VO.length}</b>${D.vc+D.VO.length?` (منها ملغاة: ${D.vc+D.VO.length})`:""}.</div>${gp}
   ${D.R.length||D.VO.length?`<table class="htbl"><thead><tr><th>رقم الوصل</th><th>النوع</th><th>الاسم والبيان</th><th>داخل</th><th>خارج</th><th>الحالة</th></tr></thead><tbody>${rows}${vo}</tbody></table>`:""}
   ${(()=>{const L=logOf(day).filter(x=>x.c!=="void");return L.length?`<div class="hcont" style="margin-top:8px"><b>✏️ تعديلات وحذف في هذا اليوم (${L.length}):</b></div><table class="htbl"><thead><tr><th>الوقت</th><th>ماذا تغيّر</th><th>كان</th><th>صار</th></tr></thead><tbody>${L.map(x=>`<tr><td class="num">${hm(x.t)}</td><td>${esc(x.w)}${x.lk?`<small class="lkR">🔒 على يوم مسلَّم ${dmyS(x.lk)} — السبب: ${esc(x.why||"لم يُكتب")}</small>`:""}</td><td>${esc(x.o||"")}</td><td>${x.c==="ed"?esc(x.n||""):"حُذف"}</td></tr>`).join("")}</tbody></table>`:""})()}
@@ -2132,7 +2126,7 @@ function handPrint(){const day=view.d||today();document.documentElement.classLis
   d.className="hp";d.innerHTML=handSheet(day);setTimeout(()=>window.print(),80)}
 function handWa(){const day=view.d||today();const D=handData(day);
   const t=[`السلام عليكم، ملخص يوم ${dtext(day)}`,schoolName(),"",
-   `المقبوض من الطلاب: ${fmt(D.st)} د.ع`].concat(D.xin?[`🔁 استلمته من ${XNM[XO]} (أقساط طلابنا): ${fmt(D.xin)} د.ع`]:[]).concat(D.xc?[`🔁 أمانات قبضناها لطلاب ${XNM[XO]} (تُسلَّم لمحاسبه): ${fmt(D.xc)} د.ع`]:[]).concat(D.wr?[`الوارد (تبرعات وتسديد قروض): ${fmt(D.wr)} د.ع`]:[]).concat(D.sal?[`الرواتب والسلف: ${fmt(D.sal)} د.ع`]:[]).concat(D.exp?[`المصاريف: ${fmt(D.exp)} د.ع`]:[]).concat(D.mw?[`🏦 سحبه المدير من القاصة: ${fmt(D.mw)} د.ع`]:[]).concat(D.mr?[`🏦 رجّعه المدير إلى القاصة: ${fmt(D.mr)} د.ع`]:[]).concat([
+   `المقبوض من الطلاب: ${fmt(D.st)} د.ع`].concat(D.xc?[`🔁 أقساط طلاب ${XNM[XO]} قبضناها (مع القاصة): ${fmt(D.xc)} د.ع`]:[]).concat(D.wr?[`الوارد (تبرعات وتسديد قروض): ${fmt(D.wr)} د.ع`]:[]).concat(D.sal?[`الرواتب والسلف: ${fmt(D.sal)} د.ع`]:[]).concat(D.exp?[`المصاريف: ${fmt(D.exp)} د.ع`]:[]).concat(D.mw?[`🏦 سحبه المدير من القاصة: ${fmt(D.mw)} د.ع`]:[]).concat(D.mr?[`🏦 رجّعه المدير إلى القاصة: ${fmt(D.mr)} د.ع`]:[]).concat([
    `النقد المسلَّم: ${fmt(D.ins-D.outs)} د.ع`].concat((()=>{const CN=cntLine(day,D);return CN?[`النقد المعدود فعلًا: ${fmt(CN.c)} د.ع (${CN.t.replace(/^\S+\s/,"")})`]:[]})()).concat(["",
    D.lo?`عدد الوصولات: ${D.R.length} (من رقم ${D.lo} إلى ${D.hi})`:"لا توجد وصولات بهذا اليوم"])).concat(D.vc+D.VO.length?[`الوصولات الملغاة: ${D.R.filter(r=>r.v).concat(D.VO).map(r=>r.n).join("، ")}`]:[]).concat(D.gaps.length?[`أرقام ناقصة: ${D.gaps.map(g=>g.n).join("، ")}`]:[]).concat(D.prev&&D.lo&&D.lo!==D.prev+1?[`تنبيه: آخر وصل قبل اليوم رقم ${D.prev}`]:[]).concat((()=>{const L=logOf(day).filter(x=>x.c!=="void");return L.length?["",`✏️ تعديلات وحذف اليوم (${L.length}):`].concat(L.slice(0,15).map(x=>`- ${x.w}${x.c==="ed"?`: ${x.o} ← ${x.n}`:x.o&&x.o!=="—"?` (${x.o})`:""}${lkTxt(x)}`)):[]})()).join("\n");
   const u=waLink(cfg().mgr,t)||"https://wa.me/?text="+encodeURIComponent(t);window.open(u,"_blank","noopener")}
@@ -2594,7 +2588,7 @@ document.addEventListener("click",e=>{
   if(a==="kashf")return kashf();
   if(a==="photo")return photoModal();
   if(a==="qPay")return qPayModal();
-  if(a==="xPay"){const sid=d.sid;if($("#qpL")){close();return afterPB(()=>xPayModal(sid))}return xPayModal(sid)}if(a==="xRc")return xReceipt(d.id,1);if(a==="xVoid")return xVoid(d.id);if(a==="xRecv")return xRecv(d.id);if(a==="xRecvAll")return xRecvAll();
+  if(a==="xPay"){const sid=d.sid;if($("#qpL")){close();return afterPB(()=>xPayModal(sid))}return xPayModal(sid)}if(a==="xRc")return xReceipt(d.id,1);if(a==="xVoid")return xVoid(d.id);
   if(a==="lastRc")return lastRc();
   if(a==="famPay")return famPayModal();
   if(a==="famLink")return famLinkModal();
