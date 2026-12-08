@@ -17,6 +17,15 @@ async function kvKeys(){IDB=IDB||await idb();return new Promise(res=>{const t=ID
 async function dailyBak(){const td=locDay(),pre='bak_'+cid+'_';if(await kvGet('baklast_'+cid)===td)return;
   await kvSet(pre+td,{t:Date.now(),D:clone(D)});await kvSet('baklast_'+cid,td);
   const old=(await kvKeys()).filter(k=>String(k).indexOf(pre)===0).sort().reverse().slice(7);for(const k of old)await kvDel(k)}
+/* (v36) نسخة أسبوعية بالسحابة: c/{uid}/cbak/{السبت} (بدون صور الهويات وسجل العمليات)، الفهرس c/{uid}/cbix، تبقى آخر 4 أسابيع */
+function weekKey(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+1)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+let cbDone=false;
+async function cloudBak(){if(cbDone||!fbdb||!online)return;cbDone=true;const wk=weekKey(),base=fbdb.ref('c/'+cid);
+  const ix=(await base.child('cbix').once('value')).val()||{};if(ix[wk])return;
+  if(!Object.keys(D.sales||{}).length&&!Object.keys(D.payments||{}).length)return;
+  const B={};COLS.forEach(c=>{if(c!=='log')B[c]=clone(D[c])||{}});Object.keys(B.docs).forEach(id=>{const x=B.docs[id];if(x&&x.img)delete x.img});
+  await base.child('cbak/'+wk).set({t:Date.now(),D:B});ix[wk]=Date.now();
+  const up={['cbix/'+wk]:ix[wk]};Object.keys(ix).sort().reverse().slice(4).forEach(k=>{up['cbix/'+k]=null;up['cbak/'+k]=null});await base.update(up)}
 async function kvDel(k){IDB=IDB||await idb();return new Promise(res=>{const t=IDB.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}
 
 let cid=null,D={},dirty={},seq=0,fbdb=null,online=false,subs=[],saveT=0;
@@ -78,7 +87,7 @@ function start(){const FB=window.AQ_FB;
   return new Promise(res=>{let done=false;
     firebase.auth().onAuthStateChanged(async u=>{if(!u){if(done)location.reload();else loginBox();return}if(done)return;done=true;
       await open(u.uid);fbdb=firebase.database();
-      fbdb.ref('.info/connected').on('value',x=>{online=!!x.val();status();if(online)push()});
+      fbdb.ref('.info/connected').on('value',x=>{online=!!x.val();status();if(online){push();setTimeout(()=>cloudBak().catch(e=>{cbDone=false;console.warn('cbak',e&&e.code)}),30000)}});
       COLS.forEach(c=>fbdb.ref('c/'+cid+'/'+c).on('value',x=>merge(c,x.val()),e=>console.warn('read',c,e&&e.code)));
       res({db,DL,uid:u.uid,email:u.email})})})}
 window.AQ={start,db,
@@ -87,7 +96,16 @@ window.AQ={start,db,
   async backups(){const pre='bak_'+cid+'_';return (await kvKeys()).filter(k=>String(k).indexOf(pre)===0).map(k=>String(k).slice(pre.length)).sort().reverse()},
   async saveBackup(day){const b=day?await kvGet('bak_'+cid+'_'+day):{t:Date.now(),D};if(!b)return false;
     await DL.save({filename:'نسخة-احتياط-'+(day||locDay())+'.json',data:new Blob([JSON.stringify(b.D)],{type:'application/json'})});return true},
-  async wipeLocal(){if(cid)await kvDel('store_'+cid)}};
+  async wipeLocal(){if(cid)await kvDel('store_'+cid)},
+  /* نسخ السحابة الأسبوعية: القائمة والترجيع (null = ما في إنترنت) */
+  async cloudList(){if(!fbdb||!online)return null;const ix=(await fbdb.ref('c/'+cid+'/cbix').once('value')).val()||{};return Object.keys(ix).sort().reverse().map(k=>({wk:k,t:ix[k]}))},
+  async cloudRestore(wk){if(!fbdb||!online)return false;const b=(await fbdb.ref('c/'+cid+'/cbak/'+wk).once('value')).val();if(!b||!b.D)return false;
+    await this.saveBackup();/* قبل الترجيع: ينزل ملف بالوضع الحالي حتى ما يضيع شي */
+    COLS.forEach(c=>{if(c==='log'||c==='meta')return;const cur=D[c]||{};let nw=clone(b.D[c])||{};
+      if(c==='docs')nw=Object.assign(nw,clone(cur));/* الصور والإلغاءات الحالية تبقى */
+      new Set(Object.keys(cur).concat(Object.keys(nw))).forEach(id=>{if(JSON.stringify(cur[id])!==JSON.stringify(nw[id]))dirty[c+'/'+id]=++seq});
+      D[c]=nw;emit(c)});
+    persist();push();return true}};
 })();
 /* شكل شاشة الدخول وشريط الاتصال + تسجيل عامل الأوفلاين */
 (function(){const s=document.createElement('style');s.textContent=`
