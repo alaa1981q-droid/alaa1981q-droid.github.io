@@ -749,7 +749,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="98";
+const APP_VER="99";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -1462,17 +1462,22 @@ function famLinkModal(){const c=getCls(view.id),s=c.students[view.i];
 function famUnlink(id){const o=findStu(id);if(!o)return;ask(`فك ربط <b>${esc(o.st.name)}</b> من إخوة هذا الطالب؟ (الوصولات القديمة تبقى كما هي)`,"فك الربط",()=>{
   const f=o.st.fam;const rest=[];classIds().forEach(cid=>(getCls(cid).students||[]).forEach((x,si)=>{if(x.fam===f&&x.id!==id)rest.push({cid,si})}));
   const L=[{cid:o.cid,si:o.si,fn:y=>{delete y.fam}}];if(rest.length<2)rest.forEach(r=>L.push({cid:r.cid,si:r.si,fn:y=>{delete y.fam}}));editStus(L);toast("فُكّ الربط")})}
+function wchH(kd){return XSEC&&kd!=="pv"?`<div class="fld"><label>أين دفع؟</label><div class="wch"><button type="button" class="on" data-w="h">${XIC[XSEC]} عندنا في ${XNM[XSEC]}<small>يأخذ رقم وصل ويدخل قاصتنا</small></button><button type="button" data-w="o">${XIC[XO]} في ${XNM[XO]}<small>بلا وصل، والمبلغ عنده</small></button></div></div>`:""}
 function famPayModal(){const c=getCls(view.id),s=c.students[view.i];const M=[{st:s,cid:view.id,si:view.i}].concat(sibs(s));
   const remK=(m,k)=>remE(m.st,getCls(m.cid),k);
   const blk=M.map((m,i)=>{const cc=getCls(m.cid);const ks=["q","bus","x"].filter(k=>k==="q"||dueK(m.st,cc,k));const full=live(slotPays(m.st)).length>=10;
     return `<div class="card fpm" style="padding:10px;margin-bottom:8px;background:${i%2?"#f5f8ff":"#f4fbf6"}"><b>${esc(m.st.name)}</b> <span class="hint">· ${clsName(m.cid)} · الباقي عليه ${fmt(Math.max(due(m.st,cc)-paid(m.st),0))} د.ع</span>
       ${full?`<div class="hint" style="color:var(--bad)">امتلأت خاناته العشر، لا تُسجَّل له دفعة.</div>`:(ks.length>1?`<div class="fld"><label for="fK${i}">عن ماذا يدفع؟</label><select id="fK${i}">${ks.map(k=>`<option value="${k}">${KN[k]} — الباقي ${fmt(remK(m,k))} د.ع</option>`).join("")}</select></div>`:"")+amtField("fA"+i,"المبلغ المدفوع عنه","","اتركه فارغًا إذا لا يدفع عنه الآن.")}</div>`}).join("");
-  modal("دفعة للإخوة بوصل واحد",`<div class="hint">اكتب مبلغ كل واحد منهم. يطلع وصل واحد برقم واحد فيه أسماؤهم كلهم، وكل مبلغ يدخل قاصة صفّه.</div>`+blk+`<div class="note" id="fT">المجموع: 0 د.ع</div>`+dateFld("fD")+fld("fN","ملاحظة (اختياري)","")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل الدفعة وأخرج الوصل الواحد</button>`);
+  modal("دفعة للإخوة بوصل واحد",`<div class="hint">اكتب مبلغ كل واحد منهم. يطلع وصل واحد برقم واحد فيه أسماؤهم كلهم، وكل مبلغ يدخل قاصة صفّه.</div>`+blk+`<div class="note" id="fT">المجموع: 0 د.ع</div>`+dateFld("fD")+fld("fN","ملاحظة (اختياري)","")+wchH()+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل الدفعة وأخرج الوصل الواحد</button>`);
+  let WH="h";document.querySelectorAll(".wch button").forEach(b=>b.onclick=()=>{WH=b.dataset.w;document.querySelectorAll(".wch button").forEach(x=>x.classList.toggle("on",x===b));$("#ok").textContent=WH==="o"?"سجّلها للإخوة دفعة في "+XNM[XO]+" (بلا وصل)":"سجّل الدفعة وأخرج الوصل الواحد"});
   const kk=i=>$("#fK"+i)?$("#fK"+i).value:"q";const amt=i=>$("#fA"+i)?pnum($("#fA"+i).value):0;
   const sum=()=>{const t=M.reduce((a,m,i)=>a+amt(i),0);$("#fT").innerHTML=`المجموع في الوصل: <b>${fmt(t)}</b> د.ع`;$("#ok").dataset.f=""};
   M.forEach((m,i)=>{if($("#fA"+i))$("#fA"+i).addEventListener("input",()=>setTimeout(sum,0));if($("#fK"+i))$("#fK"+i).onchange=sum});
   $("#ok").onclick=()=>{const P=M.map((m,i)=>({m,i,a:amt(i),k:kk(i)})).filter(x=>x.a>0);if(!P.length){$("#er").textContent="اكتب مبلغ واحد منهم على الأقل";return}
     const over=P.filter(x=>x.a>remK(x.m,x.k));if(gate(P.reduce((t,x)=>t+x.a,0),over.map(x=>`مبلغ ${esc(x.m.st.name)} (${fmt(x.a)}) أكبر من الباقي عليه (${fmt(remK(x.m,x.k))} د.ع).`).concat(P.filter(x=>x.a%250).map(x=>`مبلغ ${esc(x.m.st.name)} فيه كسور.`)),$("#fD").value||today()))return;
+    if(WH==="o"){const d=$("#fD").value||today(),g=uid(),note=$("#fN").value.trim(),t=Date.now();
+      editStus(P.map(x=>({cid:x.m.cid,si:x.m.si,fn:y=>{const p={id:uid(),a:x.a,d,o:XO,g,note,ac:accName(),t};if(x.k!=="q")p.k=x.k;y.pays=(y.pays||[]).concat(p)}})));view.keep=1;
+      close();toast("سُجِّلت للإخوة دفعة في "+XNM[XO]+" بلا وصل ✔");return}
     const d=$("#fD").value||today(),n=nextNo(),g=uid(),note=$("#fN").value.trim();
     const b0=P.map(x=>({cid:x.m.cid,si:x.m.si,b:remOf(x.m.cid,x.m.si)}));
     editStus(P.map(x=>({cid:x.m.cid,si:x.m.si,fn:y=>{const p={id:uid(),a:x.a,d,n,g,note,ac:accName()};if(x.k!=="q")p.k=x.k;y.pays=(y.pays||[]).concat(p)}})));
@@ -1485,14 +1490,14 @@ function famReceipt(g,copy){const G=grpPays(g);if(!G.length)return;const p0=G[0]
   const pr=G.map(x=>x.st.parent).find(Boolean);if(pr)rows.push(["ولي الأمر",pr]);
   if(accLine(p0.ac))rows.push(["المحاسب",accLine(p0.ac)]);if(p0.note)rows.push(["ملاحظة",p0.note]);if(vd)rows.push(["سبب الإلغاء",(vd.p.void.why||"—")+" — "+dtext(vd.p.void.d)]);
   const ph=G.map(x=>x.st.phone).find(x=>waNum(x));
-  receipt({kind:"وصل قبض — إخوة",no:p0.n,date:p0.d,amount:T,rows,voided:!!vd,osec:p0.o?XNM[p0.o]||"القسم الآخر":"",stamp:p0.o?"":stampOf(p0.ac),lead:"استلمنا عن الإخوة مبلغ",
-    who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:"وصل-"+p0.n+(copy?"-نسخة":""),copy,
-    wa:vd||!ph?"":waLink(ph,`السلام عليكم، وصل رقم ${p0.n} من ${schoolName()}\n${G.map(x=>x.st.name+": "+fmt(x.p.a)+" د.ع").join("\n")}\nالمجموع: ${fmt(T)} د.ع\nالباقي على الإخوة: ${fmt(R)} د.ع${accLine(p0.ac)?"\nالمحاسب: "+accLine(p0.ac):""}\nشكرًا لكم.`)})}
+  receipt({kind:p0.o&&!p0.n?"إشعار تسديد للإخوة في "+(XNM[p0.o]||"القسم الآخر"):"وصل قبض — إخوة",no:p0.n||"—",date:p0.d,amount:T,rows,voided:!!vd,osec:p0.o?XNM[p0.o]||"القسم الآخر":"",stamp:p0.o?"":stampOf(p0.ac),lead:"استلمنا عن الإخوة مبلغ",
+    who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:(p0.n?"وصل-"+p0.n:"إشعار-إخوة")+(copy?"-نسخة":""),copy,
+    wa:vd||!ph||!p0.n?"":waLink(ph,`السلام عليكم، وصل رقم ${p0.n} من ${schoolName()}\n${G.map(x=>x.st.name+": "+fmt(x.p.a)+" د.ع").join("\n")}\nالمجموع: ${fmt(T)} د.ع\nالباقي على الإخوة: ${fmt(R)} د.ع${accLine(p0.ac)?"\nالمحاسب: "+accLine(p0.ac):""}\nشكرًا لكم.`)})}
 function payModal(kd){const c=getCls(view.id),s=c.students[view.i];
   if(!kd&&live(slotPays(s)).length>=10){toast("امتلأت الخانات العشر");return}
   const ks=kd?[kd]:["q","bus","x"].filter(k=>k==="q"||dueK(s,c,k));const remK=k=>remE(s,c,k);
   modal((kd==="pv"?"تسديد ديون سابقة — ":"دفعة جديدة — ")+s.name,(kd==="pv"?`<div class="note">📌 هذه الدفعة عن <b>الديون السابقة</b> فقط، ويُكتب على وصلها «ديون سابقة».</div>`:"")+(ks.length>1?`<div class="fld"><label for="pK">عن ماذا يدفع؟</label><select id="pK">${ks.map(k=>`<option value="${k}">${KN[k]} — الباقي ${fmt(remK(k))} د.ع</option>`).join("")}</select></div>`:"")+
-    `<div class="hint">${kd==="pv"?"الباقي من الديون السابقة":"الباقي عليه الآن"}: <b id="pR">${fmt(remK(ks[0]))}</b> د.ع</div>`+amtField("pA","المبلغ المدفوع","")+dateFld("pD")+fld("pN","ملاحظة (اختياري)","")+(XSEC&&kd!=="pv"?`<div class="fld"><label>أين دفع؟</label><div class="wch"><button type="button" class="on" data-w="h">${XIC[XSEC]} عندنا في ${XNM[XSEC]}<small>يأخذ رقم وصل ويدخل قاصتنا</small></button><button type="button" data-w="o">${XIC[XO]} في ${XNM[XO]}<small>بلا وصل، والمبلغ عنده</small></button></div></div>`:"")+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل الدفعة وأخرج الوصل</button>`);
+    `<div class="hint">${kd==="pv"?"الباقي من الديون السابقة":"الباقي عليه الآن"}: <b id="pR">${fmt(remK(ks[0]))}</b> د.ع</div>`+amtField("pA","المبلغ المدفوع","")+dateFld("pD")+fld("pN","ملاحظة (اختياري)","")+wchH(kd)+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل الدفعة وأخرج الوصل</button>`);
   let WH="h";document.querySelectorAll(".wch button").forEach(b=>b.onclick=()=>{WH=b.dataset.w;document.querySelectorAll(".wch button").forEach(x=>x.classList.toggle("on",x===b));$("#ok").textContent=WH==="o"?"سجّلها دفعة في "+XNM[XO]+" (بلا وصل)":"سجّل الدفعة وأخرج الوصل"});
   const kk=()=>$("#pK")?$("#pK").value:ks[0];if($("#pK"))$("#pK").onchange=()=>{$("#pR").textContent=fmt(remK(kk()));$("#ok").dataset.f=""};
   $("#ok").onclick=()=>{const a=pnum($("#pA").value),d=$("#pD").value||today();if(!a){$("#er").textContent="اكتب المبلغ";return}const r=remK(kk());
@@ -1519,7 +1524,7 @@ function opModal(){const c=getCls(view.id),s=c.students[view.i];
     if(gate(a,a>r?[`المبلغ أكبر من الباقي عليه (${fmt(r)} د.ع) بـ ${fmt(a-r)} د.ع.`]:[],d))return;
     const cc=JSON.parse(JSON.stringify(c));const p={id:uid(),a,d,o:XO,note:$("#pN").value.trim(),ac:accName(),t:Date.now()};if(kk()!=="q")p.k=kk();cc.students[view.i].pays=(cc.students[view.i].pays||[]).concat(p);
     view.keep=1;put("classes",view.id,cc);close();toast("سُجِّلت الدفعة بلا وصل ✔")}}
-function delOP(pid){ask("تمسح هذه الدفعة (المسجّلة بلا وصل)؟ يرجع المبلغ دَينًا على الطالب.","امسحها",()=>{const cc=JSON.parse(JSON.stringify(getCls(view.id)));const st=cc.students[view.i];st.pays=(st.pays||[]).filter(y=>y.id!==pid);view.keep=1;put("classes",view.id,cc);toast("مُسحت")})}
+function delOP(pid){const o=opSet(pid,1);if(!o)return;const g=o.G.length>1;ask(g?`تمسح دفعة الإخوة هذه (${esc(o.names)} — ${fmt(o.tot)} د.ع، المسجّلة بلا وصل)؟ يرجع المبلغ دَينًا عليهم كلهم.`:"تمسح هذه الدفعة (المسجّلة بلا وصل)؟ يرجع المبلغ دَينًا على الطالب.","امسحها",()=>{editStus(o.G.map(x=>({cid:x.cid,si:x.si,fn:y=>{y.pays=(y.pays||[]).filter(q=>q.id!==x.p.id)}})));view.keep=1;toast("مُسحت")})}
 function opSet(pid,on){const st0=getCls(view.id).students[view.i],p0=(st0.pays||[]).find(y=>y.id===pid);if(!p0)return null;
   const G=p0.g?grpPays(p0.g).filter(x=>!x.p.void):[{cid:view.id,si:view.i,st:st0,p:p0}];const tot=G.reduce((t,x)=>t+Number(x.p.a||0),0);
   return {p0,G,tot,names:G.map(x=>x.st.name).join(" و "),run:()=>{editStus(G.map(x=>({cid:x.cid,si:x.si,fn:y=>{const z=(y.pays||[]).find(q=>q.id===x.p.id);if(!z)return;if(on){z.o=XO;z.od=today()}else{delete z.o;delete z.od}}})));view.keep=1}}}
