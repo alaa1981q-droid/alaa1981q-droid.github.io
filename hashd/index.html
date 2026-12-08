@@ -635,6 +635,9 @@ function cloudPill(){if(!fbuser)return "";const n=Object.keys(dirty).length;
 const XSEC="";/* m = القسم الصباحي, z = القسم الظهري; "" = no other section (set by the make scripts) */
 const XNM={m:"القسم الصباحي",z:"القسم الظهري"},XIC={m:"☀️",z:"🌤️"},XPF={m:"ص",z:"ظ"};
 const XO=XSEC==="m"?"z":XSEC==="z"?"m":"";
+/* v94: a pay made at the other section (p.o): wording for receipts / lists */
+const osTxt=o=>"مسدَّد في "+(XNM[o]||"القسم الآخر")+" — المبلغ عند محاسب "+(XNM[o]||"القسم الآخر")+"، ولم يدخل قاصة "+(XNM[XSEC]||"هذا القسم");
+const osLbl=r=>r.os?"🔁 مسدَّد في "+(XNM[r.os]||"القسم الآخر"):"ملغى";
 const XK="hashd_xp_v1";let XD=jget(XK,{d:{},p:{}});XD.d=XD.d||{};XD.p=XD.p||{};
 let xOn=false,xPub="",xPubT=0,xBusy=false;
 const xLab=p=>XPF[p.f]+"-"+p.n;
@@ -746,7 +749,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="93";
+const APP_VER="94";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -791,7 +794,7 @@ function vcode(n,a,d){let h=2166136261;for(const ch of "hashd|"+n+"|"+Math.round
 /* v85 (owner): the QR holds the receipt itself as plain text (no link), so any phone camera shows its details */
 function qrMake(text){if(typeof qrcode!=="function")return null;try{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];const q=qrcode(0,"L");q.addData(text,"Byte");q.make();return q}catch(e){return null}}
 function qrTxt(o,code){const L=[schoolName()+(cfg().sec?" · "+cfg().sec:""),o.kind+" · رقم "+o.no,"التاريخ: "+dtext(o.date),"المبلغ: "+fmt(o.amount)+" د.ع"];
-  if(o.voided)L.push("⚠️ هذا الوصل ملغى");
+  if(o.voided)L.push("⚠️ هذا الوصل ملغى");if(o.osec)L.push("🔁 مسدَّد في "+o.osec+" (المبلغ عنده)");
   o.rows.forEach(([k,v])=>L.push(k+": "+String(v).replace(/\n/g," · ")));(o.qx||[]).forEach(([k,v])=>v&&L.push(k+": "+v));
   L.push("رمز التحقق: "+code);return L.join("\n")}
 function qrDraw(ctx,q,x,y,size){if(!q)return false;const n=q.getModuleCount(),c=Math.floor(size/(n+4)),o=Math.floor((size-c*n)/2);
@@ -1062,7 +1065,7 @@ function stuV(){
       <div class="after">الباقي بعدها: <b class="${run>0?"out":"in"}">${money(Math.max(run,0))}</b></div>
       ${p.note?`<div class="d">${esc(p.note)}</div>`:""}
       <div class="d xd">📥 دُفعت في ${XNM[p.o]||"القسم الآخر"} بلا وصل، والمبلغ ليس في قاصتنا${p.n?` (كان لها وصل رقم <span class="num">${p.n}</span> وحُوّلت ${dtext(p.od)})`:""}</div>
-      <div class="acts">${p.n?`<button class="btn ghost sm" data-act="opBack" data-pid="${esc(p.id)}">↩️ رجّعها دفعة عادية</button>`:`<button class="btn ghost sm" data-act="delOP" data-pid="${esc(p.id)}">🗑️ امسحها</button>`}</div></div>`}
+      <div class="acts"><button class="btn sm" data-act="rc" data-pid="${esc(p.id)}">🧾 ${p.n?"الوصل":"الإشعار"}</button>${p.n?`<button class="btn ghost sm" data-act="opBack" data-pid="${esc(p.id)}">↩️ رجّعها دفعة عادية</button>`:`<button class="btn ghost sm" data-act="delOP" data-pid="${esc(p.id)}">🗑️ امسحها</button>`}</div></div>`}
     else if(p){lk++;run-=Number(p.a);slots+=`<div class="slot f${p.x?" xs":""}"><div class="k">الدفعة ${lk} · وصل رقم <span class="num">${p.xn||p.n||"-"}</span> ${p.k&&p.k!=="q"?`<span class="kpill">${KN[p.k]}</span>`:""}</div>
       <div class="a">${money(p.a)}</div><div class="d">${dtext(p.d)}</div>
       <div class="after">الباقي بعدها: <b class="${run>0?"out":"in"}">${money(Math.max(run,0))}</b></div>
@@ -1456,11 +1459,11 @@ function famReceipt(g,copy){const G=grpPays(g);if(!G.length)return;const p0=G[0]
   G.forEach(({st,cid,p})=>{const c=getCls(cid);const ps=live((st.pays||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0));const idx=ps.findIndex(x=>x.id===p.id);
     const after=Math.max(due(st,c)-(idx<0?paid(st):ps.slice(0,idx+1).reduce((t,x)=>t+Number(x.a),0)),0);T+=Number(p.a);R+=after;
     rows.push([st.name+" — "+clsName(cid),"المدفوع عنه: "+fmt(p.a)+" د.ع ("+KN[p.k||"q"]+")\nالباقي عليه: "+fmt(after)+" د.ع"])});
-  if(G.length>1)rows.push(["الباقي على الإخوة",fmt(R)+" د.ع"]);
+  if(G.length>1)rows.push(["الباقي على الإخوة",fmt(R)+" د.ع"]);if(p0.o)rows.unshift(["⚠️ مكان التسديد",osTxt(p0.o)]);
   const pr=G.map(x=>x.st.parent).find(Boolean);if(pr)rows.push(["ولي الأمر",pr]);
   if(accLine(p0.ac))rows.push(["المحاسب",accLine(p0.ac)]);if(p0.note)rows.push(["ملاحظة",p0.note]);if(vd)rows.push(["سبب الإلغاء",(vd.p.void.why||"—")+" — "+dtext(vd.p.void.d)]);
   const ph=G.map(x=>x.st.phone).find(x=>waNum(x));
-  receipt({kind:"وصل قبض — إخوة",no:p0.n,date:p0.d,amount:T,rows,voided:!!vd,stamp:stampOf(p0.ac),lead:"استلمنا عن الإخوة مبلغ",
+  receipt({kind:"وصل قبض — إخوة",no:p0.n,date:p0.d,amount:T,rows,voided:!!vd,osec:p0.o?XNM[p0.o]||"القسم الآخر":"",stamp:p0.o?"":stampOf(p0.ac),lead:"استلمنا عن الإخوة مبلغ",
     who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:"وصل-"+p0.n+(copy?"-نسخة":""),copy,
     wa:vd||!ph?"":waLink(ph,`السلام عليكم، وصل رقم ${p0.n} من ${schoolName()}\n${G.map(x=>x.st.name+": "+fmt(x.p.a)+" د.ع").join("\n")}\nالمجموع: ${fmt(T)} د.ع\nالباقي على الإخوة: ${fmt(R)} د.ع${accLine(p0.ac)?"\nالمحاسب: "+accLine(p0.ac):""}\nشكرًا لكم.`)})}
 function payModal(kd){const c=getCls(view.id),s=c.students[view.i];
@@ -1476,14 +1479,14 @@ function payModal(kd){const c=getCls(view.id),s=c.students[view.i];
     const cc=JSON.parse(JSON.stringify(c));const p={id:uid(),a,d,n:nextNo(),note:$("#pN").value.trim(),ac:accName()};if(kk()!=="q")p.k=kk();cc.students[view.i].pays=(cc.students[view.i].pays||[]).concat(p);
     const b0=[{cid:view.id,si:view.i,b:remOf(view.id,view.i)}];put("classes",view.id,cc);close();stuReceipt(p.id);celeb(b0)}}
 function stuReceipt(pid,cid,si,copy){cid=cid||view.id;si=si==null?view.i:si;const c=getCls(cid),s=c.students[si];const ps=(s.pays||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  const p=ps.find(x=>x.id===pid);if(!p)return;if(p.x)return xReceipt(p.id,copy);if(p.o){toast("هذه الدفعة حُوّلت إلى "+(XNM[p.o]||"القسم الآخر")+" وليس لها وصل عندنا");return}if(p.g)return famReceipt(p.g,copy);const L=live(ps).filter(x=>isPV(x)===isPV(p));const idx=L.findIndex(x=>x.id===pid);const upto=p.void?[]:L.slice(0,idx+1);
+  const p=ps.find(x=>x.id===pid);if(!p)return;if(p.x)return xReceipt(p.id,copy);if(p.g)return famReceipt(p.g,copy);const L=live(ps).filter(x=>isPV(x)===isPV(p));const idx=L.findIndex(x=>x.id===pid);const upto=p.void?[]:L.slice(0,idx+1);
   const k=p.k||"q";const dK=dueK(s,c,k),pK=upto.filter(x=>(x.k||"q")===k).reduce((t,x)=>t+Number(x.a),0);const after=due(s,c)-upto.reduce((t,x)=>t+Number(x.a),0);
-  const kind=k==="bus"?"وصل قبض أجور الخط":k==="x"?"وصل قبض رسوم":k==="pv"?"وصل قبض ديون سابقة":"وصل قبض قسط دراسي";
-  const rows=[["اسم الطالب",s.name],["الصف",clsName(cid)],["عن",KN[k]],[k==="pv"?"رقم تسديد الديون":"رقم الدفعة",p.void?"—":String(idx+1)],["مطلوب "+KS[k],fmt(dK)+" د.ع"],["مدفوع "+KS[k],fmt(pK)+" د.ع"],["باقي "+KS[k],fmt(Math.max(dK-pK,0))+" د.ع"]];
+  const kind=p.o&&!p.n?"إشعار تسديد في "+(XNM[p.o]||"القسم الآخر"):k==="bus"?"وصل قبض أجور الخط":k==="x"?"وصل قبض رسوم":k==="pv"?"وصل قبض ديون سابقة":"وصل قبض قسط دراسي";
+  const rows=(p.o?[["⚠️ مكان التسديد",osTxt(p.o)]]:[]).concat([["اسم الطالب",s.name]]);rows.push(["الصف",clsName(cid)],["عن",KN[k]],[k==="pv"?"رقم تسديد الديون":"رقم الدفعة",p.void?"—":String(idx+1)],["مطلوب "+KS[k],fmt(dK)+" د.ع"],["مدفوع "+KS[k],fmt(pK)+" د.ع"],["باقي "+KS[k],fmt(Math.max(dK-pK,0))+" د.ع"]);
   if(k!=="q"||dueB(s)||dueX(s))rows.push(["الباقي الكلي",fmt(Math.max(after,0))+" د.ع"]);
   if(accLine(p.ac))rows.push(["المحاسب",accLine(p.ac)]);if(p.note)rows.push(["ملاحظة",p.note]);if(p.void)rows.push(["سبب الإلغاء",(p.void.why||"—")+" — "+dtext(p.void.d)]);
-  receipt({kind,no:p.n,date:p.d,amount:p.a,rows,qx:[["ولي الأمر",s.parent]],voided:!!p.void,stamp:stampOf(p.ac),
-    who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:"وصل-"+p.n+(copy?"-نسخة":""),copy,wa:p.void?"":waLink(s.phone,`السلام عليكم، وصل رقم ${p.n} من ${schoolName()}\nالطالب/ة: ${s.name}\nالمبلغ المدفوع: ${fmt(p.a)} د.ع (${KN[k]})\nالباقي عليه: ${fmt(Math.max(after,0))} د.ع${accLine(p.ac)?"\nالمحاسب: "+accLine(p.ac):""}\nشكرًا لكم.`)})}
+  receipt({kind,no:p.n||"—",date:p.d,amount:p.a,rows,qx:[["ولي الأمر",s.parent]],voided:!!p.void,osec:p.o?XNM[p.o]||"القسم الآخر":"",stamp:p.o?"":stampOf(p.ac),
+    who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:(p.n?"وصل-"+p.n:"إشعار-"+s.name)+(copy?"-نسخة":""),copy,wa:p.void||!p.n?"":waLink(s.phone,`السلام عليكم، وصل رقم ${p.n} من ${schoolName()}\nالطالب/ة: ${s.name}\nالمبلغ المدفوع: ${fmt(p.a)} د.ع (${KN[k]})\nالباقي عليه: ${fmt(Math.max(after,0))} د.ع${accLine(p.ac)?"\nالمحاسب: "+accLine(p.ac):""}\nشكرًا لكم.`)})}
 function opModal(){const c=getCls(view.id),s=c.students[view.i];
   if(live(slotPays(s)).length>=10){toast("امتلأت الخانات العشر");return}
   const ks=["q","bus","x"].filter(k=>k==="q"||dueK(s,c,k));const remK=k=>remE(s,c,k);
@@ -1629,6 +1632,7 @@ function drawR(o,tk,lab,W){
   ctx.textAlign="right";ctx.fillStyle="#18302a";ctx.font="600 24px "+F;if(o.no!=="—")ctx.fillText("رقم الوصل: "+(o.no||"-"),W-70,280+Y);
   ctx.textAlign="left";ctx.fillText("التاريخ: "+dtext(o.date),70,280+Y);
   if(o.voided){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-0.35);ctx.strokeStyle="rgba(194,65,58,.85)";ctx.lineWidth=8;ctx.strokeRect(-260,-75,520,150);ctx.fillStyle="rgba(194,65,58,.85)";ctx.textAlign="center";ctx.font="800 96px "+FD;ctx.fillText("ملغى",0,32);ctx.restore()}
+  if(o.osec&&!o.voided){ctx.save();ctx.translate(W/2,H*.42);ctx.rotate(-0.3);ctx.globalAlpha=.3;ctx.strokeStyle="#1f6f5c";ctx.lineWidth=7;ctx.strokeRect(-W*.36,-78,W*.72,150);ctx.fillStyle="#1f6f5c";ctx.textAlign="center";ctx.font="800 50px "+FD;ctx.fillText("مسدَّد في "+o.osec,0,-6);ctx.font="700 28px "+FD;ctx.fillText("المبلغ عند محاسب "+o.osec,0,44);ctx.restore()}
   if(o.copy){ctx.save();ctx.translate(140,215+Y);ctx.rotate(-0.12);ctx.strokeStyle="#c2413a";ctx.lineWidth=3;ctx.strokeRect(-95,-30,190,56);ctx.fillStyle="#c2413a";ctx.textAlign="center";ctx.font="700 22px "+F;ctx.fillText("نسخة مكررة",0,-2);ctx.font="500 15px "+F;ctx.fillText("أُعيد إصدارها "+dtext(today()),0,19);ctx.restore()}
   let y=320+Y;ctx.textAlign="right";
   if(o.lead){ctx.font="500 24px "+F;ctx.fillStyle="#5d6f68";ctx.fillText(o.lead+":",W-70,y+10);y+=34}
@@ -2016,7 +2020,7 @@ function rcEdit(r,fn){
     if(r.lr){const L=(P.loans||[]).find(x=>x.id===r.pid);it=L&&(L.rp||[]).find(x=>x.id===r.rid)}else if(r.lo)it=(P.loans||[]).find(x=>x.id===r.pid);else if(r.adv)it=(P.adj||[]).find(x=>x.id===r.pid);else it=(P.pays||[]).find(x=>x.id===r.pid);
     if(!it)return 0;fn(it);put("staff",r.sid,P);return 1}
   const col=r.t==="exp"?"expenses":r.t==="mw"||r.t==="mr"?"mgr":"income";if(!S[col]||!S[col][r.id])return 0;const o=JSON.parse(JSON.stringify(S[col][r.id]));fn(o);put(col,r.id,o);return 1}
-const rcLine=r=>`${esc(r.name)} — ${esc(r.sub)} — <b>${money(r.a)}</b> — ${dshow(r.d)}${r.v?" (ملغى)":""}`;
+const rcLine=r=>`${esc(r.name)} — ${esc(r.sub)} — <b>${money(r.a)}</b> — ${dshow(r.d)}${r.v?" ("+osLbl(r)+")":""}`;
 function fxDup(n){const L=allReceipts().filter(r=>+r.n===n);if(L.length<2){toast("✅ هذا الخطأ صار مصحّحًا");return render()}
   const O=L.slice().sort((a,b)=>(a.v?1:0)-(b.v?1:0)||(a.d||"").localeCompare(b.d||"")),keep=O[0],oth=O.slice(1);
   modal("🛠️ تصحيح رقم وصل مكرّر",`<div class="hint"><b>شنو الخطأ؟</b> ${L.length} وصولات أخذت نفس الرقم <b class="num">${n}</b>، والرقم لازم يكون لوصل واحد فقط. يصير هذا إذا طُلع وصلان على جهازين بلا إنترنت بنفس الوقت.</div>
@@ -2093,8 +2097,8 @@ function gapScan(miss){const m=$("#fxSm");if(!fbdb||!fbuser||!online){if(m)m.tex
         if($("#fxSm"))$("#fxSm").textContent=`⏳ يبحث… (${seen} من ${ks.length})`;step()}).catch(()=>{if($("#fxSm"))$("#fxSm").textContent="ما قدرنا نقرأ النسخ، جرّب مرة ثانية"})};step()}).catch(()=>{if(m)m.textContent="ما قدرنا نقرأ النسخ، جرّب مرة ثانية"})}
 function allReceipts(){const r=[];
   const GR2={};classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>(st.pays||[]).forEach(p=>{if(p.x||(p.o&&!p.n))return;
-    if(p.g&&GR2[p.g]){const o=GR2[p.g];o.a+=+p.a;o.name+=" + "+st.name;o.sub+=" + "+clsName(cid);o.v=o.v||!!p.void||!!p.o;if(p.void){o.vd=p.void.d;o.vw=p.void.why}else if(p.o){o.vd=p.od;o.vw="حُوّلت إلى "+(XNM[p.o]||"القسم الآخر")+" (المبلغ عنده)"}return}
-    const o={t:"st",n:p.n,d:p.d,a:+p.a,v:!!p.void||!!p.o,vd:p.void?p.void.d:p.o?p.od:undefined,vw:p.void?p.void.why:p.o?"حُوّلت إلى "+(XNM[p.o]||"القسم الآخر")+" (المبلغ عنده)":undefined,name:st.name,sub:(p.g?"وصل إخوة · ":"")+(p.k&&p.k!=="q"?KN[p.k]:"قسط")+" · "+clsName(cid),cid,si,pid:p.id};if(p.g){o.g=p.g;GR2[p.g]=o}r.push(o)})));
+    if(p.g&&GR2[p.g]){const o=GR2[p.g];o.a+=+p.a;o.name+=" + "+st.name;o.sub+=" + "+clsName(cid);o.v=o.v||!!p.void||!!p.o;if(p.void){o.vd=p.void.d;o.vw=p.void.why}else if(p.o){o.os=p.o;o.vd=p.od;o.vw="حُوّلت إلى "+(XNM[p.o]||"القسم الآخر")+" (المبلغ عنده)"}return}
+    const o={t:"st",n:p.n,d:p.d,a:+p.a,v:!!p.void||!!p.o,os:!p.void&&p.o?p.o:undefined,vd:p.void?p.void.d:p.o?p.od:undefined,vw:p.void?p.void.why:p.o?"حُوّلت إلى "+(XNM[p.o]||"القسم الآخر")+" (المبلغ عنده)":undefined,name:st.name,sub:(p.g?"وصل إخوة · ":"")+(p.k&&p.k!=="q"?KN[p.k]:"قسط")+" · "+clsName(cid),cid,si,pid:p.id};if(p.g){o.g=p.g;GR2[p.g]=o}r.push(o)})));
   Object.entries(S.staff).forEach(([sid,p])=>{(p.pays||[]).forEach(x=>r.push({t:"sal",n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"راتب "+mlabel(x.m),sid,pid:x.id}));(p.adj||[]).filter(x=>x.t==="adv").forEach(x=>r.push({t:"sal",adv:1,n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"سلفة",sid,pid:x.id}));
     loansOf(p).filter(L=>!L.old).forEach(L=>r.push({t:"sal",lo:1,h:"lo",n:L.n,d:L.d,a:+L.a,v:!!L.void,vd:L.void&&L.void.d,vw:L.void&&L.void.why,name:p.name,sub:"قرض",sid,pid:L.id}));
     loansOf(p).forEach(L=>(L.rp||[]).filter(x=>!x.old).forEach(x=>r.push({t:"wr",lr:1,h:"lr",n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"تسديد قرض",sid,pid:L.id,rid:x.id})))});
@@ -2106,11 +2110,11 @@ function openRc(r){if(r.t==="mw"||r.t==="mr")return mgrReceipt(r.id,1);if(r.lo)r
 const RT={st:["أقساط","in"],wr:["وارد","in"],sal:["رواتب","out"],exp:["مصاريف","out"],mw:["سحب المدير","out"],mr:["إرجاع المدير","in"]};
 function rcV(){const f=view.f||"",q=(view.q||"").trim();const qn=toEn(q).replace(/\s/g,"");const isN=/^\d+$/.test(qn);
   const all=allReceipts();const L=isN?all.filter(r=>String(r.n)===String(+qn)):all.filter(r=>(!f||r.t===f)&&(!q||hit(q,r.name,r.sub)));window.__rc=L;
-  const big=isN&&L.length?L.map((r,i)=>{const vc=vcode(r.n,r.a,r.d),ok=!view.vc||view.vc===vc,bad=r.v||!ok;return `<div class="note" style="margin:10px 0;background:${bad?"var(--badbg)":"var(--goodbg)"};color:${bad?"var(--bad)":"var(--good)"}">${r.v?"🚫 هذا الوصل <b>ملغى</b>"+(r.vw?" — "+esc(r.vw):""):view.vc?(ok?"✅ <b>الوصل أصلي</b>: رمز التحقق مطابق للمسجَّل في التطبيق":"⚠️ <b>انتبه: رمز التحقق غير مطابق</b>. الوصل الأصلي بهذا الرقم معلوماته هي التالية، فقارن المبلغ والتاريخ والاسم مع الوصل الذي بيده."):"✅ الوصل موجود ومسجَّل في التطبيق"}<br><b>${esc(r.name)}</b> · ${esc(r.sub)} · ${dtext(r.d)} · <b>${money(r.a)}</b><br>🔐 رمز التحقق الصحيح: <b dir="ltr">${vc}</b> <small>(قارنه بالمكتوب على الوصل)</small>
+  const big=isN&&L.length?L.map((r,i)=>{const vc=vcode(r.n,r.a,r.d),ok=!view.vc||view.vc===vc,bad=r.v||!ok;return `<div class="note" style="margin:10px 0;background:${bad?"var(--badbg)":"var(--goodbg)"};color:${bad?"var(--bad)":"var(--good)"}">${r.os?"🔁 هذا الوصل <b>"+osTxt(r.os)+"</b>":r.v?"🚫 هذا الوصل <b>ملغى</b>"+(r.vw?" — "+esc(r.vw):""):view.vc?(ok?"✅ <b>الوصل أصلي</b>: رمز التحقق مطابق للمسجَّل في التطبيق":"⚠️ <b>انتبه: رمز التحقق غير مطابق</b>. الوصل الأصلي بهذا الرقم معلوماته هي التالية، فقارن المبلغ والتاريخ والاسم مع الوصل الذي بيده."):"✅ الوصل موجود ومسجَّل في التطبيق"}<br><b>${esc(r.name)}</b> · ${esc(r.sub)} · ${dtext(r.d)} · <b>${money(r.a)}</b><br>🔐 رمز التحقق الصحيح: <b dir="ltr">${vc}</b> <small>(قارنه بالمكتوب على الوصل)</small>
     <button class="btn gold" style="display:block;width:100%;margin-top:8px" data-act="openRc" data-i="${i}">🧾 افتح الوصل رقم ${r.n}</button></div>`}).join(""):isN?((cfg().gapV||{})[+qn]?`<div class="note" style="margin:10px 0;background:#fdf1dc;color:#7a5200;font-weight:700">🕳️ الرقم ${esc(qn)} مسجّل «رقم ملغى» بلا وصل — السبب: ${esc(cfg().gapV[+qn].why)} (${dshow(cfg().gapV[+qn].d)})</div>`:"")+`<div class="note" style="margin:10px 0;background:var(--badbg);color:var(--bad);font-weight:700">⚠️ لا يوجد وصل بالرقم ${esc(qn)} في هذه السنة. إذا جاب أحد وصل بهذا الرقم فهو غير مسجَّل بالتطبيق.</div>`:"";
   const rows=L.slice(0,view.all?L.length:60).map((r,i)=>`<button class="stu" data-act="openRc" data-i="${i}"><span class="no num" style="font-size:12px">${r.n||"-"}</span>
     <span><div class="nm">${esc(r.name)}</div><div class="meta">${esc(r.sub)} · ${dtext(r.d)}</div></span>
-    <span class="rem"><div class="meta">${r.v?"<b style='color:var(--bad)'>ملغى</b>":r.t==="mw"?"للمدير":r.t==="mr"?"من المدير":inT(r.t)?"قبض":"صرف"}</div><div class="${RT[r.t][1]}" style="${r.v?"text-decoration:line-through":""}">${money(r.a)}</div></span></button>`).join("");
+    <span class="rem"><div class="meta">${r.os?"<b style='color:#1f6f5c'>"+osLbl(r)+"</b>":r.v?"<b style='color:var(--bad)'>ملغى</b>":r.t==="mw"?"للمدير":r.t==="mr"?"من المدير":inT(r.t)?"قبض":"صرف"}</div><div class="${RT[r.t][1]}" style="${r.v?"text-decoration:line-through":""}">${money(r.a)}</div></span></button>`).join("");
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">🗂️ الوصولات</h2></div>
   ${status()}
   <div class="hint">كل وصل يُسجَّل هنا تلقائيًا. إذا أضاع أحدهم وصله، ابحث عن اسمه واضغط على الوصل: يطلع من جديد مختومًا «نسخة مكررة» فتحفظه أو ترسله له.</div>
@@ -2135,8 +2139,8 @@ function cntLine(day,D){const c=cntOf(day);if(c==null)return null;const df=c-(D.
 function cntSave(){const day=view.d||today();const v=$("#cntA").value.trim();const c=JSON.parse(JSON.stringify(cfg()));c.cnt=c.cnt||{};
   if(v==="")delete c.cnt[day];else c.cnt[day]=pnum(v);Object.keys(c.cnt).sort().slice(0,-60).forEach(k=>delete c.cnt[k]);view.keep=1;put("cfg","main",c);toast(v===""?"مُسح العدّ":"حُفظ عدّ القاصة")}
 function handSheet(day){const D=handData(day);const CN=cntLine(day,D);
-  const rows=D.R.map(r=>`<tr class="${r.v?"vd":""}"><td class="num">${r.n||"-"}</td><td>${HT[r.h||r.t]}</td><td>${esc(r.name)}<small>${esc(r.sub)}</small></td><td class="num">${inT(r.t)?fmt(r.a):""}</td><td class="num">${inT(r.t)?"":fmt(r.a)}</td><td>${r.v?"<b>ملغى</b>"+(r.vw?"<small>"+esc(r.vw)+"</small>":""):"✓"}</td></tr>`).join("");
-  const vo=D.VO.map(r=>`<tr class="vd"><td class="num">${r.n||"-"}</td><td>${HT[r.h||r.t]}</td><td>${esc(r.name)}<small>وصل بتاريخ ${dshow(r.d)} — ${esc(r.sub)}</small></td><td class="num" colspan="2">${fmt(r.a)}</td><td><b>أُلغي اليوم</b>${r.vw?"<small>"+esc(r.vw)+"</small>":""}</td></tr>`).join("");
+  const rows=D.R.map(r=>`<tr class="${r.v?"vd":""}"><td class="num">${r.n||"-"}</td><td>${HT[r.h||r.t]}</td><td>${esc(r.name)}<small>${esc(r.sub)}</small></td><td class="num">${inT(r.t)?fmt(r.a):""}</td><td class="num">${inT(r.t)?"":fmt(r.a)}</td><td>${r.os?"<b>"+osLbl(r)+"</b><small>المبلغ عند "+(XNM[r.os]||"")+"</small>":r.v?"<b>ملغى</b>"+(r.vw?"<small>"+esc(r.vw)+"</small>":""):"✓"}</td></tr>`).join("");
+  const vo=D.VO.map(r=>`<tr class="vd"><td class="num">${r.n||"-"}</td><td>${HT[r.h||r.t]}</td><td>${esc(r.name)}<small>وصل بتاريخ ${dshow(r.d)} — ${esc(r.sub)}</small></td><td class="num" colspan="2">${fmt(r.a)}</td><td><b>${r.os?"حُوّل اليوم إلى "+(XNM[r.os]||""):"أُلغي اليوم"}</b>${r.vw?"<small>"+esc(r.vw)+"</small>":""}</td></tr>`).join("");
   const cont=D.lo?(D.prev&&D.lo!==D.prev+1?`<b class="bad">انتبه: آخر وصل قبل هذا اليوم رقمه ${D.prev}، وأول وصل اليوم رقمه ${D.lo}.</b>`:`أول وصل اليوم رقم <b>${D.lo}</b> وآخر وصل رقم <b>${D.hi}</b>${D.prev?` · آخر وصل في اليوم السابق رقم ${D.prev}`:""}.`):"لا توجد وصولات بهذا التاريخ.";
   const gp=D.gaps.length?`<div class="hgap">أرقام غير موجودة ضمن وصولات اليوم: ${D.gaps.map(g=>`<b>${g.n}</b>${g.o?` (مؤرخ ${dshow(g.o.d)})`:" (غير مسجّل)"}`).join("، ")}</div>`:"";
   return `<div class="hsheet"><div class="hh"><span class="hhn">${LG}<b>${esc(schoolName())}</b></span><span>ورقة تسليم اليوم للمدير</span><span>${dtext(day)}</span></div>
@@ -2167,7 +2171,7 @@ function handWa(){const day=view.d||today();const D=handData(day);
   const t=[`السلام عليكم، ملخص يوم ${dtext(day)}`,schoolName(),"",
    `المقبوض من الطلاب: ${fmt(D.st)} د.ع`].concat(D.xc?[`🔁 أقساط طلاب ${XNM[XO]} استلمناها (مع القاصة): ${fmt(D.xc)} د.ع`]:[]).concat(D.wr?[`الوارد (تبرعات وتسديد قروض): ${fmt(D.wr)} د.ع`]:[]).concat(D.sal?[`الرواتب والسلف: ${fmt(D.sal)} د.ع`]:[]).concat(D.exp?[`المصاريف: ${fmt(D.exp)} د.ع`]:[]).concat(D.mw?[`🏦 سحبه المدير من القاصة: ${fmt(D.mw)} د.ع`]:[]).concat(D.mr?[`🏦 رجّعه المدير إلى القاصة: ${fmt(D.mr)} د.ع`]:[]).concat([
    `النقد المسلَّم: ${fmt(D.ins-D.outs)} د.ع`].concat((()=>{const CN=cntLine(day,D);return CN?[`النقد المعدود فعلًا: ${fmt(CN.c)} د.ع (${CN.t.replace(/^\S+\s/,"")})`]:[]})()).concat(["",
-   D.lo?`عدد الوصولات: ${D.R.length} (من رقم ${D.lo} إلى ${D.hi})`:"لا توجد وصولات بهذا اليوم"])).concat(D.vc+D.VO.length?[`الوصولات الملغاة: ${D.R.filter(r=>r.v).concat(D.VO).map(r=>r.n).join("، ")}`]:[]).concat(D.gaps.length?[`أرقام ناقصة: ${D.gaps.map(g=>g.n).join("، ")}`]:[]).concat(D.prev&&D.lo&&D.lo!==D.prev+1?[`تنبيه: آخر وصل قبل اليوم رقم ${D.prev}`]:[]).concat((()=>{const L=logOf(day).filter(x=>x.c!=="void");return L.length?["",`✏️ تعديلات وحذف اليوم (${L.length}):`].concat(L.slice(0,15).map(x=>`- ${x.w}${x.c==="ed"?`: ${x.o} ← ${x.n}`:x.o&&x.o!=="—"?` (${x.o})`:""}${lkTxt(x)}`)):[]})()).join("\n");
+   D.lo?`عدد الوصولات: ${D.R.length} (من رقم ${D.lo} إلى ${D.hi})`:"لا توجد وصولات بهذا اليوم"])).concat(D.vc+D.VO.length?[(()=>{const A=D.R.filter(r=>r.v).concat(D.VO),V=A.filter(r=>!r.os),O=A.filter(r=>r.os);return (V.length?`الوصولات الملغاة: ${V.map(r=>r.n).join("، ")}`:"")+(V.length&&O.length?"\n":"")+(O.length?`🔁 وصولات مسدَّدة في ${XNM[XO]} (المبلغ عنده): ${O.map(r=>r.n).join("، ")}`:"")})()]:[]).concat(D.gaps.length?[`أرقام ناقصة: ${D.gaps.map(g=>g.n).join("، ")}`]:[]).concat(D.prev&&D.lo&&D.lo!==D.prev+1?[`تنبيه: آخر وصل قبل اليوم رقم ${D.prev}`]:[]).concat((()=>{const L=logOf(day).filter(x=>x.c!=="void");return L.length?["",`✏️ تعديلات وحذف اليوم (${L.length}):`].concat(L.slice(0,15).map(x=>`- ${x.w}${x.c==="ed"?`: ${x.o} ← ${x.n}`:x.o&&x.o!=="—"?` (${x.o})`:""}${lkTxt(x)}`)):[]})()).join("\n");
   const u=waLink(cfg().mgr,t)||"https://wa.me/?text="+encodeURIComponent(t);window.open(u,"_blank","noopener")}
 
 /* ---------- reports ---------- */
