@@ -746,7 +746,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="91";
+const APP_VER="92";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -1068,7 +1068,7 @@ function stuV(){
       <div class="after">الباقي بعدها: <b class="${run>0?"out":"in"}">${money(Math.max(run,0))}</b></div>
       ${p.note?`<div class="d">${esc(p.note)}</div>`:""}
       ${p.x?`<div class="d xd">🔁 قُبض في ${XNM[p.x]}${p.ac?" ("+esc(p.ac)+")":""} — والمبلغ في قاصته</div>`:""}
-      <div class="acts"><button class="btn sm" data-act="rc" data-pid="${esc(p.id)}">🧾 الوصل</button>${p.x?"":`<button class="btn ghost sm" data-act="delPay" data-pid="${esc(p.id)}">إلغاء الوصل</button>`}${XSEC&&!p.x&&!p.g?`<button class="btn ghost sm opb" data-act="opConv" data-pid="${esc(p.id)}">🔁 حوّلها إلى ${XNM[XO]}</button>`:""}</div></div>`}
+      <div class="acts"><button class="btn sm" data-act="rc" data-pid="${esc(p.id)}">🧾 الوصل</button>${p.x?"":`<button class="btn ghost sm" data-act="delPay" data-pid="${esc(p.id)}">إلغاء الوصل</button>`}${XSEC&&!p.x?`<button class="btn ghost sm opb" data-act="opConv" data-pid="${esc(p.id)}">🔁 حوّلها إلى ${XNM[XO]}</button>`:""}</div></div>`}
     else if(k===pays.length&&nLive<10)slots+=`<button class="slot add" data-act="pay">＋ سجّل الدفعة ${nLive+1}</button>`;
     else slots+=`<div class="slot off"><div class="k">الدفعة ${nLive+1+(k-pays.length)}</div><div class="d">فارغة</div></div>`}
   const p=paid(s),r=d-p,l=isLate(s,c);
@@ -1493,10 +1493,13 @@ function opModal(){const c=getCls(view.id),s=c.students[view.i];
     const cc=JSON.parse(JSON.stringify(c));const p={id:uid(),a,d,o:XO,note:$("#pN").value.trim(),ac:accName(),t:Date.now()};if(kk()!=="q")p.k=kk();cc.students[view.i].pays=(cc.students[view.i].pays||[]).concat(p);
     view.keep=1;put("classes",view.id,cc);close();toast("سُجِّلت الدفعة بلا وصل ✔")}}
 function delOP(pid){ask("تمسح هذه الدفعة (المسجّلة بلا وصل)؟ يرجع المبلغ دَينًا على الطالب.","امسحها",()=>{const cc=JSON.parse(JSON.stringify(getCls(view.id)));const st=cc.students[view.i];st.pays=(st.pays||[]).filter(y=>y.id!==pid);view.keep=1;put("classes",view.id,cc);toast("مُسحت")})}
-function opConv(pid){const st0=getCls(view.id).students[view.i],p0=(st0.pays||[]).find(y=>y.id===pid);if(!p0)return;
-  ask(`تحوّل دفعة <b>${fmt(p0.a)}</b> د.ع (وصل رقم ${p0.n||"—"}) إلى دفعة دُفعت في <b>${XNM[XO]}</b>؟<br><br>• تبقى محسوبة للطالب، فلا ينقص ما دفعه ولا يصير متأخرًا.<br>• يخرج المبلغ من قاصتنا ومن قاصة الصف، لأن المال عند ${XNM[XO]}.<br>• يبقى رقم الوصل في السجل مكتوبًا عليه «حُوّلت إلى ${XNM[XO]}» حتى لا ينقص التسلسل.`,"🔁 حوّلها",()=>{const cc=JSON.parse(JSON.stringify(getCls(view.id)));const x=(cc.students[view.i].pays||[]).find(y=>y.id===pid);if(!x)return;x.o=XO;x.od=today();view.keep=1;put("classes",view.id,cc);fxLog("🔁 تحويل دفعة إلى "+XNM[XO]+": "+st0.name+" — وصل "+(p0.n||"—"),fmt(p0.a)+" د.ع في قاصتنا","دُفعت في "+XNM[XO]+" (بلا وصل)");toast("حُوّلت ✔ وخرج المبلغ من القاصة")})}
-function opBack(pid){const st0=getCls(view.id).students[view.i],p0=(st0.pays||[]).find(y=>y.id===pid);if(!p0)return;
-  ask(`ترجّع هذه الدفعة (وصل رقم ${p0.n}) دفعةً عادية؟ يرجع المبلغ إلى قاصتنا.`,"↩️ رجّعها",()=>{const cc=JSON.parse(JSON.stringify(getCls(view.id)));const x=(cc.students[view.i].pays||[]).find(y=>y.id===pid);if(!x)return;delete x.o;delete x.od;view.keep=1;put("classes",view.id,cc);fxLog("↩️ إرجاع دفعة من "+XNM[XO]+": "+st0.name+" — وصل "+p0.n,"دُفعت في "+XNM[XO],fmt(p0.a)+" د.ع في قاصتنا");toast("رجعت دفعة عادية")})}
+function opSet(pid,on){const st0=getCls(view.id).students[view.i],p0=(st0.pays||[]).find(y=>y.id===pid);if(!p0)return null;
+  const G=p0.g?grpPays(p0.g).filter(x=>!x.p.void):[{cid:view.id,si:view.i,st:st0,p:p0}];const tot=G.reduce((t,x)=>t+Number(x.p.a||0),0);
+  return {p0,G,tot,names:G.map(x=>x.st.name).join(" و "),run:()=>{editStus(G.map(x=>({cid:x.cid,si:x.si,fn:y=>{const z=(y.pays||[]).find(q=>q.id===x.p.id);if(!z)return;if(on){z.o=XO;z.od=today()}else{delete z.o;delete z.od}}})));view.keep=1}}}
+function opConv(pid){const o=opSet(pid,1);if(!o)return;const g=o.G.length>1;
+  ask(`تحوّل ${g?"وصل الإخوة":"الوصل"} رقم <b>${o.p0.n||"—"}</b> (<b>${fmt(o.tot)}</b> د.ع${g?" — "+esc(o.names):""}) إلى دفعة دُفعت في <b>${XNM[XO]}</b>؟<br><br>• تبقى محسوبة للطالب، فلا ينقص ما دفعه ولا يصير متأخرًا.<br>• يخرج المبلغ من قاصتنا ومن قاصة الصف، لأن المال عند ${XNM[XO]}.<br>• يبقى رقم الوصل في السجل مكتوبًا عليه «حُوّلت إلى ${XNM[XO]}» حتى لا ينقص التسلسل.`,"🔁 حوّلها",()=>{o.run();fxLog("🔁 تحويل دفعة إلى "+XNM[XO]+": "+o.names+" — وصل "+(o.p0.n||"—"),fmt(o.tot)+" د.ع في قاصتنا","دُفعت في "+XNM[XO]+" (بلا وصل)");toast("حُوّلت ✔ وخرج المبلغ من القاصة")})}
+function opBack(pid){const o=opSet(pid,0);if(!o)return;
+  ask(`ترجّع الوصل رقم ${o.p0.n} (${fmt(o.tot)} د.ع${o.G.length>1?" — "+esc(o.names):""}) دفعةً عادية؟ يرجع المبلغ إلى قاصتنا.`,"↩️ رجّعها",()=>{o.run();fxLog("↩️ إرجاع دفعة من "+XNM[XO]+": "+o.names+" — وصل "+o.p0.n,"دُفعت في "+XNM[XO],fmt(o.tot)+" د.ع في قاصتنا");toast("رجعت دفعة عادية")})}
 function opList(){const L=[];classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>live(st.pays).forEach(p=>{if(p.o)L.push({p,st,cid,si})})));return L.sort((a,b)=>a.p.d<b.p.d?1:a.p.d>b.p.d?-1:0)}
 function opV(){const L=opList(),tot=L.reduce((t,x)=>t+Number(x.p.a||0),0);
   const rows=L.map(x=>`<tr data-act="stuAt" data-id="${x.cid}" data-i="${x.si}" style="cursor:pointer"><td>${dshow(x.p.d)}</td><td><b>${esc(x.st.name)}</b><div class="hint">${clsName(x.cid)}${x.p.k&&x.p.k!=="q"?" · "+KN[x.p.k]:""}${x.p.note?" · "+esc(x.p.note):""}</div></td><td class="in">${money(x.p.a)}</td></tr>`).join("");
@@ -2088,7 +2091,7 @@ function gapScan(miss){const m=$("#fxSm");if(!fbdb||!fbuser||!online){if(m)m.tex
         if($("#fxSm"))$("#fxSm").textContent=`⏳ يبحث… (${seen} من ${ks.length})`;step()}).catch(()=>{if($("#fxSm"))$("#fxSm").textContent="ما قدرنا نقرأ النسخ، جرّب مرة ثانية"})};step()}).catch(()=>{if(m)m.textContent="ما قدرنا نقرأ النسخ، جرّب مرة ثانية"})}
 function allReceipts(){const r=[];
   const GR2={};classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>(st.pays||[]).forEach(p=>{if(p.x||(p.o&&!p.n))return;
-    if(p.g&&GR2[p.g]){const o=GR2[p.g];o.a+=+p.a;o.name+=" + "+st.name;o.sub+=" + "+clsName(cid);o.v=o.v||!!p.void;if(p.void){o.vd=p.void.d;o.vw=p.void.why}return}
+    if(p.g&&GR2[p.g]){const o=GR2[p.g];o.a+=+p.a;o.name+=" + "+st.name;o.sub+=" + "+clsName(cid);o.v=o.v||!!p.void||!!p.o;if(p.void){o.vd=p.void.d;o.vw=p.void.why}else if(p.o){o.vd=p.od;o.vw="حُوّلت إلى "+(XNM[p.o]||"القسم الآخر")+" (المبلغ عنده)"}return}
     const o={t:"st",n:p.n,d:p.d,a:+p.a,v:!!p.void||!!p.o,vd:p.void?p.void.d:p.o?p.od:undefined,vw:p.void?p.void.why:p.o?"حُوّلت إلى "+(XNM[p.o]||"القسم الآخر")+" (المبلغ عنده)":undefined,name:st.name,sub:(p.g?"وصل إخوة · ":"")+(p.k&&p.k!=="q"?KN[p.k]:"قسط")+" · "+clsName(cid),cid,si,pid:p.id};if(p.g){o.g=p.g;GR2[p.g]=o}r.push(o)})));
   Object.entries(S.staff).forEach(([sid,p])=>{(p.pays||[]).forEach(x=>r.push({t:"sal",n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"راتب "+mlabel(x.m),sid,pid:x.id}));(p.adj||[]).filter(x=>x.t==="adv").forEach(x=>r.push({t:"sal",adv:1,n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"سلفة",sid,pid:x.id}));
     loansOf(p).filter(L=>!L.old).forEach(L=>r.push({t:"sal",lo:1,h:"lo",n:L.n,d:L.d,a:+L.a,v:!!L.void,vd:L.void&&L.void.d,vw:L.void&&L.void.why,name:p.name,sub:"قرض",sid,pid:L.id}));
