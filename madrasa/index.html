@@ -749,7 +749,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="100";
+const APP_VER="101";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -1099,10 +1099,12 @@ function pvBox(s,c){const D=duePV(s);const ps=(s.pays||[]).filter(isPV).sort((a,
   const P=paidE(s,c,"pv"),r=remE(s,c,"pv");
   return `<div class="card pvb" style="margin-top:10px;display:grid;gap:8px;background:#fff8e6;border:2px solid #f3c64c"><b style="font-size:17px">📌 الديون السابقة</b>
     <div class="board" style="margin:0"><div><div class="l">عليه ديون سابقة</div><div class="v">${money(D)}</div></div><div><div class="l">سدّد منها</div><div class="v in">${money(P)}</div></div><div><div class="l">الباقي منها</div><div class="v ${r>0?"out":"in"}">${money(r)}</div></div></div>
-    ${ps.map(p=>`<div class="slot f${p.void?" void":""}" style="min-height:0"><div class="k">وصل رقم <span class="num">${p.n||"-"}</span> · ديون سابقة ${p.void?'· <b style="color:var(--bad)">ملغى</b>':""}</div><div class="a">${money(p.a)}</div><div class="d">${dtext(p.d)}${p.note?" · "+esc(p.note):""}</div>
-      <div class="acts"><button class="btn sm${p.void?" ghost":""}" data-act="rc" data-pid="${esc(p.id)}">🧾 الوصل</button>${p.void?"":`<button class="btn ghost sm" data-act="delPay" data-pid="${esc(p.id)}">إلغاء الوصل</button>`}</div></div>`).join("")}
+    ${ps.map(p=>p.o&&!p.void?`<div class="slot f xs os" style="min-height:0"><div class="k">${p.n?`وصل رقم <span class="num">${p.n}</span>`:"<b>بلا وصل</b>"} · ديون سابقة</div><div class="a">${money(p.a)}</div><div class="d">${dtext(p.d)}${p.note?" · "+esc(p.note):""}</div>
+      <div class="d xd">📥 سُدّدت في ${XNM[p.o]||"القسم الآخر"}، والمبلغ ليس في قاصتنا${p.n?` (حُوّلت ${dtext(p.od)})`:""}</div>
+      <div class="acts"><button class="btn sm" data-act="rc" data-pid="${esc(p.id)}">🧾 ${p.n?"الوصل":"الإشعار"}</button>${p.n?`<button class="btn ghost sm" data-act="opBack" data-pid="${esc(p.id)}">↩️ رجّعها دفعة عادية</button>`:`<button class="btn ghost sm" data-act="delOP" data-pid="${esc(p.id)}">🗑️ امسحها</button>`}</div></div>`:`<div class="slot f${p.void?" void":""}" style="min-height:0"><div class="k">وصل رقم <span class="num">${p.n||"-"}</span> · ديون سابقة ${p.void?'· <b style="color:var(--bad)">ملغى</b>':""}</div><div class="a">${money(p.a)}</div><div class="d">${dtext(p.d)}${p.note?" · "+esc(p.note):""}</div>
+      <div class="acts"><button class="btn sm${p.void?" ghost":""}" data-act="rc" data-pid="${esc(p.id)}">🧾 الوصل</button>${p.void?"":`<button class="btn ghost sm" data-act="delPay" data-pid="${esc(p.id)}">إلغاء الوصل</button>`}${XSEC&&!p.void&&!p.x?`<button class="btn ghost sm opb" data-act="opConv" data-pid="${esc(p.id)}">🔁 حوّلها إلى ${XNM[XO]}</button>`:""}</div></div>`).join("")}
     ${r>0?`<button class="btn gold" data-act="payPV">💵 سدّد من الديون السابقة</button>`:`<div class="note" style="background:var(--goodbg);color:var(--good)">✔ سُدّدت الديون السابقة كلها</div>`}
-    <div class="hint">تسديد الديون السابقة يدخل القاصة طبيعيًا، لكنه لا يُخرج الطالب من المتأخرين؛ يخرج منها إذا دفع من القسط.</div></div>`}
+    <div class="hint">تسديد الديون السابقة يدخل القاصة طبيعيًا${XSEC?` (أمّا المسدَّد في ${XNM[XO]} فيُنقص الدين ولا يدخل قاصتنا)`:""}، لكنه لا يُخرج الطالب من المتأخرين؛ يخرج منها إذا دفع من القسط.</div></div>`}
 const ROLES={t:["معلّم","👨‍🏫"],a:["محاسب","🧮"],c:["عامل تنظيف","🧹"],g:["حارس","💂"],d:["سائق","🚌"]};
 function roleOf(p){if((p.kind||"t")==="t")return"t";if(ROLES[p.role])return p.role;const j=p.job||"";return /محاسب/.test(j)?"a":/حارس|حراس/.test(j)?"g":/سائق|سايق|خط/.test(j)?"d":"c"}
 function staffV(){
@@ -1462,7 +1464,7 @@ function famLinkModal(){const c=getCls(view.id),s=c.students[view.i];
 function famUnlink(id){const o=findStu(id);if(!o)return;ask(`فك ربط <b>${esc(o.st.name)}</b> من إخوة هذا الطالب؟ (الوصولات القديمة تبقى كما هي)`,"فك الربط",()=>{
   const f=o.st.fam;const rest=[];classIds().forEach(cid=>(getCls(cid).students||[]).forEach((x,si)=>{if(x.fam===f&&x.id!==id)rest.push({cid,si})}));
   const L=[{cid:o.cid,si:o.si,fn:y=>{delete y.fam}}];if(rest.length<2)rest.forEach(r=>L.push({cid:r.cid,si:r.si,fn:y=>{delete y.fam}}));editStus(L);toast("فُكّ الربط")})}
-function wchH(kd){return XSEC&&kd!=="pv"?`<div class="fld"><label>أين دفع؟</label><div class="wch"><button type="button" class="on" data-w="h">${XIC[XSEC]} عندنا في ${XNM[XSEC]}<small>يأخذ رقم وصل ويدخل قاصتنا</small></button><button type="button" data-w="o">${XIC[XO]} في ${XNM[XO]}<small>بلا وصل، والمبلغ عنده</small></button></div></div>`:""}
+function wchH(kd){return XSEC?`<div class="fld"><label>أين دفع؟</label><div class="wch"><button type="button" class="on" data-w="h">${XIC[XSEC]} عندنا في ${XNM[XSEC]}<small>يأخذ رقم وصل ويدخل قاصتنا</small></button><button type="button" data-w="o">${XIC[XO]} في ${XNM[XO]}<small>بلا وصل، والمبلغ عنده</small></button></div></div>`:""}
 function famPayModal(){const c=getCls(view.id),s=c.students[view.i];const M=[{st:s,cid:view.id,si:view.i}].concat(sibs(s));
   const remK=(m,k)=>remE(m.st,getCls(m.cid),k);
   const blk=M.map((m,i)=>{const cc=getCls(m.cid);const ks=["q","bus","x"].filter(k=>k==="q"||dueK(m.st,cc,k));const full=live(slotPays(m.st)).length>=10;
