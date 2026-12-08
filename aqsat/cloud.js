@@ -114,7 +114,7 @@ window.AQ={start,db,
 .lgc .lgi{font-size:52px}.lgc h2{margin:0;color:#0f766e}.lgc input{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #cbd5d1;border-radius:12px;text-align:left}
 .lgc .btn{font:inherit;font-weight:700;font-size:17px;padding:12px;border:0;border-radius:12px;background:#0f766e;color:#fff;box-shadow:0 4px 0 #0b4f4a;cursor:pointer}
 .lgm{color:#b42318;font-weight:600;min-height:1.2em}
-#aqNet{position:fixed;left:10px;bottom:10px;z-index:50;font:600 12px 'IBM Plex Sans Arabic',sans-serif;padding:4px 10px;border-radius:20px;background:#ecfdf5;color:#065f46;box-shadow:0 2px 6px rgba(0,0,0,.12);pointer-events:none;opacity:.92}
+#aqNet{position:absolute;left:12px;top:12px;z-index:5;font:600 12px 'IBM Plex Sans Arabic',sans-serif;padding:4px 10px;border-radius:20px;background:#ecfdf5;color:#065f46;box-shadow:0 2px 6px rgba(0,0,0,.12);pointer-events:none;opacity:.92}
 #aqNet.off{background:#fff7ed;color:#9a3412}#aqNet.wait{background:#eff6ff;color:#1e40af}#aqNet.loc{background:#fef9c3;color:#854d0e}
 @media print{#aqNet{display:none}}`;document.head.appendChild(s);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})})();
