@@ -20,12 +20,18 @@ function box(){if(shown||!has())return;shown=true;let v='';
     d.classList.add('lkw');msg('⛔ محاولات خاطئة كثيرة. انتظر '+(s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' دقيقة':s+' ثانية'));
     if(!tick)tick=setInterval(wait,1000);return true}
   async function check(){if(v.length<4||wait())return;const ok=(await hash(v))===localStorage.getItem(K);
-    if(ok){setF(null);clearInterval(tick);d.remove();shown=false}else{v='';dots();const f=getF();f.n++;
+    if(ok){setF(null);clearInterval(tick);document.removeEventListener('keydown',onKey,true);d.remove();shown=false}else{v='';dots();const f=getF();f.n++;
       if(f.n>=5)f.u=Date.now()+Math.min(3600,60*Math.pow(2,f.n-5))*1000;setF(f);if(navigator.vibrate)navigator.vibrate(120);
       if(!wait())msg('الرمز خطأ، حاول مرة أخرى'+(f.n>=3?' (باقي '+(5-f.n)+' محاولة قبل القفل)':''))}}
   wait();
-  d.querySelector('.lkp').onclick=e=>{const k=e.target.getAttribute('data-k');if(k==null||wait())return;
-    if(k==='⌫')v=v.slice(0,-1);else if(k==='✓'){check();return}else if(v.length<6)v+=k;dots();msg('');if(v.length===4)setTimeout(check,120)};
+  function press(k){if(k==null||wait())return;
+    if(k==='⌫')v=v.slice(0,-1);else if(k==='✓'){check();return}else if(v.length<6)v+=k;dots();msg('');if(v.length===4)setTimeout(check,120)}
+  d.querySelector('.lkp').onclick=e=>press(e.target.getAttribute('data-k'));
+  /* v38.9: typing the PIN on a PC keyboard (digits, numpad, Arabic digits, Backspace, Enter) */
+  function onKey(e){if(!document.body.contains(d))return;let k=e.key;const ar='٠١٢٣٤٥٦٧٨٩'.indexOf(k);if(ar>=0)k=String(ar);
+    if(/^[0-9]$/.test(k))press(k);else if(k==='Backspace'||k==='Delete')press('⌫');else if(k==='Enter')press('✓');else return;
+    e.preventDefault();e.stopPropagation()}
+  document.addEventListener('keydown',onKey,true);
   d.querySelector('.lkf').onclick=()=>{if(confirm('ستخرج من الحساب على هذا الجهاز، ثم تدخل مجددًا بالبريد وكلمة المرور. بياناتك محفوظة في السحابة. هل تتابع؟')){try{localStorage.removeItem(K)}catch(e){}if(window.AQ)AQ.logout()}};
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>AWAY)box()});
