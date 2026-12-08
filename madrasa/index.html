@@ -389,6 +389,7 @@ tr.void td{text-decoration:line-through;opacity:.6}
 .xtag{display:inline-block;background:#efe8fb;color:#5b3f9e;border-radius:8px;padding:0 6px;font-weight:700;font-size:12px}
 .xhd{margin:10px 0 4px;font-weight:800;color:#5b3f9e}.xhd small{font-weight:600;color:#6d6385}
 .qpr.xr{background:#f7f3fe;border-color:#c8b6ea}.xnote{background:#efe8fb;color:#3f2d6e}
+.xbar .xnl{font-weight:600;font-size:13.5px;margin-top:4px;text-align:right}.xbar .xnl span{opacity:.75;font-size:12.5px}
 .xbar{display:block;width:100%;text-align:right;border:0;border-radius:14px;padding:11px 14px;margin:8px 0;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 0 var(--d),0 8px 16px rgba(0,0,0,.08),inset 0 1px 0 #fff}
 .xbar.in{background:#e2f4ea;color:#1d5c3c;--d:#a9d8bd}.xbar.out{background:#efe8fb;color:#4b3485;--d:#c8b6ea}
 .xbox{margin-top:12px;background:#f7f3fe;border:2px solid #c8b6ea}.xcard{margin:8px 0}.xcard.vd{opacity:.6}.slot.xs{border-color:#c8b6ea;background:#faf7ff}.slot .xd{color:#5b3f9e;font-weight:700}
@@ -692,8 +693,9 @@ function xReceipt(id,copy){const p=(XD.p||{})[id];if(!p){toast("هذا الوص�
 function xVoid(id){const p=XD.p[id];if(!p)return;if(!online){toast("الإلغاء يحتاج إنترنت");return}
   voidAsk("إلغاء وصل "+xLab(p)+" — "+p.nm,v=>{v.ac=accName()||"";fbdb.ref("cross/pay/"+id+"/void").set(v).then(()=>{p.void=v;jset(XK,XD);render();voidShow(()=>xReceipt(id))}).catch(()=>toast("ما نجح الإلغاء، تأكد من الإنترنت"))})}
 /* home + cash notes */
-function xNote(){if(!XSEC)return"";const I=xNew();if(!I.length)return"";
-  return `<button class="xbar in" data-act="go" data-v="xp" data-k="i">📥 ${XNM[XO]} سوّى وصولات لطلابك: ${I.length} ${I.length>2&&I.length<11?"دفعات":"دفعة"} بمبلغ <b>${fmt(I.reduce((t,p)=>t+Number(p.a),0))}</b> د.ع — سدّدوا عندهم ونزلت بحساب كل طالب، والمبلغ بقاصتهم. اضغط للعرض</button>`}
+function xNote(){if(!XSEC)return"";const I=xNew().sort((a,b)=>(a.t||0)-(b.t||0));if(!I.length)return"";const M=6;
+  const li=I.slice(0,M).map(p=>`<div class="xnl">• <b>${esc(p.nm)}</b> <span>${esc(p.cn||"")}</span> — <b class="num">${fmt(p.a)}</b> د.ع <span>(وصل ${xLab(p)} · ${dshow(p.d)})</span></div>`).join("")+(I.length>M?`<div class="xnl">… و${I.length-M} آخرين</div>`:"");
+  return `<button class="xbar in" data-act="go" data-v="xp" data-k="i">📥 ${XNM[XO]} سوّى وصولات لطلابك (${I.length}) بمبلغ <b>${fmt(I.reduce((t,p)=>t+Number(p.a),0))}</b> د.ع — نزلت بحساب كل طالب، والمبلغ بقاصتهم:${li}<div class="xnl" style="opacity:.8">اضغط هنا لعرض التفاصيل</div></button>`}
 function xpV(){const k=view.k==="i"?"i":"o";if(k==="i")xSeeAll();const L=(k==="i"?xIn():xOut()).sort((a,b)=>(b.t||0)-(a.t||0));const P=L.filter(p=>!p.void),ps=P.reduce((t,p)=>t+Number(p.a),0);
   const rows=L.map(p=>{const st=p.void?`<b style="color:var(--bad)">ملغى</b>`:`<span class="pill g">${k==="o"?"💰 بقاصتك":"💰 بقاصة "+XNM[XO]}</span>`;
     const miss=k==="i"&&!p.void&&!findStu(p.sid)?`<div class="hint" style="color:var(--bad)">⚠️ ما لگينا هذا الطالب بصفوفك (ربما حُذف)، فما نزلت الدفعة بحسابه.</div>`:"";
@@ -743,7 +745,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="87";
+const APP_VER="88";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
