@@ -1,7 +1,7 @@
 /* qufl.js — قفل التطبيق برمز سري (PIN) على هذا الجهاز + نسخة احتياط يومية تلقائية بالجهاز.
    - الرمز يُحفظ مُشفَّرًا (SHA-256) في هذا الجهاز فقط؛ كل جهاز له رمزه.
-   - يقفل عند فتح التطبيق، وإذا بقى بالخلفية أكثر من 3 دقائق.
-   - بعد 5 محاولات غلط ينقفل دقيقة، وكل غلطة بعدها تضاعف الانتظار (لحد ساعة)، حتى لو سدّ وفتح التطبيق.
+   - يُقفل عند فتح التطبيق، وإذا بقي في الخلفية أكثر من 3 دقائق.
+   - بعد 5 محاولات خاطئة يُقفل دقيقة، وكل خطأ بعدها يضاعف الانتظار (حتى ساعة)، حتى لو أُغلق التطبيق وفُتح من جديد.
    - «نسيت الرمز» = تسجيل خروج؛ يرجع يدخل بالبريد والرمز والبيانات محفوظة بالسحابة. */
 (function(){
 const K='aq_pin',KF='aq_pinf',AWAY=3*60*1000;let hidAt=0,shown=false;
@@ -17,16 +17,16 @@ function box(){if(shown||!has())return;shown=true;let v='';
   const dots=()=>d.querySelectorAll('.lkd i').forEach((x,i)=>x.classList.toggle('on',i<v.length));
   const msg=t=>{d.querySelector('.lkm').textContent=t};let tick=0;
   function wait(){const f=getF(),s=Math.ceil((f.u-Date.now())/1000);if(s<=0){clearInterval(tick);tick=0;if(d.classList.contains('lkw')){d.classList.remove('lkw');msg('')}return false}
-    d.classList.add('lkw');msg('⛔ محاولات غلط هواية. انتظر '+(s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' دقيقة':s+' ثانية'));
+    d.classList.add('lkw');msg('⛔ محاولات خاطئة كثيرة. انتظر '+(s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' دقيقة':s+' ثانية'));
     if(!tick)tick=setInterval(wait,1000);return true}
   async function check(){if(v.length<4||wait())return;const ok=(await hash(v))===localStorage.getItem(K);
     if(ok){setF(null);clearInterval(tick);d.remove();shown=false}else{v='';dots();const f=getF();f.n++;
       if(f.n>=5)f.u=Date.now()+Math.min(3600,60*Math.pow(2,f.n-5))*1000;setF(f);if(navigator.vibrate)navigator.vibrate(120);
-      if(!wait())msg('الرمز غلط، حاول مرة ثانية'+(f.n>=3?' (باقي '+(5-f.n)+' محاولة قبل القفل)':''))}}
+      if(!wait())msg('الرمز خطأ، حاول مرة أخرى'+(f.n>=3?' (باقي '+(5-f.n)+' محاولة قبل القفل)':''))}}
   wait();
   d.querySelector('.lkp').onclick=e=>{const k=e.target.getAttribute('data-k');if(k==null||wait())return;
     if(k==='⌫')v=v.slice(0,-1);else if(k==='✓'){check();return}else if(v.length<6)v+=k;dots();msg('');if(v.length===4)setTimeout(check,120)};
-  d.querySelector('.lkf').onclick=()=>{if(confirm('راح تطلع من الحساب على هذا الجهاز، وترجع تدخل بالبريد والرمز. بياناتك محفوظة بالسحابة. تكمل؟')){try{localStorage.removeItem(K)}catch(e){}if(window.AQ)AQ.logout()}};
+  d.querySelector('.lkf').onclick=()=>{if(confirm('ستخرج من الحساب على هذا الجهاز، ثم تدخل مجددًا بالبريد وكلمة المرور. بياناتك محفوظة في السحابة. هل تتابع؟')){try{localStorage.removeItem(K)}catch(e){}if(window.AQ)AQ.logout()}};
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>AWAY)box()});
 window.AQLock={on:has,show:box,

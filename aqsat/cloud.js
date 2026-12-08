@@ -76,7 +76,7 @@ function loginBox(msg){const app=document.getElementById('app');
   <button id="lgB" class="btn">دخول</button><div id="lgM" class="lgm">${msg||''}</div><div style="margin-top:14px;font-size:13px;font-weight:700;color:#777">تصميم: علاء المطوري · <a href="tel:07729000455" style="color:inherit;text-decoration:none">07729000455</a></div></div></div>`;
   const go=()=>{const b=document.getElementById('lgB');b.disabled=true;b.textContent='…';
     firebase.auth().signInWithEmailAndPassword(document.getElementById('lgE').value.trim(),document.getElementById('lgP').value).catch(e=>{b.disabled=false;b.textContent='دخول';
-      document.getElementById('lgM').textContent=/network/.test(e&&e.code||'')?'ما في إنترنت، الدخول أول مرة يحتاج إنترنت':'البريد أو الرمز غير صحيح'})};
+      document.getElementById('lgM').textContent=/network/.test(e&&e.code||'')?'لا يوجد إنترنت، والدخول أول مرة يحتاج إلى إنترنت':'البريد أو الرمز غير صحيح'})};
   document.getElementById('lgB').onclick=go;document.getElementById('lgP').onkeydown=e=>{if(e.key==='Enter')go()}}
 async function open(uid){cid=uid;const st=await kvGet('store_'+cid);if(st&&st.D){COLS.forEach(c=>D[c]=st.D[c]||{});dirty=st.dirty||{}}
   if(!document.getElementById('aqNet')){const n=document.createElement('div');n.id='aqNet';document.body.appendChild(n)}status();
@@ -97,10 +97,10 @@ window.AQ={start,db,
   async saveBackup(day){const b=day?await kvGet('bak_'+cid+'_'+day):{t:Date.now(),D};if(!b)return false;
     await DL.save({filename:'نسخة-احتياط-'+(day||locDay())+'.json',data:new Blob([JSON.stringify(b.D)],{type:'application/json'})});return true},
   async wipeLocal(){if(cid)await kvDel('store_'+cid)},
-  /* نسخ السحابة الأسبوعية: القائمة والترجيع (null = ما في إنترنت) */
+  /* نسخ السحابة الأسبوعية: القائمة والترجيع (null = لا يوجد إنترنت) */
   async cloudList(){if(!fbdb||!online)return null;const ix=(await fbdb.ref('c/'+cid+'/cbix').once('value')).val()||{};return Object.keys(ix).sort().reverse().map(k=>({wk:k,t:ix[k]}))},
   async cloudRestore(wk){if(!fbdb||!online)return false;const b=(await fbdb.ref('c/'+cid+'/cbak/'+wk).once('value')).val();if(!b||!b.D)return false;
-    await this.saveBackup();/* قبل الترجيع: ينزل ملف بالوضع الحالي حتى ما يضيع شي */
+    await this.saveBackup();/* قبل الاسترجاع: ينزل ملف بالوضع الحالي حتى ما يضيع شي */
     COLS.forEach(c=>{if(c==='log'||c==='meta')return;const cur=D[c]||{};let nw=clone(b.D[c])||{};
       if(c==='docs')nw=Object.assign(nw,clone(cur));/* الصور والإلغاءات الحالية تبقى */
       new Set(Object.keys(cur).concat(Object.keys(nw))).forEach(id=>{if(JSON.stringify(cur[id])!==JSON.stringify(nw[id]))dirty[c+'/'+id]=++seq});
