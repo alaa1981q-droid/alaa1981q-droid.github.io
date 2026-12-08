@@ -745,7 +745,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="89";
+const APP_VER="90";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -762,6 +762,8 @@ const paidK=(st,k)=>live(st.pays).filter(p=>(p.k||"q")===k).reduce((s,p)=>s+Numb
 const paidE=(st,c,k)=>{const q=paidK(st,"q"),o=Math.max(q-dueQ(st,c),0);return k==="q"?q-(duePV(st)?Math.min(o,Math.max(duePV(st)-paidK(st,"pv"),0)):0):k==="pv"?paidK(st,"pv")+Math.min(o,Math.max(duePV(st)-paidK(st,"pv"),0)):paidK(st,k)};
 const remE=(st,c,k)=>Math.max(dueK(st,c,k)-paidE(st,c,k),0);
 const paid=st=>live(st.pays).reduce((s,p)=>s+Number(p.a||0),0);
+/* money that really entered THIS section (class treasury / general cash): a pay collected by the other section (p.x) counts for the student but its cash stays there */
+const paidC=st=>live(st.pays).filter(p=>!p.x).reduce((s,p)=>s+Number(p.a||0),0);
 function lastPay(st){const p=live(st.pays).filter(x=>x.k!=="pv").map(x=>x.d).sort();return p.length?p[p.length-1]:null}
 const advOf=(p,m)=>live(p.adj).filter(x=>x.t==="adv"&&(!m||x.m===m)).reduce((s,x)=>s+Number(x.a),0);
 const dedOf=(p,m)=>(p.adj||[]).filter(x=>x.t==="ded"&&!x.void&&(!m||x.m===m)).reduce((s,x)=>s+Number(x.a),0);
@@ -815,16 +817,16 @@ function findStu(id){let r=null;classIds().forEach(cid=>(getCls(cid).students||[
 function grpPays(g){const L=[];classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>(st.pays||[]).forEach(p=>{if(p.g===g)L.push({st,cid,si,p})})));return L}
 function isLate(st,c){if(st.tr)return false;const r=due(st,c)-paid(st);if(r<=0)return false;const ref=lastPay(st)||st.reg||cfg().start;return ref?days(ref)>=LATE_DAYS:false}
 function lateMonths(st){const ref=lastPay(st)||st.reg||cfg().start;return ref?Math.floor(days(ref)/30):0}
-function clsStats(id){const c=getCls(id);let d=0,p=0,pa=0,late=0,n=0;(c.students||[]).forEach(st=>{const x=paid(st);p+=x;if(st.tr)return;n++;d+=due(st,c);pa+=x;if(isLate(st,c))late++});
+function clsStats(id){const c=getCls(id);let d=0,p=0,pa=0,late=0,n=0;(c.students||[]).forEach(st=>{const x=paid(st);p+=paidC(st);if(st.tr)return;n++;d+=due(st,c);pa+=x;if(isLate(st,c))late++});
   return {n,due:d,paid:p,rem:d-pa,late}}
-function totals(){let inc=0,dueAll=0,n=0,late=0,pv=0,remAll=0;classIds().forEach(id=>{const s=clsStats(id);inc+=s.paid;remAll+=s.rem;dueAll+=s.due;n+=s.n;late+=s.late;(getCls(id).students||[]).forEach(st=>live(st.pays).forEach(p=>{if(isPV(p))pv+=Number(p.a||0)}))});
+function totals(){let inc=0,dueAll=0,n=0,late=0,pv=0,remAll=0;classIds().forEach(id=>{const s=clsStats(id);inc+=s.paid;remAll+=s.rem;dueAll+=s.due;n+=s.n;late+=s.late;(getCls(id).students||[]).forEach(st=>live(st.pays).forEach(p=>{if(isPV(p)&&!p.x)pv+=Number(p.a||0)}))});
   let sal=0;Object.values(S.staff).forEach(p=>{sal+=salPaid(p)+advOf(p)});
   let ex=0;liveExp().forEach(([,e])=>ex+=Number(e.a||0));
   let wr=0;liveInc().forEach(([,e])=>wr+=Number(e.a||0));
   let lo=0,lr=0,lout=0;Object.values(S.staff).forEach(p=>loansOf(p).forEach(L=>{if(!L.void&&!L.old)lo+=Number(L.a||0);live(L.rp).forEach(x=>{if(!x.old)lr+=Number(x.a||0)});lout+=loanRem(L)}));
   let mw=0,mr=0;liveMgr().forEach(([,e])=>{if(e.t==="r")mr+=Number(e.a||0);else mw+=Number(e.a||0)});
   const carry=Number(cfg().carry||0);const xp=XSEC?xPend():0;
-  return {xp,xh:XSEC?xHeld():0,inc,pv,dueAll,rem:remAll,sal,ex,wr,lo,lr,lout,mw,mr,mout:mw-mr,carry,bal:carry+inc+wr+lr-sal-ex-lo-mw+mr-xp+(XSEC?xHeld():0),n,late,staffN:Object.keys(S.staff).length}}
+  return {xp,xh:XSEC?xHeld():0,inc,pv,dueAll,rem:remAll,sal,ex,wr,lo,lr,lout,mw,mr,mout:mw-mr,carry,bal:carry+inc+wr+lr-sal-ex-lo-mw+mr+(XSEC?xHeld():0),n,late,staffN:Object.keys(S.staff).length}}
 function nextNo(){const c=cfg();let mx=0;try{allReceipts().forEach(r=>{const v=+r.n;if(v>mx)mx=v})}catch(e){}const n=Math.max(Number(c.seq)||0,mx)+1;put("cfg","main",Object.assign({},c,{seq:n}));return n}
 function yearMonths(){const c=cfg();const y=Number(c.y0)||new Date().getFullYear()-(new Date().getMonth()<8?1:0);const sm=Number(c.sm)||9;
   const a=[];for(let i=0;i<12;i++){const m=(sm-1+i)%12+1,yy=y+Math.floor((sm-1+i)/12);a.push(yy+"-"+String(m).padStart(2,"0"))}return a}
@@ -1231,7 +1233,7 @@ function cashV(){
   const t=totals();
   const cls=[1,2,3,4,5,6].map(g=>{const a=clsStats("g"+g+"a"),b=clsStats("g"+g+"b");return a.n+b.n||a.paid+b.paid?`<tr><td><b>الصف ${GR[g-1]}</b></td><td class="num">${a.n+b.n}</td><td class="in">${money(a.paid+b.paid)}</td><td>${money(a.rem+b.rem)}</td></tr>`:""}).join("");
   const mv=[];
-  classIds().forEach(id=>(getCls(id).students||[]).forEach(st=>live(st.pays).forEach(p=>mv.push({d:p.d,a:+p.a,t:(p.k&&p.k!=="q"?KN[p.k]:"قسط")+": "+st.name+" — "+clsName(id)+(p.x?" — 🔁 استلمه "+XNM[p.x]+" (في قاصته)":""),in:1}))));
+  classIds().forEach(id=>(getCls(id).students||[]).forEach(st=>live(st.pays).filter(p=>!p.x).forEach(p=>mv.push({d:p.d,a:+p.a,t:(p.k&&p.k!=="q"?KN[p.k]:"قسط")+": "+st.name+" — "+clsName(id)+(p.x?" — 🔁 استلمه "+XNM[p.x]+" (في قاصته)":""),in:1}))));
   if(XSEC)xOut().filter(p=>!p.void).forEach(p=>mv.push({d:p.d,a:+p.a,t:"🔁 "+(p.k&&p.k!=="q"?KN[p.k]:"قسط")+" لطالب "+XNM[XO]+": "+p.nm+" — "+(p.cn||"")+" (وصل "+xLab(p)+")",in:1}));
   Object.values(S.staff).forEach(p=>{live(p.pays).forEach(x=>mv.push({d:x.d,a:+x.a,t:"راتب: "+p.name+" عن "+mlabel(x.m)}));live(p.adj).filter(x=>x.t==="adv").forEach(x=>mv.push({d:x.d,a:+x.a,t:"سلفة: "+p.name}));loansOf(p).forEach(L=>{if(!L.void&&!L.old)mv.push({d:L.d,a:+L.a,t:"قرض: "+p.name});live(L.rp).filter(x=>!x.old).forEach(x=>mv.push({d:x.d,a:+x.a,t:"تسديد قرض: "+p.name,in:1}))})});
   liveExp().forEach(([,e])=>mv.push({d:e.d,a:+e.a,t:"مصروف: "+(e.what||"")+(e.who?" — استلمه "+e.who:"")}));
@@ -1242,7 +1244,7 @@ function cashV(){
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">القاصة العامة للمدرسة</h2></div>
   ${status()}${xNote()}
   ${(()=>{const R=(ic,l,v,z)=>`<div class="cbR${z&&!v?" z":""}"><span><i>${ic}</i>${l}</span><b class="num">${fmt(v)}</b></div>`;
-    const tin=t.carry+t.inc+t.wr+t.mr+t.xh,tout=t.sal+t.ex+(t.lo-t.lr)+t.mw+t.xp;
+    const tin=t.carry+t.inc+t.wr+t.mr+t.xh,tout=t.sal+t.ex+(t.lo-t.lr)+t.mw;
     return `<div class="cashB">
     <div class="cbBal"><div class="l">💰 الرصيد الحالي في القاصة</div><div class="v num${t.bal<0?" neg":""}">${fmt(t.bal)}</div><div class="u">دينار عراقي</div></div>
     <div class="cbCols">
@@ -1251,7 +1253,7 @@ function cashV(){
         ${R("🎒","أقساط كل الصفوف",t.inc-t.pv)}${R("📌","ديون سابقة",t.pv,1)}${R("📥","صندوق الوارد",t.wr,1)}${t.mr?R("↩️","ما رجّعه المدير",t.mr):""}${t.xh?R("🔁","أقساط طلاب "+XNM[XO]+" استلمتَها",t.xh):""}
         <div class="cbT"><span>مجموع الداخل</span><b class="num">${fmt(tin)}</b></div></div>
       <div class="cbSec out"><h4>⬆️ الخارج من القاصة</h4>
-        ${R("👩‍🏫","رواتب وسلف",t.sal)}${R("🧾","مصاريف عامة",t.ex,1)}${R("🤝","قروض لم تُسدَّد",t.lo-t.lr,1)}${R("🏦","سحوبات المدير",t.mw,1)}${t.xp?R("🔁","أقساط طلابنا استلمها "+XNM[XO]+" (في قاصته)",t.xp):""}
+        ${R("👩‍🏫","رواتب وسلف",t.sal)}${R("🧾","مصاريف عامة",t.ex,1)}${R("🤝","قروض لم تُسدَّد",t.lo-t.lr,1)}${R("🏦","سحوبات المدير",t.mw,1)}
         <div class="cbT"><span>مجموع الخارج</span><b class="num">${fmt(tout)}</b></div></div>
     </div>
     <div class="cbEq">الداخل <b class="num">${fmt(tin)}</b> − الخارج <b class="num">${fmt(tout)}</b> = الرصيد <b class="num">${fmt(t.bal)}</b> د.ع</div>
@@ -2135,7 +2137,8 @@ function handWa(){const day=view.d||today();const D=handData(day);
 
 /* ---------- reports ---------- */
 function moves(){const mv=[];
-  classIds().forEach(cid=>(getCls(cid).students||[]).forEach(st=>live(st.pays).forEach(p=>mv.push({t:"st",d:p.d,a:+p.a,n:p.n,g:+cid[1],pv:isPV(p)?1:0,txt:st.name+" — "+clsName(cid)+(p.k&&p.k!=="q"?" ("+KN[p.k]+")":"")+(p.x?" — 🔁 قُبض في "+XNM[p.x]:"")}))));
+  if(XSEC)xOut().filter(p=>!p.void).forEach(p=>mv.push({t:"st",d:p.d,a:+p.a,n:xLab(p),g:0,txt:"🔁 طالب "+XNM[XO]+": "+p.nm+" — "+(p.cn||"")+(p.k&&p.k!=="q"?" ("+KN[p.k]+")":"")}));
+  classIds().forEach(cid=>(getCls(cid).students||[]).forEach(st=>live(st.pays).filter(p=>!p.x).forEach(p=>mv.push({t:"st",d:p.d,a:+p.a,n:p.n,g:+cid[1],pv:isPV(p)?1:0,txt:st.name+" — "+clsName(cid)+(p.k&&p.k!=="q"?" ("+KN[p.k]+")":"")+(p.x?" — 🔁 قُبض في "+XNM[p.x]:"")}))));
   Object.values(S.staff).forEach(p=>{live(p.pays).forEach(x=>mv.push({t:"sal",d:x.d,a:+x.a,n:x.n,txt:p.name+" — راتب "+mlabel(x.m)}));live(p.adj).filter(x=>x.t==="adv").forEach(x=>mv.push({t:"sal",d:x.d,a:+x.a,n:x.n,txt:p.name+" — سلفة"}));loansOf(p).forEach(L=>{if(!L.void&&!L.old)mv.push({t:"sal",d:L.d,a:+L.a,n:L.n,txt:p.name+" — قرض"});live(L.rp).filter(x=>!x.old).forEach(x=>mv.push({t:"wr",d:x.d,a:+x.a,n:x.n,txt:p.name+" — تسديد قرض"}))})});
   liveExp().forEach(([,e])=>mv.push({t:"exp",c:e.cat||"",d:e.d,a:+e.a,n:e.n,txt:catName(e.cat)+" — "+(e.what||"")+(e.who?" — استلمه "+e.who:"")}));
   liveInc().forEach(([,e])=>mv.push({t:"wr",d:e.d,a:+e.a,n:e.n,txt:(e.from||"")+(e.who?" — سلّمه "+e.who:"")}));
