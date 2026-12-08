@@ -146,3 +146,4 @@ Spec = 15 points the owner dictated + 10 approved safety suggestions, saved in C
 - aqsat v37.8 (owner screenshot: «بيع آجل» form showed «زبون نقدي» selected): custOptions skips the sys cash customer (except when editing its own sale) and a cid of the cash customer is ignored, so q/a sales start with no customer chosen.
 - aqsat v37.9: new sale form customer select starts with «— اختر الزبون —» (no customer pre-selected) when not opened from a customer page.
 - aqsat v38.0 (owner photo: the installment contract printed on 2 pages, only the signature on page 2): contractSheet wrapped in .ctr with smaller h2/cell padding/fonts, pledge 13.5px line-height 1.75, signature box = name+signature with the thumbprint beside it (one row). Tested 10/24/36 months → 1 A4 page each.
+- aqsat v38.1 (owner): the installment contract no longer prints «جدول الأقساط» (first/last instalment dates stay in تفاصيل البيع).
