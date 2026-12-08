@@ -749,7 +749,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="97";
+const APP_VER="98";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -1091,7 +1091,7 @@ function stuV(){
   ${view.id==="gx"?"":pvBox(s,c)}
   <h2 class="sec">الدفعات <span class="tag">عشر خانات للقسط والخط والرسوم، والباقي يُحسب بعد كل دفعة</span></h2>
   <div class="slots">${slots}</div>
-  ${XSEC&&view.id!=="gx"?`<div class="card opc"><b>📥 دفع في ${XNM[XO]} ولم يُسجَّل له وصل؟</b><div class="hint">إذا سدّد وليّ الأمر عند محاسب ${XNM[XO]} ولم يُسجَّل له وصل في البرنامج، فسجّل المبلغ هنا: يُنقص من الباقي عليه ولا يُعَدّ متأخرًا، ولا يُعطى رقم وصل، ولا يدخل قاصتنا لأن المبلغ عند ${XNM[XO]}.</div><button class="btn ghost" data-act="opay">📥 سجّل دفعة دُفعت في ${XNM[XO]} (بلا وصل)</button></div>`:""}`}
+`}
 
 /* v51: previous debts in their own box on the student page (owner: «خانة وحدة للديون السابقة») */
 function pvBox(s,c){const D=duePV(s);const ps=(s.pays||[]).filter(isPV).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
