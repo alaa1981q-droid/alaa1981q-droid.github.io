@@ -749,7 +749,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="99";
+const APP_VER="100";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -1482,11 +1482,11 @@ function famPayModal(){const c=getCls(view.id),s=c.students[view.i];const M=[{st
     const b0=P.map(x=>({cid:x.m.cid,si:x.m.si,b:remOf(x.m.cid,x.m.si)}));
     editStus(P.map(x=>({cid:x.m.cid,si:x.m.si,fn:y=>{const p={id:uid(),a:x.a,d,n,g,note,ac:accName()};if(x.k!=="q")p.k=x.k;y.pays=(y.pays||[]).concat(p)}})));
     close();famReceipt(g);celeb(b0)}}
-function famReceipt(g,copy){const G=grpPays(g);if(!G.length)return;const p0=G[0].p,vd=G.find(x=>x.p.void);const rows=[];let T=0,R=0;
+function famReceipt(g,copy){const G=grpPays(g);if(!G.length)return;const allO=G.filter(x=>!x.p.void).every(x=>x.p.o);let TO=0;const p0=(G.find(x=>!x.p.void&&(allO||!x.p.o))||G[0]).p,vd=G.find(x=>x.p.void);const rows=[];let T=0,R=0;
   G.forEach(({st,cid,p})=>{const c=getCls(cid);const ps=live((st.pays||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0));const idx=ps.findIndex(x=>x.id===p.id);
-    const after=Math.max(due(st,c)-(idx<0?paid(st):ps.slice(0,idx+1).reduce((t,x)=>t+Number(x.a),0)),0);T+=Number(p.a);R+=after;
-    rows.push([st.name+" — "+clsName(cid),"المدفوع عنه: "+fmt(p.a)+" د.ع ("+KN[p.k||"q"]+")\nالباقي عليه: "+fmt(after)+" د.ع"])});
-  if(G.length>1)rows.push(["الباقي على الإخوة",fmt(R)+" د.ع"]);if(p0.o)rows.unshift(["⚠️ مكان التسديد",osTxt(p0.o)]);
+    const after=Math.max(due(st,c)-(idx<0?paid(st):ps.slice(0,idx+1).reduce((t,x)=>t+Number(x.a),0)),0);if(p.o&&!allO&&!p.void)TO+=Number(p.a);else T+=Number(p.a);R+=after;
+    rows.push([st.name+" — "+clsName(cid),"المدفوع عنه: "+fmt(p.a)+" د.ع ("+KN[p.k||"q"]+")"+(p.o&&!allO?"\n🔁 مسدَّد في "+(XNM[p.o]||"القسم الآخر")+" — المبلغ عنده":"")+"\nالباقي عليه: "+fmt(after)+" د.ع"])});
+  if(G.length>1)rows.push(["الباقي على الإخوة",fmt(R)+" د.ع"]);if(allO)rows.unshift(["⚠️ مكان التسديد",osTxt(p0.o)]);if(TO)rows.unshift(["⚠️ تنبيه","مبلغ "+fmt(TO)+" د.ع من هذا الوصل حُوّل إلى "+(XNM[XO]||"القسم الآخر")+" (المبلغ عنده)، والمبلغ أعلاه هو الباقي في قاصتنا."]);
   const pr=G.map(x=>x.st.parent).find(Boolean);if(pr)rows.push(["ولي الأمر",pr]);
   if(accLine(p0.ac))rows.push(["المحاسب",accLine(p0.ac)]);if(p0.note)rows.push(["ملاحظة",p0.note]);if(vd)rows.push(["سبب الإلغاء",(vd.p.void.why||"—")+" — "+dtext(vd.p.void.d)]);
   const ph=G.map(x=>x.st.phone).find(x=>waNum(x));
@@ -1524,13 +1524,20 @@ function opModal(){const c=getCls(view.id),s=c.students[view.i];
     if(gate(a,a>r?[`المبلغ أكبر من الباقي عليه (${fmt(r)} د.ع) بـ ${fmt(a-r)} د.ع.`]:[],d))return;
     const cc=JSON.parse(JSON.stringify(c));const p={id:uid(),a,d,o:XO,note:$("#pN").value.trim(),ac:accName(),t:Date.now()};if(kk()!=="q")p.k=kk();cc.students[view.i].pays=(cc.students[view.i].pays||[]).concat(p);
     view.keep=1;put("classes",view.id,cc);close();toast("سُجِّلت الدفعة بلا وصل ✔")}}
-function delOP(pid){const o=opSet(pid,1);if(!o)return;const g=o.G.length>1;ask(g?`تمسح دفعة الإخوة هذه (${esc(o.names)} — ${fmt(o.tot)} د.ع، المسجّلة بلا وصل)؟ يرجع المبلغ دَينًا عليهم كلهم.`:"تمسح هذه الدفعة (المسجّلة بلا وصل)؟ يرجع المبلغ دَينًا على الطالب.","امسحها",()=>{editStus(o.G.map(x=>({cid:x.cid,si:x.si,fn:y=>{y.pays=(y.pays||[]).filter(q=>q.id!==x.p.id)}})));view.keep=1;toast("مُسحت")})}
-function opSet(pid,on){const st0=getCls(view.id).students[view.i],p0=(st0.pays||[]).find(y=>y.id===pid);if(!p0)return null;
-  const G=p0.g?grpPays(p0.g).filter(x=>!x.p.void):[{cid:view.id,si:view.i,st:st0,p:p0}];const tot=G.reduce((t,x)=>t+Number(x.p.a||0),0);
+function delOP(pid){grpPick(pid,"🗑️ المسح",one=>delOP1(pid,one))}
+function delOP1(pid,one){const o=opSet(pid,1,one);if(!o)return;const g=o.G.length>1;ask(g?`تمسح دفعة الإخوة هذه (${esc(o.names)} — ${fmt(o.tot)} د.ع، المسجّلة بلا وصل)؟ يرجع المبلغ دَينًا عليهم كلهم.`:"تمسح هذه الدفعة (المسجّلة بلا وصل)؟ يرجع المبلغ دَينًا على الطالب.","امسحها",()=>{editStus(o.G.map(x=>({cid:x.cid,si:x.si,fn:y=>{y.pays=(y.pays||[]).filter(q=>q.id!==x.p.id)}})));view.keep=1;toast("مُسحت")})}
+function grpN(pid){const st0=getCls(view.id).students[view.i],p0=(st0.pays||[]).find(y=>y.id===pid);return p0&&p0.g?grpPays(p0.g).filter(x=>!x.p.void&&!!x.p.o===!!p0.o).length:1}
+function grpPick(pid,title,fn){if(grpN(pid)<2)return fn(0);const st0=getCls(view.id).students[view.i];
+  modal(title,`<div class="hint">هذه الدفعة في وصل واحد مع إخوته. تريدها لـ<b>${esc(st0.name)}</b> وحده، أم للإخوة كلهم؟</div>`,`<button class="btn" id="g1" type="button">👤 ${esc(st0.name)} فقط</button><button class="btn sec" id="gA" type="button">👨‍👩‍👦 الإخوة كلهم</button>`);
+  $("#g1").onclick=()=>{close();setTimeout(()=>fn(1),50)};$("#gA").onclick=()=>{close();setTimeout(()=>fn(0),50)}}
+function opSet(pid,on,one){const st0=getCls(view.id).students[view.i],p0=(st0.pays||[]).find(y=>y.id===pid);if(!p0)return null;
+  const G=p0.g&&!one?grpPays(p0.g).filter(x=>!x.p.void&&!!x.p.o===!!p0.o):[{cid:view.id,si:view.i,st:st0,p:p0}];const tot=G.reduce((t,x)=>t+Number(x.p.a||0),0);
   return {p0,G,tot,names:G.map(x=>x.st.name).join(" و "),run:()=>{editStus(G.map(x=>({cid:x.cid,si:x.si,fn:y=>{const z=(y.pays||[]).find(q=>q.id===x.p.id);if(!z)return;if(on){z.o=XO;z.od=today()}else{delete z.o;delete z.od}}})));view.keep=1}}}
-function opConv(pid){const o=opSet(pid,1);if(!o)return;const g=o.G.length>1;
+function opConv(pid){grpPick(pid,"🔁 التحويل إلى "+XNM[XO],one=>opConv1(pid,one))}
+function opConv1(pid,one){const o=opSet(pid,1,one);if(!o)return;const g=o.G.length>1;
   ask(`تحوّل ${g?"وصل الإخوة":"الوصل"} رقم <b>${o.p0.n||"—"}</b> (<b>${fmt(o.tot)}</b> د.ع${g?" — "+esc(o.names):""}) إلى دفعة دُفعت في <b>${XNM[XO]}</b>؟<br><br>• تبقى محسوبة للطالب، فلا ينقص ما دفعه ولا يصير متأخرًا.<br>• يخرج المبلغ من قاصتنا ومن قاصة الصف، لأن المال عند ${XNM[XO]}.<br>• يبقى رقم الوصل في السجل مكتوبًا عليه «حُوّلت إلى ${XNM[XO]}» حتى لا ينقص التسلسل.`,"🔁 حوّلها",()=>{o.run();fxLog("🔁 تحويل دفعة إلى "+XNM[XO]+": "+o.names+" — وصل "+(o.p0.n||"—"),fmt(o.tot)+" د.ع في قاصتنا","دُفعت في "+XNM[XO]+" (بلا وصل)");toast("حُوّلت ✔ وخرج المبلغ من القاصة")})}
-function opBack(pid){const o=opSet(pid,0);if(!o)return;
+function opBack(pid){grpPick(pid,"↩️ الإرجاع دفعة عادية",one=>opBack1(pid,one))}
+function opBack1(pid,one){const o=opSet(pid,0,one);if(!o)return;
   ask(`ترجّع الوصل رقم ${o.p0.n} (${fmt(o.tot)} د.ع${o.G.length>1?" — "+esc(o.names):""}) دفعةً عادية؟ يرجع المبلغ إلى قاصتنا.`,"↩️ رجّعها",()=>{o.run();fxLog("↩️ إرجاع دفعة من "+XNM[XO]+": "+o.names+" — وصل "+o.p0.n,"دُفعت في "+XNM[XO],fmt(o.tot)+" د.ع في قاصتنا");toast("رجعت دفعة عادية")})}
 function opList(){const L=[];classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>live(st.pays).forEach(p=>{if(p.o)L.push({p,st,cid,si})})));return L.sort((a,b)=>a.p.d<b.p.d?1:a.p.d>b.p.d?-1:0)}
 function opV(){const L=opList(),tot=L.reduce((t,x)=>t+Number(x.p.a||0),0);
@@ -2124,8 +2131,11 @@ function gapScan(miss){const m=$("#fxSm");if(!fbdb||!fbuser||!online){if(m)m.tex
         if($("#fxSm"))$("#fxSm").textContent=`⏳ يبحث… (${seen} من ${ks.length})`;step()}).catch(()=>{if($("#fxSm"))$("#fxSm").textContent="ما قدرنا نقرأ النسخ، جرّب مرة ثانية"})};step()}).catch(()=>{if(m)m.textContent="ما قدرنا نقرأ النسخ، جرّب مرة ثانية"})}
 function allReceipts(){const r=[];
   const GR2={};classIds().forEach(cid=>(getCls(cid).students||[]).forEach((st,si)=>(st.pays||[]).forEach(p=>{if(p.x||(p.o&&!p.n))return;
-    if(p.g&&GR2[p.g]){const o=GR2[p.g];o.a+=+p.a;o.name+=" + "+st.name;o.sub+=" + "+clsName(cid);o.v=o.v||!!p.void||!!p.o;if(p.void){o.vd=p.void.d;o.vw=p.void.why}else if(p.o){o.os=p.o;o.vd=p.od;o.vw="حُوّلت إلى "+(XNM[p.o]||"القسم الآخر")+" (المبلغ عنده)"}return}
-    const o={t:"st",n:p.n,d:p.d,a:+p.a,v:!!p.void||!!p.o,os:!p.void&&p.o?p.o:undefined,vd:p.void?p.void.d:p.o?p.od:undefined,vw:p.void?p.void.why:p.o?"حُوّلت إلى "+(XNM[p.o]||"القسم الآخر")+" (المبلغ عنده)":undefined,name:st.name,sub:(p.g?"وصل إخوة · ":"")+(p.k&&p.k!=="q"?KN[p.k]:"قسط")+" · "+clsName(cid),cid,si,pid:p.id};if(p.g){o.g=p.g;GR2[p.g]=o}r.push(o)})));
+    if(p.g&&GR2[p.g]){const o=GR2[p.g];o.name+=" + "+st.name;o.sub+=" + "+clsName(cid);if(p.void){o.a+=+p.a;o.v=true;o.vd=p.void.d;o.vw=p.void.why}else if(p.o){o.ao+=+p.a;o.os=p.o;o.od=p.od;o.on=(o.on?o.on+" و ":"")+st.name}else{o.a+=+p.a;o.ah=1}return}
+    const o={t:"st",n:p.n,d:p.d,a:p.g&&p.o&&!p.void?0:+p.a,ah:p.g&&!p.o&&!p.void?1:0,ao:p.g&&p.o&&!p.void?+p.a:0,on:p.g&&p.o&&!p.void?st.name:"",od:p.od,v:!!p.void||!!p.o,os:!p.void&&p.o?p.o:undefined,vd:p.void?p.void.d:p.o?p.od:undefined,vw:p.void?p.void.why:p.o?"حُوّلت إلى "+(XNM[p.o]||"القسم الآخر")+" (المبلغ عنده)":undefined,name:st.name,sub:(p.g?"وصل إخوة · ":"")+(p.k&&p.k!=="q"?KN[p.k]:"قسط")+" · "+clsName(cid),cid,si,pid:p.id};if(p.g){o.g=p.g;GR2[p.g]=o}r.push(o)})));
+  Object.values(GR2).forEach(o=>{if(!o.ao){delete o.ao;delete o.ah;delete o.on;return}const xn=XNM[o.os]||"القسم الآخر";
+    if(o.ah){o.v=false;delete o.os;delete o.vd;delete o.vw;o.sub+=" · جزء منه حُوّل إلى "+xn+": "+o.on+" ("+fmt(o.ao)+" د.ع)"}
+    else{o.a+=o.ao;o.v=true;o.vd=o.vd||o.od;o.vw=o.vw||"حُوّلت إلى "+xn+" (المبلغ عنده)"}delete o.ao;delete o.ah;delete o.on});
   Object.entries(S.staff).forEach(([sid,p])=>{(p.pays||[]).forEach(x=>r.push({t:"sal",n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"راتب "+mlabel(x.m),sid,pid:x.id}));(p.adj||[]).filter(x=>x.t==="adv").forEach(x=>r.push({t:"sal",adv:1,n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"سلفة",sid,pid:x.id}));
     loansOf(p).filter(L=>!L.old).forEach(L=>r.push({t:"sal",lo:1,h:"lo",n:L.n,d:L.d,a:+L.a,v:!!L.void,vd:L.void&&L.void.d,vw:L.void&&L.void.why,name:p.name,sub:"قرض",sid,pid:L.id}));
     loansOf(p).forEach(L=>(L.rp||[]).filter(x=>!x.old).forEach(x=>r.push({t:"wr",lr:1,h:"lr",n:x.n,d:x.d,a:+x.a,v:!!x.void,vd:x.void&&x.void.d,vw:x.void&&x.void.why,name:p.name,sub:"تسديد قرض",sid,pid:L.id,rid:x.id})))});
