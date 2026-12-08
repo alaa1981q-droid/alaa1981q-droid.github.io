@@ -4,6 +4,10 @@
       ".read": "auth != null && auth.token.email != 'zuhr@school.com'",
       ".write": "auth != null && auth.token.email != 'zuhr@school.com'"
     },
+    "cross": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
     "school_z": {
       ".read": "auth != null && auth.token.email == 'zuhr@school.com'",
       ".write": "auth != null && auth.token.email == 'zuhr@school.com'"
