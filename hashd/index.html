@@ -749,7 +749,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="102";
+const APP_VER="103";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -1779,7 +1779,7 @@ function lateV(){const L=lateList();const q=(view.q||"").trim(),fc=view.lc||"";c
     <div><div class="l">مجموع الباقي عليهم</div><div class="v">${money(tot)}</div></div></div>
   ${lateCls(L,fc)}
   <div class="hint" style="margin-top:8px">يظهر هنا كل طالب مضى عليه شهران أو أكثر من آخر تسديد (أو من يوم تسجيله إذا لم يدفع شيئًا) وما زال عليه مبلغ. الرقم الأحمر = عدد الأشهر. اضغط على الاسم لتسجّل دفعته.</div>
-  <div class="row" style="margin-top:10px"><input class="search" id="q" placeholder="ابحث عن اسم…" value="${esc(view.q||"")}">${L.length?`<button class="btn gold" data-act="lateCsv">💾 احفظ القائمة Excel</button>`:""}</div>
+  <div class="row" style="margin-top:10px"><input class="search" id="q" placeholder="ابحث عن اسم…" value="${esc(view.q||"")}"></div>
   ${L.length?`<button class="btn" style="width:100%;margin-top:10px;font-size:17px;background:linear-gradient(180deg,#2c5fb0,#1d3f7a);box-shadow:0 4px 0 #142c57,0 6px 14px rgba(0,0,0,.18)" data-act="lateRep">📄 تقرير المتأخرين للإدارة (اطبعه أو أرسله بالواتساب)</button>`:""}
   ${(()=>{const W=L.filter(x=>waNum(x.st.phone)),sn=waSent(),left=W.filter(x=>!sn.includes(x.st.id)).length;return W.length?`<button class="btn wa" style="width:100%;margin-top:10px;font-size:17px" data-act="waAll">💬 ذكّر الكل بالواتساب واحدًا واحدًا (${left?"باقي "+left+" من "+W.length:"ذُكِّروا كلهم اليوم ✔"})</button>`:""})()}
   <div class="list">${rows||`<div class="empty">${q?"لا يوجد اسم مطابق":"✔ لا يوجد طلاب متأخرون. كل الطلاب سدّدوا خلال آخر شهرين."}</div>`}</div>`}
@@ -2258,7 +2258,7 @@ function repV(){const k=view.k||"d";const mv=moves();
       <div><div class="l">المصاريف</div><div class="v">${money(x)}</div></div><div><div class="l">الوارد (من غير الطلاب)</div><div class="v">${money(w)}</div></div><div><div class="l">صافي اليوم</div><div class="v ch">${money(i+w-sl-x)}</div></div>${mgTiles(L)}
       <div><div class="l">رصيد القاصة العامة نهاية اليوم</div><div class="v">${money(bal)}</div></div></div>
     ${L.length?sec("st","المقبوض من الطلاب")+sec("wr","الوارد")+sec("sal","الرواتب")+sec("exp","المصاريف")+sec("mw","🏦 سحوبات المدير")+sec("mr","🏦 ما رجّعه المدير"):`<div class="empty">لا توجد حركات في هذا اليوم</div>`}
-    <div class="row" style="margin-top:12px">${L.length?`<button class="btn gold" data-act="repCsv">💾 احفظ التقرير ملف Excel</button>`:""}<button class="btn" data-act="go" data-v="hand" data-d="${day}">🤝 ورقة تسليم هذا اليوم للمدير</button></div>`}
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="go" data-v="hand" data-d="${day}">🤝 ورقة تسليم هذا اليوم للمدير</button></div>`}
   if(k==="m"){const ym=yearMonths();const mo=view.mo||today().slice(0,7);const L=mv.filter(m=>(m.d||"").startsWith(mo));
     const i=sumT(L,"st"),w=sumT(L,"wr"),sl=sumT(L,"sal"),x=sumT(L,"exp");const upto=mv.filter(m=>(m.d||"").slice(0,7)<=mo);const bal=Number(cfg().carry||0)+sumT(upto,"st")+sumT(upto,"wr")-sumT(upto,"sal")-sumT(upto,"exp")-sumT(upto,"mw")+sumT(upto,"mr");
     const opts=[...new Set(ym.concat([mo]))].sort();
@@ -2278,8 +2278,7 @@ function repV(){const k=view.k||"d";const mv=moves();
     ${wrl.length?`<h2 class="sec">الوارد <span class="tag">${wrl.length}</span></h2>`+lst(wrl,"in"):""}
     ${sal.length?`<h2 class="sec">الرواتب <span class="tag">${sal.length}</span></h2>`+lst(sal,"out"):""}
     ${exl.length?`<h2 class="sec">المصاريف حسب النوع</h2>`+catTable(exl)+`<h2 class="sec">المصاريف <span class="tag">${exl.length}</span></h2>`+lst(exl,"out"):""}
-    ${L.some(m=>m.t==="mw"||m.t==="mr")?`<h2 class="sec">🏦 سحوبات المدير <span class="tag">لا تدخل في صافي الشهر</span></h2>`+(()=>{const R2=L.filter(m=>m.t==="mw"||m.t==="mr");return `<div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الوصل</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${R2.map(m=>`<tr><td class="num">${m.n||""}</td><td>${dshow(m.d)}</td><td style="min-width:170px">${esc(m.txt)}</td><td class="${m.t==="mr"?"in":"out"}">${money(m.a)}</td></tr>`).join("")}</tbody></table></div></div>`})():""}
-    <div class="row" style="margin-top:12px"><button class="btn gold" data-act="repCsv">💾 احفظ التقرير ملف Excel</button></div>`:`<div class="empty">لا توجد حركات في هذا الشهر</div>`}`}
+    ${L.some(m=>m.t==="mw"||m.t==="mr")?`<h2 class="sec">🏦 سحوبات المدير <span class="tag">لا تدخل في صافي الشهر</span></h2>`+(()=>{const R2=L.filter(m=>m.t==="mw"||m.t==="mr");return `<div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الوصل</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${R2.map(m=>`<tr><td class="num">${m.n||""}</td><td>${dshow(m.d)}</td><td style="min-width:170px">${esc(m.txt)}</td><td class="${m.t==="mr"?"in":"out"}">${money(m.a)}</td></tr>`).join("")}</tbody></table></div></div>`})():""}`:`<div class="empty">لا توجد حركات في هذا الشهر</div>`}`}
   const ms=yearMonths();let T={i:0,w:0,s:0,x:0};
   const rows=ms.map(m=>{const L=mv.filter(z=>(z.d||"").startsWith(m));const i=sumT(L,"st"),w=sumT(L,"wr"),sl=sumT(L,"sal"),x=sumT(L,"exp");T.i+=i;T.w+=w;T.s+=sl;T.x+=x;
     return `<tr><td><b>${mlabel(m)}</b></td><td class="in">${money(i)}</td><td class="in">${money(w)}</td><td class="out">${money(sl)}</td><td class="out">${money(x)}</td><td><b>${money(i+w-sl-x)}</b></td></tr>`}).join("");
@@ -2295,8 +2294,7 @@ function repV(){const k=view.k||"d";const mv=moves();
     <tr><td><b>المجموع</b></td><td class="in">${money(T.i)}</td><td class="in">${money(T.w)}</td><td class="out">${money(T.s)}</td><td class="out">${money(T.x)}</td><td><b>${money(T.i+T.w-T.s-T.x)}</b></td></tr></tbody></table></div></div>
   ${(()=>{const ex=mv.filter(m=>m.t==="exp"&&ms.includes((m.d||"").slice(0,7)));return ex.length?`<h2 class="sec">المصاريف حسب النوع</h2>`+catTable(ex):""})()}
   <h2 class="sec">حسب الصفوف</h2>
-  <div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الصف</th><th>الطلاب</th><th>المطلوب</th><th>قاصة الصف</th><th>الباقي</th><th>متأخرون</th></tr></thead><tbody>${gr}</tbody></table></div></div>
-  <div class="row" style="margin-top:12px"><button class="btn gold" data-act="repCsv">💾 احفظ التقرير ملف Excel</button></div>`}
+  <div class="card" style="padding:6px 8px"><div class="tblw"><table class="tbl"><thead><tr><th>الصف</th><th>الطلاب</th><th>المطلوب</th><th>قاصة الصف</th><th>الباقي</th><th>متأخرون</th></tr></thead><tbody>${gr}</tbody></table></div></div>`}
 function repCsv(){const mv=moves();
   if((view.k||"d")==="d"){const day=view.d||today();const L=mv.filter(m=>m.d===day);
     const R=[[schoolName()],["التقرير اليومي",day],[],["رقم الوصل","النوع","البيان","داخل","خارج"]];
