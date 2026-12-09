@@ -749,7 +749,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="103";
+const APP_VER="104";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -1451,7 +1451,7 @@ function famCard(s){const sb=sibs(s);
   return `<div class="card famC" style="margin-top:10px;display:grid;gap:8px"><b>👨‍👩‍👦 إخوته في المدرسة</b>
     ${sb.length?`<div class="famL">${sb.map(x=>`<div class="famI"><button class="btn ghost sm" data-act="lateOpen" data-c="${x.cid}" data-i="${x.si}">${esc(x.st.name)} · ${clsName(x.cid)}</button>${x.byF?`<button class="btn ghost sm" data-act="famUn" data-x="${esc(x.st.id)}" title="فك الربط">✖ فك الربط</button>`:`<span class="hint">(نفس رقم الهاتف)</span>`}</div>`).join("")}</div>
     <button class="btn gold" data-act="famPay">💵 دفعة للإخوة بوصل واحد</button>
-    <div class="hint">يُكتب الإخوة كلهم في وصل واحد برقم واحد، وكل مبلغ يُحسب في قاصة صف صاحبه.</div>`:`<div class="hint">إذا عنده أخ أو أخت في المدرسة اربطهم، حتى يدفعون بوصل واحد.</div>`}
+    <div class="hint">يُكتب الإخوة كلهم في وصل واحد برقم واحد (القسط أو أجور الخط أو الديون السابقة)، وكل مبلغ يُحسب في قاصة صف صاحبه.</div>`:`<div class="hint">إذا عنده أخ أو أخت في المدرسة اربطهم، حتى يدفعون بوصل واحد.</div>`}
     <div class="row"><button class="btn ghost sm" data-act="famLink">＋ اربط أخًا أو أختًا له</button>${sb.length?`<button class="btn ghost sm" data-act="famK">📋 كشف حساب العائلة</button>`:""}</div></div>`}
 function famLinkModal(){const c=getCls(view.id),s=c.students[view.i];
   modal("اربط أخًا أو أختًا لـ "+s.name,`<div class="hint">اكتب اسم أخيه (أو أخته) واضغط عليه من القائمة.</div><input class="search" id="lkQ" style="width:100%" autocomplete="off" placeholder="🔎 اسم الأخ أو الأخت…"><div class="list" id="lkR" style="margin-top:8px"></div>`,"");
@@ -1467,9 +1467,9 @@ function famUnlink(id){const o=findStu(id);if(!o)return;ask(`فك ربط <b>${es
 function wchH(kd){return XSEC?`<div class="fld"><label>أين دفع؟</label><div class="wch"><button type="button" class="on" data-w="h">${XIC[XSEC]} عندنا في ${XNM[XSEC]}<small>يأخذ رقم وصل ويدخل قاصتنا</small></button><button type="button" data-w="o">${XIC[XO]} في ${XNM[XO]}<small>بلا وصل، والمبلغ عنده</small></button></div></div>`:""}
 function famPayModal(){const c=getCls(view.id),s=c.students[view.i];const M=[{st:s,cid:view.id,si:view.i}].concat(sibs(s));
   const remK=(m,k)=>remE(m.st,getCls(m.cid),k);
-  const blk=M.map((m,i)=>{const cc=getCls(m.cid);const ks=["q","bus","x"].filter(k=>k==="q"||dueK(m.st,cc,k));const full=live(slotPays(m.st)).length>=10;
+  const blk=M.map((m,i)=>{const cc=getCls(m.cid);const full=live(slotPays(m.st)).length>=10;const ks=(full?[]:["q","bus","x"].filter(k=>k==="q"||dueK(m.st,cc,k))).concat(remK(m,"pv")>0?["pv"]:[]);
     return `<div class="card fpm" style="padding:10px;margin-bottom:8px;background:${i%2?"#f5f8ff":"#f4fbf6"}"><b>${esc(m.st.name)}</b> <span class="hint">· ${clsName(m.cid)} · الباقي عليه ${fmt(Math.max(due(m.st,cc)-paid(m.st),0))} د.ع</span>
-      ${full?`<div class="hint" style="color:var(--bad)">امتلأت خاناته العشر، لا تُسجَّل له دفعة.</div>`:(ks.length>1?`<div class="fld"><label for="fK${i}">عن ماذا يدفع؟</label><select id="fK${i}">${ks.map(k=>`<option value="${k}">${KN[k]} — الباقي ${fmt(remK(m,k))} د.ع</option>`).join("")}</select></div>`:"")+amtField("fA"+i,"المبلغ المدفوع عنه","","اتركه فارغًا إذا لا يدفع عنه الآن.")}</div>`}).join("");
+      ${!ks.length?`<div class="hint" style="color:var(--bad)">امتلأت خاناته العشر، لا تُسجَّل له دفعة.</div>`:(full?`<div class="hint">امتلأت خاناته العشر، فيدفع عن الديون السابقة فقط.</div>`:"")+(ks.length>1||ks[0]!=="q"?`<div class="fld"><label for="fK${i}">عن ماذا يدفع؟</label><select id="fK${i}">${ks.map(k=>`<option value="${k}">${KN[k]} — الباقي ${fmt(remK(m,k))} د.ع</option>`).join("")}</select></div>`:"")+amtField("fA"+i,"المبلغ المدفوع عنه","","اتركه فارغًا إذا لا يدفع عنه الآن.")}</div>`}).join("");
   modal("دفعة للإخوة بوصل واحد",`<div class="hint">اكتب مبلغ كل واحد منهم. يطلع وصل واحد برقم واحد فيه أسماؤهم كلهم، وكل مبلغ يدخل قاصة صفّه.</div>`+blk+`<div class="note" id="fT">المجموع: 0 د.ع</div>`+dateFld("fD")+fld("fN","ملاحظة (اختياري)","")+wchH()+`<div class="err" id="er"></div>`,`<button class="btn" id="ok">سجّل الدفعة وأخرج الوصل الواحد</button>`);
   let WH="h";document.querySelectorAll(".wch button").forEach(b=>b.onclick=()=>{WH=b.dataset.w;document.querySelectorAll(".wch button").forEach(x=>x.classList.toggle("on",x===b));$("#ok").textContent=WH==="o"?"سجّلها للإخوة دفعة في "+XNM[XO]+" (بلا وصل)":"سجّل الدفعة وأخرج الوصل الواحد"});
   const kk=i=>$("#fK"+i)?$("#fK"+i).value:"q";const amt=i=>$("#fA"+i)?pnum($("#fA"+i).value):0;
@@ -1492,7 +1492,7 @@ function famReceipt(g,copy){const G=grpPays(g);if(!G.length)return;const allO=G.
   const pr=G.map(x=>x.st.parent).find(Boolean);if(pr)rows.push(["ولي الأمر",pr]);
   if(accLine(p0.ac))rows.push(["المحاسب",accLine(p0.ac)]);if(p0.note)rows.push(["ملاحظة",p0.note]);if(vd)rows.push(["سبب الإلغاء",(vd.p.void.why||"—")+" — "+dtext(vd.p.void.d)]);
   const ph=G.map(x=>x.st.phone).find(x=>waNum(x));
-  receipt({kind:p0.o&&!p0.n?"إشعار تسديد للإخوة في "+(XNM[p0.o]||"القسم الآخر"):"وصل قبض — إخوة",no:p0.n||"—",date:p0.d,amount:T,rows,voided:!!vd,osec:p0.o?XNM[p0.o]||"القسم الآخر":"",stamp:p0.o?"":stampOf(p0.ac),lead:"استلمنا عن الإخوة مبلغ",
+  receipt({kind:p0.o&&!p0.n?"إشعار تسديد للإخوة في "+(XNM[p0.o]||"القسم الآخر"):G.every(x=>isPV(x.p))?"وصل قبض ديون سابقة — إخوة":"وصل قبض — إخوة",no:p0.n||"—",date:p0.d,amount:T,rows,voided:!!vd,osec:p0.o?XNM[p0.o]||"القسم الآخر":"",stamp:p0.o?"":stampOf(p0.ac),lead:"استلمنا عن الإخوة مبلغ",
     who:"نسخة ولي الأمر",sign:["توقيع ولي الأمر","توقيع المحاسب"+(accName()?": "+accName():"")],file:(p0.n?"وصل-"+p0.n:"إشعار-إخوة")+(copy?"-نسخة":""),copy,
     wa:vd||!ph||!p0.n?"":waLink(ph,`السلام عليكم، وصل رقم ${p0.n} من ${schoolName()}\n${G.map(x=>x.st.name+": "+fmt(x.p.a)+" د.ع").join("\n")}\nالمجموع: ${fmt(T)} د.ع\nالباقي على الإخوة: ${fmt(R)} د.ع${accLine(p0.ac)?"\nالمحاسب: "+accLine(p0.ac):""}\nشكرًا لكم.`)})}
 function payModal(kd){const c=getCls(view.id),s=c.students[view.i];
