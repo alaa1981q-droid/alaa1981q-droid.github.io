@@ -749,7 +749,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="104";
+const APP_VER="105";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -1305,11 +1305,31 @@ function cashV(){
     ${lim.map(m=>`<tr><td>${dshow(m.d)}</td><td style="min-width:200px">${esc(m.t)}</td><td class="in">${m.in?money(m.a):""}</td><td class="out">${m.in?"":money(m.a)}</td></tr>`).join("")}</tbody></table></div>
     ${mv.length>40&&!view.all?`<div class="row" style="padding:8px"><button class="btn ghost sm" data-act="allMv">اعرض كل الحركات (${mv.length})</button></div>`:""}`:`<div class="empty">لا توجد حركات بعد</div>`}</div>`}
 
+/* v105 (owner): «المساحة المستعملة» في الإعدادات — تقريبية. السحابة المجانية 1 گيگا لكل مشروع Firebase؛
+   الصباحي والظهري بنفس المشروع، فكل قسم ينشر رقمه في cross/use/{XSEC} ويُجمع الاثنان. */
+let UC=null;const UB=s=>new Blob([s]).size;const mbT=b=>b<1048576?fmt(Math.max(1,b/1024))+" كيلو":(b/1048576<10?(b/1048576).toFixed(1):fmt(b/1048576))+" ميگا";
+const useBoxH=()=>`<div class="card" id="useBox" style="display:grid;gap:8px"><b>💾 المساحة المستعملة بالسحابة</b><div class="hint">⏳ تُحسب…</div></div>`;
+function useCalc(){const B=$("#useBox");if(!B)return;
+  let st=0,ph=0;COLS.forEach(c=>{const n=UB(JSON.stringify(S[c]||{}));if(c==="photos")ph=n;else st+=n});
+  let pp=0;Object.values(S.qaid||{}).forEach(r=>{if(!r)return;if(r.tp)pp+=+r.tpz||150000;if(r.fp)pp+=+r.fpz||150000});
+  const show=(sn,ot)=>{const own=st+ph+pp+sn,all=own+ot,L=1073741824,pc=all/L*100;const b=$("#useBox");if(!b)return;
+    const R=(t,v)=>v?`<div class="row" style="justify-content:space-between"><span>${t}</span><b class="num">${mbT(v)}</b></div>`:"";
+    b.innerHTML=`<b>💾 المساحة المستعملة بالسحابة</b>
+      <div style="font-size:20px;font-weight:800">${mbT(all)} <span class="hint" style="font-size:15px">من 1,024 ميگا (1 گيگا مجانًا)</span></div>
+      <div style="height:14px;border-radius:8px;background:#e8eef3;overflow:hidden"><div style="height:100%;width:${Math.max(1,Math.min(100,pc)).toFixed(1)}%;background:${pc>80?"var(--bad)":pc>50?"#f3c64c":"var(--good)"}"></div></div>
+      <div class="hint">مستعمل <b>${pc<1?pc.toFixed(2):pc.toFixed(0)}%</b> — ${pc>80?"⚠️ قرّبت تنملي، خبّر المصمّم":pc>50?"تجاوزت النص، ما بيها خطر بعد":"✔ المساحة كافية"}</div>
+      <div style="display:grid;gap:3px;font-size:14px">${R("📒 الحسابات والطلاب",st)}${R("🙂 صور الطلاب",ph)}${R("📄 صور أوراق القيد",pp)}${R("🗓️ النسخ اليومية المحفوظة",sn)}${ot?R(`${XIC[XO]||""} ${XNM[XO]||"القسم الآخر"} (نفس السحابة)`,ot):""}</div>
+      <div class="hint">الرقم تقريبي. ${XSEC?`السحابة مشتركة بين ${XNM[XSEC]} و${XNM[XO]}، ورقم القسم الآخر يتحدّث من يفتح إعداداته.`:""}</div>`;
+    if(XSEC&&fbdb&&Math.abs(own-(UC&&UC.pub||0))>own*.01){if(UC)UC.pub=own;fbdb.ref("cross/use/"+XSEC).set({b:own,t:Date.now()}).catch(()=>{})}};
+  if(!fbdb){show(0,0);return}if(UC&&Date.now()-UC.t<300000){show(UC.sn,UC.ot);return}
+  Promise.all([fbdb.ref("school/snapIdx").once("value").then(s=>{let n=0;Object.values(s.val()||{}).forEach(x=>{if(x)n+=(+x.sz||0)*1.4});return n}).catch(()=>0),
+    XSEC?fbdb.ref("cross/use/"+XO).once("value").then(s=>+((s.val()||{}).b)||0).catch(()=>0):Promise.resolve(0)]).then(([sn,ot])=>{UC={t:Date.now(),sn,ot};show(sn,ot)})}
 function setV(){
+  setTimeout(useCalc,0);
   const c=cfg();const y0=Number(c.y0)||yearMonths()[0].slice(0,4);
   const hasDemo=Object.values(S.staff).some(p=>p.demo)||Object.values(S.expenses).some(e=>e.demo)||classIds().some(id=>(getCls(id).students||[]).some(s=>s.demo));
   return `<div class="top"><button class="back" data-act="go" data-v="home">→ الرئيسية</button><h2 class="title">الإعدادات</h2></div>
-  ${status()}
+  ${status()}${useBoxH()}
   <form class="card" id="setF" style="display:grid;gap:12px">
     <div class="fld"><label for="sName">اسم المدرسة</label><input id="sName" value="${esc(c.name||"")}" placeholder="مدرسة الأوائل الابتدائية الأهلية"></div>
     <div class="fld"><label for="sAddr">العنوان أو الهاتف (يظهر في الوصل)</label><input id="sAddr" value="${esc(c.addr||"")}"></div>
@@ -2562,7 +2582,7 @@ function qOutModal(id){const r=S.qaid[id];if(!r)return;const x=qStu(Object.assig
   const img=qPaperWire();
   $("#toOk").onclick=async()=>{const to=$("#toS").value.trim();if(!to){$("#er").textContent="اكتب اسم المدرسة التي انتقل إليها";return}
     const o=JSON.parse(JSON.stringify(r));Object.assign(o,{lv:1,lr:QTR,ld:$("#toD").value||today(),lg:+$("#toG").value,to,tn:$("#toN").value.trim()});
-    const u=img();if(u&&await qPaperSave(id+"_o",u))o.tp=1;put("qaid",id,o);if(x&&x.cid!=="gx")editStus([{cid:x.cid,si:x.si,fn:y=>{y.tr={d:o.ld,to}}}]);close();toast("سُجّل النقل")};
+    const u=img();if(u&&await qPaperSave(id+"_o",u)){o.tp=1;o.tpz=UB(u)}put("qaid",id,o);if(x&&x.cid!=="gx")editStus([{cid:x.cid,si:x.si,fn:y=>{y.tr={d:o.ld,to}}}]);close();toast("سُجّل النقل")};
   if($("#toX"))$("#toX").onclick=()=>{const o=JSON.parse(JSON.stringify(r));["lv","ld","lg","lr","to","tn"].forEach(k=>delete o[k]);put("qaid",id,o);if(x&&x.st.tr)editStus([{cid:x.cid,si:x.si,fn:y=>{delete y.tr}}]);close();toast("أُلغي النقل")}}
 /* came IN from another school */
 function qInModal(id){const r=S.qaid[id];if(!r)return;const x=qStu(Object.assign({},r,{id})),st=x?x.st:{};
@@ -2574,7 +2594,7 @@ function qInModal(id){const r=S.qaid[id];if(!r)return;const x=qStu(Object.assign
   const img=qPaperWire();
   $("#tiOk").onclick=async()=>{const fr=$("#tiS").value.trim();if(!fr){$("#er").textContent="اكتب اسم المدرسة التي جاء منها";return}
     const o=JSON.parse(JSON.stringify(r));Object.assign(o,{tin:1,from:fr,fd:$("#tiD").value||today(),eg:+$("#tiG").value,fn:$("#tiN").value.trim()});if(!o.ent)o.ent=o.fd;
-    const u=img();if(u&&await qPaperSave(id+"_i",u))o.fp=1;put("qaid",id,o);if(x)editStus([{cid:x.cid,si:x.si,fn:y=>{y.tfrom=fr}}]);close();toast("حُفظ")};
+    const u=img();if(u&&await qPaperSave(id+"_i",u)){o.fp=1;o.fpz=UB(u)}put("qaid",id,o);if(x)editStus([{cid:x.cid,si:x.si,fn:y=>{y.tfrom=fr}}]);close();toast("حُفظ")};
   if($("#tiX"))$("#tiX").onclick=()=>{const o=JSON.parse(JSON.stringify(r));["tin","fd","fn"].forEach(k=>delete o[k]);put("qaid",id,o);if(x&&x.st.tfrom)editStus([{cid:x.cid,si:x.si,fn:y=>{delete y.tfrom}}]);close();toast("حُفظ")}}
 
 function qtrV(){const k=view.k==="i"?"i":"o",q=(view.q||"").trim();const L=qAll();
