@@ -35,16 +35,40 @@ function snapOf(col,o){let L=Object.keys(D[col]||{}).map(id=>[id,D[col][id]]);
   if(o&&o.where)L=L.filter(([,v])=>v&&v[o.where[0]]===o.where[2]);
   if(o&&o.order){const [f,dir]=o.order;L.sort((a,b)=>{const x=a[1][f],y=b[1][f];return (x>y?1:x<y?-1:0)*(dir==='desc'?-1:1)})}
   if(o&&o.limit)L=L.slice(0,o.limit);
-  return {docs:L.map(([id,v])=>({id,data:()=>clone(v),exists:true})),size:L.length,empty:!L.length}}
+  return {docs:L.map(([id,v])=>({id,data:()=>withPic(col,id,v),exists:true})),size:L.length,empty:!L.length}}
 function emit(col){subs.forEach(s=>{if(s.col!==col)return;try{s.doc?s.cb(docSnap(col,s.doc)):s.cb(snapOf(col,s.o))}catch(e){console.error(e)}})}
-function docSnap(col,id){const v=(D[col]||{})[id];return {id,exists:v!=null,data:()=>clone(v)}}
-function write(col,id,v){D[col]=D[col]||{};if(v==null)delete D[col][id];else D[col][id]=clone(v);dirty[col+'/'+id]=++seq;persist();emit(col);push();return Promise.resolve()}
-function push(){if(!fbdb||!online)return;Object.keys(dirty).forEach(k=>{const s=dirty[k],[col,id]=k.split('/');const v=(D[col]||{})[id];
+function docSnap(col,id){const v=(D[col]||{})[id];return {id,exists:v!=null,data:()=>withPic(col,id,v)}}
+/* (v41) الصور لا تنزل مع كل فتحة للتطبيق: صورة المستمسك وصورة البضاعة تُحفظ وحدها في c/{uid}/pics/{مفتاح}
+   (لا نشترك بها)، وفي السطر يبقى pic:1 فقط. تنزل كل صورة من السحابة مرة واحدة لكل جهاز وتبقى فيه (pic_{uid}_{مفتاح}):
+   صور الزبون حين تُفتح صفحته، وصور المخزن مرة واحدة ثم من الجهاز. المفتاح: id المستمسك، أو k_ + id البضاعة. */
+const PIC={};const picK=k=>'pic_'+cid+'_'+k;
+const isImg=x=>typeof x==='string'&&x.indexOf('data:image/')===0;
+const PC={docs:1,stock:1};const pkey=(col,id)=>col==='stock'?'k_'+id:id;
+const hasPic=(col,v)=>!!v&&(PC[col]&&isImg(v.img)||col==='trash'&&PC[v.col]&&!!v.data&&isImg(v.data.img));
+function picSave(k,img){if(PIC[k]===img)return;PIC[k]=img;kvSet(picK(k),img);dirty['pics/'+k]=++seq}
+function stripPic(col,id,v){if(!hasPic(col,v))return v;v=clone(v);
+  if(col==='trash'){picSave(pkey(v.col,v.oid),v.data.img);delete v.data.img;v.data.pic=1}else{picSave(pkey(col,id),v.img);delete v.img;v.pic=1}return v}
+function withPic(col,id,v){v=clone(v);if(v&&PC[col]&&v.pic&&!v.img&&PIC[pkey(col,id)])v.img=PIC[pkey(col,id)];return v}
+function write(col,id,v){D[col]=D[col]||{};if(v==null)delete D[col][id];else D[col][id]=clone(stripPic(col,id,v));dirty[col+'/'+id]=++seq;persist();emit(col);push();return Promise.resolve()}
+function push(){if(!fbdb||!online)return;Object.keys(dirty).forEach(async k=>{const s=dirty[k],[col,id]=k.split('/');let v=(D[col]||{})[id];
+  if(col==='pics'){v=PIC[id]||await kvGet(picK(id));if(!v)return}
   fbdb.ref('c/'+cid+'/'+k).set(v==null?null:v).then(()=>{if(dirty[k]===s){delete dirty[k];persist();status()}}).catch(e=>console.warn('push',k,e&&e.code))});status()}
-function merge(col,R){R=R||{};const L=D[col]=D[col]||{};let ch=false;
-  Object.keys(R).forEach(id=>{if(dirty[col+'/'+id])return;if(JSON.stringify(L[id])!==JSON.stringify(R[id])){L[id]=R[id];ch=true}});
+function merge(col,R){R=R||{};const L=D[col]=D[col]||{};let ch=false,mig=false;
+  Object.keys(R).forEach(id=>{if(dirty[col+'/'+id])return;
+    if(hasPic(col,R[id])){/* صورة قديمة داخل السطر: تنتقل إلى pics ويُرفع السطر بدونها */L[id]=stripPic(col,id,R[id]);dirty[col+'/'+id]=++seq;ch=mig=true;return}
+    if(JSON.stringify(L[id])!==JSON.stringify(R[id])){L[id]=R[id];ch=true}});
   Object.keys(L).forEach(id=>{if(!(id in R)&&!dirty[col+'/'+id]){delete L[id];ch=true}});
-  if(ch){persist();emit(col)}}
+  if(ch){persist();emit(col);if(col==='stock')stockPics()}if(mig)push()}
+/* صورة: من الذاكرة، ثم الجهاز، ثم السحابة (مرة واحدة) */
+async function getPic(k){if(PIC[k])return PIC[k];let v=await kvGet(picK(k));
+  if(!v&&fbdb&&online){try{v=(await fbdb.ref('c/'+cid+'/pics/'+k).once('value')).val()}catch(e){}if(isImg(v))kvSet(picK(k),v)}
+  if(isImg(v)){PIC[k]=v;return v}return ''}
+let spBusy=false;
+async function stockPics(){if(spBusy)return;spBusy=true;let got=false;
+  try{for(const id of Object.keys(D.stock||{})){const x=D.stock[id],k='k_'+id;if(x&&x.pic&&!PIC[k]&&await getPic(k))got=true}}finally{spBusy=false}
+  if(got)emit('stock')}
+/* صور قديمة محفوظة بالجهاز داخل السطور: تنتقل مرة واحدة */
+function migLocal(){let n=0;['docs','stock','trash'].forEach(col=>Object.keys(D[col]||{}).forEach(id=>{if(hasPic(col,D[col][id])){D[col][id]=stripPic(col,id,D[col][id]);dirty[col+'/'+id]=++seq;n++}}));if(n)persist()}
 function ref(col,id){return{id,
   set:v=>write(col,id,v),update:v=>write(col,id,Object.assign({},(D[col]||{})[id],v)),delete:()=>write(col,id,null),
   get:()=>Promise.resolve(docSnap(col,id)),
@@ -78,7 +102,7 @@ function loginBox(msg){const app=document.getElementById('app');
     firebase.auth().signInWithEmailAndPassword(document.getElementById('lgE').value.trim(),document.getElementById('lgP').value).catch(e=>{b.disabled=false;b.textContent='دخول';
       document.getElementById('lgM').textContent=/network/.test(e&&e.code||'')?'لا يوجد إنترنت، والدخول أول مرة يحتاج إلى إنترنت':'البريد أو الرمز غير صحيح'})};
   document.getElementById('lgB').onclick=go;document.getElementById('lgP').onkeydown=e=>{if(e.key==='Enter')go()}}
-async function open(uid){cid=uid;const st=await kvGet('store_'+cid);if(st&&st.D){COLS.forEach(c=>D[c]=st.D[c]||{});dirty=st.dirty||{}}
+async function open(uid){cid=uid;const st=await kvGet('store_'+cid);if(st&&st.D){COLS.forEach(c=>D[c]=st.D[c]||{});dirty=st.dirty||{}}migLocal();stockPics();
   if(!document.getElementById('aqNet')){const n=document.createElement('div');n.id='aqNet';document.body.appendChild(n)}status();
   setTimeout(()=>dailyBak().catch(()=>{}),8000)}
 function start(){const FB=window.AQ_FB;
@@ -87,14 +111,17 @@ function start(){const FB=window.AQ_FB;
   return new Promise(res=>{let done=false;
     firebase.auth().onAuthStateChanged(async u=>{if(!u){if(done)location.reload();else loginBox();return}if(done)return;done=true;
       await open(u.uid);fbdb=firebase.database();
-      fbdb.ref('.info/connected').on('value',x=>{online=!!x.val();status();if(online){push();setTimeout(()=>cloudBak().catch(e=>{cbDone=false;console.warn('cbak',e&&e.code)}),30000)}});
+      fbdb.ref('.info/connected').on('value',x=>{online=!!x.val();status();if(online){push();stockPics();setTimeout(()=>cloudBak().catch(e=>{cbDone=false;console.warn('cbak',e&&e.code)}),30000)}});
       COLS.forEach(c=>fbdb.ref('c/'+cid+'/'+c).on('value',x=>merge(c,x.val()),e=>console.warn('read',c,e&&e.code)));
       res({db,DL,uid:u.uid,email:u.email})})})}
 window.AQ={start,db,
   logout(){if(window.firebase&&window.AQ_FB)firebase.auth().signOut();else location.reload()},
   pending:()=>Object.keys(dirty).length,
+  pic:getPic,
   async backups(){const pre='bak_'+cid+'_';return (await kvKeys()).filter(k=>String(k).indexOf(pre)===0).map(k=>String(k).slice(pre.length)).sort().reverse()},
-  async saveBackup(day){const b=day?await kvGet('bak_'+cid+'_'+day):{t:Date.now(),D};if(!b)return false;
+  async saveBackup(day){let b=day?await kvGet('bak_'+cid+'_'+day):{t:Date.now(),D};if(!b)return false;
+    if(!day){const pre=picK(''),P={};for(const k of (await kvKeys()).filter(k=>String(k).indexOf(pre)===0))P[String(k).slice(pre.length)]=await kvGet(k);b={t:b.t,D:Object.assign({},D,{pics:P})}}/* v41: الملف فيه الصور الموجودة بهذا الجهاز */
+   
     await DL.save({filename:'نسخة-احتياط-'+(day||locDay())+'.json',data:new Blob([JSON.stringify(b.D)],{type:'application/json'})});return true},
   async wipeLocal(){if(cid)await kvDel('store_'+cid)},
   /* نسخ السحابة الأسبوعية: القائمة والترجيع (null = لا يوجد إنترنت) */
