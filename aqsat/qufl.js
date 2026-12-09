@@ -28,7 +28,7 @@ function box(){if(shown||!has())return;shown=true;
   d.querySelector('.lko').onclick=check;
   d.querySelector('.lke').onclick=()=>{inp.type=inp.type==='password'?'text':'password';inp.focus()};
   if(!wait())setTimeout(()=>inp.focus(),60);
-  d.querySelector('.lkf').onclick=()=>{if(confirm('ستخرج من الحساب على هذا الجهاز، ثم تدخل مجددًا بالبريد وكلمة المرور. بياناتك محفوظة في السحابة. هل تتابع؟')){try{localStorage.removeItem(K)}catch(e){}if(window.AQ)AQ.logout()}};
+  d.querySelector('.lkf').onclick=async()=>{const m='ستخرج من الحساب على هذا الجهاز، ثم تدخل مجددًا بالبريد وكلمة المرور. بياناتك محفوظة في السحابة. هل تتابع؟';if(window.aConfirm?await aConfirm(m):confirm(m)){try{localStorage.removeItem(K)}catch(e){}if(window.AQ)AQ.logout()}};
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>AWAY)box()});
 window.AQLock={on:has,show:box,
