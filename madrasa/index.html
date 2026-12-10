@@ -395,6 +395,35 @@ tr.void td{text-decoration:line-through;opacity:.6}
 .xbar.in{background:#e2f4ea;color:#1d5c3c;--d:#a9d8bd}.xbar.out{background:#efe8fb;color:#4b3485;--d:#c8b6ea}
 .xbox{margin-top:12px;background:#f7f3fe;border:2px solid #c8b6ea}.xcard{margin:8px 0}.xcard.vd{opacity:.6}.slot.xs{border-color:#c8b6ea;background:#faf7ff}.slot .xd{color:#5b3f9e;font-weight:700}
 .slot.os{border-color:#9fd3c7;background:#f1fbf8}.slot.os .xd{color:#1f6f5c}.wch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wch button{font:inherit;font-weight:700;font-size:14px;padding:10px 8px;border-radius:12px;border:2px solid #cfdcd5;background:#fff;color:#1f5240;cursor:pointer;box-shadow:0 3px 0 #cfdcd5;display:grid;gap:3px}.wch button small{font-weight:600;font-size:11.5px;opacity:.75}.wch button.on{border-color:#1f7a4d;background:#e6f5ec;box-shadow:0 3px 0 #1f7a4d}.wch button[data-w=o].on{border-color:#1f6f5c;background:#e3f6f1;box-shadow:0 3px 0 #1f6f5c}.xbx{margin:10px 0;display:grid;gap:8px;background:#f7f3fe;border:2px solid #c8b6ea;box-shadow:0 4px 0 #c8b6ea,0 8px 16px rgba(24,48,42,.08)}.xbx .xbh{font-weight:800;font-size:16px;color:#3f2d6e}.xbg{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:620px){.xbg{grid-template-columns:1fr}}.xbs{border-radius:14px;padding:10px;display:grid;gap:4px;background:#fff;border:2px solid;box-shadow:0 3px 0 var(--e)}.xbs.in{border-color:#9fd3a9;--e:#9fd3a9;background:#f0faf2}.xbs.out{border-color:#efd28a;--e:#efd28a;background:#fff8e6}.xbs .l{font-weight:800;color:#18302a}.xbs .v{font-size:24px;font-weight:800;color:#1f6f3c}.xbs.out .v{color:#7a5200}.xbs .v small{font-size:13px}.xbs .n{font-size:12.5px;font-weight:700;color:#5d6f68}.xbs .b{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.xsc{display:grid;gap:6px;margin:0 0 10px;background:#fff8e6;border:2px solid #efd28a;box-shadow:0 4px 0 #efd28a}.xsc .osh{font-weight:800;color:#7a5200}.xsc .osn{font-size:12.5px;font-weight:700;color:#5d6f68}.osum{display:grid;gap:4px;width:100%;text-align:right;font:inherit;cursor:pointer;margin:10px 0;background:#eef9f5;border:2px solid #9fd3c7;box-shadow:0 4px 0 #9fd3c7,0 8px 16px rgba(24,48,42,.08)}.osum .osh{font-weight:800;color:#1f6f5c;font-size:15px}.osum .osv{font-size:26px;font-weight:800;color:#1f6f5c}.osum .osv small{font-size:14px}.osum .osn{font-size:12.5px;font-weight:700;color:#5d6f68}.osum .osd{font-size:12px;color:#5d6f68}.opc{margin-top:10px;background:#f1fbf8;border:2px solid #9fd3c7;display:grid;gap:6px}
+/* v107 حركات الماوس (owner video: hover = lift + colour + 3D), only on computers with a mouse */
+.hero::before{content:"";position:absolute;top:-70%;bottom:-70%;width:110px;left:-25%;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:rotate(18deg);animation:hray 6s ease-in-out infinite}
+@keyframes hray{0%{left:-25%}55%,100%{left:125%}}
+.heroIn{position:relative;z-index:1}
+.ring circle:last-of-type{animation:rgo 1.3s ease-out}
+@keyframes rgo{from{stroke-dasharray:0 999}}
+@media (hover:hover) and (pointer:fine){
+ .btn,.back,.tab,.navb,button.kpi,.stu,.slot.add,.secb,.qb,.grade,.lcC,.dsr,.qpr,.slot.f{transition:transform .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s,border-color .2s,background .2s,filter .2s}
+ .navb:hover,.lcC:hover{transform:translateY(-5px);border-color:var(--board);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--e,#b9c7c0),0 16px 26px -8px rgba(31,82,64,.45)}
+ button.kpi:hover,.qb:hover{transform:translateY(-5px);border-color:var(--d);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--d),0 16px 26px -8px var(--d)}
+ .navb .ic,.kpi .ki{transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .25s}
+ .navb:hover .ic,button.kpi:hover .ki{transform:scale(1.13) rotate(-6deg)}
+ .navb:hover .ic{background:#c9eedb}
+ .grade:hover{transform:translateY(-5px);box-shadow:0 14px 30px -10px var(--gc,var(--board)),var(--shadow)}
+ .secb:hover{background:linear-gradient(180deg,#fff,var(--goodbg))}
+ .stu:hover{transform:translateX(-4px);border-color:var(--board);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 var(--board),0 10px 20px -6px rgba(31,82,64,.35)}
+ .stu.late:hover{border-color:var(--bad);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 var(--bad),0 10px 20px -6px rgba(194,65,58,.35)}
+ .dsr:hover{background:#2fbf8f;color:#fff;transform:translateX(-4px);box-shadow:0 6px 14px rgba(47,191,143,.35)}
+ .dsr:hover .m{color:#eafff6}
+ .qpr:hover{border-color:var(--board);transform:translateX(-4px);background:var(--goodbg)}
+ .slot.f:hover{transform:translateY(-4px);box-shadow:0 12px 22px -10px rgba(29,138,85,.5),var(--shadow)}
+ .btn:hover,.back:hover{transform:translateY(-2px);filter:brightness(1.1)}
+ .btn.ghost:hover,.back:hover,.tab:not(.on):hover{border-color:var(--board);background:var(--goodbg);filter:none}
+ .tab:hover{transform:translateY(-2px)}
+ .slot.add:hover{transform:translateY(-3px);background:var(--goodbg)}
+ .btn:active,.back:active,.tab:active,.navb:active,button.kpi:active,.stu:active,.slot.add:active,.qb:active,.lcC:active{transition-duration:.06s}
+}
+@media (prefers-reduced-motion:reduce){.hero::before,.ring circle{animation:none!important}}
 </style>
 </head><body>
 
@@ -750,7 +779,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="106";
+const APP_VER="107";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
