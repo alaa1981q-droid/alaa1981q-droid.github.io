@@ -3,7 +3,7 @@
    - يعمل بلا إنترنت: كل شيء محفوظ في الجهاز (IndexedDB) ويتزامن مع السحابة حين يرجع الإنترنت.
    - يقدّم نفس الواجهة التي كان يستعملها التطبيق القديم: db.collection(k).onSnapshot / doc() / where().get() / db.doc('a/b').set/get/delete. */
 (function(){
-const COLS=['customers','sales','payments','expenses','income','staff','salaries','stock','buys','docs','log','trash','settings','meta','closes'];
+const COLS=['customers','sales','payments','expenses','income','staff','salaries','stock','buys','hawala','docs','log','trash','settings','meta','closes'];
 const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
 const locDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
