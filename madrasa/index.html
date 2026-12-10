@@ -422,6 +422,18 @@ tr.void td{text-decoration:line-through;opacity:.6}
  .tab:hover{transform:translateY(-2px)}
  .slot.add:hover{transform:translateY(-3px);background:var(--goodbg)}
  .btn:active,.back:active,.tab:active,.navb:active,button.kpi:active,.stu:active,.slot.add:active,.qb:active,.lcC:active{transition-duration:.06s}
+ /* v108: the colour itself changes (like the owner's video) */
+ .navb:hover,.lcC:hover{background:linear-gradient(180deg,#3fd3a3,#1fa47a);border-color:#1b9670;color:#fff;--e:#147a5a}
+ .navb:hover small,.lcC:hover .f{color:#e9fff6}
+ .navb:hover .ic{background:rgba(255,255,255,.92)!important}
+ button.kpi:hover,.qb:hover{background:linear-gradient(180deg,var(--c),var(--d))}
+ .secb:hover{background:linear-gradient(180deg,#3fd3a3,#1fa47a);color:#fff}
+ .secb:hover .m,.secb:hover .cash{color:#fff}
+ .stu:hover{background:linear-gradient(90deg,#e6faf2,#c8f1e2)}
+ .stu.late:hover{background:linear-gradient(90deg,#fff,#f8d3cf)}
+ .qpr:hover{background:#c8f1e2}
+ .btn.ghost:hover,.back:hover,.tab:not(.on):hover{background:linear-gradient(180deg,#3fd3a3,#1fa47a);color:#fff;border-color:#1b9670;--e:#147a5a}
+ .slot.add:hover{background:#c8f1e2}
 }
 @media (prefers-reduced-motion:reduce){.hero::before,.ring circle{animation:none!important}}
 </style>
@@ -779,7 +791,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="107";
+const APP_VER="108";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
