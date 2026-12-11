@@ -281,3 +281,4 @@ WHEN THE OWNER SAYS «لعبة المقاولات» / «شركة المقاول�
 - v48 (owner: bad names = anything sexual, insults (الكحاب، دعارة…) and animal names used as insults (الحمير، البغال، الحية، العقارب، الجرابيع…); strong animals are fine (الأسد، النمر، الذئب، الفهد)): nawahi.js `ANIM` list (singular + plural, normalized) checked per word after stripping و/ف/ب/ل + ال/لل (`stripP`) → message «ما نقبل أسماء حيوانات بيها إساءة… الأسد، النمر، الذئب، الفهد، الصقر مقبولة»; more sexual/insult words in BAD/BAD_W (كحاب، قحاب، دعار، حرامي، نصاب، شاذ، واطي، اثول…). Same filter covers company name, boss name and typed nahiya.
 - v49: owner added the nahiya «حي الجمعة» to Qurna (NW list). He said it had an older name (voice gave «رسات» — unclear, asked, not used).
 - v50: owner added الشافي and العزير to Qurna nahiyas (13 + مركز القرنة).
+- v51: owner: الشلهة is two places → «شلهة الحسن» and «شلهة الموحي» (spelling of the 2nd from voice, asked to confirm).
