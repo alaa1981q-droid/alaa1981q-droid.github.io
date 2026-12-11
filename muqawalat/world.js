@@ -365,6 +365,13 @@ const seam=(x,sd,y0,y1)=>{const r=low(x),pts=[];r.forEach(([z,y])=>{if(z*sd>0&&M
 out.seams=[];[[...P.door,...P.rdoor]].forEach(a=>a.forEach(x=>[-1,1].forEach(sd=>{const g=seam(x,sd,yb(x)+.06,yt(x)-.01);if(g)out.seams.push(g)})));
 return VG[k]=out}
 /* v91 لوحات سيارات عراقية (canvas, 8 cached variations) */
+let LENSM=null;const LENS=()=>LENSM||(LENSM=new T.MeshStandardMaterial({color:'#dfe8ee',roughness:.02,metalness:.2,transparent:true,opacity:.35,depthWrite:false}));
+/* v92 car wheel: tread tyre, 5-spoke alloy, dark barrel, brake disc + caliper, centre cap (wheel units: r .4, axis z) */
+const CWG={};function carWheel(wg,s,u,o){if(!CWG.sp){const sp=new T.Shape();sp.moveTo(-.035,.07);sp.lineTo(.035,.07);sp.lineTo(.055,.245);sp.lineTo(-.055,.245);sp.lineTo(-.035,.07);CWG.sp=new T.ExtrudeGeometry(sp,{depth:.035,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:1});CWG.sp.translate(0,0,-.0175);CWG.sp.computeVertexNormals();CWG.sp.shared=true;
+CWG.ring=new T.TorusGeometry(.252,.022,8,40);CWG.ring.shared=true;CWG.bar=new T.CylinderGeometry(.25,.25,.2,28,1,true);CWG.bar.rotateX(Math.PI/2);CWG.bar.shared=true;CWG.disc=new T.CylinderGeometry(.19,.19,.025,28);CWG.disc.rotateX(Math.PI/2);CWG.disc.shared=true;CWG.cap=new T.CylinderGeometry(.06,.07,.04,16);CWG.cap.rotateX(Math.PI/2);CWG.cap.shared=true}
+const rimM=mat(o.chr?'#d9dde1':(u?'#7c8288':'#a7adb3'),{metalness:.9,roughness:.22}),dk=mat('#1c1d1f',{roughness:.6,metalness:.4});mesh(wg,tyreG(.4,.26,u?46:64,u?.009:.005),mat('#121314',{roughness:.88}),0,0,0);mesh(wg,CWG.bar,dk,0,0,0);
+const ds=mesh(wg,CWG.disc,mat('#5d6063',{metalness:.8,roughness:.45}),0,0,s*.02);const cl=rb(wg,.09,.12,.06,.015,mat(o.chr?'#b31b1b':'#2a2b2d',{roughness:.4}),0,.15,s*.045);
+const fc=grp(wg,0,0,s*.1);mesh(fc,CWG.ring,rimM,0,0,0);for(let i=0;i<5;i++){const sp=mesh(fc,CWG.sp,rimM,0,0,0);sp.rotation.z=i*Math.PI*2/5}mesh(fc,CWG.cap,rimM,0,0,0);for(let i=0;i<5;i++){const b=cy(fc,.012,.012,.05,dk,Math.cos(i*1.2566+.63)*.045,Math.sin(i*1.2566+.63)*.045,0,6);b.rotation.x=Math.PI/2}}
 const PLM=[];function plateM(){if(PLM.length<8){const ar='٠١٢٣٤٥٦٧٨٩',n=String(10000+Math.floor(Math.random()*89999)),gv=['بغداد','البصرة','نينوى','النجف','كربلاء','ذي قار','ميسان','بابل'][PLM.length],L='ABCDEFGHKMNR'[Math.floor(Math.random()*12)];
 const tx=ctex(256,72,(g,w,h)=>{g.fillStyle='#f6f6f1';g.fillRect(0,0,w,h);g.strokeStyle='#222';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#1d3f8f';g.fillRect(6,6,54,h-12);g.fillStyle='#fff';g.font='bold 15px sans-serif';g.textAlign='center';g.fillText('IRQ',33,30);g.font='bold 13px sans-serif';g.fillText('العراق',33,52);
 g.fillStyle='#111';g.font='bold 30px sans-serif';g.fillText(n.split('').map(d=>ar[+d]).join('')+' '+L,158,34);g.font='bold 18px sans-serif';g.fillText(n+' '+gv,158,60)});PLM.push(new T.MeshStandardMaterial({map:tx,roughness:.4}))}return PLM[Math.floor(Math.random()*PLM.length)]}
@@ -380,17 +387,22 @@ for(const z of[-.42,.42]){rb(g,.52,.13,.5,.05,seatM,P.dsx,P.seatY-.06,z);const b
 rb(g,.36,.2,(V.hwA(P.xa-.25)-.14)*2,.06,mat('#1f1d1b',{roughness:.6}),P.xa-.3,P.ya-.1,0);
 const sw=new T.Mesh(new T.TorusGeometry(.17,.022,8,24),blk);sw.rotation.y=Math.PI/2;sw.rotation.x=0;sw.rotation.z=.0;const swg=grp(g,P.dsx+.52,P.seatY+.42,-.42);swg.rotation.z=.45;swg.add(sw);
 /* wheels */
-const G2=carGeo(),ws=P.wr/.4;[[P.wx,1],[P.wx,-1],[-P.wx,1],[-P.wx,-1]].forEach(([a,s])=>{const wg=grp(g,a,P.wr,s*(P.hw-.15));wg.scale.setScalar(ws);wg.userData.wh=1;mesh(wg,G2.tyre,'#111214',0,0,0);const rimM=mat('#9aa1a8',{metalness:.85,roughness:.28});mesh(wg,G2.rim,rimM,0,0,s*.05);mesh(wg,G2.hub,'#3a3d40',0,0,s*.12);
-for(let i=0;i<6;i++){const sp=bx(wg,.045,.27,.03,rimM,0,0,s*.11);sp.rotation.z=-i*Math.PI/3;sp.position.set(Math.sin(i*1.0472)*.12,Math.cos(i*1.0472)*.12,s*.11)}
+const ws=P.wr/.4;[[P.wx,1],[P.wx,-1],[-P.wx,1],[-P.wx,-1]].forEach(([a,s])=>{const wg=grp(g,a,P.wr,s*(P.hw-.15));wg.scale.setScalar(ws);wg.userData.wh=1;carWheel(wg,s,u,o);
 if(u){const ar=new T.Mesh(new T.TorusGeometry(P.ra+.02,.05,6,24,Math.PI),blk);ar.position.set(a,P.wr,s*(P.hw-.03));ar.scale.z=.7;g.add(ar)}});
 /* underbody + rockers */
-bx(g,P.L-.7,.1,P.hw*1.7,blk,0,P.yb+.02,0);for(const s of[-1,1])bx(g,P.wx*2-P.ra*2-.06,.09,.05,u?chr:blk,0,P.yb+.06,s*(V.hwA(0)-.01));
+bx(g,P.L-.9,.08,P.hw*1.45,mat('#0b0b0c',{roughness:.9}),0,P.yb-.01,0);for(const s of[-1,1])bx(g,P.wx*2-P.ra*2-.06,.09,.05,u?chr:blk,0,P.yb+.06,s*(V.hwA(0)-.01));
 if(u)for(const s of[-1,1])rb(g,P.wx*2-P.ra*2-.1,.04,.22,.02,blk,0,P.yb-.06,s*(P.hw-.02));
 /* front: grille, lights, bumper, plate */
 const ny=V.yt(h-.05),by=V.yb(h-.05),fx=h,gw=u?1.05:.7,gh2=u?.32:.2;
 rb(g,.06,gh2,gw,.03,trim,fx,ny-.1-gh2/2,0);for(let i=0;i<(u?4:3);i++)bx(g,.02,.018,gw-.06,o.chr||u?chr:blk,fx+.03,ny-.12-i*(gh2/(u?4:3)),0);
 const hl=mat('#fffbe8',{emissive:'#fff1c0',emissiveIntensity:.6,roughness:.05,metalness:.3}),tl=mat('#b3121b',{emissive:'#700',emissiveIntensity:.6,roughness:.15});
-for(const s of[-1,1]){const l=rb(g,.1,u?.14:.12,u?.3:.36,.04,hl,fx-.02,ny-.1,s*(gw/2+.2));l.rotation.y=-s*.22;rb(g,.06,u?.17:.15,u?.34:.4,.04,trim,fx-.045,ny-.1,s*(gw/2+.2)).rotation.y=-s*.22;const r=rb(g,.1,u?.24:.12,.3,.04,tl,-h+.03,V.yt(-h+.05)-.12,s*(V.hwA(-h+.05)-.22))}
+for(const s of[-1,1]){const hg=grp(g,fx-.03,ny-.1,s*(gw/2+.2));hg.rotation.y=-s*.22;rb(hg,.07,u?.16:.13,u?.34:.4,.03,trim,-.015,0,0);const lens=rb(hg,.05,u?.13:.105,u?.31:.37,.03,LENS(),.012,0,0);lens.castShadow=false;
+for(const zz of[-.08,.07]){const b=cy(hg,.042,.05,.03,hl,.03,-.005,zz*(u?.85:1),14);b.rotation.z=Math.PI/2}bx(hg,.012,.016,u?.26:.3,mat('#eaf4ff',{emissive:'#cfe6ff',emissiveIntensity:.8}),.045,u?.05:.04,0);
+const tg=grp(g,-h+.02,V.yt(-h+.05)-.12,s*(V.hwA(-h+.05)-.22));rb(tg,.07,u?.26:.14,.32,.03,trim,0,0,0);rb(tg,.05,u?.22:.11,.29,.03,tl,-.016,0,0);for(let i=0;i<3;i++)bx(tg,.012,.014,.24,mat('#ff3b3b',{emissive:'#a00',emissiveIntensity:.9}),-.044,(u?-.06:-.025)+i*(u?.06:.025),0);
+const ind=rb(g,.12,.03,.012,.01,mat('#ff9a1f',{emissive:'#a85000',emissiveIntensity:.5}),P.xa+.25,V.yt(P.xa+.25)-.12,s*(V.hwA(P.xa+.25)+.004))}
+/* wipers + exhaust */
+for(const zz of[-.32,.18]){const w=bx(g,.02,.015,.55,mat('#0d0d0d',{roughness:.6}),P.xa-.02,V.yt(P.xa)+.03,zz);w.rotation.y=.35}
+const ex=cy(g,.035,.035,.16,mat('#b8bcc0',{metalness:1,roughness:.25}),-h-.02,V.yb(-h+.2)+.05,.45*P.hw,10);ex.rotation.z=Math.PI/2;
 rb(g,.2,.24,V.hwA(h-.1)*2*.9,.08,u?blk:paint,fx-.06,by+.15,0);rb(g,.2,.24,V.hwA(-h+.1)*2*.9,.08,u?blk:paint,-h+.06,V.yb(-h+.05)+.15,0);
 {const pl=plateM();const a=bx(g,.03,.12,.44,pl,fx+.05,by+.17,0);const b=bx(g,.03,.12,.44,pl,-h-.05,V.yb(-h+.05)+.2,0);b.rotation.y=Math.PI}
 /* mirrors, handles, chrome belt, roof rails */
@@ -815,8 +827,8 @@ const pm=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,map:grime,roug
 return EQMC={Y:pm('#e3a51a'),OR:pm('#d9661f'),BK:mat('#262626',{roughness:.82}),GL:new T.MeshStandardMaterial({color:'#22313a',roughness:.05,metalness:.5,transparent:true,opacity:.7}),ST:mat('#8a8f94',{metalness:.75,roughness:.35}),CH:mat('#e8ecef',{metalness:1,roughness:.12}),DK:pm('#3a3b3d',{metalness:.4,roughness:.5}),TR:new T.MeshStandardMaterial({color:'#fff',map:shoe,normalMap:nmapOf(shoe,4),roughness:.9,metalness:.2}),RUB:mat('#151515',{roughness:.9}),LT:mat('#fff4cf',{emissive:'#ffe9a8',emissiveIntensity:.5}),RL:mat('#ff8a00',{emissive:'#ff6a00',emissiveIntensity:.8,roughness:.3})}}
 const EQG={};
 /* tyre with tread blocks (axis = z) */
-function tyreG(r,w){const k='ty'+r+w;if(EQG[k])return EQG[k];const ri=r*.6,rr=Math.min(.08,w*.2),pts=[[ri,-w/2],[r-rr,-w/2],[r,-w/2+rr],[r,w/2-rr],[r-rr,w/2],[ri,w/2]].map(([x,y])=>new T.Vector2(x,y));
-const g=new T.LatheGeometry(pts,72);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),rad=Math.hypot(x,z);if(rad>r*.985){const th=Math.atan2(z,x),on=Math.sin(th*22+(y>0?.8:0))>0;const d=on?.022:-.006;p.setX(i,x*(1+d/rad));p.setZ(i,z*(1+d/rad))}}g.rotateX(Math.PI/2);g.computeVertexNormals();g.shared=true;return EQG[k]=g}
+function tyreG(r,w,n=22,dd=.022){const k='ty'+r+w+n+dd;if(EQG[k])return EQG[k];const ri=r*.6,rr=Math.min(.08,w*.2),pts=[[ri,-w/2],[r-rr,-w/2],[r,-w/2+rr],[r,w/2-rr],[r-rr,w/2],[ri,w/2]].map(([x,y])=>new T.Vector2(x,y));
+const g=new T.LatheGeometry(pts,72);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),rad=Math.hypot(x,z);if(rad>r*.985){const th=Math.atan2(z,x),on=Math.sin(th*n+(y>0?.8:0))>0;const d=on?dd:-dd*.27;p.setX(i,x*(1+d/rad));p.setZ(i,z*(1+d/rad))}}g.rotateX(Math.PI/2);g.computeVertexNormals();g.shared=true;return EQG[k]=g}
 function wheel(p,x,y,z,r,w,s,M,rimM){const g=grp(p,x,y,z);mesh(g,tyreG(r,w),M.RUB,0,0,0);const rm=cy(g,r*.6,r*.6,w*.9,rimM||M.ST,0,0,0,20);rm.rotation.x=Math.PI/2;const hb=cy(g,r*.22,r*.26,w*.96,M.DK,0,0,0,12);hb.rotation.x=Math.PI/2;for(let i=0;i<8;i++){const b=cy(g,.025,.025,w*.98,M.CH,Math.cos(i*.785)*r*.36,Math.sin(i*.785)*r*.36,0,6);b.rotation.x=Math.PI/2}return g}
 /* cylinder between two points (parent space) */
 function seg(p,A,B,r,m){const d=new T.Vector3().subVectors(B,A),L=d.length(),c=sh(new T.Mesh(new T.CylinderGeometry(r,r,L,10),m));c.position.copy(A).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());p.add(c);return c}
