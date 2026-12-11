@@ -511,7 +511,7 @@ function fireworks(x,y,z){const N=420,P=new Float32Array(N*3),V=[],C=new Float32
 const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(C,3));const m=new T.PointsMaterial({size:1.5,vertexColors:true,transparent:true,depthWrite:false,fog:false});const pts=new T.Points(g,m);pts.renderOrder=6;scene.add(pts);if(FW){scene.remove(FW.p);FW.p.geometry.dispose()}FW={p:pts,V,O:P.slice(),t:0}}
 function fwStep(dt){if(!FW)return;FW.t+=dt;const a=FW.p.geometry.attributes.position;for(let i=0;i<FW.V.length;i++){const v=FW.V[i],k=Math.max(0,FW.t-v[3]);a.setXYZ(i,FW.O[i*3]+v[0]*k,FW.O[i*3+1]+v[1]*k-4.9*k*k*.4,FW.O[i*3+2]+v[2]*k)}a.needsUpdate=true;FW.p.material.opacity=Math.max(0,1-Math.max(0,FW.t-2.2)/2);if(FW.t>4.6){scene.remove(FW.p);FW.p.geometry.dispose();FW=null}}
 /* ---- static world ---- */
-const WXO={};let WXK='',dust=0,heat=0,frost=0,FLASH=0;let whL=null,INC=null,LOOKT=-99,CL={y:0,p:0},SND_HIT=0,BCG=null,DRV=null,JX=0,JY=0,PGs=0,PB=0,PBt=0,GEAR=1,PEDS=[],lunchG,FW=null,people,hqG,whG,crG,siteG,cityG,crane,truck,mixer,rain,whS,noSto,siteS,flag,crew=[],cars=[],DESKS=[],BOSSP=null,bossP=null;
+const WXO={};let WXK='',dust=0,heat=0,frost=0,FLASH=0;let whL=null,INC=null,BIN=null,LOOKT=-99,CL={y:0,p:0},SND_HIT=0,BCG=null,DRV=null,JX=0,JY=0,PGs=0,PB=0,PBt=0,GEAR=1,PEDS=[],lunchG,FW=null,people,hqG,whG,crG,siteG,cityG,crane,truck,mixer,rain,whS,noSto,siteS,flag,crew=[],cars=[],DESKS=[],BOSSP=null,bossP=null;
 /* v23 (owner: «الشغل مو بس داخل الشركة: بيت مهدوم يصلحوه، بيت ما بي كهرباء…»): a neighbourhood behind the street with houses; outside jobs happen at the OUTL lots */
 const OUTL=[];let hoodG=null;const LM={};
 const HN=[-78,-60,-42,-24,22,40,58,76],HS=[-78,-60,-42,-24,-2,22,40,58,76],JOBL=[['n',-60],['s',-42],['n',22],['s',40],['n',-24],['s',-2],['n',58],['s',-78]];
@@ -1051,19 +1051,24 @@ x+=w+3})}
 
 /* ---- camera ---- */
 const C={t:new T.Vector3(-6,3,-4),r:105,th:.34,ph:1.08},goal={t:new T.Vector3(),r:105,th:.34,ph:1.08,on:false};
-function camSet(){if(DRV&&DRV.cin&&DRV.m=='car'&&!DRV.an&&BCG&&BCG.userData.veh){if(t-LOOKT>2.5){CL.y*=.94;CL.p*=.94}const V=BCG.userData.veh,E=BCG.localToWorld(V.seat.clone().add(new T.Vector3(-.12,.66,0))),L=BCG.localToWorld(V.seat.clone().add(new T.Vector3(12*Math.cos(CL.y),-.2+12*CL.p,-12*Math.sin(CL.y)-(DRV.st||0)*1.5)));if(cam.near!==.05||cam.fov!==62){cam.near=.05;cam.fov=62;cam.updateProjectionMatrix()}cam.position.copy(E);cam.lookAt(L);return}
+function camSet(){if(BIN){binCam();return}if(DRV&&DRV.cin&&DRV.m=='car'&&!DRV.an&&BCG&&BCG.userData.veh){if(t-LOOKT>2.5){CL.y*=.94;CL.p*=.94}const V=BCG.userData.veh,E=BCG.localToWorld(V.seat.clone().add(new T.Vector3(-.12,.66,0))),L=BCG.localToWorld(V.seat.clone().add(new T.Vector3(12*Math.cos(CL.y),-.2+12*CL.p,-12*Math.sin(CL.y)-(DRV.st||0)*1.5)));if(cam.near!==.05||cam.fov!==62){cam.near=.05;cam.fov=62;cam.updateProjectionMatrix()}cam.position.copy(E);cam.lookAt(L);return}
 if(INC){const v=INC.v[INC.i];if(t-LOOKT>3){INC.y*=.97;INC.p*=.97}const sw=Math.sin(t*.25)*.18+INC.y,dx=v.L[0]-v.E[0],dz=v.L[2]-v.E[2],a=Math.atan2(dx,dz)+sw,dd=Math.hypot(dx,dz);if(cam.near!==.05||cam.fov!==INC.f){cam.near=.05;cam.fov=INC.f;cam.updateProjectionMatrix()}cam.position.set(v.E[0],v.E[1],v.E[2]);cam.lookAt(v.E[0]+Math.sin(a)*dd,v.L[1]+INC.p*dd,v.E[2]+Math.cos(a)*dd);return}
 if(cam.fov!==35){cam.fov=35;cam.updateProjectionMatrix()}const {t:tg,r,th,ph}=C;const nr=Math.min(.3,Math.max(.04,r*.03));if(Math.abs(cam.near-nr)>.005){cam.near=nr;cam.updateProjectionMatrix()}cam.position.set(tg.x+r*Math.sin(ph)*Math.sin(th),Math.max(1.2,tg.y+r*Math.cos(ph)),tg.z+r*Math.sin(ph)*Math.cos(th));if(DRV&&DRV.m=='walk'&&inWH(DRV.x,DRV.z)){cam.position.x=Math.max(WH.x-6.5,Math.min(WH.x+6.5,cam.position.x));cam.position.z=Math.max(WH.z-6.5,Math.min(WH.z+4.6,cam.position.z));cam.position.y=Math.min(5.3,cam.position.y)}cam.lookAt(tg)}
-function focus(n){INC=null;const p=PRESET[n]||PRESET.all;goal.t.set(...p.t);goal.r=p.r;goal.th=p.th;goal.ph=p.ph;goal.on=true;Object.assign(SM,{th:0,ph:0,r:1,x:0,z:0})}
+/* v103 (owner: «المدير ما يقدر من مكانه يباوع ويقرّب المدينة»): 🔭 الناظور — the camera stays where it is (or at the boss's eyes when he is out), one finger looks around, pinch / ＋－ / wheel = lens zoom up to ~9× */
+function binEye(){if(DRV&&DRV.m=='car'&&BCG&&BCG.userData.veh)return BCG.localToWorld(BCG.userData.veh.seat.clone().add(new T.Vector3(-.12,.66,0)));if(DRV&&DRV.m=='walk')return new T.Vector3(DRV.x,(DRV.gyb||0)+1.75,DRV.z);return null}
+function binCam(){const E=binEye()||BIN.E;if(cam.near!==.05||cam.fov!==BIN.f){cam.near=.05;cam.fov=BIN.f;cam.updateProjectionMatrix()}cam.position.copy(E);const cp=Math.cos(BIN.p);cam.lookAt(E.x+Math.sin(BIN.y)*cp*10,E.y+Math.sin(BIN.p)*10,E.z+Math.cos(BIN.y)*cp*10)}
+function binOn(on){if(!on){BIN=null;cam.fov=35;cam.updateProjectionMatrix();return false}INC=null;const d=new T.Vector3();cam.getWorldDirection(d);const E=cam.position.clone();if(!binEye())E.y=Math.max(E.y,2);BIN={E,y:Math.atan2(d.x,d.z),p:Math.max(-.6,Math.min(.5,Math.asin(Math.max(-1,Math.min(1,d.y)))*.5)),f:35};return true}
+function binZ(k){BIN.f=Math.max(4,Math.min(40,BIN.f*k))}
+function focus(n){INC=null;BIN=null;const p=PRESET[n]||PRESET.all;goal.t.set(...p.t);goal.r=p.r;goal.th=p.th;goal.ph=p.ph;goal.on=true;Object.assign(SM,{th:0,ph:0,r:1,x:0,z:0})}
 function controls(el){const pts=new Map();let moved=0,pd=0,mid=null,btn=0;const P=e=>({x:e.clientX,y:e.clientY});let pa=null;
 el.addEventListener('contextmenu',e=>e.preventDefault());
 el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(x){}pts.set(e.pointerId,P(e));moved=0;btn=e.button;goal.on=false;if(pts.size==2){const [a,b]=[...pts.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);pa=Math.atan2(b.y-a.y,b.x-a.x);mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2}}});
 el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),n=P(e),dx=n.x-o.x,dy=n.y-o.y;pts.set(e.pointerId,n);moved+=Math.abs(dx)+Math.abs(dy);
-LOOKT=t;if(INC){if(pts.size==1){INC.y=Math.max(-1.2,Math.min(1.2,INC.y-dx*.005));INC.p=Math.max(-.5,Math.min(.4,INC.p+dy*.004))}else if(pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)INC.f=Math.max(32,Math.min(75,INC.f*pd/d));pd=d}return}if(pts.size==1){if(DRV&&DRV.cin&&DRV.m=='car'){CL.y=Math.max(-1.6,Math.min(1.6,CL.y-dx*.006));CL.p=Math.max(-.35,Math.min(.45,CL.p-dy*.004))}else if(btn==2||e.shiftKey)pan(dx,dy);else{SM.th-=dx*.006;SM.ph-=dy*.005}}
+LOOKT=t;if(BIN){const s=BIN.f/35;if(pts.size==1){BIN.y-=dx*.005*s;BIN.p=Math.max(-.9,Math.min(.8,BIN.p+dy*.004*s))}else if(pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)binZ(pd/d);pd=d}return}if(INC){if(pts.size==1){INC.y=Math.max(-1.2,Math.min(1.2,INC.y-dx*.005));INC.p=Math.max(-.5,Math.min(.4,INC.p+dy*.004))}else if(pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)INC.f=Math.max(32,Math.min(75,INC.f*pd/d));pd=d}return}if(pts.size==1){if(DRV&&DRV.cin&&DRV.m=='car'){CL.y=Math.max(-1.6,Math.min(1.6,CL.y-dx*.006));CL.p=Math.max(-.35,Math.min(.45,CL.p-dy*.004))}else if(btn==2||e.shiftKey)pan(dx,dy);else{SM.th-=dx*.006;SM.ph-=dy*.005}}
 else if(pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};if(pd)zoom(pd/d);pan(m.x-mid.x,m.y-mid.y);const an=Math.atan2(b.y-a.y,b.x-a.x);if(pa!=null){let da=an-pa;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;SM.th+=da}pa=an;pd=d;mid=m}});
 const up=e=>{if(pts.size==1&&moved<8&&pts.has(e.pointerId))tap(e);pts.delete(e.pointerId);if(pts.size<2)pd=0};
 el.addEventListener('pointerup',up);el.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
-el.addEventListener('wheel',e=>{e.preventDefault();if(INC){INC.f=Math.max(32,Math.min(75,INC.f*(e.deltaY>0?1.08:.93)));return}goal.on=false;zoom(e.deltaY>0?1.1:.9)},{passive:false})}
+el.addEventListener('wheel',e=>{e.preventDefault();if(BIN){binZ(e.deltaY>0?1.12:.9);return}if(INC){INC.f=Math.max(32,Math.min(75,INC.f*(e.deltaY>0?1.08:.93)));return}goal.on=false;zoom(e.deltaY>0?1.1:.9)},{passive:false})}
 function zoom(f){SM.r*=f}
 function pan(dx,dy){const k=C.r*.0016,s=Math.sin(C.th),c=Math.cos(C.th);SM.x+=(-dx*c-dy*s)*k;SM.z+=(dx*s-dy*c)*k}
 const SM={th:0,ph:0,r:1,x:0,z:0};
@@ -1071,7 +1076,7 @@ function smooth(dt){const f=1-Math.pow(.0004,dt);if(Math.abs(SM.th)+Math.abs(SM.
 const ray=new T.Raycaster(),v2=new T.Vector2();
 function tap(e){const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);
 const hit=ray.intersectObjects(PICK,true).find(h=>h.object.visible&&h.object.userData.pick);if(hit){const k=hit.object.userData.pick;if(k.t=='p'||k.t=='boss')lookFace(hit.object);if(api.onPick)api.onPick(k)}}
-const _hv=new T.Vector3(),_hq=new T.Quaternion();function lookFace(m){INC=null;let g=m;while(g.parent&&g.parent!==people)g=g.parent;const j=g.userData.j;if(!j)return;j.head.getWorldPosition(_hv);j.head.getWorldQuaternion(_hq);const f=new T.Vector3(0,0,1).applyQuaternion(_hq);goal.t.copy(_hv);goal.r=1.25;goal.th=Math.atan2(f.x,f.z)+.45;goal.ph=1.38;goal.on=true;Object.assign(SM,{th:0,ph:0,r:1,x:0,z:0})}
+const _hv=new T.Vector3(),_hq=new T.Quaternion();function lookFace(m){INC=null;BIN=null;let g=m;while(g.parent&&g.parent!==people)g=g.parent;const j=g.userData.j;if(!j)return;j.head.getWorldPosition(_hv);j.head.getWorldQuaternion(_hq);const f=new T.Vector3(0,0,1).applyQuaternion(_hq);goal.t.copy(_hv);goal.r=1.25;goal.th=Math.atan2(f.x,f.z)+.45;goal.ph=1.38;goal.on=true;Object.assign(SM,{th:0,ph:0,r:1,x:0,z:0})}
 
 
 /* ---- v17: the player IS the manager: walk out, drive the car, visit the site (owner: «خليني أتحكم بالمدير») ---- */
@@ -1167,20 +1172,20 @@ g.visible=!(D.cin&&D.m=='car'&&!D.an);g.position.set(b.x,b.y,b.z);g.rotation.y=b
 if(b.mode=='walk'){const w=t*(b.sp>3?11:7.5),s=Math.sin(w),c=Math.cos(w),a=Math.min(1,b.sp/2);pose(j,[s*.45*a,-s*.45*a],[Math.max(0,-c)*.75*a,Math.max(0,c)*.75*a],[-s*.38*a,s*.38*a],[-.25,-.25]);g.position.y+=Math.abs(c)*.03*a}
 else if(b.mode=='sit'||b.mode=='drive'){sitPose(j,false,0,false);if(b.mode=='drive'){j.s[0].rotation.x=j.s[1].rotation.x=-1.05;j.e[0].rotation.x=j.e[1].rotation.x=-.55;j.head.rotation.y=-JX*.25}}
 else pose(j,[0,0],[0,0],[.05,.05],[-.15,-.15])}
-api.drive=on=>{if(!api.ok)return;INC=null;if(on&&!DRV){DRV={m:'walk',x:HQ.x+HQD.Wd/2-2.4,z:HQ.z+HQD.D/2+1.4,ry:0,sp:0,v:0,cr:Math.min(9,C.r),fast:12};C.ph=Math.min(C.ph,1.15);
+api.drive=on=>{if(!api.ok)return;INC=null;BIN=null;if(on&&!DRV){DRV={m:'walk',x:HQ.x+HQD.Wd/2-2.4,z:HQ.z+HQD.D/2+1.4,ry:0,sp:0,v:0,cr:Math.min(9,C.r),fast:12};C.ph=Math.min(C.ph,1.15);
 SOL=null;for(let i=0;i<8&&hitS(DRV.x,DRV.z,.35,null);i++)DRV.z+=.6;goal.on=false}
 else if(!on&&DRV){vDoor(0);if(BCG&&BCG.userData.home){const [x,z]=BCG.userData.home;BCG.position.set(x,gY(x,z),z);BCG.rotation.y=0}DRV=null;JX=JY=0;focus('hq')}};
 /* v69 (owner: «الكاميرا تدخل داخل مكتب المدير ويشوف موظفينه»): views from inside the company, cycled by the 🎥 button */
-api.inCam=()=>{if(!api.ok||DRV||TRIP||!HQD)return null;const Wd=HQD.Wd,D=HQD.D,dz=Math.max(0,D/2-3.4),V=[],fy=new Map();DESKS.forEach(d=>{if(!fy.has(d.y))fy.set(d.y,0);fy.set(d.y,fy.get(d.y)+1)});
+api.inCam=()=>{if(!api.ok||DRV||TRIP||!HQD)return null;BIN=null;const Wd=HQD.Wd,D=HQD.D,dz=Math.max(0,D/2-3.4),V=[],fy=new Map();DESKS.forEach(d=>{if(!fy.has(d.y))fy.set(d.y,0);fy.set(d.y,fy.get(d.y)+1)});
 const floors=[...fy.keys()].sort((a,b)=>a-b);if(BOSSP){const y=BOSSP.y;V.push({n:G&&G.sex=='f'?'مكتب المديرة':'مكتب المدير',E:D<6?[BOSSP.x+.55,y+2.35,Math.max(HQ.z-D/2+.55,BOSSP.z-1.15)]:[HQ.x+Wd/2-.55,y+2.35,HQ.z+Math.max(-D/2+.55,dz-1.6)],L:[HQ.x-Wd/2*.3,y+.75,HQ.z+dz+.6]})}
 floors.forEach((y,i)=>{if(BOSSP&&Math.abs(y-BOSSP.y)<.1)return;V.push({n:i?`الطابق ${i+1}`:'الطابق الأرضي',E:[HQ.x-Wd/2+.55,y+2.45,HQ.z+D/2-.45],L:[HQ.x+Wd*.12,y+.7,HQ.z+dz-.3]})});
 if(!V.length)return null;const i=INC?(INC.i+1)%V.length:0;INC={v:V,i,y:0,p:0,f:R.domElement.clientWidth<R.domElement.clientHeight?72:56};goal.on=false;return {n:V[i].n,i,c:V.length}};
-api.inOn=()=>!!INC;
+api.inOn=()=>!!INC;api.bin=on=>binOn(on);api.binOn=()=>!!BIN;api.binX=()=>BIN?Math.round(35/BIN.f*10)/10:1;
 api.joy=(x,y)=>{JX=x;JY=y};
 api.ped=(g,b)=>{PGs=g?1:0;PB=b?1:0};
 api.gearNow=()=>GEAR;api.gear=()=>{if(!DRV||DRV.m!='car')return null;if(Math.abs(DRV.v)>1)return 0;GEAR=-GEAR;return GEAR};
 api.camIn=on=>{if(!DRV)return;DRV.cin=!!on};
-api.zoom=f=>{if(DRV){if(DRV.m=='car'){DRV.cin=false;DRV.ccr=Math.max(5,Math.min(40,(DRV.ccr||12)*f))}else DRV.cr=Math.max(2.5,Math.min(40,(DRV.cr||8)*f))}else{goal.on=false;C.r=Math.max(8,Math.min(170,C.r*f))}};
+api.zoom=f=>{if(BIN){binZ(f<1?.75:1.33);return}if(DRV){if(DRV.m=='car'){DRV.cin=false;DRV.ccr=Math.max(5,Math.min(40,(DRV.ccr||12)*f))}else DRV.cr=Math.max(2.5,Math.min(40,(DRV.cr||8)*f))}else{goal.on=false;C.r=Math.max(8,Math.min(170,C.r*f))}};
 /* v28 (owner: «أوصل بالتقريب للمكان سهلة على المستخدم»): jump to a place from the map list */
 api.goTo=(x,z,k)=>{if(!DRV||DRV.an)return false;const car=DRV.m=='car'&&BCG;SOL=null;let px=null,pz=null,ry=null;
 if(k=='hq'){if(car&&BCG.userData.home){[px,pz]=BCG.userData.home;ry=0}else{px=HQ.x+HQD.Wd/2-2.4;pz=HQ.z+HQD.D/2+1.4}}
@@ -1195,7 +1200,7 @@ api.camT=()=>({x:C.t.x,z:C.t.z,r:C.r,n:NFv,wk:WXK,wet,dust,drv:!!DRV});api.dStat
 /* v65 رحلة الفريق للمعاينة (owner: «يطلعون بالسيارة بس ما يتحكم بهم اللاعب، ينزلون، يشوفون المشروع، يسولفون قدام الناس، ويرجعون») */
 let TRIP=null;
 function tripPath(L){const sx=HQ.x+3,sz=HQ.z+HQD.D/2+5,P=[[sx,sz],[sx,24]];if(L.ar!=null){const x=L.x-3.5;P.push([x,24],[x,36])}else if(L.z>=50&&L.z<=80&&!L.st){P.push([-2,24],[-2,64],[L.x,64],[L.x,L.f>0?60:68])}else{P.push([-2,24],[-2,64],[L.x+4,64])}return P}
-api.trip=o=>{if(!api.ok||DRV||TRIP||!OUTL[o.lot]){o.done&&o.done();return false}INC=null;const L=OUTL[o.lot],P=tripPath(L),g=new T.Group();const v=vehicle('#f2f3f1','u');g.add(v);scene.add(g);g.position.set(P[0][0],gY(P[0][0],P[0][1]),P[0][1]);
+api.trip=o=>{if(!api.ok||DRV||TRIP||!OUTL[o.lot]){o.done&&o.done();return false}INC=null;BIN=null;const L=OUTL[o.lot],P=tripPath(L),g=new T.Group();const v=vehicle('#f2f3f1','u');g.add(v);scene.add(g);g.position.set(P[0][0],gY(P[0][0],P[0][1]),P[0][1]);
 const sv={t:C.t.clone(),r:C.r,th:C.th,ph:C.ph};const ban=document.createElement('div');ban.className='trban';ban.innerHTML=`<b>${esc(o.ban||'')}</b>`;const sk=document.createElement('button');sk.className='trsk';sk.textContent='⏭ تخطّى';const st=document.querySelector('.stage')||document.body;st.append(ban,sk);
 TRIP={o,L,P,i:1,g,sv,ban,sk,ph:'drive',t:0,ppl:[],li:0,lt:0,bs:false};sk.onclick=()=>tripEnd();goal.on=false;return true};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -1214,7 +1219,7 @@ api.tripOn=()=>!!TRIP;
 /* v67 (owner: «مدير المشروع ومدير المخزن يطلعون يسولفون، بس بلا صوت، شكلهم يحچون ويتداولون الموضوع») */
 let TALK=null;const off0=p=>false;
 function talkPose(j,g,me){const k=TALK,sp=((t-k.t0)/1.6|0)%2===me,w=t*5+me;g.rotation.y=me?-Math.PI/2:Math.PI/2;pose(j,[0,0],[0,0],[sp?-.55-Math.sin(w)*.3:-.05,sp?-.25+Math.cos(w*.8)*.2:0],[sp?-.9:-.15,sp?-.6:-.15]);if(j.head){j.head.rotation.x=sp?Math.sin(t*3.1)*.07:.12+Math.max(0,Math.sin(t*2.2))*.12;j.head.rotation.y=Math.sin(t*1.3+me)*.12}}
-api.talk=(sec,who)=>{if(!api.ok)return;INC=null;if(TALK&&TALK.g){scene.remove(TALK.g);if(TALK.g2)scene.remove(TALK.g2)}const g=person(who=='f'?{fem:1,eye:1,top:'#e9e6df',low:'#2e3238',vest:1,hij:'#3d5a80',sleeve:1,skin:'#d4a988'}:who=='acc'?{top:'#cfd8e6',low:'#2b2f36',shirt:'#cfd8e6',sleeve:1,gl:1,must:1,skin:'#c49b78'}:{top:'#e9e6df',low:'#2e3238',vest:1,helm:1,must:1,skin:'#b98a66'});g.position.set(WH.x-3.75,.12,WH.z+13);scene.add(g);TALK={t0:t,until:t+(sec||8),g};if(!DRV&&!TRIP){goal.t.set(WH.x-3.1,1.2,WH.z+13);goal.r=11;goal.th=1.25;goal.ph=1.15;goal.on=true}};
+api.talk=(sec,who)=>{if(!api.ok)return;INC=null;BIN=null;if(TALK&&TALK.g){scene.remove(TALK.g);if(TALK.g2)scene.remove(TALK.g2)}const g=person(who=='f'?{fem:1,eye:1,top:'#e9e6df',low:'#2e3238',vest:1,hij:'#3d5a80',sleeve:1,skin:'#d4a988'}:who=='acc'?{top:'#cfd8e6',low:'#2b2f36',shirt:'#cfd8e6',sleeve:1,gl:1,must:1,skin:'#c49b78'}:{top:'#e9e6df',low:'#2e3238',vest:1,helm:1,must:1,skin:'#b98a66'});g.position.set(WH.x-3.75,.12,WH.z+13);scene.add(g);TALK={t0:t,until:t+(sec||8),g};if(!DRV&&!TRIP){goal.t.set(WH.x-3.1,1.2,WH.z+13);goal.r=11;goal.th=1.25;goal.ph=1.15;goal.on=true}};
 function talkStep(){if(!TALK)return;if(t>TALK.until){scene.remove(TALK.g);if(TALK.g2)scene.remove(TALK.g2);TALK=null;return}const j=TALK.g.userData.j;if(j)talkPose(j,TALK.g,0);if(!TALK.seen&&!TALK.g2&&t-TALK.t0>.25){const g2=person({top:'#8a6d4b',low:'#3a3328',shirt:'#8a6d4b',sleeve:1,must:1,skin:'#c49b78'});g2.position.set(WH.x-2.4,.12,WH.z+13);scene.add(g2);TALK.g2=g2}if(TALK.g2&&TALK.g2.userData.j)talkPose(TALK.g2.userData.j,TALK.g2,1);TALK.seen=0}
 /* ---- animation ---- */
 function animate(now){requestAnimationFrame(animate);if(document.hidden)return;if(window.HUBON){last=now;return}const raw=(now-last)/1000||0,dt=Math.min(.05,raw);last=now;if(api._studio){api._studio(dt);return}step(dt);adapt(raw)}
