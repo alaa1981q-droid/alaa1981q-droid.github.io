@@ -1207,7 +1207,10 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','
 function tripPeople(){const T0=TRIP,g=T0.g,o=T0.o,c=g.position,ry=g.rotation.y,fx=Math.cos(ry),fz=-Math.sin(ry);const lx=-fz,lz=fx;const LK=[o.boss||{top:'#1f2229',low:'#1f2229',shirt:'#f4f4f2',tie:'#6e1f2a',sleeve:1,suit:1,must:1,beard:1,skin:'#c99a74'},{top:'#e9e6df',low:'#2e3238',vest:1,helm:1,must:1,skin:'#b98a66'},{top:'#cfd8e6',low:'#2b2f36',shirt:'#cfd8e6',sleeve:1,gl:1,must:1,skin:'#c49b78'},{top:'#f3f1ea',low:'#f3f1ea',sleeve:1,dish:1,shem:1,beard:1,skin:'#b38563'},{top:'#e8e2d4',low:'#e8e2d4',sleeve:1,dish:1,skin:'#a87a58'},{top:'#2d3a52',low:'#24262b',skin:'#c99a74'}];
 /* v108 (owner: «واقفين قبال حائط… خلي الناس تطلع لهم، يوقفون بالشارع يسولفون ويتحركون بلا صوت»): the group stands in a circle on a free spot in the street beside the car; the team gets out of the car, the customer + 2 locals walk in from around, then they keep shifting a little while talking */
 const free=(x,z,r)=>!hitS(x,z,r)&&Math.hypot(x-c.x,z-c.z)>2.4;let cx=c.x+lx*3.6,cz=c.z+lz*3.6;
-for(const [a,b] of [[0,3.6],[0,-3.6],[4,3.2],[-4,3.2],[4,-3.2],[-4,-3.2],[6,0],[-6,0],[0,5.5],[0,-5.5]]){const x=c.x+fx*a+lx*b,z=c.z+fz*a+lz*b;if(free(x,z,1.9)){cx=x;cz=z;break}}
+/* v109 (owner: «لا تخليهم بنص الشارع… واقفين يم مكان»): walk from the car toward the job lot and stand at the last free spot before its wall/gate (the kerb side), not in the road */
+{const L0=T0.L,dx=L0.x-c.x,dz=L0.z-c.z,D=Math.hypot(dx,dz)||1,ux=dx/D,uz=dz/D,px=-uz,pz=ux;let best=null;
+for(const sd of [2.9,-2.9,4.6,-4.6,6.4,-6.4]){const bx=c.x+px*sd,bz=c.z+pz*sd;for(let q=0;q<=10;q+=.3){const x=bx+ux*q,z=bz+uz*q;if(hitS(x,z,.35)){const Q=q-1.75;if(Q>-1.2){const X=bx+ux*Q,Z=bz+uz*Q;if(free(X,Z,1.25)){best=[X,Z]}}break}}if(best)break}
+if(best){cx=best[0];cz=best[1]}else for(const [a,b] of [[0,3.6],[0,-3.6],[4,3.2],[-4,3.2]]){const x=c.x+fx*a+lx*b,z=c.z+fz*a+lz*b;if(free(x,z,1.9)){cx=x;cz=z;break}}}
 T0.cen={x:cx,z:cz};const N=LK.length,a0=Math.atan2(c.x-cx,c.z-cz);
 LK.forEach((lk,k)=>{const p=person(lk),an=a0+(k<3?(k-1)*.75:Math.PI+(k-4)*.75),R=1.45,tx=cx+Math.sin(an)*R,tz=cz+Math.cos(an)*R;let x,z;
 if(k<3){x=c.x+lx*(Math.sign((cx-c.x)*lx+(cz-c.z)*lz)||1)*1.3+fx*(k-1)*1.1;z=c.z+lz*(Math.sign((cx-c.x)*lx+(cz-c.z)*lz)||1)*1.3+fz*(k-1)*1.1}
