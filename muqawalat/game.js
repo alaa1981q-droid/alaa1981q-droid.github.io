@@ -45,7 +45,7 @@ const maxProj=()=>Math.max(1,of('eng').length);
 const kitN=k=>(S.kits&&S.kits[k])||0,kitUsed=k=>outs().filter(p=>OJ[p.oj].kit==k).length;
 const outCap=()=>Math.floor(of('wrk').length/2);
 function slk(p){const v=p.vis!=null?p.vis:(p.st!=null?p.st:S.day);return S.day-v>3}
-const mk=(role,lv)=>{const f=role!='wrk'&&role!='tea'&&R()<.4,n=pick(f?FN:MN);return {id:S.nid++,nm:n,f,role,lv,mood:70,sick:0,fl:0,h:f?pick(HIJ):pick(HAIR),bump:0}};
+const mk=(role,lv)=>{const f=role!='wrk'&&role!='tea'&&role!='sto'&&R()<.4,n=pick(f?FN:MN);return {id:S.nid++,nm:n,f,role,lv,mood:70,sick:0,fl:0,h:f?pick(HIJ):pick(HAIR),bump:0}};
 const log=(t,k='n')=>{S.log.unshift({d:S.day,t,k});S.log.length=Math.min(S.log.length,60)};
 const toast=(t,k='')=>{if(QUIET)return;snd(k);const e=document.createElement('div');e.className='toast '+k;e.textContent=t;$('#toasts').append(e);setTimeout(()=>e.remove(),2600)};
 const worth=()=>S.money+BLD.slice(0,S.bld+1).reduce((a,b)=>a+b.p,0)*.7+PCC.slice(0,S.pc+1).reduce((a,b)=>a+b,0)*.6+S.whLv*WHC*.5+S.mats*matP();
@@ -500,7 +500,7 @@ else if(k.t=='site'){tab='proj';panel();$('#tabs').scrollIntoView({behavior:'smo
 const ro=new ResizeObserver(chart);ro.observe(document.body);
 window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>S);
 function migrate(){S.built=S.built||[];S.up=S.up||{};if(!S.ts)S.ts=Date.now();if(!S.rt){S.rt=1;S.ts=DST(RN())}if(!S.rt2){S.rt2=1;(S.projects||[]).forEach(p=>{const l=p.dl-S.day;if(l>3)p.dl=S.day+Math.max(3,Math.ceil(l/3))});(S.offers||[]).forEach(f=>{if(f.days>5)f.days=Math.max(4,Math.ceil(f.days/3))})}if(S.lvl==null){S.lvl=Math.min(20,1+(S.rank||0)*4);S.xp=XPT[S.lvl-1];S.bld=0;for(let i=1;i<BLD.length;i++)if(BLD[i].lv<=S.lvl&&(S.offices||1)>i)S.bld=i;delete S.offices;delete S.rank}
-S.staff.concat(S.cands).forEach(p=>{if(p.f==null)p.f=FN.includes(p.nm)})}
+S.staff.concat(S.cands).forEach(p=>{if(p.f==null)p.f=FN.includes(p.nm);if(p.role=='sto'&&p.f){p.f=false;p.nm=pick(MN);p.h=pick(HAIR)}})}
 function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const st=(d&&d.staff)?d:saved;if(st&&st.staff){S=st;migrate();const sp=S.speed;S.speed=0;catchUp();save();render();if(S.over)show({t:'أفلست الشركة',b:'نبدي شركة جديدة؟',o:[['شركة جديدة',newGame,'y']]});else{if(!S.boss||!S.sex||!S.age)nameModal(!S.boss);setSpeed(1)}}else newGame()}
 const boot=()=>{const el=$('#world');{const l=$('#ld');l&&l.remove()}if(!W.init||!W.init(el))el.innerHTML='<p class="nogl">جهازك ما يدعم الرسم المجسّم، بس تكدر تلعب من القوائم تحت.</p>';
