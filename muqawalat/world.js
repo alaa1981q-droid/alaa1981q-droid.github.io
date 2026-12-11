@@ -548,7 +548,7 @@ const pm=new T.PMREMGenerator(R);const tx=pm.fromScene(es,.03).texture;pm.dispos
 let SMALL=false,FT=[],PRL=0,FXC=null,FXS=null,FXB=null,FXO=null,FXA=null;
 function fxInit(small){if(!T.EffectComposer||!T.UnrealBloomPass||!R.capabilities.isWebGL2)return;try{
 const sz=R.getDrawingBufferSize(new T.Vector2());const rt=new T.WebGLRenderTarget(sz.x,sz.y,{type:(R.extensions.has('EXT_color_buffer_float')||R.extensions.has('EXT_color_buffer_half_float'))?T.HalfFloatType:T.UnsignedByteType,samples:4});
-FXC=new T.EffectComposer(R,rt);const useAO=!!T.SSAOPass;if(!useAO)FXC.addPass(new T.RenderPass(scene,cam));
+FXC=new T.EffectComposer(R,rt);const mob=small||matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);const useAO=!!T.SSAOPass&&!mob;if(!useAO)FXC.addPass(new T.RenderPass(scene,cam));
 if(useAO){FXS=new T.SSAOPass(scene,cam,sz.x,sz.y);FXS.beautyRenderTarget.dispose();FXS.beautyRenderTarget=new T.WebGLRenderTarget(sz.x,sz.y,{type:T.HalfFloatType,samples:4});FXS.kernelRadius=2.6;FXS.minDistance=.00005;FXS.maxDistance=.004;FXS.output=0;{const m=FXS.ssaoMaterial;m.fragmentShader=m.fragmentShader.replace('vec3( 1.0 - occlusion )','vec3( pow( 1.0 - occlusion, 3.0 ) )');m.needsUpdate=true}
 FXS.overrideVisibility=function(){const s=this.scene,c=this._visibilityCache;s.traverse(o=>{c.set(o,o.visible);if(o.isPoints||o.isLine||o.isSprite||(o.material&&(o.material.transparent||o.material.isShaderMaterial)))o.visible=false})};FXC.addPass(FXS)}
 FXB=new T.UnrealBloomPass(new T.Vector2(sz.x/2,sz.y/2),.32,.55,.9);FXC.addPass(FXB);
