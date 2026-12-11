@@ -96,7 +96,7 @@ button{font:inherit;cursor:pointer}
 .apad button.on{transform:translateY(4px);box-shadow:0 1px 0 #7d868d,0 3px 8px rgba(0,0,0,.3);background:linear-gradient(#3fd3a3,#1fa47a);color:#fff}
 .apad [data-k=u]{left:58px;top:0}.apad [data-k=d]{left:58px;bottom:0}.apad [data-k=l]{left:0;top:58px}.apad [data-k=r]{right:0;top:58px}
 .vb button{pointer-events:auto;min-height:40px;padding:6px 12px;border:0;border-radius:12px;background:rgba(30,36,40,.86);color:#fff;font-weight:700;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
-.vb #snd{margin-inline-start:auto;min-width:44px}
+.vb #snd{margin-inline-start:auto;min-width:44px}.vb #inB.on{background:linear-gradient(#3fd3a3,#1fa47a);color:#fff}
 .vb button:focus-visible{outline:3px solid var(--y)}
 @media(max-width:520px){.vb{top:6px;right:6px;left:6px;gap:4px}.vb button{min-height:36px;padding:4px 10px;font-size:13px}}
 .lvc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#1b1f22;color:#fff}
@@ -190,7 +190,7 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 .updbar button{border:0;border-radius:10px;padding:8px 12px;font:800 14px Cairo,Tahoma,sans-serif;color:#fff;background:linear-gradient(#3fd3a3,#1fa47a);box-shadow:0 3px 0 #127a59}
 .updbar #updX{background:#46525b;box-shadow:0 3px 0 #2b3339;padding:8px 10px}
 .bakc{border:2px solid #2f9e6a;background:linear-gradient(#f2fbf6,#fff)}.bakc .note{line-height:1.8}
-#vb [data-f]{display:none}.foot{flex-wrap:wrap;gap:6px}
+.foot{flex-wrap:wrap;gap:6px}
 /* v53 ترتيب التقرير والأزرار تحت */
 .rpl{gap:10px}.rph{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font:800 15px Cairo,Tahoma,sans-serif}.rph:first-child{margin-top:0}.rph b{font-size:12.5px;padding:0 8px;border-radius:10px;background:var(--line)}.rph.r{color:#e05a4a}.rph.y{color:#d4a017}.rph.g{color:#2f9e6a}
 .rpi{align-items:center;padding:12px 14px;border-radius:14px}.rpic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(127,127,127,.15);align-self:flex-start}.rpt{line-height:1.75}.rpa{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rpa .btn{margin:0;padding:7px 14px;min-height:38px;font-size:14.5px;border-radius:10px}
@@ -210,13 +210,13 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 </div>
 </header>
 <section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب حتى تلف، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl">يحمّل عالم الشركة…</p>
-<div class="vb" id="vb"><button data-f="all">الكل</button><button data-f="hq">البناية</button><button data-f="wh">المخزن</button><button data-f="site">الموقع</button><button id="snd" aria-label="الصوت">🔊</button><button id="goOut" class="go">🚶 اطلع من مكتبك</button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i>بانزين</button><button data-k="b" class="brk" aria-label="بريك"><i>🛑</i>بريك</button><button type="button" id="gear" class="gear" aria-label="رجوع">⬇️ رجوع</button></div><button type="button" class="camb" id="camB" style="display:none">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b>📍 اختار مكان وتوصل له:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
+<div class="vb" id="vb"><button data-f="hq">🏢 المكتب</button><button data-f="wh">📦 المخزن</button><button data-f="site">🏗️ الموقع</button><button data-f="in" id="inB">🎥 جوّه المكتب</button><button id="snd" aria-label="الصوت">🔊</button><button id="goOut" class="go">🚶 اطلع من مكتبك</button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i>بانزين</button><button data-k="b" class="brk" aria-label="بريك"><i>🛑</i>بريك</button><button type="button" id="gear" class="gear" aria-label="رجوع">⬇️ رجوع</button></div><button type="button" class="camb" id="camB" style="display:none">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b>📍 اختار مكان وتوصل له:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
 <nav class="tabs" id="tabs">
 <button data-t="rep">📋 التقرير</button><button data-t="staff">الموظفين</button><button data-t="hire">التوظيف</button><button data-t="proj">المشاريع</button><button data-t="up">التطوير</button><button data-t="co">البناية والمخزن</button><button data-t="log">الحسابات</button><button data-t="dist">🏙️ القضاء</button>
 </nav>
 <main id="panel"></main>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
-<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 68</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
+<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 69</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -241,16 +241,16 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=68"></script>
-<script src="nawahi.js?v=68"></script>
-<script src="world.js?v=68"></script>
-<script src="game.js?v=68"></script>
-<script src="online.js?v=68"></script>
-<script src="munaqasa.js?v=68"></script>
-<script src="tawrid.js?v=68"></script>
-<script src="ziyadat.js?v=68"></script>
-<script src="souq.js?v=68"></script>
-<script src="taalim.js?v=68"></script>
+<script src="iqmap.js?v=69"></script>
+<script src="nawahi.js?v=69"></script>
+<script src="world.js?v=69"></script>
+<script src="game.js?v=69"></script>
+<script src="online.js?v=69"></script>
+<script src="munaqasa.js?v=69"></script>
+<script src="tawrid.js?v=69"></script>
+<script src="ziyadat.js?v=69"></script>
+<script src="souq.js?v=69"></script>
+<script src="taalim.js?v=69"></script>
 <script>
 /* v24 (owner: «زر يم الإصدار تحديث، منزّل تطبيق ويطوّل حتى يوصلي التحديث»): check the live page (no cache) on open, when the app comes back, every 10 min, and on the button */
 (function(){var VER=+((/(\d+)/.exec(document.getElementById('verT').textContent)||[0,0])[1]),busy=0;
