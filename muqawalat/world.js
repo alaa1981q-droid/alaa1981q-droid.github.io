@@ -364,6 +364,10 @@ const di=out.door.clone();{const ix=di.index.array;for(let i=0;i<ix.length;i+=3)
 const seam=(x,sd,y0,y1)=>{const r=low(x),pts=[];r.forEach(([z,y])=>{if(z*sd>0&&Math.abs(z)/hwA(x)>.9&&y>y0&&y<y1)pts.push(new T.Vector3(x,y,z+sd*.004))});pts.sort((a,b)=>a.y-b.y);return pts.length>1?new T.TubeGeometry(new T.CatmullRomCurve3(pts),10,.0055,4):null};
 out.seams=[];[[...P.door,...P.rdoor]].forEach(a=>a.forEach(x=>[-1,1].forEach(sd=>{const g=seam(x,sd,yb(x)+.06,yt(x)-.01);if(g)out.seams.push(g)})));
 return VG[k]=out}
+/* v91 لوحات سيارات عراقية (canvas, 8 cached variations) */
+const PLM=[];function plateM(){if(PLM.length<8){const ar='٠١٢٣٤٥٦٧٨٩',n=String(10000+Math.floor(Math.random()*89999)),gv=['بغداد','البصرة','نينوى','النجف','كربلاء','ذي قار','ميسان','بابل'][PLM.length],L='ABCDEFGHKMNR'[Math.floor(Math.random()*12)];
+const tx=ctex(256,72,(g,w,h)=>{g.fillStyle='#f6f6f1';g.fillRect(0,0,w,h);g.strokeStyle='#222';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#1d3f8f';g.fillRect(6,6,54,h-12);g.fillStyle='#fff';g.font='bold 15px sans-serif';g.textAlign='center';g.fillText('IRQ',33,30);g.font='bold 13px sans-serif';g.fillText('العراق',33,52);
+g.fillStyle='#111';g.font='bold 30px sans-serif';g.fillText(n.split('').map(d=>ar[+d]).join('')+' '+L,158,34);g.font='bold 18px sans-serif';g.fillText(n+' '+gv,158,60)});PLM.push(new T.MeshStandardMaterial({map:tx,roughness:.4}))}return PLM[Math.floor(Math.random()*PLM.length)]}
 function vehicle(c,k,o={}){const V=vGeo(k),P=V.P,h=P.L/2,g=new T.Group(),u=k=='u';
 const paint=mat(c,Object.assign({roughness:.24,metalness:.55,side:T.DoubleSide},o.pm||{})),glass=new T.MeshStandardMaterial({color:'#18232a',roughness:.04,metalness:.35,transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide}),blk=mat('#17181a',{roughness:.55}),trim=mat('#0c0d0f',{roughness:.2,metalness:.4}),chr=mat('#dfe3e6',{roughness:.12,metalness:1}),inn=mat('#2c2926',{roughness:.9}),seatM=mat(u?'#c9b597':'#3a3532',{roughness:.7});
 const add=(geo,m,p)=>{const o2=sh(new T.Mesh(geo,m));(p||g).add(o2);return o2};
@@ -388,7 +392,7 @@ rb(g,.06,gh2,gw,.03,trim,fx,ny-.1-gh2/2,0);for(let i=0;i<(u?4:3);i++)bx(g,.02,.0
 const hl=mat('#fffbe8',{emissive:'#fff1c0',emissiveIntensity:.6,roughness:.05,metalness:.3}),tl=mat('#b3121b',{emissive:'#700',emissiveIntensity:.6,roughness:.15});
 for(const s of[-1,1]){const l=rb(g,.1,u?.14:.12,u?.3:.36,.04,hl,fx-.02,ny-.1,s*(gw/2+.2));l.rotation.y=-s*.22;rb(g,.06,u?.17:.15,u?.34:.4,.04,trim,fx-.045,ny-.1,s*(gw/2+.2)).rotation.y=-s*.22;const r=rb(g,.1,u?.24:.12,.3,.04,tl,-h+.03,V.yt(-h+.05)-.12,s*(V.hwA(-h+.05)-.22))}
 rb(g,.2,.24,V.hwA(h-.1)*2*.9,.08,u?blk:paint,fx-.06,by+.15,0);rb(g,.2,.24,V.hwA(-h+.1)*2*.9,.08,u?blk:paint,-h+.06,V.yb(-h+.05)+.15,0);
-bx(g,.03,.12,.44,mat('#f4f4ee'),fx+.05,by+.17,0);bx(g,.03,.12,.44,mat('#f4f4ee'),-h-.05,V.yb(-h+.05)+.2,0);
+{const pl=plateM();const a=bx(g,.03,.12,.44,pl,fx+.05,by+.17,0);const b=bx(g,.03,.12,.44,pl,-h-.05,V.yb(-h+.05)+.2,0);b.rotation.y=Math.PI}
 /* mirrors, handles, chrome belt, roof rails */
 for(const s of[-1,1]){const mz=s*(V.hwA(P.xa-.2)+.09),m2=rb(g,.12,.12,.2,.03,paint,P.xa-.2,V.yt(P.xa-.2)+.07,mz);m2.rotation.y=s*.15;bx(g,.06,.03,.1,blk,P.xa-.22,V.yt(P.xa-.2)+.03,mz-s*.08)}
 const hy=V.yt(0)-.12,hd=(x,s,p)=>{const z=s*(V.hwA(x)+.012);const m2=rb(p||g,.17,.035,.03,.012,chr,x-(p?V.piv.x:0),hy,z-(p?V.piv.z:0));return m2};
@@ -800,12 +804,68 @@ function eqYard(S){const MS=S.projects.filter(q=>!q.out),own=S.eq||{},use={};MS.
 if(!eqG){eqG=grp(scene,SITE.x,0,SITE.z);eqG.userData.nosol=0}clear(eqG);eqG.userData.k=key;const Y=mat('#e0a419',{roughness:.45}),BK=mat('#2b2b2b',{roughness:.8}),GL=mat('#1d262d',{roughness:.1,metalness:.8}),ST=mat('#8a8f94',{metalness:.7,roughness:.35});
 const tag=(g,y,r)=>{if(r=='r'){const t=spr('🔑 مستأجرة',{h:.45});t.position.set(0,y,0);g.add(t)}};
 if(show('dz'))tag(mkDz(eqG,8,6.2,-.7),3.2,show('dz'));if(show('rl'))tag(mkRl(eqG,8.8,-2.4,Math.PI/2),3.3,show('rl'));if(show('tk'))tag(mkTk(eqG,1.2,8.6,Math.PI),3.4,show('tk'))}
-function eqM(){return {Y:mat('#e0a419',{roughness:.45}),BK:mat('#2b2b2b',{roughness:.8}),GL:mat('#1d262d',{roughness:.1,metalness:.8}),ST:mat('#8a8f94',{metalness:.7,roughness:.35})}}
-function mkDz(P,x,z,ry){const {Y,BK,GL,ST}=eqM(),g=grp(P,x,0,z);g.rotation.y=ry;for(const zz of[-.75,.75]){rb(g,3,.55,.45,.15,BK,0,.3,zz);for(let i=0;i<4;i++)cy(g,.22,.22,.47,ST,-1.1+i*.73,.3,zz,10).rotation.x=Math.PI/2}rb(g,2.2,.35,1.8,.06,BK,0,.66,0);rb(g,1.4,1.2,1.5,.12,Y,-.45,1.4,0);rb(g,.9,1.05,1.3,.1,Y,.55,1.55,-.1);bx(g,.05,.7,1.1,GL,1.01,1.7,-.1);bx(g,.95,.05,1.35,BK,.55,2.1,-.1);
-const a1=grp(g,.7,1.5,.45);a1.rotation.z=-.75;bx(a1,2.6,.28,.28,Y,1.3,0,0);const a2=grp(a1,2.6,0,0);a2.rotation.z=-1.4;bx(a2,1.9,.22,.22,Y,.95,0,0);const bk=grp(a2,1.9,0,0);rb(bk,.6,.5,.7,.06,BK,.2,-.15,0);cy(g,.05,.05,.5,ST,-1,2.2,.4,6);return g}
-function mkRl(P,x,z,ry){const {Y,BK,GL,ST}=eqM(),g=grp(P,x,0,z);g.rotation.y=ry;const dr=cy(g,.72,.72,1.9,ST,1.4,.72,0,20);dr.rotation.x=Math.PI/2;rb(g,.9,.5,2.1,.08,Y,1.4,1.4,0);rb(g,2.2,.9,1.7,.12,Y,-.6,1,0);for(const zz of[-.8,.8]){const w=cy(g,.55,.55,.4,BK,-1.2,.55,zz,16);w.rotation.x=Math.PI/2}rb(g,1,1.1,1.3,.08,GL,-.7,2,0);bx(g,1.2,.08,1.5,Y,-.7,2.6,0);for(const xx of[-1.25,-.15])for(const zz of[-.62,.62])cy(g,.035,.035,1.2,BK,xx,2,zz,6);return g}
-function mkTk(P,x,z,ry){const {BK,GL,ST}=eqM(),g=grp(P,x,0,z);g.rotation.y=ry;const OR=mat('#d9661f',{roughness:.45});bx(g,6,.3,2.2,BK,0,.8,0);rb(g,1.6,1.7,2.2,.15,OR,2.3,1.75,0);bx(g,.05,.8,1.9,GL,3.11,2.15,0);const bd=grp(g,-.8,1,0);bd.rotation.z=.12;rb(bd,3.6,1.2,2.3,.08,OR,0,.65,0);bx(bd,3.3,.1,2.05,mat('#8a6a45',{roughness:1}),0,1.18,0);
-for(const xx of[2.2,-.6,-1.9])for(const zz of[-1.05,1.05]){const w=cy(g,.48,.48,.36,BK,xx,.48,zz,16);w.rotation.x=Math.PI/2;const h=cy(g,.22,.22,.38,ST,xx,.48,zz,10);h.rotation.x=Math.PI/2}return g}
+/* v91 معدات العمل الواقعية (owner: «ننتقل للسيارات وأدوات العمل»): grimy paint, real tyres with tread, tracks with shoes, hydraulic cylinders, cabs with glass */
+let EQMC=null;function eqM(){if(EQMC)return EQMC;
+const grime=ctex(256,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){g.fillStyle=`rgba(70,55,35,${Math.random()*.1})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*3)}
+for(let i=0;i<10;i++){const x=Math.random()*w,l=15+Math.random()*40,q=g.createLinearGradient(0,h*.15,0,h*.15+l);q.addColorStop(0,'rgba(60,45,30,.08)');q.addColorStop(1,'rgba(60,45,30,0)');g.fillStyle=q;g.fillRect(x,h*.15,1.5+Math.random()*2,l)}
+const q=g.createLinearGradient(0,h,0,h*.55);q.addColorStop(0,'rgba(95,75,50,.55)');q.addColorStop(1,'rgba(95,75,50,0)');g.fillStyle=q;g.fillRect(0,h*.55,w,h*.45)});
+grime.wrapS=grime.wrapT=T.RepeatWrapping;
+const shoe=ctex(128,64,(g,w,h)=>{g.fillStyle='#2a2a2a';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){g.fillStyle='#4a4846';g.fillRect(x,0,11,h);g.fillStyle='#1a1a1a';g.fillRect(x+11,0,5,h);g.fillStyle='rgba(120,95,60,.35)';g.fillRect(x,h*.6,11,h*.4)}});shoe.wrapS=shoe.wrapT=T.RepeatWrapping;shoe.repeat.set(5,1.6);
+const pm=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,map:grime,roughness:.42,metalness:.15},o||{}));
+return EQMC={Y:pm('#e3a51a'),OR:pm('#d9661f'),BK:mat('#262626',{roughness:.82}),GL:new T.MeshStandardMaterial({color:'#22313a',roughness:.05,metalness:.5,transparent:true,opacity:.7}),ST:mat('#8a8f94',{metalness:.75,roughness:.35}),CH:mat('#e8ecef',{metalness:1,roughness:.12}),DK:pm('#3a3b3d',{metalness:.4,roughness:.5}),TR:new T.MeshStandardMaterial({color:'#fff',map:shoe,normalMap:nmapOf(shoe,4),roughness:.9,metalness:.2}),RUB:mat('#151515',{roughness:.9}),LT:mat('#fff4cf',{emissive:'#ffe9a8',emissiveIntensity:.5}),RL:mat('#ff8a00',{emissive:'#ff6a00',emissiveIntensity:.8,roughness:.3})}}
+const EQG={};
+/* tyre with tread blocks (axis = z) */
+function tyreG(r,w){const k='ty'+r+w;if(EQG[k])return EQG[k];const ri=r*.6,rr=Math.min(.08,w*.2),pts=[[ri,-w/2],[r-rr,-w/2],[r,-w/2+rr],[r,w/2-rr],[r-rr,w/2],[ri,w/2]].map(([x,y])=>new T.Vector2(x,y));
+const g=new T.LatheGeometry(pts,72);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),rad=Math.hypot(x,z);if(rad>r*.985){const th=Math.atan2(z,x),on=Math.sin(th*22+(y>0?.8:0))>0;const d=on?.022:-.006;p.setX(i,x*(1+d/rad));p.setZ(i,z*(1+d/rad))}}g.rotateX(Math.PI/2);g.computeVertexNormals();g.shared=true;return EQG[k]=g}
+function wheel(p,x,y,z,r,w,s,M,rimM){const g=grp(p,x,y,z);mesh(g,tyreG(r,w),M.RUB,0,0,0);const rm=cy(g,r*.6,r*.6,w*.9,rimM||M.ST,0,0,0,20);rm.rotation.x=Math.PI/2;const hb=cy(g,r*.22,r*.26,w*.96,M.DK,0,0,0,12);hb.rotation.x=Math.PI/2;for(let i=0;i<8;i++){const b=cy(g,.025,.025,w*.98,M.CH,Math.cos(i*.785)*r*.36,Math.sin(i*.785)*r*.36,0,6);b.rotation.x=Math.PI/2}return g}
+/* cylinder between two points (parent space) */
+function seg(p,A,B,r,m){const d=new T.Vector3().subVectors(B,A),L=d.length(),c=sh(new T.Mesh(new T.CylinderGeometry(r,r,L,10),m));c.position.copy(A).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());p.add(c);return c}
+function hyd(p,A,B,r,M){const m=new T.Vector3().lerpVectors(A,B,.58);seg(p,A,m,r,M.DK);seg(p,m,B,r*.55,M.CH)}
+/* track: stadium side-profile extruded, shoes texture, idler/sprocket wheels + rollers */
+function track(p,L,H,W,z,M){const g=grp(p,0,0,z),rr=H/2,s=new T.Shape();s.moveTo(-L/2+rr,0);s.lineTo(L/2-rr,0);s.absarc(L/2-rr,rr,rr,-Math.PI/2,Math.PI/2,false);s.lineTo(-L/2+rr,H);s.absarc(-L/2+rr,rr,rr,Math.PI/2,Math.PI*1.5,false);
+const k='tr'+L+H+W;const geo=EQG[k]||(EQG[k]=(()=>{const e=new T.ExtrudeGeometry(s,{depth:W,bevelEnabled:false,curveSegments:14});e.translate(0,0,-W/2);e.computeVertexNormals();e.shared=true;return e})());mesh(g,geo,M.TR,0,0,0);
+for(const sd of[-1,1]){const side=grp(g,0,0,sd*(W/2+.012));for(const x of[-L/2+rr,L/2-rr]){const c=cy(side,rr*.82,rr*.82,.03,M.DK,x,rr,0,18);c.rotation.x=Math.PI/2;const h=cy(side,rr*.3,rr*.3,.05,M.ST,x,rr,0,10);h.rotation.x=Math.PI/2}for(let i=1;i<4;i++){const c=cy(side,rr*.32,rr*.32,.035,M.DK,-L/2+rr+i*(L-2*rr)/4,rr*.42,0,12);c.rotation.x=Math.PI/2}bx(side,L-2*rr,H*.28,.03,M.Y,0,H*.62,0)}return g}
+/* excavator (حفّار) */
+function mkDz(P,x,z,ry){const M=eqM(),g=grp(P,x,0,z);g.rotation.y=ry;
+for(const zz of[-.85,.85])track(g,3.5,.78,.6,zz,M);rb(g,2.2,.4,1.2,.08,M.DK,0,.6,0);cy(g,.75,.8,.18,M.DK,0,.86,0,24);
+const u=grp(g,0,.95,0);u.rotation.y=.12;
+rb(u,2.9,.28,2.25,.05,M.DK,-.15,.12,0);rb(u,.95,.82,2.25,.28,M.Y,-1.35,.66,0);bx(u,.04,.12,1.9,M.BK,-1.83,.55,0);
+rb(u,1.45,.78,1.15,.1,M.Y,-.55,.66,.5);for(let i=0;i<6;i++)bx(u,.9,.025,.02,M.BK,-.55,.92-i*.06,1.085);
+cy(u,.07,.07,.65,M.DK,-.25,1.3,.75,10);cy(u,.09,.09,.04,M.DK,-.25,1.63,.75,10);
+for(const zz of[.12,1.02])seg(u,new T.Vector3(-1.2,1.15,zz),new T.Vector3(.1,1.15,zz),.022,M.Y);
+const cab=grp(u,.55,.28,-.55);rb(cab,1.15,1.5,1.0,.08,M.Y,0,.75,0);bx(cab,.04,1.05,.82,M.GL,.58,.92,0);bx(cab,.9,.9,.04,M.GL,.02,.95,-.505);bx(cab,.9,.9,.04,M.GL,.02,.95,.505);rb(cab,1.25,.08,1.1,.03,M.DK,.02,1.53,0);
+bx(cab,.04,.55,.12,M.DK,.6,1.0,0);rb(cab,.3,.3,.32,.04,M.BK,-.1,.55,0);
+/* boom + stick + bucket (fixed digging pose) */
+const A0=new T.Vector3(.75,.55,.35),a1=.62,L1=2.9,a2=-1.98,L2=2.0;
+const bm=grp(u,A0.x,A0.y,A0.z);bm.rotation.z=a1;const bs=new T.Shape();bs.moveTo(0,-.2);bs.quadraticCurveTo(L1*.55,-.32,L1,-.14);bs.lineTo(L1,.14);bs.quadraticCurveTo(L1*.5,.38,0,.2);bs.lineTo(0,-.2);
+const bge=EQG.boom||(EQG.boom=(()=>{const e=new T.ExtrudeGeometry(bs,{depth:.36,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:2,curveSegments:10});e.translate(0,0,-.18);e.computeVertexNormals();e.shared=true;return e})());mesh(bm,bge,M.Y,0,0,0);
+const st=grp(bm,L1,0,0);st.rotation.z=a2;rb(st,L2,.3,.3,.06,M.Y,L2/2,0,0);
+const bk=grp(st,L2,0,0);bk.rotation.z=.55;const cs=new T.Shape();cs.moveTo(0,.12);cs.lineTo(.55,.05);cs.quadraticCurveTo(.72,-.28,.5,-.52);cs.lineTo(.42,-.47);cs.quadraticCurveTo(.56,-.26,.45,0);cs.lineTo(0,.0);cs.lineTo(0,.12);
+const cge=EQG.bkt||(EQG.bkt=(()=>{const e=new T.ExtrudeGeometry(cs,{depth:.78,bevelEnabled:false,curveSegments:10});e.translate(0,0,-.39);e.computeVertexNormals();e.shared=true;return e})());mesh(bk,cge,M.DK,0,0,0);for(let i=0;i<5;i++){const t=bx(bk,.12,.05,.08,M.ST,.5,-.55,-.3+i*.15);t.rotation.z=-1.1}
+/* hydraulic cylinders: boom (from upper body) + stick (on top of boom) + bucket (on stick) */
+const pt=(gp,v)=>u.worldToLocal(gp.localToWorld(v.clone()));g.updateMatrixWorld(true);
+hyd(u,new T.Vector3(1.05,.35,.35),pt(bm,new T.Vector3(1.25,-.2,0)),.075,M);hyd(u,pt(bm,new T.Vector3(.9,.3,0)),pt(st,new T.Vector3(-.35,.2,0)),.07,M);hyd(u,pt(st,new T.Vector3(.3,.22,0)),pt(st,new T.Vector3(L2-.15,.25,0)),.055,M);
+cy(cab,.06,.06,.1,M.RL,-.2,1.6,.3,10);return g}
+/* road roller (حادلة) */
+function mkRl(P,x,z,ry){const M=eqM(),g=grp(P,x,0,z);g.rotation.y=ry;
+const dr=cy(g,.75,.75,1.95,M.ST,1.45,.75,0,40);dr.rotation.x=Math.PI/2;for(const zz of[-.99,.99]){const c=cy(g,.55,.55,.04,M.DK,1.45,.75,zz,24);c.rotation.x=Math.PI/2}
+for(const zz of[-1.08,1.08])rb(g,1.3,.95,.1,.06,M.Y,1.45,.95,zz);rb(g,1.05,.22,2.26,.06,M.Y,1.45,1.55,0);rb(g,.4,.5,.9,.06,M.DK,.55,1.05,0);
+rb(g,2.3,1.0,1.75,.14,M.Y,-.75,1.15,0);for(let i=0;i<7;i++)bx(g,.03,.5,1.2,M.BK,-1.6+i*.14,1.45,0);bx(g,.06,.35,1.3,M.BK,-1.93,1.1,0);
+for(const zz of[-.88,.88])wheel(g,-1.15,.64,zz,.64,.55,0,M);for(const zz of[-.88,.88])rb(g,1.4,.08,.62,.03,M.Y,-1.15,1.33,zz);
+rb(g,.8,.18,1.2,.05,M.DK,-.25,1.72,0);rb(g,.45,.12,.45,.04,M.BK,-.4,1.88,0);rb(g,.08,.45,.45,.04,M.BK,-.62,2.1,0);
+seg(g,new T.Vector3(.05,1.7,0),new T.Vector3(.12,2.15,0),.025,M.DK);const sw=new T.Mesh(new T.TorusGeometry(.16,.02,6,20),M.BK);sw.position.set(.12,2.17,0);sw.rotation.x=Math.PI/2;g.add(sw);
+for(const xx of[-.8,.35])for(const zz of[-.6,.6])cy(g,.035,.035,1.25,M.BK,xx,2.35,zz,8);rb(g,1.35,.08,1.4,.03,M.Y,-.22,3.0,0);cy(g,.07,.07,.12,M.RL,-.22,3.1,0,10);return g}
+/* dump truck (قلّاب) */
+function mkTk(P,x,z,ry){const M=eqM(),g=grp(P,x,0,z);g.rotation.y=ry;
+for(const zz of[-.5,.5])bx(g,6.3,.25,.14,M.BK,-.1,.82,zz);
+const c=grp(g,2.45,0,0);rb(c,1.55,1.55,2.25,.16,M.OR,0,1.85,0);bx(c,.04,.75,1.9,M.GL,.79,2.2,0);for(const zz of[-1.13,1.13])bx(c,.7,.6,.03,M.GL,.15,2.2,zz);rb(c,.25,.12,2.3,.04,M.OR,.65,2.68,0);
+rb(c,.12,.55,1.5,.04,M.BK,.82,1.35,0);for(let i=0;i<5;i++)bx(c,.02,.03,1.4,M.CH,.89,1.18+i*.09,0);for(const zz of[-.85,.85]){rb(c,.06,.18,.32,.03,M.LT,.84,1.35,zz)}rb(c,.25,.3,2.35,.06,M.ST,.85,.88,0);
+for(const zz of[-1,1]){seg(c,new T.Vector3(.55,2.3,zz*1.12),new T.Vector3(.75,2.3,zz*1.4),.02,M.BK);rb(c,.06,.35,.18,.02,M.BK,.75,2.2,zz*1.42);for(let i=0;i<2;i++)bx(c,.3,.04,.22,M.ST,-.15,.75+i*.32,zz*1.08)}
+cy(g,.28,.28,.8,M.ST,1.25,1.0,-1.0,16).rotation.z=Math.PI/2;cy(g,.07,.07,1.5,M.DK,1.55,2.4,.95,10);
+const bd=grp(g,-.85,1.05,0);bd.rotation.z=.12;rb(bd,3.7,1.15,2.35,.06,M.OR,0,.6,0);for(let i=0;i<5;i++)for(const zz of[-1.19,1.19])bx(bd,.08,1.05,.05,M.OR,-1.5+i*.75,.6,zz);rb(bd,.1,1.2,2.45,.04,M.OR,1.88,.7,0);
+const sand=new T.PlaneGeometry(3.5,2.2,14,8);{const p=sand.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i);p.setZ(i,.25*Math.exp(-(a*a)/2.5-(b*b)/1.2)+Math.random()*.03)}sand.rotateX(-Math.PI/2);sand.computeVertexNormals()}mesh(bd,sand,mat('#9a7a50',{roughness:1}),0,1.1,0);
+for(const xx of[2.35])for(const zz of[-1.02,1.02])wheel(g,xx,.5,zz,.5,.36,0,M);for(const xx of[-.55,-1.85])for(const zz of[-.98,-.6,.6,.98])wheel(g,xx,.5,zz,.5,.34,0,M);
+for(const xx of[-1.2])for(const zz of[-1.15,1.15])rb(g,2.0,.06,.5,.02,M.BK,xx,1.08,zz);return g}
 /* v43 named areas of the district (owner: «عندك مشروع بالشرش، ببني منصور، بالنصير… يلقى أرض ويبني، يأجر حادلة ودوزر»): 3 villages north of the main road, each with an empty plot = OUTL lots 8..10 */
 let areaG=null,AREAK='';const AX=[-125,-185,-245],AZ=45;
 const areaNames=l=>window.NWH?NWH.three(l):['الحي الشمالي','الحي الجديد','الحي الزراعي'];
@@ -1249,6 +1309,6 @@ const bl=S.look||'s';if(bossP&&bossP.lk!==bl){people.remove(bossP.g);rmPick(boss
 if(!bossP){const BL={s:{top:'#1f2229',low:'#1f2229',shirt:'#f4f4f2',tie:'#6e1f2a',sleeve:1,suit:1},d:{top:'#f3f1ea',low:'#f3f1ea',sleeve:1,dish:1},y:{top:'#f3f1ea',low:'#f3f1ea',sleeve:1,dish:1,shem:1},h:{fem:1,top:'#2a3242',low:'#2a3242',hij:'#5a3d6b',sleeve:1},a:{fem:1,top:'#17161b',low:'#17161b',hij:'#17161b',sleeve:1}}[bl]||{};const g=person(Object.assign(BL.fem?{eye:1,skin:'#d4a988'}:{must:1,beard:1,eye:1,hair:'#1a1410',skin:'#c99a74'},BL));g.traverse(o=>{if(o.isMesh)o.userData.pick={t:'boss'}});people.add(g);PICK.push(g);bossP={g,j:g.userData.j,lk:bl,tag:spr('',{h:.42})};bossP.tag.position.y=2.15;g.add(bossP.tag)}
 setSpr(bossP.tag,(S.sex=='f'?'المديرة':'المدير')+(S.boss?' '+S.boss:''),{bg:'rgba(120,92,30,.9)'});
 site(S);crates(S);city(S);lvlX(S);lots(S);SOL=null};
-api._dbg=()=>({cars:()=>cars,WATER,PLACES,town,gY,OUTL,lots,hitS,solids,SG,BCG:()=>BCG,DRV:()=>DRV,car,suv,vehicle,vGeo,pose,person,look,scanify,T,HEAD,goal,lookFace,bossP:()=>bossP,FXC,FXS,FXB,R,people,cam,scene,PP,C,tod:()=>tod,setTod:v=>tod=v});api.SCN=SCN;api.BCAR=BCAR;api.bcTier=bcTier;api.focus=focus;api._step=n=>{for(let i=0;i<n;i++)step(1/30)};
+api._dbg=()=>({mkDz,mkRl,mkTk,cars:()=>cars,WATER,PLACES,town,gY,OUTL,lots,hitS,solids,SG,BCG:()=>BCG,DRV:()=>DRV,car,suv,vehicle,vGeo,pose,person,look,scanify,T,HEAD,goal,lookFace,bossP:()=>bossP,FXC,FXS,FXB,R,people,cam,scene,PP,C,tod:()=>tod,setTod:v=>tod=v});api.SCN=SCN;api.BCAR=BCAR;api.bcTier=bcTier;api.focus=focus;api._step=n=>{for(let i=0;i<n;i++)step(1/30)};
 api.fx=n=>{if(n=='done'&&api.ok){fireworks(SITE.x,22,SITE.z);return}if(n=='truck'&&api.ok){const u=truck.userData;if(!u.st){u.st=1;u.x=-90;u.bed.visible=true}}};
 return api})();
