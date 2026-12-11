@@ -43,6 +43,7 @@ button{font:inherit;cursor:pointer}
 .chip{background:#fff;border-radius:10px;padding:4px 10px;font-weight:600;font-size:14px;white-space:nowrap}
 .chip b{font-size:17px}
 .neg{color:var(--r)}
+.hmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.hmt{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;box-shadow:0 3px 0 rgba(0,0,0,.25)}.hmt i{font-style:normal;font-size:22px}.hmt span{font-size:13px;opacity:.8}.hmt b{font-size:19px}.hmt small{font-size:12px;opacity:.75}.hmt.pos b{color:var(--g)}.hmt.neg b{color:var(--r)}
 .pos{color:var(--g)}
 .spd{display:flex;gap:4px}
 .spd button{min-width:44px;height:40px;border:2px solid #1b1f22;background:transparent;border-radius:10px;font-weight:800;color:#1b1f22}
@@ -285,10 +286,10 @@ html.rotok .rot{display:none!important}
 <div class="vb" id="vb"><button data-f="hq"><i>🏢</i><span>المكتب</span></button><button data-f="wh"><i>📦</i><span>المخزن</span></button><button data-f="site"><i>🏗️</i><span>الموقع</span></button><button data-f="in" id="inB"><i>🎥</i><span>جوّه المكتب</span></button><button id="snd" aria-label="الصوت"><i>🔊</i><span>الصوت</span></button><button id="goOut" class="go"><i>🚶</i><span>اطلع من مكتبك</span></button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i>بانزين</button><button data-k="b" class="brk" aria-label="بريك"><i>🛑</i>بريك</button><button type="button" id="gear" class="gear" aria-label="رجوع">⬇️ رجوع</button></div><button type="button" class="camb" id="camB" style="display:none">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b>📍 اختار مكان وتوصل له:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
 <div class="hub" id="hub" hidden><div class="hubh"><b>🗂️ إدارة الشركة</b><button type="button" id="hubX" class="hubx">🎮 ارجع للعبة</button></div><div class="hubc">
 <nav class="tabs" id="tabs">
-<button data-t="rep">📋 التقرير</button><button data-t="staff">الموظفين</button><button data-t="hire">التوظيف</button><button data-t="proj">المشاريع</button><button data-t="up">التطوير</button><button data-t="co">البناية والمخزن</button><button data-t="log">الحسابات</button><button data-t="dist">🏙️ القضاء</button>
+<button data-t="home">🏠 الرئيسية</button><button data-t="rep">📋 التقرير</button><button data-t="staff">الموظفين</button><button data-t="hire">التوظيف</button><button data-t="proj">المشاريع</button><button data-t="up">التطوير</button><button data-t="co">البناية والمخزن</button><button data-t="log">الحسابات</button><button data-t="dist">🏙️ القضاء</button>
 </nav>
 <div class="hubm" id="hubM"><main id="panel"></main>
-<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 78</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
+<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 79</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
 </div></div></div>
 <div class="rot" id="rot"><div><i>📱</i><b>لفّ موبايلك بالعرض</b><small id="rotT">اللعبة تنلعب والشاشة عرضية، مثل كل الألعاب</small><button type="button" id="rotL" class="rota">🔄 اقلب الشاشة بالعرض</button><button type="button" id="rotK" class="rotk">▶️ كمّل بالطول هالمرة</button></div></div>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
@@ -316,16 +317,16 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=78"></script>
-<script src="nawahi.js?v=78"></script>
-<script src="world.js?v=78"></script>
-<script src="game.js?v=78"></script>
-<script src="online.js?v=78"></script>
-<script src="munaqasa.js?v=78"></script>
-<script src="tawrid.js?v=78"></script>
-<script src="ziyadat.js?v=78"></script>
-<script src="souq.js?v=78"></script>
-<script src="taalim.js?v=78"></script>
+<script src="iqmap.js?v=79"></script>
+<script src="nawahi.js?v=79"></script>
+<script src="world.js?v=79"></script>
+<script src="game.js?v=79"></script>
+<script src="online.js?v=79"></script>
+<script src="munaqasa.js?v=79"></script>
+<script src="tawrid.js?v=79"></script>
+<script src="ziyadat.js?v=79"></script>
+<script src="souq.js?v=79"></script>
+<script src="taalim.js?v=79"></script>
 <script>
 /* v74 «🗂️ إدارة الشركة»: كل القوائم بشاشة وحدة فوق اللعبة + «🎮 ارجع للعبة»؛ ورجوع الموبايل يسدّها. واللعبة بالعرض */
 (function(){var hub=document.getElementById('hub'),hm=document.getElementById('hubM');

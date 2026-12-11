@@ -26,7 +26,7 @@ let SOFF=0;const RN=()=>Date.now()+SOFF;const OFFL=24*3600e3,BGO=3*3600e3,DST=t=
 const loanAmt=()=>Math.round(10000+S.lvl*6000);
 let QUIET=false,SIMT=0;const NOW=()=>SIMT||Date.now(),BROKEH=48,hLeft=()=>S.negAt?Math.max(0,Math.ceil(BROKEH-(NOW()-S.negAt)/3600e3)):BROKEH;
 const fm=k=>{const a=Math.abs(k),s=k<0?'-':'';return a>=1000?s+(a/1000).toFixed(a>=100000?0:1).replace(/\.0$/,'')+' مليون':s+Math.round(a)+' ألف'};
-let S,tab='rep',timer=null,modal=false;const Q=[];
+let S,tab='home',timer=null,modal=false;const Q=[];
 let AC=null,SND=(()=>{try{return localStorage.getItem('muqawalat-snd')!=='0'}catch(e){return true}})();
 function tone(f,t0,d,type='sine',v=.18){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+.02)}
 function snd(k){if(!SND||!AC)return;try{if(k=='g'){tone(880,0,.12);tone(1320,.1,.25)}else if(k=='r'){tone(180,0,.3,'square',.08)}else if(k=='cel'){[392,523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.11,.28,'triangle',.15))}else if(k=='h'){tone(1900+Math.random()*500,0,.05,'square',.03);tone(900,.005,.08,'triangle',.04)}else if(k=='horn'){tone(392,0,.18,'sawtooth',.03);tone(392,.25,.3,'sawtooth',.03)}else if(k=='crash'){tone(90,0,.35,'sawtooth',.18);tone(140,.02,.25,'square',.12);tone(2400,.05,.06,'square',.05);tone(1800,.12,.05,'square',.04);tone(380,.4,.25,'sawtooth',.03);tone(380,.7,.3,'sawtooth',.03)}else if(k=='lv'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.16))}else tone(660,0,.1)}catch(e){}}
@@ -74,7 +74,7 @@ function genMain(bm){const t=JMX[S.lvl-1],i=Math.max(0,Math.min(JOBS.length-1,t-
 return {id:S.nid++,ji:i,nm:j.n,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*(1+.06*ul('mk'))*crF()/50)*50,days:Math.round(w/((4+S.lvl*.8)*SPD))+(S.lvl>=12?1:S.lvl>=6?2:3),exp:S.day+10,crew:0}}
 function genCands(){const out=[],m=cMax(S.lvl);for(let i=0;i<4;i++){const x=R(),role=x<.33?'wrk':x<.6?'eng':x<.76?'acc':x<.9?'sto':'tea';let lv=1+Math.floor(R()*m);if(S.rep>70&&R()<.3)lv++;out.push(mk(role,Math.min(m,Math.max(1,lv))))}return out}
 
-function newGame(){S={name:'',boss:'',day:1,money:20000,rep:30,staff:[],bld:0,lvl:1,xp:0,pc:1,pcBroken:0,mats:20,whLv:1,projects:[],offers:[],cands:[],recv:[],log:[],built:[],hist:[20000],safety:false,rain:0,nid:1,over:false,speed:0,debt:0,done:0,net:0,warn:0,up:{},ts:Date.now()};
+function newGame(){S={name:'',boss:'',day:1,money:20000,m0:20000,rep:30,staff:[],bld:0,lvl:1,xp:0,pc:1,pcBroken:0,mats:20,whLv:1,projects:[],offers:[],cands:[],recv:[],log:[],built:[],hist:[20000],safety:false,rain:0,nid:1,over:false,speed:0,debt:0,done:0,net:0,warn:0,up:{},ts:Date.now()};
 S.staff.push(mk('eng',1),mk('wrk',1),mk('wrk',1));S.offers=[genOffer(),genOffer()];S.cands=genCands();
 log('بدت الشركة بكرفان صغير: مهندس ضعيف وعاملين ضعاف و20 مليون','n');save();render();nameModal(true)}
 
@@ -353,7 +353,29 @@ function eqCard(){return `<div class="card"><h3>🚜 المعدات</h3><p class
 function buyEq(k){const e=EQ[k];if(!e||S.lvl<e.l||eqN(k)>=3)return;show({t:`تشتري ${e.i} ${e.n}؟`,b:`سعرها ${fm(e.p)}. تصير مالت الشركة، ما تحتاج تأجّرها بعد، وتشوفها بموقع العمل. صيانتها وسايقها ${fm(Math.round(e.p*.0015*30))} بالشهر.`,o:[['اشتري',()=>spend(e.p,()=>{(S.eq=S.eq||{})[k]=eqN(k)+1;log(`🚜 اشترينا ${e.n} بـ${fm(e.p)}`,'g');toast(`🚜 مبروك ${e.n}!`,'lv');xp(10);mains().forEach(q=>{if((q.eqR||[]).indexOf(k)<0&&(q.eqN||[]).indexOf(k)>=0&&eqFree(k,q)>0){q.eqN=q.eqN.filter(x=>x!=k);(q.eqO=q.eqO||[]).push(k)}});if(window.W){W.sync(S);W.focus('site')}}),'y'],['بعدين',null,'']]})}
 function matQ(p){const d=Math.round(p.w*.5*matP()*.3/50)*50;show({t:`🧱 شنو نوع المواد لـ«${p.nm}»؟`,b:`المواد العادية من المخزن. الممتازة تكلّف ${fm(d)} زيادة بس الزبون يفرح وتقييمك يصعد. الرخيصة توفّر ${fm(d)} بس الزبون ممكن يزعل ويشتكي.`,
 o:[['⭐ ممتازة (+'+fm(d)+')',()=>{if(S.money<d){toast('الفلوس ما تكفي، خلّيناها عادية','r');p.q='n';return}S.money-=d;pcA(p,'mt',d);p.q='h';log(`🧱 اخترنا مواد ممتازة لـ«${p.nm}» (${fm(d)})`,'g')},'g'],['👍 عادية',()=>{p.q='n'},''],['💸 رخيصة (توفّر '+fm(d)+')',()=>{S.money+=d;p.c=p.c||{};p.c.sv=(p.c.sv||0)+d;p.q='l';log(`🧱 اخترنا مواد رخيصة لـ«${p.nm}» ووفّرنا ${fm(d)}`,'y')},'r']]})}
+/* v79 «🏠 الرئيسية» (owner: «أول قائمة رئيسية: شكد عدنا فلوس، شكد خسرنا، كم يوم من فتحنا الشركة، عدد موظفينا»): first tab of «إدارة الشركة», summary only */
+function homeView(){const st=S.staff||[],ops=(S.ops||[]).concat(S.oa||[]),opP=ops.reduce((a,x)=>a+(x.pr||0),0),opW=ops.filter(x=>x.pr>=0).length,opL=ops.length-opW,
+ ln=S.loan?S.loan.a:0,tot=Math.round(S.money-(S.m0||20000)-ln),sals=st.reduce((a,p)=>a+sal(p),0),cnt=k=>st.filter(p=>p.role==k).length,
+ RN={eng:'مهندس',acc:'محاسب',sto:'خازن',tea:'أبو الشاي',wrk:'عامل'},br=Object.keys(RN).filter(k=>cnt(k)).map(k=>`${cnt(k)} ${RN[k]}`).join(' · ')||'ماكو موظفين بعد',
+ cr=crAvg(),pm=mains().length,po=outs().length,T=(i,l,v,c,sub)=>`<div class="hmt${c?' '+c:''}"><i>${i}</i><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+return `<h2>🏠 ${esc(S.name||'شركتنا')}</h2><p class="note">${MD()}: <b>${esc(S.boss||'')}</b> · المستوى ${S.lvl}: ${LT[S.lvl-1]}</p><div class="hmg">
+${T('💰','فلوسنا هسه',fm(S.money),S.money<0?'neg':'pos')}
+${T(tot>=0?'📈':'📉',tot>=0?'ربحنا من فتحنا الشركة':'خسرنا من فتحنا الشركة',fm(Math.abs(tot)),tot>=0?'pos':'neg',`بدينا بـ${fm(S.m0||20000)}${ln?' · وعلينا قرض '+fm(ln):''}`)}
+${T('📊','أمس',(S.net>=0?'ربحنا ':'خسرنا ')+fm(Math.abs(S.net||0)),(S.net||0)>=0?'pos':'neg')}
+${T('🗓️','عمر الشركة',`${S.day} يوم`,'')}
+${T('👥','موظفينا',`${st.length}`,'',br)}
+${T('💵','رواتبهم بالشهر',fm(sals),'')}
+${T('🏗️','مشاريع شغّالة',`${pm+po}`,'',`${pm} بالشركة · ${po} برّه`)}
+${T('✅','مشاريع خلّصناها',`${S.done||0}`,'')}
+${T('💰','أرباح العمليات',fm(Math.abs(opP)),opP>=0?'pos':'neg',ops.length?`${opW} ربحت · ${opL} خسرت`:'ما خلصت عملية بعد')}
+${T('⭐','السمعة',stars(S.rep/20),'')}
+${T('👍','تقييم الزبائن',cr?cr.toFixed(1):'—','',cr?stars(cr):'')}
+${T('🏢','قيمة الشركة',fm(worth()),'')}
+${T('🧱','المخزن',`${Math.floor(S.mats)} / ${mcap()}`,'')}
+${T('🏦','القرض',ln?fm(ln):'ماكو','' ,ln?`القسط ${fm(S.loan.d)} باليوم`:'')}
+</div><div class="acts" style="margin-top:10px"><button class="btn g" data-go="rep">📋 التقرير</button><button class="btn" data-go="proj">📑 المشاريع</button><button class="btn" data-go="staff">👥 الموظفين</button><button class="btn" data-go="log">💵 الحسابات</button></div>`}
 function panel(){const ae=document.activeElement;if(ae&&ae.tagName=='INPUT'&&$('#panel').contains(ae))return;let o='';const pm=$('#panel');
+if(tab=='home')o=homeView();
 if(tab=='rep')o=msCard()+repView();
 if(tab=='staff'){const sals=S.staff.reduce((a,p)=>a+sal(p),0),bonus=Math.round(sals*.5);
 o=`<h2>الموظفين (${S.staff.length})</h2><p class="note">رواتب الشهر ${fm(sals)} + إيجار «${B().n}» ${fm(B().rent)}.<br>🕗 الدوام يبدي 8 الصبح: البنات لحد 4 العصر، والشباب لحد 12 بالليل. الشفت الليلي (اثنين بس، رجال: محاسب أو مدير موقع) يبقى طول الليل لحد الصبح، والخازن يحرس المخزن. عمال المشاريع يشتغلون 24 ساعة بالمواقع. ${GF('إنت','إنتِ')} تكدر تدير كل شي حتى من البيت: تدرّب، توظّف، تتصل، تقبل عقود، وتكدر ترجع للشركة بأي وقت. كل تدريب يصعّد الشركة نقاط. الضعيف يغلط هواي: درّبه أو افصله ووظّف أقوى.</p>
@@ -424,6 +446,7 @@ else if(t.id=='reopen'){reopen();save();render()}
 else if(t.id=='names')nameModal(false)
 else if(t.id=='reset')show({t:'شركة جديدة؟',b:'راح تنمسح الشركة الحالية كلها وتبدي من الصفر.',o:[['نعم، من جديد',()=>{clearInterval(timer);newGame()},'r'],['لا',null,'']]})});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;panel()}});
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){tab=b.dataset.go;panel();const m=$('#hubM');if(m)m.scrollTop=0}});
 $('#vb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id=='goOut')return;if(b.id=='snd'){SND=!SND;try{localStorage.setItem('muqawalat-snd',SND?'1':'0')}catch(x){}sndBtn();snd('n');return}const ib=$('#inB');if(b.dataset.f=='in'){const r=W.inCam&&W.inCam();if(!r){toast('ما أكو موظفين بالمكتب هسه');return}ib.classList.add('on');vbL(ib,'🎥',r.n+(r.c>1?' ▸':''));toast(`🎥 ${r.n}${r.c>1?' — اضغط مرة ثانية للمكان الجاي':''}`);return}if(ib){ib.classList.remove('on');vbL(ib,'🎥','جوّه المكتب')}W.focus(b.dataset.f)});sndBtn();
 /* v17: player controls the manager (walk / drive / visit the site) */
 const stg=document.querySelector('.stage'),joy=$('#joy'),knob=joy.querySelector('b');let jp=null,dK='';
