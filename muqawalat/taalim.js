@@ -11,6 +11,7 @@ const STEPS=[
 {s:'#world',t:'🏢 هاي شركتك مجسّمة. اسحب بإصبع حتى تلف، وبإصبعين تكبّر وتصغّر. اضغط على أي موظف أو بناية حتى تشوف تفاصيله.'},
 {s:'#world',t:'🖐️ بإصبعين: قرّبهن تبعّد، وفرّقهن تقرّب، واسحبهن سوه حتى تروح للمخزن أو الموقع أو أي مكان، ولفّهن بشكل دائري حتى تدوّر الشركة.'},
 {s:'#inB',t:'🎥 الأزرار فوق توديك للمكتب والمخزن والموقع. و«جوّه المكتب» تدخلك داخل مكتبك تشوف موظفينك شلون يشتغلون وأبو الشاي يدور عليهم، وكل ما تضغطه يوديك لطابق ثاني.'},
+{s:'#hubB',t:'🗂️ زر «إدارة الشركة» فوق: دوسه تنفتح كل القوائم (المشاريع، الموظفين، الحسابات، القضاء…) على الشاشة كلها، وزر «🎮 ارجع للعبة» يرجّعك للشركة.'},
 {s:'#tabs [data-t=proj]',go:tab('proj'),t:'📑 هنا «المشاريع»: العقود اللي تجيك من الزباين. أهم شي باللعبة.'},
 {s:'#panel [data-take]:not([disabled])',go:tab('proj'),wait:()=>(S().projects||[]).length>0,t:'✅ اضغط «اقبل العقد» على عقد يناسبك. العقد يجيك بيه 20% من فلوسه أول ما توقّعه، والباقي لمن تخلّصه.'},
 {s:'#tabs [data-t=co]',go:tab('co'),t:'📦 «البناية والمخزن»: تشتري مواد البناء وتطوّر بنايتك وتشتري المعدات.'},
@@ -56,12 +57,12 @@ if(big)y=Math.max(10,H-bh-14);else if(below)y=b+42;else y=Math.max(10,t-bh-42);b
 box.style.display=big?'none':'';box.textContent=below?'👆':'👇';box.style.left=Math.max(4,Math.min(W-40,(l+rr)/2-17))+'px';box.style.top=(below?b+2:t-40)+'px'}
 function draw(){const s=STEPS[i];const w=s.wait&&!s.wait(),k=i+'|'+w;if(bub.__k!==k){bub.__k=k;
 bub.innerHTML=`<div class="tn">🎓 تعليم اللعبة · ${i+1} من ${STEPS.length}</div><div>${s.t}</div><div class="ta"><button class="tx" data-a="x">تخطّى التعليم</button>${w?'<span class="tw">👆 سوّيها إنت…</span>':`<button class="tg" data-a="n">${i==STEPS.length-1?'يلا نلعب ✔':'التالي ←'}</button>`}</div>`}place()}
-function next(){i++;lastEl=null;if(i>=STEPS.length){end(1);return}const s=STEPS[i];if(s.go)try{s.go()}catch(e){}
+function next(){i++;lastEl=null;if(i>=STEPS.length){end(1);return}const s=STEPS[i];if(s.s&&!/^#(tabs|panel)/.test(s.s)&&window.HUB)HUB.hide();if(s.go)try{s.go()}catch(e){}
 if(s.s&&!el()&&!s.wait){/* الشي مو موجود (مثلًا ماكو عقود): نعبر الخطوة */setTimeout(next,0);return}setTimeout(draw,60)}
 function tick(){if(i<0)return;const g=G();if(!g)return;if(g.modal){show(false);return}show(true);const s=STEPS[i];
 if(s.wait&&s.wait()){setTimeout(next,700);s.wait=null;return}
 if(s.s&&!el()){if(s.go)try{s.go()}catch(e){}}draw()}
-function start(){const s=S();if(!s)return;build();spd=s.speed||0;const p=$('#spd [data-s="0"]');if(p)p.click();i=-1;STEPS.forEach((x,k)=>{if(k==6)x.wait=()=>(S().projects||[]).length>0});next();timer=setInterval(tick,300);addEventListener('resize',place);addEventListener('scroll',place,true)}
+function start(){const s=S();if(!s)return;build();spd=s.speed||0;const p=$('#spd [data-s="0"]');if(p)p.click();i=-1;STEPS.forEach((x,k)=>{if(x.s&&x.s.indexOf('[data-take]')>0)x.wait=()=>(S().projects||[]).length>0});next();timer=setInterval(tick,300);addEventListener('resize',place);addEventListener('scroll',place,true)}
 function end(done){clearInterval(timer);timer=0;i=-1;show(false);removeEventListener('resize',place);removeEventListener('scroll',place,true);try{localStorage.setItem(KEY,'1')}catch(e){}
 const b=$(`#spd [data-s="${spd||1}"]`);if(b)b.click()}
 /* أول مرة: شركة جديدة، بعد ما يكتب اسمه ويختار مكانه ويسدّ رسالة الترحيب */

@@ -117,7 +117,7 @@ o+=`<h2>💬 ديوان القضاء</h2><div class="card"><ul class="log" id="o
 <div class="acts"><input type="text" id="on_msg" maxlength="200" placeholder="اكتب رسالة لأهل القضاء…" style="flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn y" data-on="send">إرسال</button></div></div>`;
 return o}
 function re(){const g=G();if(g&&S()){const ae=document.activeElement;if(ae&&ae.id=='on_msg')return;g.panel();const lg=$('#on_log');if(lg)lg.scrollTop=lg.scrollHeight}}
-function acct(){let b=$('#acct');if(!okHost)return;if(!b){b=document.createElement('button');b.id='acct';b.className='acct';($('#spd')||document.body).appendChild(b);b.onclick=()=>user?(G().setTab('dist'),$('#tabs').scrollIntoView({behavior:'smooth'})):login()}
+function acct(){let b=$('#acct');if(!okHost)return;if(!b){b=document.createElement('button');b.id='acct';b.className='acct';($('#spd')||document.body).appendChild(b);b.onclick=()=>user?(G().setTab('dist'),(window.HUB&&HUB.show())):login()}
 b.textContent=user?'☁️ '+(user.displayName||'').split(' ')[0]:'☁️ دخول';b.title=user?'محفوظ بحسابك':'ادخل بحساب Google'}
 setTimeout(acct,0);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-on],#visback');if(!b)return;const a=b.dataset.on;

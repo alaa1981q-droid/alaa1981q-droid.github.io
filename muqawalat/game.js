@@ -310,11 +310,11 @@ function repView(){const L=repItems(),bad=L.filter(x=>x.k!='g').length,NC=nightC
 return `<h2>📋 تقرير الصبح — اليوم ${S.day}</h2><p class="note">${(best('acc')?`المحاسب ${esc(of('acc')[0].nm)} جهّز التقرير`:'ماكو محاسب، التقرير كتبه السكرتير')}. ${bad?`أكو ${bad} شغلات تحتاج انتباهك.`:'✅ كلشي ماشي زين اليوم.'}</p>${NC}
 <div class="rpl">${[['r','🔴 مهم — تصرّف هسه'],['y','🟡 انتبه عليها'],['g','🟢 للعلم']].map(([k,h])=>{const G=L.filter(x=>x.k==k);return G.length?`<div class="rph ${k}">${h} <b>${G.length}</b></div>`+G.map(x=>`<div class="rpi ${x.k}"><span class="rpic">${x.i}</span><div class="rpb"><div class="rpt">${x.t}</div>${x.a.length?`<div class="rpa">${x.a.map(a=>`<button class="btn ${x.k=='r'?'r':x.k=='y'?'y':'g'}" data-rp="${a[1]}">${a[0]}</button>`).join('')}</div>`:''}</div></div>`).join(''):''}).join('')||'<p class="note">ماكو شي.</p>'}</div>`}
 function repDo(a){if(a.indexOf('trip:')==0){const p=S.projects.find(x=>x.id==a.slice(5));if(p)tripGo(p);return}if(a.indexOf('tr:')==0){const p=byId(a.slice(3));if(p)train(p);save();render();return}
-if(a.indexOf('tab:')==0){tab=a.slice(4);panel();$('#tabs').scrollIntoView({behavior:'smooth'});return}
+if(a.indexOf('tab:')==0){tab=a.slice(4);panel();(window.HUB&&HUB.show());return}
 if(a=='bonus'){const b=$('#bonus');tab='staff';panel();const c=$('#panel #bonus');if(c)c.click();return}
 if(a=='car'){carTow();return}
 if(a=='out'){const g=$('#goOut');if(g&&!(W.dState&&W.dState()))g.click();else toast('انت برّه هسه، افتح 🗺️ الخارطة')}}
-function repTab(){const b=$('#tabs [data-t=rep]');if(!b)return;const n=repItems().filter(x=>x.k=='r').length;b.innerHTML='📋 التقرير'+(n?` <span class="rpn">${n}</span>`:'')}
+function repTab(){const b=$('#tabs [data-t=rep]');if(!b)return;const n=repItems().filter(x=>x.k=='r').length;b.innerHTML='📋 التقرير'+(n?` <span class="rpn">${n}</span>`:'');const h=$('#hubN');if(h)h.textContent=n?n:''}
 let rpT=0;function repAuto(){if(!S||S.over||S.job||S.day<2||S.rps===S.day||!S.boss)return;if(modal||(W.dState&&W.dState())||document.hidden){if(!rpT)rpT=setTimeout(()=>{rpT=0;repAuto()},15000);return}const L=repItems().filter(x=>x.k!='g');S.rps=S.day;if(!L.length)return;
 show({t:`📋 تقرير الصبح — اليوم ${S.day}`,b:L.slice(0,4).map(x=>x.i+' '+x.t.replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,'')).join('\n')+(L.length>4?`\nو${L.length-4} شغلات ثانية…`:''),o:[['📋 شوف التقرير كامل',()=>{tab='rep'},'g'],['بعدين',null,'']]})}
 /* v35: 🔎 دوّر على شغل — إعلان بالجريدة / مناقصة البلدية / اتصل بمعارفك */
@@ -534,11 +534,11 @@ $('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 function empModal(p){show({t:`${p.nm}: ${ROLES[p.role].n} ${LVN[p.lv]}`,b:`${ROLES[p.role].d}. الراتب ${fm(sal(p))} بالشهر، والمزاج ${Math.round(p.mood)}%.`,o:[...(p.lv<4?[[`تدريب (${fm(trainCost(p))})`,()=>train(p),'g']]:[]),['فصل',()=>setTimeout(()=>fire(p),0),'r'],['رجوع',null,'']]})}
 W.onPick=k=>{if(modal||!S||VIS)return;if(k.t=='p'){const p=byId(k.id);if(p)empModal(p)}
 else if(k.t=='boss')show({t:`${MD()} ${S.boss}`,b:`${GF('هذا إنت! مدير','هذه إنتِ! مديرة')} ${S.name}، بالمستوى ${S.lvl} «${LT[S.lvl-1]}».`,o:[['غيّر الأسماء',()=>setTimeout(()=>nameModal(false),0),''],['رجوع',null,'y']]})
-else if(k.t=='hq'){if(BLD[S.bld+1]&&S.lvl>=BLD[S.bld+1].lv)buyBld();else{tab='co';panel();$('#tabs').scrollIntoView({behavior:'smooth'})}}
+else if(k.t=='hq'){if(BLD[S.bld+1]&&S.lvl>=BLD[S.bld+1].lv)buyBld();else{tab='co';panel();(window.HUB&&HUB.show())}}
 else if(k.t=='gen'){show({t:'⚡ مولدة المنطقة',b:'الكهرباء الوطنية تنقطع، والشركة تشتغل على مولدة الأمبيرات. الأسلاك من المولدة للأعمدة مثل أي شارع بالعراق.',o:[['تمام',null,'y']]})}
 else if(k.t=='car'){const i=W.bcTier(S.lvl),c=W.BCAR,nx=c[i+1];show({t:`🚗 سيارة ${MD()} ${S.boss}`,b:`هسه عندك: ${c[i].n}.`+(nx?` لمن توصل المستوى ${nx.l} تبدّلها بـ«${nx.n}».`:' هاي أفخم سيارة باللعبة!'),o:[['تمام',null,'y']]})}
-else if(k.t=='wh'){tab='co';panel();$('#tabs').scrollIntoView({behavior:'smooth'})}
-else if(k.t=='site'){tab='proj';panel();$('#tabs').scrollIntoView({behavior:'smooth'})}};
+else if(k.t=='wh'){tab='co';panel();(window.HUB&&HUB.show())}
+else if(k.t=='site'){tab='proj';panel();(window.HUB&&HUB.show())}};
 const ro=new ResizeObserver(chart);ro.observe(document.body);
 window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>S);
 function migrate(){if(!S.opv){S.opv=1;(S.projects||[]).forEach(p=>{if(p.d>0)p.cp=1})}S.built=S.built||[];S.up=S.up||{};if(!S.ts)S.ts=Date.now();if(!S.rt){S.rt=1;S.ts=DST(RN())}if(!S.rt2){S.rt2=1;(S.projects||[]).forEach(p=>{const l=p.dl-S.day;if(l>3)p.dl=S.day+Math.max(3,Math.ceil(l/3))});(S.offers||[]).forEach(f=>{if(f.days>5)f.days=Math.max(4,Math.ceil(f.days/3))})}if(S.lvl==null){S.lvl=Math.min(20,1+(S.rank||0)*4);S.xp=XPT[S.lvl-1];S.bld=0;for(let i=1;i<BLD.length;i++)if(BLD[i].lv<=S.lvl&&(S.offices||1)>i)S.bld=i;delete S.offices;delete S.rank}
@@ -549,6 +549,6 @@ const boot=()=>{const el=$('#world');{const l=$('#ld');l&&l.remove()}if(!W.init|
 ((window.claude&&window.claude.hot)||{}).ready?window.claude.hot.ready(start):start(((window.claude&&window.claude.hot)||{}).data||{})};
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(boot);
 window.__G={get S(){return S},tripGo,engOf,of,outs,mains,carTow,nameModal,repAuto,repItems,toast,xp,day,show,render,custVisit,qkCall,qkTick,gT,genArea,genInf,agree,complete,mqAward,log,now:()=>RN(),room,mcap,matP,EQ,ROLES,eqN,payIn,matQ,eqQ,JOBS,SPD,wkAdd,sal,get tab(){return tab},inspect,panel,esc,fm,LT,BLD,save,get modal(){return modal},
-setTab(t){tab=t;panel()},visit(v){VIS=vClean(v);if(W.ok)W.focus('all');render()},
+setTab(t){tab=t;panel();window.HUB&&HUB.show()},visit(v){window.HUB&&HUB.hide();VIS=vClean(v);if(W.ok)W.focus('all');render()},
 load(st){S=st;mwLoad();['staff','projects','offers','cands','recv','log','built','hist'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=S[k]?Object.values(S[k]):[]});migrate();const sp=S.speed;S.speed=0;catchUp();save();render();setSpeed(1)}};
 }
