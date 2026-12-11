@@ -519,6 +519,19 @@ html.intro .kpis>*:nth-child(n+9),html.intro .nav>*:nth-child(n+9){animation-del
  .secb .m{font-size:11.5px;line-height:1.4}
  h2.sec{font-size:19px;margin:16px 0 8px}
 }
+/* v112 (owner: on the phone make all buttons equal like the computer) */
+@media(max-width:799px){
+ .navb,button.kpi,div.kpi{min-height:62px;padding:8px 10px}
+ .navb small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .navb>span:last-child{min-width:0;overflow:hidden}
+ .kpi .s{display:none}
+ .kpi .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .qb{min-height:52px;padding:8px}
+ .qb small{display:none}
+ .kpis,.nav,.qrow{gap:9px}
+ .grade .gh{padding:7px 12px}.grade .gh b{font-size:17px}
+ .gbox{padding:6px 12px}.secb{padding:9px 12px}
+}
 @media (prefers-reduced-motion:reduce){.hero::before,.ring circle{animation:none!important}}
 </style>
 </head><body><script>(()=>{const h=document.documentElement;h.classList.add("intro");const t=setInterval(()=>{if(document.querySelector(".kpis")){clearInterval(t);setTimeout(()=>h.classList.remove("intro"),2600)}},200);setTimeout(()=>{clearInterval(t);h.classList.remove("intro")},60000)})()</script>
@@ -875,7 +888,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="111";
+const APP_VER="112";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
