@@ -1,0 +1,117 @@
+/* شركة المقاولات — اللعب أونلاين: دخول بحساب Google، حفظ الشركة بالسيرفر، مكان الشركة (دولة/محافظة/قضاء)،
+   الشركات بنفس القضاء، الزيارة، وديوان القضاء (دردشة). قاعدة: Firebase muqawalat-game */
+(()=>{
+const CFG={apiKey:"AIzaSyAS9dJ9d7Blc0upAphFDY-rtuz5CY9M9B0",authDomain:"muqawalat-game.firebaseapp.com",databaseURL:"https://muqawalat-game-default-rtdb.europe-west1.firebasedatabase.app",projectId:"muqawalat-game",storageBucket:"muqawalat-game.firebasestorage.app",messagingSenderId:"1095109472204",appId:"1:1095109472204:web:e683364d876d442ae13769"};
+const LINK='https://alaa1981q-droid.github.io/muqawalat/';
+const IQ=[
+['بغداد',['الرصافة','الكرخ','الأعظمية','الكاظمية','مدينة الصدر','المدائن','أبو غريب','المحمودية','الطارمية']],
+['البصرة',['مركز البصرة','الزبير','أبو الخصيب','شط العرب','القرنة','المدينة','الفاو','الدير','الهارثة']],
+['نينوى',['الموصل','تلعفر','سنجار','الحمدانية','تلكيف','الشيخان','الحضر','البعاج','مخمور']],
+['أربيل',['أربيل','سوران','شقلاوة','كويسنجق','خبات','ميركسور','جومان']],
+['السليمانية',['السليمانية','رانية','دوكان','بنجوين','جمجمال','كلار','دربندخان','شهرزور','بشدر','ماوت']],
+['دهوك',['دهوك','زاخو','العمادية','سميل','عقرة','بردرش']],
+['حلبجة',['حلبجة','خورمال','سيروان','بيارة']],
+['كركوك',['كركوك','الحويجة','داقوق','الدبس']],
+['صلاح الدين',['تكريت','سامراء','بلد','الدجيل','الشرقاط','بيجي','الدور','طوز خورماتو']],
+['ديالى',['بعقوبة','المقدادية','الخالص','بلدروز','خانقين','كفري']],
+['الأنبار',['الرمادي','الفلوجة','هيت','حديثة','عانة','راوة','القائم','الرطبة','الكرمة']],
+['بابل',['الحلة','المحاويل','المسيب','الهاشمية','القاسم']],
+['كربلاء',['كربلاء','الهندية','عين التمر']],
+['النجف',['النجف','الكوفة','المناذرة']],
+['القادسية',['الديوانية','عفك','الشامية','الحمزة']],
+['المثنى',['السماوة','الرميثة','الخضر','السلمان','الوركاء']],
+['ذي قار',['الناصرية','الشطرة','الرفاعي','سوق الشيوخ','الجبايش','قلعة سكر','الغراف']],
+['ميسان',['العمارة','علي الغربي','الميمونة','المجر الكبير','قلعة صالح','الكحلاء']],
+['واسط',['الكوت','الصويرة','العزيزية','النعمانية','الحي','بدرة']]];
+const CT=[['IQ','العراق'],['KW','الكويت'],['SA','السعودية'],['IR','إيران'],['SY','سوريا'],['JO','الأردن'],['LB','لبنان'],['BH','البحرين'],['QA','قطر'],['AE','الإمارات'],['OM','عُمان'],['EG','مصر'],['TR','تركيا'],['XX','دولة ثانية']];
+const G=()=>window.__G,$=s=>document.querySelector(s),E=s=>G().esc(String(s??''));
+const okHost=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+let auth=null,db=null,user=null,ready=false,fbErr='',list=null,msgs=[],room=null,roomRef=null,lastP=0,lastPub=0,pend=0,busy=0,asked=0;
+const h=t=>{let x=2166136261;for(const c of t.replace(/\s+/g,' ').trim())x=Math.imul(x^c.codePointAt(0),16777619)>>>0;return x.toString(36)};
+const S=()=>G()&&G().S;
+const loc=()=>S()&&S().loc;
+const place=l=>l?(l.a+(l.p?' — '+l.p:'')+(l.c!='IQ'?' — '+(CT.find(c=>c[0]==l.c)||['',''])[1]:'')):'';
+
+/* ===== تحميل Firebase ===== */
+function js(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const V='https://www.gstatic.com/firebasejs/10.12.2/';
+if(okHost)js(V+'firebase-app-compat.js').then(()=>Promise.all([js(V+'firebase-auth-compat.js'),js(V+'firebase-database-compat.js')])).then(()=>{
+firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.database();
+auth.getRedirectResult().catch(e=>{fbErr=e.code||'';});
+auth.onAuthStateChanged(u=>{user=u;ready=false;list=null;if(u)down();else{room=null;roomRef&&roomRef.off();roomRef=null}acct();re()})}).catch(()=>{fbErr='load';acct();re()});
+
+function login(){if(!auth){G().show({t:'ما اشتغل الإنترنت',b:okHost?'تأكد من الإنترنت وارجع افتح اللعبة.':'اللعب ويا الناس يشتغل من رابط اللعبة الرسمي: '+LINK,o:[['تمام',null,'y']]});return}
+const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+auth.signInWithPopup(p).catch(e=>{if(/popup|operation-not-supported|web-storage/.test(e.code||''))auth.signInWithRedirect(p);else G().show({t:'ما تم الدخول',b:'صار خطأ: '+(e.code||e.message),o:[['تمام',null,'y']]})})}
+function logout(){G().show({t:'تطلع من الحساب؟',b:'شركتك تبقى محفوظة بالحساب، وترجعلك لمن تدخل مرة ثانية.',o:[['اطلع',()=>{push(1);auth.signOut()},'r'],['رجوع',null,'y']]})}
+
+/* ===== حفظ الشركة بالسيرفر ===== */
+function down(){const uid=user.uid;db.ref('players/'+uid).once('value').then(r=>{const v=r.val();let rs=null;try{rs=v&&JSON.parse(v.j)}catch(e){}const s=S();
+const done=()=>{ready=true;S().uid=uid;G().save();push(1);joinRoom();fetchList();re()};
+if(!rs||!rs.staff){done();return}
+if(s.uid===uid){if((rs.at||0)>(s.at||0))G().load(rs);done();return}
+const fresh=s.lvl<=1&&s.day<=5&&!s.done;
+if(fresh){G().load(rs);done();return}
+G().show({t:'عندك شركتين!',b:`بحسابك محفوظة «${rs.name}» (المستوى ${rs.lvl})، وبهذا الجهاز «${s.name}» (المستوى ${s.lvl}). يا هي تكمل بيها؟ الثانية تنمسح.`,
+o:[[`اللي بالحساب: ${rs.name}`,()=>{G().load(rs);done()},'y'],[`اللي بالجهاز: ${s.name}`,done,'']]})}).catch(e=>{fbErr=e.code||'db';acct();re()})}
+function push(force){const s=S();if(!ready||!user||!s||s.uid!==user.uid)return;const now=Date.now();
+if(!force&&now-lastP<30000){clearTimeout(pend);pend=setTimeout(()=>push(1),30000-(now-lastP));return}lastP=now;
+db.ref('players/'+user.uid).set({j:JSON.stringify(s),at:s.at||now}).catch(()=>{});
+if(s.loc&&(force||now-lastPub>60000)){lastPub=now;const sn={};['name','boss','lvl','bld','staff','projects','built','up','pc','mats','whLv','safety','job','day'].forEach(k=>sn[k]=s[k]);
+db.ref('pub/'+user.uid).set({n:s.name,b:s.boss,l:s.lvl,bl:s.bld,d:s.loc.k,dn:place(s.loc),j:!!s.job,t:firebase.database.ServerValue.TIMESTAMP,s:JSON.stringify(sn)}).catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push(1)});
+
+/* ===== مكان الشركة ===== */
+function placeModal(change){asked=1;const l=loc()||{c:'IQ'};
+G().show({t:change?'انقل الشركة لمكان ثاني':'وين شركتك؟',b:'اختار دولتك ومحافظتك وقضاءك. الشركات اللي بنفس القضاء تلتقي ويا بعض: تشوف شركاتهم وتزورهم وتحچي وياهم بديوان القضاء.',
+html:`<label class="fl">الدولة<select id="pc_c">${CT.map(c=>`<option value="${c[0]}" ${c[0]==l.c?'selected':''}>${c[1]}</option>`).join('')}</select></label><div id="pc_x"></div>`,
+o:[['تمام',()=>{const c=$('#pc_c').value;let p='',a='',k='';
+if(c=='IQ'){const pi=+$('#pc_p').value,di=$('#pc_d').value;p=IQ[pi][0];if(di=='o'){a=($('#pc_o').value||'').trim();k='IQ-'+pi+'-x'+h(a)}else{a=IQ[pi][1][+di];k='IQ-'+pi+'-'+di}}
+else{p=($('#pc_city').value||'').trim();a=($('#pc_area').value||'').trim()||p;k=c+'-'+h(p)+'-'+h(a)}
+if(!a||!p){setTimeout(()=>placeModal(change),0);return}
+const s=S();if(change&&s.loc&&s.loc.k!=k)s.locN=(s.locN||0)+1;s.loc={c,p,a,k};G().save();lastPub=0;push(1);joinRoom();fetchList();G().toast?.('صارت شركتك بـ'+a);re()},'y']].concat(change?[['رجوع',null,'']]:[])});
+setTimeout(()=>{const fill=()=>{const c=$('#pc_c').value,x=$('#pc_x');if(!x)return;
+if(c=='IQ'){const pi=l.c=='IQ'?Math.max(0,IQ.findIndex(q=>q[0]==l.p)):1;
+x.innerHTML=`<label class="fl">المحافظة<select id="pc_p">${IQ.map((q,i)=>`<option value="${i}" ${i==pi?'selected':''}>${q[0]}</option>`).join('')}</select></label><label class="fl">القضاء<select id="pc_d"></select></label><label class="fl" id="pc_ol" style="display:none">اكتب اسم القضاء<input type="text" id="pc_o" maxlength="24"></label>`;
+const dist=()=>{const q=IQ[+$('#pc_p').value];const di=q[1].indexOf(l.a);$('#pc_d').innerHTML=q[1].map((d,i)=>`<option value="${i}" ${i==di?'selected':''}>${d}</option>`).join('')+'<option value="o">قضاء ثاني (اكتبه)</option>';ol()};
+const ol=()=>{$('#pc_ol').style.display=$('#pc_d').value=='o'?'':'none'};
+$('#pc_p').onchange=dist;$('#pc_d').onchange=ol;dist()}
+else x.innerHTML=`<label class="fl">المدينة<input type="text" id="pc_city" maxlength="24" value="${l.c==c?E(l.p):''}"></label><label class="fl">المنطقة<input type="text" id="pc_area" maxlength="24" value="${l.c==c?E(l.a):''}"></label>`};
+const cs=$('#pc_c');if(cs){cs.onchange=fill;fill()}},0)}
+setInterval(()=>{const g=G(),s=S();if(!g||!s||g.modal||!s.boss)return;if(!s.loc&&!asked)placeModal(false)},1500);
+
+/* ===== الشركات بالقضاء + الديوان ===== */
+function fetchList(){if(!db||!user||!loc())return;busy=1;re();db.ref('pub').orderByChild('d').equalTo(loc().k).once('value').then(r=>{const v=r.val()||{};list=Object.entries(v).map(([u,x])=>({u,...x})).sort((a,b)=>(b.l-a.l)||((b.t||0)-(a.t||0)));busy=0;re()}).catch(e=>{busy=0;fbErr=e.code||'list';re()})}
+function joinRoom(){const l=loc();if(!db||!user||!l||room==l.k)return;roomRef&&roomRef.off();room=l.k;msgs=[];
+roomRef=db.ref('msg/'+l.k).limitToLast(40);roomRef.on('child_added',r=>{msgs.push(r.val());if(msgs.length>40)msgs.shift();re()})}
+function send(){const i=$('#on_msg');if(!i)return;const t=i.value.trim().slice(0,200);if(!t||!room)return;i.value='';i.blur();
+db.ref('msg/'+room).push({u:user.uid,b:S().boss,n:S().name,x:t,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>G().show({t:'ما انرسلت',b:e.code||'',o:[['تمام',null,'y']]}))}
+function visit(x){let sn=null;try{sn=JSON.parse(x.s)}catch(e){}if(!sn||!sn.staff)return;sn.staff=sn.staff||[];['projects','built'].forEach(k=>{if(!Array.isArray(sn[k]))sn[k]=[]});sn.up=sn.up||{};
+G().visit(sn);ban(`أنت بزيارة «${E(x.n)}» — المدير ${E(x.b)} · المستوى ${x.l}`);document.querySelector('.stage')?.scrollIntoView({behavior:'smooth'})}
+function ban(t){let b=$('#visban');if(!t){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='visban';$('.stage').appendChild(b)}b.innerHTML=`<span>${t}</span><button class="btn y" id="visback">ارجع لشركتي</button>`}
+const ago=t=>{if(!t)return'';const m=(Date.now()-t)/60000;return m<3?'<b class="pos">● هسه فاتح</b>':m<60?`قبل ${Math.round(m)} دقيقة`:m<1440?`قبل ${Math.round(m/60)} ساعة`:`قبل ${Math.round(m/1440)} يوم`};
+const tm=t=>t?new Date(t).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}):'';
+
+function view(){const s=S(),l=loc();let o=`<h2>🏙️ ${l?'قضاء '+E(place(l)):'مكان شركتك'}</h2>`;
+if(!okHost)return o+`<p class="note">اللعب ويا الناس (القضاء، الزيارات، الديوان) يشتغل من رابط اللعبة الرسمي:</p><p dir="ltr" style="text-align:right"><a href="${LINK}" target="_blank" rel="noopener">${LINK}</a></p>`;
+if(!l)return o+`<p class="note">بعدك ما اخترت وين شركتك.</p><div class="acts"><button class="btn y" data-on="place">اختار المكان</button></div>`;
+if(!user)return o+`<p class="note">حتى تشوف الشركات اللي بقضائك وتزورهم وتحچي وياهم، ادخل بحساب Google (الجيميل). شركتك هم تنحفظ بحسابك، وإذا بدّلت موبايلك ترجعلك.</p><div class="acts"><button class="btn y" data-on="login">ادخل بحساب Google</button><button class="btn" data-on="place">غيّر المكان</button></div>${fbErr?`<p class="note neg">${E(fbErr)}</p>`:''}`;
+if(!ready)return o+'<p class="note">دنجيب شركتك من السيرفر…</p>';
+o+=`<div class="acts" style="margin-bottom:8px"><button class="btn" data-on="refresh">${busy?'دنحدّث…':'حدّث القائمة'}</button><button class="btn" data-on="place">انقل الشركة</button><button class="btn" data-on="logout">الحساب: ${E(user.displayName||user.email||'')}</button></div>`;
+const L=list||[];o+=`<h2>الشركات بالقضاء (${L.length})</h2><div class="grid">`+(L.map(x=>{const me=x.u==user.uid,B=G().BLD[x.bl]||G().BLD[0];
+return `<div class="card"${me?' style="outline:2px solid var(--y)"':''}><h3>${E(x.n)}${me?' (شركتك)':''}</h3><div class="row">المدير<b>${E(x.b)}</b></div><div class="row">المستوى<b>${x.l} · ${E(G().LT[x.l-1]||'')}</b></div><div class="row">البناية<b>${E(B.n)}</b></div>${x.j?'<div class="row">الحالة<b class="neg">مفلس، يشتغل عامل</b></div>':''}<div class="row">آخر مرة<span>${ago(x.t)}</span></div>${me?'':`<div class="acts"><button class="btn y" data-on="visit" data-u="${E(x.u)}">زور شركته</button></div>`}</div>`}).join('')||`<p class="note">${list?'بعدك أول شركة بهذا القضاء! انطي الرابط لربعك حتى يفتحون شركاتهم يمك.':'دنجيب الشركات…'}</p>`)+'</div>';
+o+=`<h2>💬 ديوان القضاء</h2><div class="card"><ul class="log" id="on_log" style="max-height:260px;overflow:auto">${msgs.map(m=>`<li${m.u==user.uid?' class="g"':''}><span>${tm(m.t)}</span><b>${E(m.b)}</b> (${E(m.n)}): ${E(m.x)}</li>`).join('')||'<li>ماكو رسائل بعد. سلّم على جيرانك!</li>'}</ul>
+<div class="acts"><input type="text" id="on_msg" maxlength="200" placeholder="اكتب رسالة لأهل القضاء…" style="flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn y" data-on="send">إرسال</button></div></div>`;
+return o}
+function re(){const g=G();if(g&&S()){const ae=document.activeElement;if(ae&&ae.id=='on_msg')return;g.panel();const lg=$('#on_log');if(lg)lg.scrollTop=lg.scrollHeight}}
+function acct(){let b=$('#acct');if(!okHost)return;if(!b){b=document.createElement('button');b.id='acct';b.className='acct';($('#spd')||document.body).appendChild(b);b.onclick=()=>user?(G().setTab('dist'),$('#tabs').scrollIntoView({behavior:'smooth'})):login()}
+b.textContent=user?'☁️ '+(user.displayName||'').split(' ')[0]:'☁️ دخول';b.title=user?'محفوظ بحسابك':'ادخل بحساب Google'}
+setTimeout(acct,0);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-on],#visback');if(!b)return;const a=b.dataset.on;
+if(b.id=='visback'){G().visit(null);ban(null);return}
+if(a=='login')login();else if(a=='logout')logout();else if(a=='place')placeModal(!!loc());else if(a=='refresh')fetchList();else if(a=='send')send();
+else if(a=='visit'){const x=(list||[]).find(q=>q.u==b.dataset.u);if(x)visit(x)}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='on_msg'){e.preventDefault();send()}});
+setInterval(()=>{if(G()&&$('#tabs [aria-selected=true]')?.dataset.t=='dist'&&user&&ready&&!document.hidden)fetchList()},60000);
+window.ON={view,saved:()=>push(0),login,_t(u,l,m){user=u;ready=1;list=l;msgs=m||[];re()}};
+})();

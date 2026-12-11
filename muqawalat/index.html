@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شركة المقاولات</title>
+<meta name="claude:search" content="لعبة إدارة شركة مقاولات مجسّمة ثلاثية الأبعاد باللهجة العراقية: تبدأ بموظفين ضعاف ومكتب صغير، تاخذ عقود بناء، تشتري مواد للمخزن، وتفصل وتوظف موظفين أقوى كلما زادت الفلوس. عالم مجسّم تلفّه وتكبّره: مكاتب بموظفين قاعدين، مخزن، رافعة، وبناية ترتفع طابق بطابق، ومدينة من المشاريع المنتهية. 20 مستوى وبنايات تكبر من كرفان لبرج عملاق، واسم المدير هو اسم اللاعب، مع مشاكل وأرباح وخسائر وسرقات. لعبة محاكاة وتايكون للكبار والصغار.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* v3 = 20 levels + 6 buildings (game.js), dollhouse HQ + chibi people (world.js)
+   VOICE occasion: a bright game for kids and grown-ups, Iraqi dialect
+   IDEA a construction company's yard: safety-yellow hoarding, blueprint office, brick site
+   PICTURE the company seen from above: offices with desks, the warehouse, the rising building
+   COLOUR safety yellow #ffc61a, asphalt #1e2428, blueprint blue, brick, role colours
+   TYPE Lalezar display + Cairo text
+   LAYOUT yellow bar with money, then the drawn company, then tabs; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14181b);--ink:light-dark(#1b1f22,#eef0f0);--pan:light-dark(#f2f2ee,#1f2529);--line:light-dark(#d9d9d2,#333b40);--mute:light-dark(#5b6268,#a4adb3);--y:#ffc61a;--as:#1e2428;--g:#1f8a5b;--r:#c8372d;--b:#1d5fa8}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,Tahoma,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+.top{background:var(--y);color:#1b1f22;padding:10px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;position:sticky;top:0;z-index:5}
+.ttl{flex:1 1 auto;display:flex;flex-direction:column}
+.top h1{font:400 clamp(24px,4vw,34px)/1.05 Lalezar,Cairo,sans-serif;margin:0}
+#boss{font-weight:800;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#fff;border-radius:10px;padding:4px 10px;font-weight:600;font-size:14px;white-space:nowrap}
+.chip b{font-size:17px}
+.neg{color:var(--r)}
+.pos{color:var(--g)}
+.spd{display:flex;gap:4px}
+.spd button{min-width:44px;height:40px;border:2px solid #1b1f22;background:transparent;border-radius:10px;font-weight:800;color:#1b1f22}
+.spd button[aria-pressed=true]{background:#1b1f22;color:var(--y)}
+.stage{position:relative;height:clamp(320px,58vh,680px);background:linear-gradient(#a9dcf5,#7cb85a)}
+#world{position:absolute;inset:0;overflow:hidden}
+#world canvas{display:block;cursor:grab}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;font-weight:800;font-size:18px;color:#1b1f22}
+.vb{position:absolute;top:10px;right:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.vb button{pointer-events:auto;min-height:40px;padding:6px 12px;border:0;border-radius:12px;background:rgba(30,36,40,.86);color:#fff;font-weight:700;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.vb #snd{margin-inline-start:auto;min-width:44px}
+.vb button:focus-visible{outline:3px solid var(--y)}
+@media(max-width:520px){.vb{top:6px;right:6px;left:6px;gap:4px}.vb button{min-height:36px;padding:4px 10px;font-size:13px}}
+.lvc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#1b1f22;color:#fff}
+.lvc b{color:var(--y)}
+.xpb{display:block;width:90px;height:8px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden}
+.xpb i{display:block;height:100%;background:var(--y)}
+.lv.l2{background:#e3f4e4}.lv.l3{background:#e1eefc}.lv.l4{background:#fff3c4}
+:root[data-theme=dark] .lv.l2,:root[data-theme=dark] .lv.l3,:root[data-theme=dark] .lv.l4{color:#1b1f22}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lvi{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:var(--pan);border:1px solid var(--line);opacity:.65}
+.lvi b{font:400 24px/1 Lalezar,Cairo,sans-serif}
+.lvi em{font-style:normal;font-size:13px;color:#fff;background:var(--b);border-radius:8px;padding:1px 8px;align-self:flex-start}
+.lvi.done{opacity:1;background:color-mix(in srgb,var(--g) 14%,var(--pan))}
+.lvi.now{opacity:1;background:var(--y);color:#1b1f22;border-color:#1b1f22}
+.fl{display:block;font-weight:700;margin:0 0 10px}
+.fl input{margin-top:4px}
+@media(max-width:700px){.top{position:relative;padding:8px 12px;gap:6px 8px}.top h1{font-size:24px}#boss{font-size:13px}#hud{gap:5px}.chip{font-size:12.5px;padding:3px 8px}.xpb{width:56px}.spd button{min-width:40px;height:34px}}
+.foot{text-align:center;color:var(--mute);font-size:13px;padding:6px 16px 24px}
+.foot a{color:inherit}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:10px max(16px,3vw) 0;border-bottom:2px solid var(--line)}
+.tabs button{flex:none;border:0;background:transparent;color:var(--ink);padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--y);color:#1b1f22}
+@media(max-width:620px){.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px 10px 8px;overflow:visible}.tabs button{padding:8px 4px;border-radius:10px;font-size:14.5px;background:var(--pan);border:1px solid var(--line)}.tabs button[aria-selected=true]{border-color:#1b1f22}}
+main{padding:14px max(16px,3vw) 40px;max-width:1240px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px}
+.card h3{margin:0 0 4px;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:13px;color:#fff;border-radius:8px;padding:1px 8px;font-weight:600}
+.lv{font-size:13px;border-radius:8px;padding:1px 8px;background:var(--bg);border:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
+.row b{color:var(--ink);white-space:nowrap}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--g);border-radius:6px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn{border:0;border-radius:10px;padding:8px 12px;min-height:44px;font-weight:600;background:var(--as);color:#fff}
+.btn.y{background:var(--y);color:#1b1f22}
+.btn.r{background:var(--r)}
+.btn.g{background:var(--g)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.tabs button:focus-visible,.spd button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+h2{font:400 26px/1.1 Lalezar,Cairo,sans-serif;margin:16px 0 8px}
+.note{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.log{list-style:none;margin:0;padding:0;font-size:14px}
+.log li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.log li span{color:var(--mute);white-space:nowrap}
+.log .r{color:var(--r)}
+.log .g{color:var(--g)}
+.fig{position:relative;height:180px;background:var(--pan);border-radius:14px;border:1px solid var(--line)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.mo{position:fixed;inset:0;background:rgba(10,14,16,.6);display:grid;place-items:center;z-index:20;padding:16px}
+.mo[hidden]{display:none}
+.box{background:var(--bg);border-radius:18px;max-width:440px;width:100%;padding:20px;border-top:10px solid var(--y)}
+.box h2{margin-top:0}
+.box p{margin:6px 0 14px}
+.box .acts .btn{flex:1 1 140px}
+#toasts{position:fixed;bottom:12px;left:12px;right:12px;display:grid;justify-items:center;gap:6px;z-index:15;pointer-events:none}
+.toast{background:var(--as);color:#fff;padding:8px 14px;border-radius:12px;font-weight:600;font-size:15px}
+.toast.g{background:var(--g)}
+.toast.r{background:var(--r)}
+input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.ic{display:none}
+@media(max-width:700px){.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:6px 7px 7px;gap:5px 8px}
+.ttl{min-width:0}.top h1{font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#boss{font-size:11.5px;line-height:1.2}
+.spd{grid-column:2;grid-row:1;gap:3px}.spd button{min-width:30px;height:28px;padding:0 4px;font-size:12px;border-width:1.5px;border-radius:8px}
+#hud{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px;justify-content:space-between}#hud::-webkit-scrollbar{display:none}
+.chip{font-size:11px;padding:3px 4px;border-radius:7px;flex:0 0 auto}.chip b{font-size:12.5px}.lt,.lb{display:none}.ic{display:inline;margin-left:1px;font-size:11px}.xpb{width:26px;height:5px}.lvc{gap:4px}}
+@media(max-width:700px){.stage{height:max(430px,calc(100svh - 168px))}
+.vb{top:6px;right:6px;left:6px;gap:4px}.vb button{min-height:28px;padding:3px 9px;font-size:12px;border-radius:9px;background:rgba(25,30,34,.62);box-shadow:none}.vb #snd{min-width:32px;padding:3px 6px}
+.tabs{gap:3px;padding:5px 7px}.tabs button{min-height:32px;padding:4px 2px;font-size:13px;border-radius:8px}}
+
+/* v11 online */
+.fl select{display:block;width:100%;margin-top:4px;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:#1b1f22}
+.acct{border:2px solid #1b1f22;background:transparent;border-radius:10px;font-weight:800;color:#1b1f22;height:34px;padding:0 10px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+#visban{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(20,24,28,.82);color:#fff;padding:8px 10px;border-radius:12px;font-size:14px;z-index:5}
+#visban span{flex:1;min-width:0;line-height:1.35}#visban .btn{flex:none;min-height:34px;padding:4px 10px;white-space:nowrap}
+@media(max-width:700px){.acct{height:28px;font-size:11.5px;padding:0 6px;border-width:1.5px;border-radius:8px}.tabs{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="ttl"><h1 id="cname">شركة المقاولات</h1><span id="boss"></span></div>
+<div class="chips" id="hud"></div>
+<div class="spd" id="spd" aria-label="سرعة الوقت">
+<button data-s="0" title="إيقاف">⏸</button><button data-s="1">×1</button><button data-s="2">×2</button><button data-s="3">×4</button>
+</div>
+</header>
+<section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب حتى تلف، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl">يحمّل عالم الشركة…</p>
+<div class="vb" id="vb"><button data-f="all">الكل</button><button data-f="hq">البناية</button><button data-f="wh">المخزن</button><button data-f="site">الموقع</button><button id="snd" aria-label="الصوت">🔊</button></div></section>
+<nav class="tabs" id="tabs">
+<button data-t="staff">الموظفين</button><button data-t="hire">التوظيف</button><button data-t="proj">المشاريع</button><button data-t="up">التطوير</button><button data-t="co">البناية والمخزن</button><button data-t="log">الحسابات</button><button data-t="dist">🏙️ القضاء</button>
+</nav>
+<main id="panel"></main>
+<p class="foot">شركة المقاولات · الإصدار 11 · تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></p>
+<div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
+<div id="toasts"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/MaskPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/math/SimplexNoise.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/SSAOShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/SSAOPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/FXAAShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="world.js?v=11"></script>
+<script src="game.js?v=11"></script>
+<script src="online.js?v=11"></script>
+</body>
+</html>
