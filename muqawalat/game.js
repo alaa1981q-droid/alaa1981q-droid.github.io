@@ -354,10 +354,15 @@ function buyEq(k){const e=EQ[k];if(!e||S.lvl<e.l||eqN(k)>=3)return;show({t:`تش
 function matQ(p){const d=Math.round(p.w*.5*matP()*.3/50)*50;show({t:`🧱 شنو نوع المواد لـ«${p.nm}»؟`,b:`المواد العادية من المخزن. الممتازة تكلّف ${fm(d)} زيادة بس الزبون يفرح وتقييمك يصعد. الرخيصة توفّر ${fm(d)} بس الزبون ممكن يزعل ويشتكي.`,
 o:[['⭐ ممتازة (+'+fm(d)+')',()=>{if(S.money<d){toast('الفلوس ما تكفي، خلّيناها عادية','r');p.q='n';return}S.money-=d;pcA(p,'mt',d);p.q='h';log(`🧱 اخترنا مواد ممتازة لـ«${p.nm}» (${fm(d)})`,'g')},'g'],['👍 عادية',()=>{p.q='n'},''],['💸 رخيصة (توفّر '+fm(d)+')',()=>{S.money+=d;p.c=p.c||{};p.c.sv=(p.c.sv||0)+d;p.q='l';log(`🧱 اخترنا مواد رخيصة لـ«${p.nm}» ووفّرنا ${fm(d)}`,'y')},'r']]})}
 /* v79 «🏠 الرئيسية» (owner: «أول قائمة رئيسية: شكد عدنا فلوس، شكد خسرنا، كم يوم من فتحنا الشركة، عدد موظفينا»): first tab of «إدارة الشركة», summary only */
+function debts(){const L=[];if(S.loan&&S.loan.a>0)L.push({i:'🏦',n:'قرض البنك',a:Math.round(S.loan.a),w:`القسط ${fm(S.loan.d)} باليوم · يخلص بعد ${Math.ceil(S.loan.a/Math.max(1,S.loan.d))} يوم`});
+if(S.money<0)L.push({i:'💸',n:'فلوسنا بالسالب',a:Math.round(-S.money),w:'لازم نرجّعها بسرعة قبل ما نفلس'});
+Object.values(S.sqB||{}).filter(b=>b.ok).forEach(b=>L.push({i:'🤝',n:`مقاولة ثانوية: «${esc(b.n)}»`,a:Math.round(b.v),w:`ندفعها لـ«${esc(b.xn||'')}» لمن تخلّص شغلها`}));return L}
+function dbCard(L,t){return `<div class="card" style="margin-top:10px"><h3>🧾 الديون على الشركة</h3>${L.length?L.map(x=>`<div class="row">${x.i} ${x.n}<b class="neg">${fm(x.a)}</b></div><p class="note" style="margin:-2px 0 6px">${x.w}</p>`).join('')+`<div class="row"><b>المجموع</b><b class="neg">${fm(t)}</b></div>`:'<p class="note">✅ ما علينا ولا دين لأحد.</p>'}</div>`}
 function homeView(){const st=S.staff||[],ops=(S.ops||[]).concat(S.oa||[]),opP=ops.reduce((a,x)=>a+(x.pr||0),0),opW=ops.filter(x=>x.pr>=0).length,opL=ops.length-opW,
  ln=S.loan?S.loan.a:0,tot=Math.round(S.money-(S.m0||20000)-ln),sals=st.reduce((a,p)=>a+sal(p),0),cnt=k=>st.filter(p=>p.role==k).length,
  RN={eng:'مهندس',acc:'محاسب',sto:'خازن',tea:'أبو الشاي',wrk:'عامل'},br=Object.keys(RN).filter(k=>cnt(k)).map(k=>`${cnt(k)} ${RN[k]}`).join(' · ')||'ماكو موظفين بعد',
  lsN=opL,lsA=Math.round(ops.filter(x=>x.pr<0).reduce((a,x)=>a-x.pr,0)),inW=Math.round(S.projects.filter(p=>!p.sbf).reduce((a,p)=>{const c=p.c||{};let t=0;Object.keys(OPL).forEach(k=>t+=c[k]||0);return a+Math.max(0,t-(c.sv||0)-(p.pd||0))},0)),
+ DB=debts(),dbT=DB.reduce((a,x)=>a+x.a,0),
  cr=crAvg(),pm=mains().length,po=outs().length,T=(i,l,v,c,sub)=>`<div class="hmt${c?' '+c:''}"><i>${i}</i><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
 return `<h2>🏠 ${esc(S.name||'شركتنا')}</h2><p class="note">${MD()}: <b>${esc(S.boss||'')}</b> · المستوى ${S.lvl}: ${LT[S.lvl-1]}</p><div class="hmg">
 ${T('💰','فلوسنا هسه',fm(S.money),S.money<0?'neg':'pos')}
@@ -374,8 +379,8 @@ ${T('⭐','السمعة',stars(S.rep/20),'')}
 ${T('👍','تقييم الزبائن',cr?cr.toFixed(1):'—','',cr?stars(cr):'')}
 ${T('🏢','قيمة الشركة',fm(worth()),'')}
 ${T('🧱','المخزن',`${Math.floor(S.mats)} / ${mcap()}`,'')}
-${T('🏦','القرض',ln?fm(ln):'ماكو','' ,ln?`القسط ${fm(S.loan.d)} باليوم`:'')}
-</div><div class="acts" style="margin-top:10px"><button class="btn g" data-go="rep">📋 التقرير</button><button class="btn" data-go="proj">📑 المشاريع</button><button class="btn" data-go="staff">👥 الموظفين</button><button class="btn" data-go="log">💵 الحسابات</button></div>`}
+${T(dbT?'🧾':'✅','الديون على الشركة',dbT?fm(dbT):'ماكو',dbT?'neg':'pos',dbT?`${DB.length} دين · التفاصيل جوّه`:'ما علينا دين لأحد')}
+</div>${dbCard(DB,dbT)}<div class="acts" style="margin-top:10px"><button class="btn g" data-go="rep">📋 التقرير</button><button class="btn" data-go="proj">📑 المشاريع</button><button class="btn" data-go="staff">👥 الموظفين</button><button class="btn" data-go="log">💵 الحسابات</button></div>`}
 function panel(){const ae=document.activeElement;if(ae&&ae.tagName=='INPUT'&&$('#panel').contains(ae))return;let o='';const pm=$('#panel');
 if(tab=='home')o=homeView();
 if(tab=='rep')o=msCard()+repView();
