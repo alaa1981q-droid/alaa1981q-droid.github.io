@@ -59,7 +59,7 @@ o:[[`اللي بالحساب: ${rs.name}`,()=>{G().load(rs);done()},'y'],[`ال�
 function push(force){const s=S();if(blocked||!ready||!user||!s||s.uid!==user.uid)return;const now=Date.now();
 if(!force&&now-lastP<30000){clearTimeout(pend);pend=setTimeout(()=>push(1),30000-(now-lastP));return}lastP=now;
 db.ref('players/'+user.uid).set({j:JSON.stringify(s),at:s.at||now}).catch(()=>{});
-if(s.loc&&(force||now-lastPub>60000)){lastPub=now;const sn={};['name','boss','lvl','bld','staff','projects','built','up','pc','mats','whLv','safety','job','day'].forEach(k=>sn[k]=s[k]);if(s.cr&&s.cr.length)sn.cr=[Math.round(s.cr.reduce((q,x)=>q+x.s,0)/s.cr.length*10)/10,s.cr.length];
+if(s.loc&&(force||now-lastPub>60000)){lastPub=now;const sn={};['name','boss','lvl','bld','staff','projects','built','up','pc','mats','whLv','safety','job','day'].forEach(k=>sn[k]=s[k]);if(s.wk)sn.wk=[s.wk.id,Math.round(s.wk.e),s.wk.n];if(s.cr&&s.cr.length)sn.cr=[Math.round(s.cr.reduce((q,x)=>q+x.s,0)/s.cr.length*10)/10,s.cr.length];
 db.ref('pub/'+user.uid).set({n:s.name,b:s.boss,sx:s.sex||'m',ag:s.age||0,l:s.lvl,m:Math.round(s.money||0),dy:s.day||0,bl:s.bld,d:s.loc.k,dn:place(s.loc),j:!!s.job,t:firebase.database.ServerValue.TIMESTAMP,s:JSON.stringify(sn)}).catch(()=>{})}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)push(1)});
 
@@ -94,6 +94,10 @@ function ban(t){let b=$('#visban');if(!t){b&&b.remove();return}if(!b){b=document
 const ago=t=>{if(!t)return'';const m=(Date.now()-t)/60000;return m<3?'<b class="pos">● هسه فاتح</b>':m<60?`قبل ${Math.round(m)} دقيقة`:m<1440?`قبل ${Math.round(m/60)} ساعة`:`قبل ${Math.round(m/1440)} يوم`};
 const tm=t=>t?new Date(t).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}):'';
 
+function wkOf(x){let w=null;try{w=JSON.parse(x.s||'{}').wk}catch(e){}const id=Math.floor((Date.now()/864e5+5)/7);return w&&w[0]===id?w:null}
+function wkBest(L){const R=L.map(x=>({x,w:wkOf(x)})).filter(r=>r.w&&(r.w[1]>0||r.w[2]>0)).sort((a,b)=>(b.w[1]-a.w[1])||(b.w[2]-a.w[2])).slice(0,3);
+const left=7-Math.floor((Date.now()/864e5+5)%7);if(!R.length)return `<div class="card wkb"><h3>🏆 بطل القضاء هذا الأسبوع</h3><p class="note">بعد محد استلم فلوس من مشاريعه هذا الأسبوع. اشتغل وسلّم مشاريعك حتى تكون إنت البطل! (يخلص الأسبوع بعد ${left} يوم)</p></div>`;
+const md=['🥇','🥈','🥉'];return `<div class="card wkb"><h3>🏆 بطل القضاء هذا الأسبوع</h3>${R.map((r,i)=>`<div class="wkr${i?'':' top'}"><span>${md[i]}</span><b>${E(r.x.n)}${user&&r.x.u==user.uid?' (شركتك)':''}</b><em>${G().fm(r.w[1])}</em><small>${r.x.sx=='f'?'المديرة':'المدير'} ${E(r.x.b)} · سلّم ${r.w[2]} مشروع</small></div>`).join('')}<p class="note">الترتيب حسب الفلوس اللي استلمتها الشركة من مشاريعها هذا الأسبوع (من السبت). يخلص الأسبوع بعد ${left} يوم.</p></div>`}
 function crRow(x){let c=null;try{c=JSON.parse(x.s||'{}').cr}catch(e){}return c?`<div class="row">تقييم الزبائن<b style="color:#c98a00">${'★'.repeat(Math.round(c[0]))}${'☆'.repeat(5-Math.round(c[0]))} ${c[0]}</b></div>`:''}
 function view(){const s=S(),l=loc();let o=`<h2>🏙️ ${l?'قضاء '+E(place(l)):'مكان شركتك'}</h2>`;
 if(!okHost)return o+`<p class="note">اللعب ويا الناس (القضاء، الزيارات، الديوان) يشتغل من رابط اللعبة الرسمي:</p><p dir="ltr" style="text-align:right"><a href="${LINK}" target="_blank" rel="noopener">${LINK}</a></p>`;
@@ -102,7 +106,7 @@ if(!user)return o+`<p class="note">حتى تشوف الشركات اللي بق�
 if(blocked)return o+`<p class="note neg">⛔ حسابك موقوف من إدارة اللعبة${blocked.why?': '+E(blocked.why):''}.</p>`;
 if(!ready)return o+'<p class="note">دنجيب شركتك من السيرفر…</p>';
 o+=`<div class="acts" style="margin-bottom:8px"><button class="btn" data-on="refresh">${busy?'دنحدّث…':'حدّث القائمة'}</button><button class="btn" data-on="place">انقل الشركة</button><button class="btn" data-on="logout">الحساب: ${E(user.displayName||user.email||'')}</button></div>`;
-const L=list||[];o+=`<h2>الشركات بالقضاء (${L.length})</h2><div class="grid">`+(L.map(x=>{const me=x.u==user.uid,B=G().BLD[x.bl]||G().BLD[0];
+const L=list||[];o+=wkBest(L);o+=`<h2>الشركات بالقضاء (${L.length})</h2><div class="grid">`+(L.map(x=>{const me=x.u==user.uid,B=G().BLD[x.bl]||G().BLD[0];
 return `<div class="card"${me?' style="outline:2px solid var(--y)"':''}><h3>${E(x.n)}${me?' (شركتك)':''}</h3><div class="row">${x.sx=='f'?'المديرة':'المدير'}<b>${E(x.b)}${x.ag?` · ${x.ag} سنة`:''}</b></div><div class="row">المستوى<b>${x.l} · ${E(G().LT[x.l-1]||'')}</b></div>${crRow(x)}<div class="row">البناية<b>${E(B.n)}</b></div>${x.j?'<div class="row">الحالة<b class="neg">مفلس، يشتغل عامل</b></div>':''}<div class="row">آخر مرة<span>${ago(x.t)}</span></div>${me?'':`<div class="acts"><button class="btn y" data-on="visit" data-u="${E(x.u)}">زور شركته</button></div>`}</div>`}).join('')||`<p class="note">${list?'بعدك أول شركة بهذا القضاء! انطي الرابط لربعك حتى يفتحون شركاتهم يمك.':'دنجيب الشركات…'}</p>`)+'</div>';
 o+=`<h2>💬 ديوان القضاء</h2><div class="card"><ul class="log" id="on_log" style="max-height:260px;overflow:auto">${msgs.filter(m=>!bans[m.u]||ADM).map(m=>`<li${m.u==user.uid?' class="g"':''}><span>${tm(m.t)}</span><b>${E(m.b)}</b> (${E(m.n)}): ${E(m.x)}${ADM?` <button class="adx" data-on="mdel" data-k="${E(m.k)}" title="امسح الرسالة">🗑</button>`:''}</li>`).join('')||'<li>ماكو رسائل بعد. سلّم على جيرانك!</li>'}</ul>
 <div class="acts"><input type="text" id="on_msg" maxlength="200" placeholder="اكتب رسالة لأهل القضاء…" style="flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn y" data-on="send">إرسال</button></div></div>`;
