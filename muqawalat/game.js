@@ -357,17 +357,19 @@ o:[['⭐ ممتازة (+'+fm(d)+')',()=>{if(S.money<d){toast('الفلوس ما 
 function homeView(){const st=S.staff||[],ops=(S.ops||[]).concat(S.oa||[]),opP=ops.reduce((a,x)=>a+(x.pr||0),0),opW=ops.filter(x=>x.pr>=0).length,opL=ops.length-opW,
  ln=S.loan?S.loan.a:0,tot=Math.round(S.money-(S.m0||20000)-ln),sals=st.reduce((a,p)=>a+sal(p),0),cnt=k=>st.filter(p=>p.role==k).length,
  RN={eng:'مهندس',acc:'محاسب',sto:'خازن',tea:'أبو الشاي',wrk:'عامل'},br=Object.keys(RN).filter(k=>cnt(k)).map(k=>`${cnt(k)} ${RN[k]}`).join(' · ')||'ماكو موظفين بعد',
+ lsN=opL,lsA=Math.round(ops.filter(x=>x.pr<0).reduce((a,x)=>a-x.pr,0)),inW=Math.round(S.projects.filter(p=>!p.sbf).reduce((a,p)=>{const c=p.c||{};let t=0;Object.keys(OPL).forEach(k=>t+=c[k]||0);return a+Math.max(0,t-(c.sv||0)-(p.pd||0))},0)),
  cr=crAvg(),pm=mains().length,po=outs().length,T=(i,l,v,c,sub)=>`<div class="hmt${c?' '+c:''}"><i>${i}</i><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
 return `<h2>🏠 ${esc(S.name||'شركتنا')}</h2><p class="note">${MD()}: <b>${esc(S.boss||'')}</b> · المستوى ${S.lvl}: ${LT[S.lvl-1]}</p><div class="hmg">
 ${T('💰','فلوسنا هسه',fm(S.money),S.money<0?'neg':'pos')}
-${T(tot>=0?'📈':'📉',tot>=0?'ربحنا من فتحنا الشركة':'خسرنا من فتحنا الشركة',fm(Math.abs(tot)),tot>=0?'pos':'neg',`بدينا بـ${fm(S.m0||20000)}${ln?' · وعلينا قرض '+fm(ln):''}`)}
+${T('💼','فلوسنا بالمشاريع الشغّالة',fm(Math.max(0,inW)),'',inW>0?'صرفناها وترجع لما نسلّمها — مو خسارة':'ما عدنا فلوس محبوسة بالشغل')}
+${T(lsA?'📉':'✅','الخساير الحقيقية',lsA?fm(lsA):'ماكو',lsA?'neg':'pos',lsA?`${lsN} عملية صرفنا عليها أكثر مما قبضنا`:'ولا عملية صرفنا عليها أكثر مما قبضنا')}
 ${T('📊','أمس',(S.net>=0?'ربحنا ':'خسرنا ')+fm(Math.abs(S.net||0)),(S.net||0)>=0?'pos':'neg')}
 ${T('🗓️','عمر الشركة',`${S.day} يوم`,'')}
 ${T('👥','موظفينا',`${st.length}`,'',br)}
 ${T('💵','رواتبهم بالشهر',fm(sals),'')}
 ${T('🏗️','مشاريع شغّالة',`${pm+po}`,'',`${pm} بالشركة · ${po} برّه`)}
 ${T('✅','مشاريع خلّصناها',`${S.done||0}`,'')}
-${T('💰','أرباح العمليات',fm(Math.abs(opP)),opP>=0?'pos':'neg',ops.length?`${opW} ربحت · ${opL} خسرت`:'ما خلصت عملية بعد')}
+${T(opP>=0?'💰':'📉',opP>=0?'صافي ربح العمليات':'صافي خسارة العمليات',fm(Math.abs(opP)),opP>=0?'pos':'neg',ops.length?`${opW} ربحت · ${opL} خسرت`:'ما خلصت عملية بعد')}
 ${T('⭐','السمعة',stars(S.rep/20),'')}
 ${T('👍','تقييم الزبائن',cr?cr.toFixed(1):'—','',cr?stars(cr):'')}
 ${T('🏢','قيمة الشركة',fm(worth()),'')}
