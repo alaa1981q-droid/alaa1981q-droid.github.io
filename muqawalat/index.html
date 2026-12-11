@@ -47,8 +47,12 @@ button{font:inherit;cursor:pointer}
 .dacts button{pointer-events:auto;min-height:48px;padding:8px 16px;border:0;border-radius:14px;font:800 15px Cairo,Tahoma,sans-serif;color:#fff;background:linear-gradient(#2f9e6a,#1d7a4f);box-shadow:0 4px 0 #11573a,0 6px 14px rgba(0,0,0,.3)}
 .dacts button.w{background:linear-gradient(#e7b437,#b9821a);color:#1d1406;box-shadow:0 4px 0 #7a5410,0 6px 14px rgba(0,0,0,.3)}
 .dacts button.x{background:linear-gradient(#5c6670,#3a4148);box-shadow:0 4px 0 #22282d}
-.dsp{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:4px 12px;border-radius:10px;background:rgba(20,24,28,.7);color:#fff;font:800 14px Cairo,Tahoma;display:none}
+.dsp{position:absolute;right:10px;top:12px;padding:4px 12px;border-radius:10px;background:rgba(20,24,28,.7);color:#fff;font:800 14px Cairo,Tahoma;display:none}
 .drvon .vb button[data-f]{display:none}
+.mapb{position:absolute;top:58px;left:10px;pointer-events:auto;border:0;border-radius:12px;padding:7px 12px;font:800 14px Cairo,Tahoma,sans-serif;color:#fff;background:linear-gradient(#2f6fa5,#1d4f8a);box-shadow:0 3px 0 #123a66,0 5px 12px rgba(0,0,0,.3)}
+.dmap{position:absolute;top:100px;left:10px;width:min(360px,calc(100% - 20px));pointer-events:auto;border-radius:14px;overflow:hidden;background:#e9dfc6;border:2px solid rgba(255,255,255,.85);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.dmap[hidden]{display:none}.dmap canvas{display:block;width:100%;height:auto;touch-action:none}
+.mapt{position:absolute;bottom:0;left:0;right:0;padding:2px 6px;font:700 11px Cairo,Tahoma,sans-serif;color:#fff;background:rgba(20,30,40,.55);text-align:center}
 .apad{position:absolute;left:14px;bottom:18px;width:176px;height:176px;pointer-events:none}
 .apad button{position:absolute;width:60px;height:60px;border:0;border-radius:16px;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;font:900 26px/1 Tahoma,sans-serif;color:#1b2126;background:linear-gradient(#ffffff,#cfd5da);box-shadow:0 5px 0 #7d868d,0 8px 16px rgba(0,0,0,.35)}
 .apad button.on{transform:translateY(4px);box-shadow:0 1px 0 #7d868d,0 3px 8px rgba(0,0,0,.3);background:linear-gradient(#3fd3a3,#1fa47a);color:#fff}
@@ -151,13 +155,13 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 </div>
 </header>
 <section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب حتى تلف، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl">يحمّل عالم الشركة…</p>
-<div class="vb" id="vb"><button data-f="all">الكل</button><button data-f="hq">البناية</button><button data-f="wh">المخزن</button><button data-f="site">الموقع</button><button id="snd" aria-label="الصوت">🔊</button><button id="goOut" class="go">🚶 اطلع من مكتبك</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="u" aria-label="قدّام">⬆</button><button data-k="l" aria-label="يسار">⬅</button><button data-k="r" aria-label="يمين">➡</button><button data-k="d" aria-label="ورا">⬇</button></div><div class="dacts" id="dacts"></div><div class="dsp" id="dsp"></div></div></section>
+<div class="vb" id="vb"><button data-f="all">الكل</button><button data-f="hq">البناية</button><button data-f="wh">المخزن</button><button data-f="site">الموقع</button><button id="snd" aria-label="الصوت">🔊</button><button id="goOut" class="go">🚶 اطلع من مكتبك</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="u" aria-label="قدّام">⬆</button><button data-k="l" aria-label="يسار">⬅</button><button data-k="r" aria-label="يمين">➡</button><button data-k="d" aria-label="ورا">⬇</button></div><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT">اضغط على الخارطة: قريبة / كاملة</div></div><div class="dsp" id="dsp"></div></div></section>
 <nav class="tabs" id="tabs">
 <button data-t="staff">الموظفين</button><button data-t="hire">التوظيف</button><button data-t="proj">المشاريع</button><button data-t="up">التطوير</button><button data-t="co">البناية والمخزن</button><button data-t="log">الحسابات</button><button data-t="dist">🏙️ القضاء</button>
 </nav>
 <main id="panel"></main>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
-<div class="foot"><span class="ftx">شركة المقاولات · <span id="verT">الإصدار 25</span><br>تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></span><button type="button" id="updB" class="updb">🔄 تحديث</button></div>
+<div class="foot"><span class="ftx">شركة المقاولات · <span id="verT">الإصدار 26</span><br>تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></span><button type="button" id="updB" class="updb">🔄 تحديث</button></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -182,10 +186,10 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=25"></script>
-<script src="world.js?v=25"></script>
-<script src="game.js?v=25"></script>
-<script src="online.js?v=25"></script>
+<script src="iqmap.js?v=26"></script>
+<script src="world.js?v=26"></script>
+<script src="game.js?v=26"></script>
+<script src="online.js?v=26"></script>
 <script>
 /* v24 (owner: «زر يم الإصدار تحديث، منزّل تطبيق ويطوّل حتى يوصلي التحديث»): check the live page (no cache) on open, when the app comes back, every 10 min, and on the button */
 (function(){var VER=+((/(\d+)/.exec(document.getElementById('verT').textContent)||[0,0])[1]),busy=0;
