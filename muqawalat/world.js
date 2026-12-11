@@ -692,6 +692,19 @@ const dk=grp(ig,4.8,0,2.3);bx(dk,1.6,.06,.8,mat('#7a5233',{roughness:.5}),0,.78,
 const lm=mat('#fffdf4',{emissive:'#fff6dc',emissiveIntensity:1});for(const z of[-4,0])bx(ig,4,.05,.3,lm,0,5.9,z);
 const fl=new T.Mesh(new T.PlaneGeometry(13.6,11.6),mat('#a9a59c',{roughness:.95}));fl.rotation.x=-Math.PI/2;fl.position.set(0,.13,-1.1);fl.receiveShadow=true;ig.add(fl);
 whL=new T.PointLight('#fff2d6',0,16,1.4);whL.position.set(0,4.8,-1.2);whG.add(whL);}
+/* v94 المخزن الواقعي: concrete base, rust streaks, corner flashing, gutters + downpipes, ridge cap, skylights, roof vents, ribbed roller shutter, door frame, lamps, bollards, sign */
+{const W=whG,cb=new T.MeshStandardMaterial({map:rep(TX2.conc,6,1),color:'#bdb8ad',roughness:.95}),rs=ctex(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<22;i++){const x=Math.random()*w,l=20+Math.random()*90,q=g.createLinearGradient(0,0,0,l);q.addColorStop(0,'rgba(140,70,30,.45)');q.addColorStop(1,'rgba(140,70,30,0)');g.fillStyle=q;g.fillRect(x,0,2+Math.random()*4,l)}const q=g.createLinearGradient(0,h,0,h*.7);q.addColorStop(0,'rgba(90,70,45,.45)');q.addColorStop(1,'rgba(90,70,45,0)');g.fillStyle=q;g.fillRect(0,h*.7,w,h*.3)}),
+rsm=new T.MeshStandardMaterial({map:rs,transparent:true,depthWrite:false,roughness:1}),fl=mat('#d9dcde',{metalness:.6,roughness:.35}),gt=mat('#c9ccce',{metalness:.6,roughness:.4}),bl=mat('#e8b80f',{roughness:.5}),bk=mat('#1c1c1c');
+bx(W,14.3,.8,.35,cb,0,.4,-7.08);bx(W,.35,.8,12.3,cb,-7.08,.4,-1);bx(W,.35,.8,12.3,cb,7.08,.4,-1);bx(W,4.6,.8,.35,cb,-4.7,.4,5.08);bx(W,4.6,.8,.35,cb,4.7,.4,5.08);
+const st=(w,h,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),rsm);m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=2;W.add(m)};st(13.8,5.1,0,3.35,-7.14,Math.PI);st(11.8,5.1,-7.14,3.35,-1,-Math.PI/2);st(11.8,5.1,7.14,3.35,-1,Math.PI/2);st(4.4,5.1,-4.75,3.35,5.14,0);st(4.4,5.1,4.75,3.35,5.14,0);
+for(const x of[-7.13,7.13])for(const z of[-7.13,5.13])bx(W,.12,6,.12,fl,x,3,z);for(const z of[-7.13,5.13])bx(W,14.3,.14,.14,fl,0,6.02,z);
+for(const s2 of[-1,1]){const g2=cy(W,.12,.12,12.8,gt,s2*7.45,5.95,-1,10);g2.rotation.x=Math.PI/2;for(const z of[-6.8,4.8]){cy(W,.06,.06,5.6,gt,s2*7.45,3.1,z,8);const sh2=cy(W,.06,.06,.4,gt,s2*7.4,.35,z+.15,8);sh2.rotation.x=Math.PI/2}}
+bx(W,.5,.12,12.8,fl,0,7.33,-1);const sky=mat('#cfe0e6',{roughness:.2,transparent:true,opacity:.65});for(const s2 of[-1,1])for(const z of[-4.5,-.5,3])bx(W,1.6,.05,1.6,sky,s2*3.4,6.66,z).rotation.z=-s2*.18;
+for(const z of[-4,1.5]){const v=grp(W,0,7.4,z);cy(v,.2,.2,.3,fl,0,.15,0,10);const t2=new T.Mesh(new T.SphereGeometry(.36,12,8),fl);t2.scale.y=.8;t2.position.y=.48;v.add(t2);cy(v,.03,.03,.15,fl,0,.88,0,6)}
+for(let i=0;i<20;i++)bx(W,4.9,.03,.02,mat('#7f8589',{metalness:.5,roughness:.4}),0,3.25+i*.07,5.09);bx(W,5,.3,.3,mat('#7f8589',{metalness:.5,roughness:.4}),0,4.7,5.15);for(const x of[-2.5,2.5])bx(W,.16,4.4,.2,mat('#3a3f44',{metalness:.4,roughness:.5}),x,2.2,5.12);
+for(const x of[-2.9,2.9]){cy(W,.1,.1,1.0,bl,x,.5,5.7,10);for(const y of[.3,.7])cy(W,.105,.105,.08,bk,x,y,5.7,10)}
+for(const x of[-3.2,3.2]){const lp=grp(W,x,5.4,5.2);bx(lp,.08,.08,.5,bk,0,0,.2);const hd=rb(lp,.4,.1,.25,.03,bk,0,-.03,.45);const ln=bx(lp,.34,.02,.2,mat('#fff8e0',{emissive:'#fff1c0',emissiveIntensity:.7}),0,-.09,.45);ln.castShadow=false}
+const sgt=signTex('المخزن','#2b3f57','#ffffff');const sg=new T.Mesh(new T.PlaneGeometry(4.2,.74),new T.MeshStandardMaterial({map:sgt,roughness:.5}));sg.position.set(0,5.55,5.2);W.add(sg)}
 crG=grp(whG);whS=spr('',{h:.9});whS.position.set(0,9,0);whG.add(whS);noSto=spr('المخزن بلا خازن',{h:.8,bg:'rgba(160,30,30,.9)'});noSto.position.set(0,3.2,13);whG.add(noSto);setPick(whG,{t:'wh'});
 /* construction site */
 const dirtM=new T.MeshStandardMaterial({map:rep(TX2.ground,6,6),color:'#c7b089',roughness:1});const dirt=new T.Mesh(new T.PlaneGeometry(26,28),dirtM);dirt.rotation.x=-Math.PI/2;dirt.position.set(SITE.x,.03,SITE.z);dirt.receiveShadow=true;dirt.userData.pick={t:'site'};scene.add(dirt);PICK.push(dirt);
@@ -781,7 +794,7 @@ const fm=TX2['f'+tr],glassy=tr>=3,fo={roughness:glassy?.12:.85,metalness:glassy?
 const inn=mat('#efeee9',{roughness:.9}),trim=mat(TRIM[tr],{roughness:.7}),lamp=mat('#fffdf4',{emissive:'#fff8e6',emissiveIntensity:.8});
 const floorM=new T.MeshStandardMaterial({map:rep(TX2.conc,Wd/3,D/3),color:tr>=3?'#cfcdc6':'#d8cdb8',roughness:tr>=3?.35:.7});
 if(tr==5){floorM.map=rep(TX2.pave,Wd/2,D/2);floorM.color.set('#9b7a55')}
-const glassM=new T.MeshStandardMaterial({color:'#b9cdd6',transparent:true,opacity:.16,roughness:.04,metalness:.5,depthWrite:false}),mull=mat(tr>=4?'#3a3128':'#3b4147',{metalness:.6,roughness:.4});
+const glassM=new T.MeshStandardMaterial({color:tr>=3?'#9fc0cc':'#b9cdd6',transparent:true,opacity:tr>=3?.3:.22,roughness:.03,metalness:.85,envMapIntensity:1.4,depthWrite:false}),mull=mat(tr>=4?'#3a3128':'#3b4147',{metalness:.6,roughness:.4});
 const scr=S.pcBroken?'#b23a3a':['','#7d8a93','#9cc6e0','#8fd6c2','#b9a7e6'][S.pc||1];
 const dz=Math.max(0,D/2-3.4);
 for(let f=0;f<F;f++){const y=base+f*FH,top=f==F-1,wh=FH-.4,wy=y+.4+wh/2;
@@ -791,7 +804,7 @@ const sl=sh(new T.Mesh(new T.BoxGeometry(.3,wh,D),[inn,facS,inn,inn,inn,inn]));s
 const sr=sh(new T.Mesh(new T.BoxGeometry(.3,wh,D),[facS,inn,inn,inn,inn,inn]));sr.position.set(Wd/2-.15,wy,0);hqG.add(sr);
 const gl=new T.Mesh(new T.PlaneGeometry(Wd-.3,wh),glassM);gl.position.set(0,wy,D/2+.01);hqG.add(gl);
 CS=false;for(let x=-Wd/2+.15;x<=Wd/2;x+=1.5)bx(hqG,.06,wh,.08,mull,Math.min(x,Wd/2-.15),wy,D/2+.02);bx(hqG,Wd,.06,.08,mull,0,y+.43,D/2+.02);
-for(let x=-Wd/2+2;x<Wd/2-1;x+=3)bx(hqG,1.2,.04,.6,lamp,x,y+FH-.02,dz-.5);
+for(let x=-Wd/2+2;x<Wd/2-1;x+=3)bx(hqG,1.2,.04,.6,lamp,x,y+FH-.02,dz-.5);if(tr>=1&&f>0)bx(hqG,Wd+.06,.45,.1,mat(tr>=3?'#2c3e48':'#4a5560',{roughness:.2,metalness:.7}),0,y+.62,D/2+.05);
 const wb=new T.Mesh(new T.PlaneGeometry(1.8,.9),new T.MeshStandardMaterial({map:TX2.board,roughness:.4}));wb.position.set(-Wd/2+2.2,y+2,-D/2+.31);hqG.add(wb);
 if(tr){bx(hqG,2.4,1.1,.45,mat('#d9d4c9'),Wd/2-2,y+.96,-D/2+.55);const sh2=new T.Mesh(new T.PlaneGeometry(2.2,.5),new T.MeshStandardMaterial({map:TX2.books}));sh2.position.set(Wd/2-2,y+1.2,-D/2+.79);hqG.add(sh2)}
 CS=true;pot(hqG,-Wd/2+.7,y+.41,dz+1.2,.9);
@@ -805,7 +818,9 @@ if(tr){for(let i=0;i<Math.min(4,1+tr);i++){const tg=grp(hqG,-Wd/2+1.5+i*1.5,ry+.
 for(let i=0;i<3;i++)rb(hqG,.9,.6,.4,.03,'#d9dbdc',Wd/2-1.2-i*1.2,ry+.75,-D/2+1);const dish=mesh(hqG,new T.SphereGeometry(.45,16,8,0,Math.PI*2,0,Math.PI/3),mat('#e6e6e2',{side:T.DoubleSide}),Wd/2-1.5,ry+1.2,0);dish.rotation.x=-1.1}
 const sw=tr?Wd*.8:7,sgT=signTex(S.name||'شركة المقاولات',tr>=4?'#1b1f23':'#243c55',tr>=4?'#e3c475':'#ffffff');
 const sg=new T.Mesh(new T.PlaneGeometry(sw,sw*.176),new T.MeshStandardMaterial({map:sgT,emissive:'#ffffff',emissiveMap:sgT,emissiveIntensity:.25,roughness:.5}));sg.position.set(0,ry+1.5+sw*.088,D/2-.1);hqG.add(sg);bx(hqG,sw,sw*.176,.12,'#1c1f22',0,ry+1.5+sw*.088,D/2-.18);for(const x of[-sw/3,sw/3])bx(hqG,.08,1.2,.08,'#4a4f55',x,ry+1,D/2-.25);
-if(tr>=2){bx(hqG,Math.min(6,Wd*.4),.18,2.2,trim,0,base+3.1,D/2+1.2)}
+if(tr>=1){const cw=Math.min(6,Wd*.4),cz=D/2+1.2,ent=grp(hqG,0,base,0);bx(ent,cw,.22,2.4,trim,0,3.1,cz);for(const x of[-cw/2+.25,cw/2-.25])cy(ent,.14,.16,3.0,mat('#e8e4da',{roughness:.6}),x,1.55,cz+.9,14);
+bx(ent,cw-.4,.06,2.2,mat('#fffdf4',{emissive:'#fff6dc',emissiveIntensity:.5}),0,2.97,cz);bx(ent,cw+.6,.15,1.6,mat('#cfcac0',{roughness:.9}),0,-.08,D/2+.8);bx(ent,cw+1.2,.15,1.2,mat('#cfcac0',{roughness:.9}),0,-.22,D/2+1.9);
+for(const x of[-.75,.75])bx(ent,.06,2.5,.08,mat('#2d3237',{metalness:.6,roughness:.35}),x,1.25,D/2+.06);bx(ent,1.6,.08,.08,mat('#2d3237',{metalness:.6,roughness:.35}),0,2.5,D/2+.06);for(const x of[-.35,.35])bx(ent,.03,.5,.04,mat('#c9ccce',{metalness:1,roughness:.2}),x,1.15,D/2+.12)}
 if(tr>=4){cy(hqG,.05,.07,7,'#c0c6cb',-Wd/2+2,ry+3.9,0,8);const rl=mesh(hqG,new T.SphereGeometry(.15,10,8),mat('#ff2a2a',{emissive:'#ff0000',emissiveIntensity:1}),-Wd/2+2,ry+7.4,0);rl.userData.blink=1}
 if(tr==5){cy(hqG,3.4,3.4,.12,'#3a3f44',2,ry+.5,-.8,32);const Hm=new T.Mesh(new T.PlaneGeometry(2.6,2.6),new T.MeshStandardMaterial({map:ctex(128,128,g=>{g.strokeStyle='#e8e4d6';g.lineWidth=7;g.beginPath();g.arc(64,64,56,0,7);g.stroke();g.fillStyle='#e8e4d6';g.font='900 78px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('H',64,68)}),transparent:true}));Hm.rotation.x=-Math.PI/2;Hm.position.set(2,ry+.57,-.8);hqG.add(Hm)}
 HQM.inn=inn;HQM.lamp=lamp;HQM.floor=floorM;HQD={Wd,D,ry,F,tr};K.lx=null;hqAC(Wd,D,F,base,tr);if(NMK.size)relief(hqG);
