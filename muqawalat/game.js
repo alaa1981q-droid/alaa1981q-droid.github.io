@@ -144,7 +144,12 @@ function show(m){if(modal){Q.push(m);return}modal=true;$('#mbox').innerHTML=`<h2
 $('#mo').hidden=false;$('#mbox').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const f=m.o[+b.dataset.o][1];modal=false;$('#mo').hidden=true;if(f)f();save();render();if(!modal&&Q.length)show(Q.shift())};
 const fi=$('#mbox input')||$('#mbox button');fi&&fi.focus()}
 
-function setSpeed(s){S.speed=s;clearInterval(timer);if(s)timer=setInterval(day,[0,20000,10000,5000][s]);render()}
+/* v15 (owner): one game day + night = 6 real hours at 1× (3 h day, 3 h night); 2× = 3 h, 4× = 1.5 h */
+const MUL=[0,1,2,4],DLEN=()=>OFFL/(MUL[S.speed]||1);
+function setSpeed(s){const now=Date.now();if(S.speed&&s&&s!==S.speed){const f=(now-S.ts)/DLEN();S.speed=s;S.ts=now-f*DLEN()}else{if(!S.speed&&s&&S.pz){S.ts+=now-S.pz;S.pz=0}if(S.speed&&!s)S.pz=now;S.speed=s}
+clk();render()}
+function clk(){if(!S)return;if(S.speed&&!S.over&&!modal&&Date.now()-S.ts>=DLEN())day();const f=S.speed?(Date.now()-S.ts)/DLEN():S.pz?(S.pz-S.ts)/DLEN():.15;if(window.W&&W.setT)W.setT(Math.max(0,Math.min(.9999,f)))}
+setInterval(clk,1000);
 
 function fire(p){const c=Math.round(sal(p)*.5);show({t:`تفصل ${p.nm}؟`,b:`${ROLES[p.role].n} ${LVN[p.lv]}. تدفع تعويض ${fm(c)}، وباقي الموظفين يزعلون شوية.`,o:[['افصل',()=>{S.money-=c;S.staff=S.staff.filter(x=>x!==p);S.staff.forEach(x=>x.mood=Math.max(0,x.mood-3));log(`فصلنا ${p.nm} (${ROLES[p.role].n} ${LVN[p.lv]})`,'r');toast(`فصلنا ${p.nm}`)},'r'],['لا، خلّي',null,'']]})}
 const trainCost=p=>Math.round(ROLES[p.role].b*SM[p.lv+1]*1.5*(1-.15*ul('tr')));

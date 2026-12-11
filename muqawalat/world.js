@@ -2,7 +2,7 @@
    مقاسات حقيقية بالمتر · ناس بتناسب حقيقي · طابوق وحجر وزجاج · نخيل · سماء وأفق
    W.init(el) · W.sync(S) · W.focus(name) · W.fx(name) · W.onPick(k) · W._step(n) للفحص */
 window.W=(()=>{
-const api={ok:false,onPick:null,sync(){},focus(){},fx(){}};
+const api={ok:false,onPick:null,T:null,setT(f){api.T=f},sync(){},focus(){},fx(){}};
 const T=window.THREE;if(!T)return api;
 
 const FL=[1,2,3,5,7,9],BW=[12,13,15,17,19,21],DP=[4.2,11,11,12,12,12],FH=3.6;
@@ -489,13 +489,13 @@ hqL=new T.PointLight('#ffd9a0',0,45,1.5);scene.add(hqL);
 NF.push(f=>{lh.emissiveIntensity=.15+f*3;pm.opacity=f*.75;hl.emissiveIntensity=.4+f*3;tl.emissiveIntensity=.4+f*1.5;bm.opacity=f*.8;
 if(HQM.lamp)HQM.lamp.emissiveIntensity=.8+f*2.2;if(HQM.inn){HQM.inn.emissive.set('#ffe2b0');HQM.inn.emissiveIntensity=f*.33}if(HQM.floor){HQM.floor.emissive.set('#ffd9a0');HQM.floor.emissiveIntensity=f*.18}
 CITYM.forEach(m=>m.emissiveIntensity=f*1.1);if(SKYM)SKYM.emissiveIntensity=f*1.1;hqL.intensity=f*1.5;hqL.position.set(HQ.x,HQD.ry*.5+2,HQ.z+HQD.D/2+9);stars.material.opacity=f})}
-function env(dt,rainy){tod=(tod+dt/360)%1;let el,az;if(tod<.7){const a=tod/.7*Math.PI;el=Math.sin(a);az=Math.cos(a)}else{const a=(tod-.7)/.3*Math.PI;el=-Math.sin(a)*.5;az=-Math.cos(a)}
-wet+=((rainy?1:0)-wet)*Math.min(1,dt*1.5);const day=sst(-.06,.22,el),nf=1-day,dusk=tod<.7?Math.max(0,1-Math.abs(el-.05)/.2):0;NFv=nf;
+function env(dt,rainy){tod=api.T!=null?api.T:(tod+dt/360)%1;let el,az;if(tod<.5){const a=tod/.5*Math.PI;el=Math.sin(a);az=Math.cos(a)}else{const a=(tod-.5)/.5*Math.PI;el=-Math.sin(a)*.5;az=-Math.cos(a)}
+wet+=((rainy?1:0)-wet)*Math.min(1,dt*1.5);const day=sst(-.06,.22,el),nf=1-day,dusk=tod<.5?Math.max(0,1-Math.abs(el-.05)/.2):0;NFv=nf;
 const u=sky.material.uniforms;u.top.value.copy(CC.nTop).lerp(SKY.top,day).lerp(SKY.rtop,wet*day);u.hor.value.copy(CC.nHor).lerp(SKY.hor,day).lerp(CC.dusk,dusk*.7*(1-wet)).lerp(SKY.rhor,wet*day*.9);
 _v.set(az*.85,Math.max(el,.03),.5).normalize();u.sun.value.copy(_v);u.sk.value=day*(1-wet);scene.fog.color.copy(u.hor.value);scene.fog.near=140+C.r*.6;scene.fog.far=scene.fog.near+780;
-const sunI=2.4*sst(0,.18,el)*(1-.7*wet),moonI=.22*nf*(1-.5*wet);_v.multiplyScalar(110);sun.position.copy(_v).lerp(MOONP,nf);
+const sunI=1.9*sst(0,.18,el)*(1-.7*wet),moonI=.22*nf*(1-.5*wet);_v.multiplyScalar(110);sun.position.copy(_v).lerp(MOONP,nf);
 sun.color.copy(CC.sunD).lerp(CC.sunS,dusk).lerp(CC.moon,nf);sun.intensity=sunI+moonI;
-hemi.intensity=.07+.53*day-wet*.2*day;hemi.color.copy(CC.hN).lerp(CC.hD,day);R.toneMappingExposure=.95+nf*.12;
+hemi.intensity=.07+.36*day-wet*.15*day;hemi.color.copy(CC.hN).lerp(CC.hD,day);R.toneMappingExposure=.74+nf*.2;
 _c.copy(CC.cN).lerp(CC.cW,day).lerp(CC.cS,dusk*.8);clouds.forEach(s=>{s.material.color.copy(_c);s.material.opacity=.85*(1-.4*nf)+wet*.15;s.position.x+=s.userData.v*dt;if(s.position.x>700)s.position.x=-700});
 NF.forEach(f=>f(nf));LXN.forEach(f=>f(nf))}
 
