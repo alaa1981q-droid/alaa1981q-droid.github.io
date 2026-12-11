@@ -872,7 +872,7 @@ const rug=new T.Mesh(new T.PlaneGeometry(2.8,2),mat('#6b2f34',{roughness:1}));ru
 const ry=base+F*FH;bx(hqG,Wd+.4,.45,D+.4,trim,0,ry+.22,0);for(const [w,d,x,z] of[[Wd+.4,.25,0,D/2+.08],[Wd+.4,.25,0,-D/2-.08],[.25,D+.4,Wd/2+.08,0],[.25,D+.4,-Wd/2-.08,0]])bx(hqG,w,.9,d,trim,x,ry+.9,z);
 if(tr){for(let i=0;i<Math.min(4,1+tr);i++){const tg=grp(hqG,-Wd/2+1.5+i*1.5,ry+.45,-D/2+1.4);bx(tg,1.1,.5,1.1,'#7d8288',0,.25,0);cy(tg,.5,.5,1.1,mat('#eeeeea',{roughness:.5}),0,1.05,0,18)}
 for(let i=0;i<3;i++)rb(hqG,.9,.6,.4,.03,'#d9dbdc',Wd/2-1.2-i*1.2,ry+.75,-D/2+1);const dish=mesh(hqG,new T.SphereGeometry(.45,16,8,0,Math.PI*2,0,Math.PI/3),mat('#e6e6e2',{side:T.DoubleSide}),Wd/2-1.5,ry+1.2,0);dish.rotation.x=-1.1}
-const sw=tr?Wd*.8:7,sgT=signTex(S.name||'شركة المقاولات',tr>=4?'#1b1f23':'#243c55',tr>=4?'#e3c475':'#ffffff');
+const sw=tr?Wd*.8:7,sgT=signTex((S.ttl&&S.ttl===Math.floor((Date.now()/864e5+5)/7)-1?'👑 ':'')+(S.name||'شركة المقاولات'),tr>=4?'#1b1f23':'#243c55',tr>=4?'#e3c475':'#ffffff');
 const sg=new T.Mesh(new T.PlaneGeometry(sw,sw*.176),new T.MeshStandardMaterial({map:sgT,emissive:'#ffffff',emissiveMap:sgT,emissiveIntensity:.25,roughness:.5}));sg.position.set(0,ry+1.5+sw*.088,D/2-.1);hqG.add(sg);bx(hqG,sw,sw*.176,.12,'#1c1f22',0,ry+1.5+sw*.088,D/2-.18);for(const x of[-sw/3,sw/3])bx(hqG,.08,1.2,.08,'#4a4f55',x,ry+1,D/2-.25);
 if(tr>=1){const cw=Math.min(6,Wd*.4),cz=D/2+1.2,ent=grp(hqG,0,base,0);bx(ent,cw,.22,2.4,trim,0,3.1,cz);for(const x of[-cw/2+.25,cw/2-.25])cy(ent,.14,.16,3.0,mat('#e8e4da',{roughness:.6}),x,1.55,cz+.9,14);
 bx(ent,cw-.4,.06,2.2,mat('#fffdf4',{emissive:'#fff6dc',emissiveIntensity:.5}),0,2.97,cz);bx(ent,cw+.6,.15,1.6,mat('#cfcac0',{roughness:.9}),0,-.08,D/2+.8);bx(ent,cw+1.2,.15,1.2,mat('#cfcac0',{roughness:.9}),0,-.22,D/2+1.9);
@@ -1489,7 +1489,7 @@ else for(let q=-Wd/2+1.4;q<Wd/2-1;q+=2.4){if(f==0&&Math.abs(q)<1.6)continue;cons
 bx(g,2,2.4,.08,j?mat('#3a3d40'):mat(glassy?'#2d3e48':'#6b4a2e',{roughness:.5,metalness:glassy?.6:0}),0,base+1.2,bz+D/2+.05);
 bx(g,3.4,.15,1.4,trim,0,base+2.75,bz+D/2+.7);bx(g,3,.15,.9,mat('#bfb6a6',{roughness:.9}),0,.38,bz+D/2+.45);
 /* name sign on the front + rooftop */
-const nm=String(x.n||'شركة').slice(0,40),[sb,sf]=RSG[i%RSG.length],sm=new T.MeshStandardMaterial({map:signTex(nm,j?'#3a3d40':sb,j?'#d0d0d0':sf),roughness:.5,emissive:'#ffffff',emissiveIntensity:.08});
+const nm=((()=>{try{return JSON.parse(x.s||'{}').ttl===Math.floor((Date.now()/864e5+5)/7)-1}catch(e){return false}})()?'👑 ':'')+String(x.n||'شركة').slice(0,40),[sb,sf]=RSG[i%RSG.length],sm=new T.MeshStandardMaterial({map:signTex(nm,j?'#3a3d40':sb,j?'#d0d0d0':sf),roughness:.5,emissive:'#ffffff',emissiveIntensity:.08});
 const sgn=new T.Mesh(new T.PlaneGeometry(Math.min(Wd-1,9),Math.min(Wd-1,9)*180/1024),sm);sgn.position.set(0,base+(F>1?FH2+.1:FH2-.25),bz+D/2+.14);g.add(sgn);
 const rs=grp(g,0,H+.6,bz-D/2+1.2);[-2.6,2.6].forEach(q=>cy(rs,.06,.06,1.6,'#5b6167',q,.8,0,6));const rb2=new T.Mesh(new T.PlaneGeometry(6,6*180/1024),sm);rb2.position.set(0,1.9,0);rs.add(rb2);
 /* Iraqi roof: water tanks + AC units */
