@@ -219,11 +219,11 @@ const at=(x,y,d)=>{O.set(x,y,1);rc.set(O,D);const h=rc.intersectObject(tm)[0];if
 /* band: rows from y0..y1, cols across xl(y)..xr(y), each vertex projected onto the torso front */
 const band=(y0,y1,R,C,xl,xr,dp)=>{const P=[],I=[];for(let r=0;r<=R;r++){const y=y0+(y1-y0)*r/R;for(let c=0;c<=C;c++){const u=c/C,x=xl(y)+(xr(y)-xl(y))*u;P.push(...at(x,y,dp(u,y)))}}for(let r=0;r<R;r++)for(let c=0;c<C;c++){const a=r*(C+1)+c,b=a+1,e=a+C+1,f=e+1;I.push(a,b,f,a,f,e)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
 const mg=(a,b)=>{const P=[...a.attributes.position.array,...b.attributes.position.array],n=a.attributes.position.count,I=[...a.index.array,...Array.from(b.index.array,x=>x+n)];const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
-const vw=y=>.1*Math.pow(Math.max(0,Math.min(1,(y-1.09)/.36)),.8),lw=y=>.058*Math.min(1,Math.max(0,(y-1.09)/.1))*(y>1.4?Math.max(.45,1-(y-1.4)/.1):1);
+const vw=y=>.054*Math.pow(Math.max(0,Math.min(1,(y-1.09)/.37)),1.05),lw=y=>.066*Math.min(1,Math.max(0,(y-1.09)/.1))*(y>1.4?Math.max(.45,1-(y-1.4)/.1):1);
 const v=band(1.09,1.48,26,10,y=>-vw(y)-.004,y=>vw(y)+.004,()=>.003);
 const L=s=>band(1.095,1.455,26,6,y=>s>0?vw(y):-vw(y)-lw(y),y=>s>0?vw(y)+lw(y):-vw(y),(u,y)=>.007+.006*(s>0?1-u:u)*Math.min(1,(y-1.09)/.06));
 const l=mg(L(1),L(-1));
-const tw=y=>.021-.006*Math.max(0,(y-1.32)/.12),tieS=band(1.1,1.44,24,4,y=>-tw(y),tw,u=>.0075+.0025*Math.sin(u*Math.PI)),tie=band(.99,1.44,30,4,y=>-(.021-.006*Math.max(0,(y-1.32)/.12)),y=>.021-.006*Math.max(0,(y-1.32)/.12),u=>.0075+.0025*Math.sin(u*Math.PI));
+const tw=y=>.021-.006*Math.max(0,(y-1.32)/.12),tsw=y=>Math.min(tw(y),Math.max(.003,vw(y)-.003)),tieS=band(1.1,1.44,24,4,y=>-tsw(y),tsw,u=>.0075+.0025*Math.sin(u*Math.PI)),tie=band(.99,1.44,30,4,y=>-(.021-.006*Math.max(0,(y-1.32)/.12)),y=>.021-.006*Math.max(0,(y-1.32)/.12),u=>.0075+.0025*Math.sin(u*Math.PI));
 const k=new T.LatheGeometry([[.171,1.03],[.172,.98],[.178,.9],[.183,.83],[.18,.82]].map(([r,y])=>new T.Vector2(r,y)),40,.3,Math.PI*2-.6);k.computeVertexNormals();
 return SUITG={v,l,k,tie,tieS}}
 function person(o){const g=new T.Group(),FK=o.suit?'w':o.vest||o.cap?'d':'c',skin=mat(o.skin||SKIN[0],{roughness:.6}),low=o.suit?wool(o.low||'#2e3238'):cloth(o.low||'#2e3238',o.vest?'d':'c'),top=o.suit?wool(o.top||'#1f2229'):cloth(o.top||'#dfe3e6',FK),shoe=mat(o.vest?'#3a2a1c':'#16130f',{roughness:o.vest?.8:.35}),soleM=mat('#0d0c0b',{roughness:.9});
