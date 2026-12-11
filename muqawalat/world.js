@@ -714,7 +714,17 @@ function bubble(o,p,S){const b=p.sick?['مريض','rgba(30,70,120,.9)']:p.fl>=S.
 
 /* ---- construction site (concrete frame, brick infill) ---- */
 let topY=2;
-function site(S){const MS=S.projects.filter(q=>!q.out),p=MS[0],key=p?[p.id,Math.floor(p.d/p.w*40),MS.length].join('|'):'none';
+/* v42 equipment at the work site: owned machines are parked there, rented ones show while a contract uses them */
+let eqG=null;
+function eqYard(S){const MS=S.projects.filter(q=>!q.out),own=S.eq||{},use={};MS.forEach(q=>(q.eqR||[]).forEach(k=>use[k]=1));const show=k=>(own[k]||0)>0?'o':use[k]?'r':'';const key=['dz','rl','tk'].map(show).join(',');if(eqG&&eqG.userData.k===key)return;
+if(!eqG){eqG=grp(scene,SITE.x,0,SITE.z);eqG.userData.nosol=0}clear(eqG);eqG.userData.k=key;const Y=mat('#e0a419',{roughness:.45}),BK=mat('#2b2b2b',{roughness:.8}),GL=mat('#1d262d',{roughness:.1,metalness:.8}),ST=mat('#8a8f94',{metalness:.7,roughness:.35});
+const tag=(g,y,r)=>{if(r=='r'){const t=spr('🔑 مستأجرة',{h:.45});t.position.set(0,y,0);g.add(t)}};
+if(show('dz')){const g=grp(eqG,8,0,6.2);g.rotation.y=-.7;for(const z of[-.75,.75]){rb(g,3,.55,.45,.15,BK,0,.3,z);for(let i=0;i<4;i++)cy(g,.22,.22,.47,ST,-1.1+i*.73,.3,z,10).rotation.x=Math.PI/2}rb(g,2.2,.35,1.8,.06,BK,0,.66,0);rb(g,1.4,1.2,1.5,.12,Y,-.45,1.4,0);rb(g,.9,1.05,1.3,.1,Y,.55,1.55,-.1);bx(g,.05,.7,1.1,GL,1.01,1.7,-.1);bx(g,.95,.05,1.35,BK,.55,2.1,-.1);
+const a1=grp(g,.7,1.5,.45);a1.rotation.z=-.75;bx(a1,2.6,.28,.28,Y,1.3,0,0);const a2=grp(a1,2.6,0,0);a2.rotation.z=-1.4;bx(a2,1.9,.22,.22,Y,.95,0,0);const bk=grp(a2,1.9,0,0);rb(bk,.6,.5,.7,.06,BK,.2,-.15,0);cy(g,.05,.05,.5,ST,-1,2.2,.4,6);tag(g,3.2,show('dz'))}
+if(show('rl')){const g=grp(eqG,8.8,0,-2.4);g.rotation.y=Math.PI/2;const dr=cy(g,.72,.72,1.9,ST,1.4,.72,0,20);dr.rotation.x=Math.PI/2;rb(g,.9,.5,2.1,.08,Y,1.4,1.4,0);rb(g,2.2,.9,1.7,.12,Y,-.6,1,0);for(const z of[-.8,.8]){const w=cy(g,.55,.55,.4,BK,-1.2,.55,z,16);w.rotation.x=Math.PI/2}rb(g,1,1.1,1.3,.08,GL,-.7,2,0);bx(g,1.2,.08,1.5,Y,-.7,2.6,0);for(const x of[-1.25,-.15])for(const z of[-.62,.62])cy(g,.035,.035,1.2,BK,x,2,z,6);tag(g,3.3,show('rl'))}
+if(show('tk')){const g=grp(eqG,1.2,0,8.6);g.rotation.y=Math.PI;const OR=mat('#d9661f',{roughness:.45});bx(g,6,.3,2.2,BK,0,.8,0);rb(g,1.6,1.7,2.2,.15,OR,2.3,1.75,0);bx(g,.05,.8,1.9,GL,3.11,2.15,0);const bd=grp(g,-.8,1,0);bd.rotation.z=.12;rb(bd,3.6,1.2,2.3,.08,OR,0,.65,0);bx(bd,3.3,.1,2.05,mat('#8a6a45',{roughness:1}),0,1.18,0);
+for(const x of[2.2,-.6,-1.9])for(const z of[-1.05,1.05]){const w=cy(g,.48,.48,.36,BK,x,.48,z,16);w.rotation.x=Math.PI/2;const h=cy(g,.22,.22,.38,ST,x,.48,z,10);h.rotation.x=Math.PI/2}tag(g,3.4,show('tk'))}}
+function site(S){eqYard(S);const MS=S.projects.filter(q=>!q.out),p=MS[0],key=p?[p.id,Math.floor(p.d/p.w*40),MS.length].join('|'):'none';
 const stg=q=>q<.06?'حفر الأساس':q<.35?'صبّ الهيكل':q<.85?'البناء':'التشطيب والصبغ';if(p)setSpr(siteS,`${p.nm} · ${stg(p.d/p.w)} · ${Math.floor(p.d/p.w*100)}%`+(S.projects.length>1?` · و${S.projects.length-1} غيره`:''),{});
 if(K.site===key)return;K.site=key;clear(siteG);
 const cM=new T.MeshStandardMaterial({map:TX2.conc,roughness:.95}),slabM=new T.MeshStandardMaterial({map:rep(TX2.conc,3,2),roughness:.95});
