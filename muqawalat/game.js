@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s);
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ROLES={eng:{n:'مهندس',c:'#1d5fa8',b:600,d:'يصمم ويدير الشغل، كل ما أقوى المشاريع تخلص أسرع'},acc:{n:'محاسب',c:'#1f8a5b',b:450,d:'يحمي الفلوس من الأغلاط ويجمع ديون الزبائن'},sto:{n:'خازن',c:'#8a5a2b',b:400,d:'يحرس المخزن من الحرامية'},wrk:{n:'عامل',c:'#e2711d',b:300,d:'يبني بالموقع'}};
+const ROLES={eng:{n:'مهندس',c:'#1d5fa8',b:600,d:'يصمم ويدير الشغل، كل ما أقوى المشاريع تخلص أسرع'},acc:{n:'محاسب',c:'#1f8a5b',b:450,d:'يحمي الفلوس من الأغلاط ويجمع ديون الزبائن'},sto:{n:'خازن',c:'#8a5a2b',b:400,d:'خازن وحارس ليلي: يحرس المخزن من الحرامية، وأغلب السرقات تصير بالليل'},tea:{n:'شاي وقهوة',c:'#7a4a2a',b:250,d:'يقدّم الشاي والقهوة للموظفين: مزاجهم يرتفع وشغلهم أحسن'},wrk:{n:'عامل',c:'#e2711d',b:300,d:'يبني بالموقع'}};
 const LVN=['','ضعيف','متوسط','شاطر','خبير'],SK=[0,1,2,3.4,5],SM=[0,1,1.8,3,4.6],ERR=[0,.05,.025,.012,.004];
 const PCN=['','قديمة','عادية','حديثة','خارقة'],PCB=[0,1,1.25,1.55,1.9],PCC=[0,0,4000,10000,20000],PCL=[0,1,4,9,14];
 const MN=['علي','حسين','محمد','حيدر','عباس','كرار','مصطفى','سجاد','أحمد','جعفر','باقر','منتظر','ياسر','أمير','مهدي','رضا','قاسم','صادق','حسن','زيد','مرتضى','علاء'];
@@ -32,11 +32,11 @@ function tone(f,t0,d,type='sine',v=.18){const o=AC.createOscillator(),g=AC.creat
 function snd(k){if(!SND||!AC)return;try{if(k=='g'){tone(880,0,.12);tone(1320,.1,.25)}else if(k=='r'){tone(180,0,.3,'square',.08)}else if(k=='cel'){[392,523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.11,.28,'triangle',.15))}else if(k=='h'){tone(1900+Math.random()*500,0,.05,'square',.03);tone(900,.005,.08,'triangle',.04)}else if(k=='horn'){tone(392,0,.18,'sawtooth',.03);tone(392,.25,.3,'sawtooth',.03)}else if(k=='crash'){tone(90,0,.35,'sawtooth',.18);tone(140,.02,.25,'square',.12);tone(2400,.05,.06,'square',.05);tone(1800,.12,.05,'square',.04);tone(380,.4,.25,'sawtooth',.03);tone(380,.7,.3,'sawtooth',.03)}else if(k=='lv'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.16))}else tone(660,0,.1)}catch(e){}}
 document.addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(AC.state=='suspended')AC.resume()},{capture:true});
 function sndBtn(){const b=$('#snd');if(b){b.textContent=SND?'🔊':'🔇';b.setAttribute('aria-pressed',SND)}}
-const sal=p=>Math.round(ROLES[p.role].b*SM[p.lv]*(1+(p.bump||0)));
+const sal=p=>Math.round(ROLES[p.role].b*SM[p.lv]*(1+(p.bump||0))*(p.ns?1.5:1));
 const of=r=>S.staff.filter(p=>p.role==r);
 const best=r=>of(r).reduce((a,p)=>p.sick?a:Math.max(a,p.lv),0);
 const B=()=>BLD[S.bld],seats=()=>B().dk,wcap=()=>B().wc,mcap=()=>S.whLv*100;
-const room=r=>r=='wrk'?of('wrk').length<wcap():r=='sto'?of('sto').length<2:of('eng').length+of('acc').length<seats();
+const room=r=>r=='wrk'?of('wrk').length<wcap():r=='sto'?of('sto').length<2:r=='tea'?of('tea').length<(S.bld>=2?2:1):of('eng').length+of('acc').length<seats();
 /* v23 (owner: «عملهم مو شرط داخل الشركة… بيت مهدوم يصلحوه، بيت ما بي كهرباء… يشتري عدّة عمل… المدير لازم يزور المواقع») */
 const OJ=[{n:'ترميم بيت مهدوم',k:'b',w:30,v:3200,kit:'b'},{n:'تأسيس كهرباء لبيت',k:'e',w:16,v:1700,kit:'e'},{n:'صبغ بيت',k:'p',w:12,v:1150,kit:'p'},{n:'تبليط حوش بيت',k:'t',w:14,v:1350,kit:'b'}];
 const KITS={b:{n:'عدّة بناء',i:'🧱',p:1500,d:'طابوق، سمنت، عربانة، مسطرين، سقالة'},e:{n:'عدّة كهرباء',i:'⚡',p:800,d:'بكرات واير، دريل، مفكات، ساعة فحص'},p:{n:'عدّة صبغ',i:'🎨',p:500,d:'رولات، فرش، سلّم، سطول'}};
@@ -45,7 +45,7 @@ const maxProj=()=>Math.max(1,of('eng').length);
 const kitN=k=>(S.kits&&S.kits[k])||0,kitUsed=k=>outs().filter(p=>OJ[p.oj].kit==k).length;
 const outCap=()=>Math.floor(of('wrk').length/2);
 function slk(p){const v=p.vis!=null?p.vis:(p.st!=null?p.st:S.day);return S.day-v>3}
-const mk=(role,lv)=>{const f=role!='wrk'&&R()<.4,n=pick(f?FN:MN);return {id:S.nid++,nm:n,f,role,lv,mood:70,sick:0,fl:0,h:f?pick(HIJ):pick(HAIR),bump:0}};
+const mk=(role,lv)=>{const f=role!='wrk'&&role!='tea'&&R()<.4,n=pick(f?FN:MN);return {id:S.nid++,nm:n,f,role,lv,mood:70,sick:0,fl:0,h:f?pick(HIJ):pick(HAIR),bump:0}};
 const log=(t,k='n')=>{S.log.unshift({d:S.day,t,k});S.log.length=Math.min(S.log.length,60)};
 const toast=(t,k='')=>{if(QUIET)return;snd(k);const e=document.createElement('div');e.className='toast '+k;e.textContent=t;$('#toasts').append(e);setTimeout(()=>e.remove(),2600)};
 const worth=()=>S.money+BLD.slice(0,S.bld+1).reduce((a,b)=>a+b.p,0)*.7+PCC.slice(0,S.pc+1).reduce((a,b)=>a+b,0)*.6+S.whLv*WHC*.5+S.mats*matP();
@@ -60,7 +60,7 @@ function genOut(){const oi=ri(0,OJ.length-1),j=OJ[oi],f=.85+R()*.3,w=Math.round(
 function genOffer(){if(R()<.4)return genOut();return genMain(0)}
 function genMain(bm){const t=JMX[S.lvl-1],i=Math.max(0,Math.min(JOBS.length-1,t-ri(0,2)+(S.rep>70&&R()<.3?1:0)+(bm||0))),j=JOBS[i],f=.8+R()*.4,w=Math.round(j.w*f);
 return {id:S.nid++,ji:i,nm:j.n,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*(1+.06*ul('mk'))*crF()/50)*50,days:Math.round(w/((4+S.lvl*.8)*SPD))+7,exp:S.day+10,crew:0}}
-function genCands(){const out=[],m=cMax(S.lvl);for(let i=0;i<4;i++){const x=R(),role=x<.35?'wrk':x<.65?'eng':x<.83?'acc':'sto';let lv=1+Math.floor(R()*m);if(S.rep>70&&R()<.3)lv++;out.push(mk(role,Math.min(m,Math.max(1,lv))))}return out}
+function genCands(){const out=[],m=cMax(S.lvl);for(let i=0;i<4;i++){const x=R(),role=x<.33?'wrk':x<.6?'eng':x<.76?'acc':x<.9?'sto':'tea';let lv=1+Math.floor(R()*m);if(S.rep>70&&R()<.3)lv++;out.push(mk(role,Math.min(m,Math.max(1,lv))))}return out}
 
 function newGame(){S={name:'شركة البناء الذهبي',boss:'',day:1,money:15000,rep:30,staff:[],bld:0,lvl:1,xp:0,pc:1,pcBroken:0,mats:20,whLv:1,projects:[],offers:[],cands:[],recv:[],log:[],built:[],hist:[15000],safety:false,rain:0,nid:1,over:false,speed:0,debt:0,done:0,net:0,warn:0,up:{},ts:Date.now()};
 S.staff.push(mk('eng',1),mk('wrk',1),mk('wrk',1));S.offers=[genOffer(),genOffer()];S.cands=genCands();
@@ -120,7 +120,8 @@ S.projects.forEach(p=>{if(p.crew>0)cost+=CREW});S.money-=cost;
 if(S.loan){const q=Math.min(S.loan.a,S.loan.d);S.money-=q;S.loan.a-=q;if(S.loan.a<=0){S.loan=null;log('سدّدنا القرض كامل للبنك','g')}}
 const mf=p=>p.sick?0:p.mood>=60?1:p.mood>=30?.8:.5;
 const pcb=PCB[S.pc]*(S.pcBroken>0?.6:1);if(S.pcBroken>0){S.pcBroken--;if(!S.pcBroken)log('الحاسبات رجعت تشتغل','n')}
-const pw=of('eng').reduce((a,p)=>a+SK[p.lv]*2*pcb*mf(p),0)*(1-Math.min(.5,(S.lzd||0)/1500));S.lzd=0;
+const TEA=of('tea').some(p=>!p.sick);if(TEA)st.forEach(p=>{if(p.mood<90)p.mood=Math.min(90,p.mood+1.2)});st.forEach(p=>{if(p.ns)p.mood=Math.max(0,p.mood-.3)});
+const pw=of('eng').reduce((a,p)=>a+SK[p.lv]*2*pcb*mf(p)*(p.ns?1.4:1),0)*(TEA?1.05:1)*(1-Math.min(.5,(S.lzd||0)/1500));S.lzd=0;
 const QW=qkW(),wk=of('wrk').filter(p=>!QW.has(p.id)).sort((a,b)=>a.id-b.id),ow=new Set(QW),OP=[];outs().filter(wkOn).slice(0,outCap()).forEach((q,i)=>{const pr=wk.slice(i*2,i*2+2);pr.forEach(x=>ow.add(x.id));OP.push([q,pr])});
 let site=wk.filter(p=>!ow.has(p.id)).reduce((a,p)=>a+SK[p.lv]*mf(p),0)*(1+.2*ul('eq'));
 const rain=S.rain>0;if(rain){S.rain--;site*=.2}
@@ -138,7 +139,7 @@ else if(p.role=='acc'){const l=Math.max(100,Math.round(Math.abs(S.money)*.02));S
 else if(p.role=='sto'&&S.mats>3){S.mats-=3;log(`${who} ضيّع 3 وحدات بالجرد`,'r')}});
 const acc=best('acc'),sto=best('sto');
 if(!of('acc').length&&S.money>0&&R()<.04){const l=Math.round(S.money*.03);S.money-=l;log(`ماكو محاسب! ضاعت ${fm(l)} بالحسابات`,'r')}
-if(S.mats>5&&R()<.06*(1-sto*.22)*(1-.18*ul('sc'))){const l=Math.round(S.mats*(.15+R()*.15));S.mats-=l;log(sto?`حرامي دخل المخزن رغم الخازن وسرق ${l} وحدة`:`سرقة من المخزن! راحت ${l} وحدة مواد، تحتاج خازن`,'r');toast('سرقة بالمخزن!','r')}
+if(S.mats>5&&R()<.06*(1-sto*.22)*(1-.18*ul('sc'))*(S.staff.some(p=>p.ns&&p.role=='acc')?.7:1)){const l=Math.round(S.mats*(.15+R()*.15));S.mats-=l;log(sto?`حرامي دخل المخزن بالليل رغم الخازن وسرق ${l} وحدة`:`حرامية دخلوا المخزن بالليل! راحت ${l} وحدة مواد، تحتاج خازن يحرسه`,'r');toast('سرقة بالمخزن!','r')}
 if(act.length&&!S.safety&&R()<.012*(1-.15*ul('sc'))){S.money-=1000;S.rep=Math.max(0,S.rep-3);log('حادث بالموقع لأن العمال بلا خوذ، علاج بمليون','r');toast('حادث بالموقع!','r')}
 if(st.length&&R()<.03){const p=pick(st);if(!p.sick){p.sick=ri(2,4);log(`${p.nm} مريض ${p.sick} أيام`)}}
 midPay();[...S.projects].forEach(p=>{if(p.d>=p.w)complete(p)});
@@ -223,7 +224,7 @@ return `<div class="card"><h3><span class="tag" style="background:${r.c}">${r.n}
 <div class="row">الراتب بالشهر<b>${fm(sal(p))}</b></div>
 ${mode=='hire'?`<div class="note">${r.d}</div><div class="acts"><button class="btn y" data-hire="${p.id}" ${room(p.role)?'':'disabled'}>توظيف</button></div>${room(p.role)?'':`<div class="note">ماكو مكان، ${p.role=='sto'?'عندك خازنين':'اشتري بناية أكبر أو افصل واحد'}</div>`}`
 :`<div class="row">المزاج<b>${Math.round(p.mood)}%</b></div><div class="bar"><i style="width:${p.mood}%;background:${p.mood<30?'var(--r)':p.mood<60?'var(--y)':'var(--g)'}"></i></div>
-<div class="acts">${p.lv<4?`<button class="btn g" data-train="${p.id}">تدريب (${fm(trainCost(p))})</button>`:''}<button class="btn r" data-fire="${p.id}">فصل</button></div>`}</div>`}
+${(p.role=='eng'||p.role=='acc')?(p.f?`<div class="note">🕓 دوامها لحد الساعة 4 العصر، بعدها تروح للبيت</div>`:`<div class="note">${p.ns?'🌙 بالشفت الليلي: يبقى ويّا '+GF('المدير','المديرة')+' بالليل'+(p.role=='eng'?' (مدير موقع ليلي)، شغله أكثر 40%':'، الشركة ما تبقى فارغة والسرقات أقل')+'، وراتبه أكثر 50%':'🕕 دوامه لحد 6 المساء'}</div>`):p.role=='tea'?`<div class="note">☕ يدور على المكاتب بصينية الشاي: الموظفين مزاجهم أحسن</div>`:''}<div class="acts">${(p.role=='eng'||p.role=='acc')&&!p.f?`<button class="btn ${p.ns?'':'y'}" data-ns="${p.id}">${p.ns?'☀️ رجّعه للدوام العادي':'🌙 حطّه بالشفت الليلي'}</button>`:''}${p.lv<4&&p.role!='tea'?`<button class="btn g" data-train="${p.id}">تدريب (${fm(trainCost(p))})</button>`:''}<button class="btn r" data-fire="${p.id}">فصل</button></div>`}</div>`}
 
 function chart(){const s=$('#chart');if(!s)return;const W=s.clientWidth,H=s.clientHeight,h=S.hist,mn=Math.min(0,...h),mx=Math.max(1,...h),pad=10;
 const X=i=>pad+(W-pad*2)*(h.length<2?1:i/(h.length-1)),Y=v=>H-pad-(H-pad*2)*(v-mn)/(mx-mn);
@@ -292,7 +293,7 @@ o:[['⭐ ممتازة (+'+fm(d)+')',()=>{if(S.money<d){toast('الفلوس ما 
 function panel(){const ae=document.activeElement;if(ae&&ae.tagName=='INPUT'&&$('#panel').contains(ae))return;let o='';const pm=$('#panel');
 if(tab=='rep')o=msCard()+repView();
 if(tab=='staff'){const sals=S.staff.reduce((a,p)=>a+sal(p),0),bonus=Math.round(sals*.5);
-o=`<h2>الموظفين (${S.staff.length})</h2><p class="note">رواتب الشهر ${fm(sals)} + إيجار «${B().n}» ${fm(B().rent)}. كل تدريب يصعّد الشركة نقاط. الضعيف يغلط هواي: درّبه أو افصله ووظّف أقوى.</p>
+o=`<h2>الموظفين (${S.staff.length})</h2><p class="note">رواتب الشهر ${fm(sals)} + إيجار «${B().n}» ${fm(B().rent)}.<br>🕗 الدوام يبدي 8 الصبح: البنات لحد 4 العصر، والرجال لحد 6 المساء. بالليل تبقى بالشركة ${GF('إنت','إنتِ')} وشفت ليلي (اثنين بس، رجال: محاسب أو مدير موقع)، والخازن يحرس المخزن. كل تدريب يصعّد الشركة نقاط. الضعيف يغلط هواي: درّبه أو افصله ووظّف أقوى.</p>
 <div class="acts" style="margin-bottom:10px"><button class="btn y" id="bonus" ${S.staff.length?'':'disabled'}>مكافأة للكل (${fm(bonus)})</button></div>
 <div class="grid">${S.staff.map(p=>card(p)).join('')||'<p>ماكو موظفين! روح للتوظيف.</p>'}</div>`}
 if(tab=='hire'){o=`<h2>سوق التوظيف</h2><p class="note">يتجدد كل 7 أيام (بعد ${7-S.day%7} يوم). أقوى موظف بالسوق هسه: ${LVN[cMax(S.lvl)]}. المكاتب: ${of('eng').length+of('acc').length}/${seats()} · العمال: ${of('wrk').length}/${wcap()} · الخازن: ${of('sto').length}/2</p>
@@ -327,6 +328,7 @@ $('#panel').addEventListener('click',e=>{let t=e.target.closest('button');if(t&&
 if(d.sk){seek(d.sk)}
 else if(d.rp){repDo(d.rp)}
 else if(d.train){train(byId(d.train));save();render()}
+else if(d.ns){const p=byId(d.ns);if(p){if(!p.ns&&S.staff.filter(x=>x.ns).length>=2){toast('الشفت الليلي بس اثنين، رجّع واحد للدوام العادي أول','r');return}p.ns=p.ns?0:1;log(p.ns?`🌙 ${p.nm} صار بالشفت الليلي`:`☀️ ${p.nm} رجع للدوام العادي`,'n');toast(p.ns?`🌙 ${p.nm} يبقى بالليل ويّاك`:`☀️ ${p.nm} رجع للدوام العادي`);if(window.W)W.sync(S);save();render()}}
 else if(d.fire)fire(byId(d.fire));
 else if(d.hire){const p=S.cands.find(x=>x.id==d.hire);if(p&&room(p.role)){S.staff.push(p);S.cands=S.cands.filter(x=>x!==p);msHit('hire');log(`وظّفنا ${p.nm} (${ROLES[p.role].n} ${LVN[p.lv]})`,'g');toast(`أهلاً ${p.nm}!`,'g');xp(5*p.lv);save();render()}}
 else if(d.take){const f=S.offers.find(x=>x.id==d.take);const ok=f&&(f.out?outOk(f)===true:mains().length<maxProj());if(f&&f.out&&!ok){toast(outOk(f),'r')}if(ok){if(f.out){const u=new Set(outs().map(q=>q.lot));for(let i=0;i<8;i++)if(!u.has(i)){f.lot=i;break}f.st=S.day;f.ph=0;setTimeout(()=>show({t:'📐 روح عاين المكان',b:`صاحب «${f.nm}» ينتظرك بحيّ الجيران.\nاطلع من مكتبك وخذ المهندس ويّاك، روح بسيارتك للبيت وعاينوه، اتّفق ويّا صاحبه على السعر، وبعدها اتصل بالعمال حتى يجون يشتغلون.\nالشغل ما يبدي قبل المعاينة.`,o:[['تمام',null,'y']]}),0)}f.dl=S.day+f.days;S.projects.push(f);S.offers=S.offers.filter(x=>x!==f);log(`قبلنا عقد ${f.nm} بـ${fm(f.v)}`,'g');if(!f.out){f.pd=0;payIn(f,.2,'مقدّمة العقد');msHit('take');setTimeout(()=>matQ(f),300)}else msHit('take');save();render()}}
