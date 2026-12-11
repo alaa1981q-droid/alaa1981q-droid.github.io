@@ -1080,7 +1080,7 @@ const _hv=new T.Vector3(),_hq=new T.Quaternion();function lookFace(m){INC=null;B
 
 
 /* ---- v17: the player IS the manager: walk out, drive the car, visit the site (owner: «خليني أتحكم بالمدير») ---- */
-function obst(){const T_=.25,sx=SITE.x,sz=SITE.z,o=[[-50-T_,46+T_,-30-T_,-30+T_],[-50-T_,-50+T_,-30,19.6],[46-T_,46+T_,-30,19.6],[-50,-26,19.6-T_,19.6+T_],[-16,HQ.x-6,19.6-T_,19.6+T_],[HQ.x+6,46,19.6-T_,19.6+T_],[sx-13,sx+13,sz-14-T_,sz-14+T_],[sx-13-T_,sx-13+T_,sz-14,sz+14],[sx+13-T_,sx+13+T_,sz-14,sz+14],[sx-13,sx-4,sz+14-T_,sz+14+T_],[sx+4,sx+13,sz+14-T_,sz+14+T_],[HQ.x-HQD.Wd/2-.3,HQ.x+HQD.Wd/2+.3,HQ.z-HQD.D/2-.3,HQ.z+HQD.D/2+.3],[WH.x-7.3,WH.x+7.3,WH.z-7.4,WH.z-6.8],[WH.x-7.3,WH.x-6.8,WH.z-7.4,WH.z+5.3],[WH.x+6.8,WH.x+7.3,WH.z-7.4,WH.z+5.3],[WH.x-7.3,WH.x-2.45,WH.z+4.8,WH.z+5.3],[WH.x+2.45,WH.x+7.3,WH.z+4.8,WH.z+5.3]];if(lxG&&(G&&(G.lvl||1)>=2))o.push([22.5,45.5,-27.5,-14.5]);return o}
+function obst(){const T_=.25,sx=SITE.x,sz=SITE.z,o=[[-50-T_,46+T_,-30-T_,-30+T_],[-50-T_,-50+T_,-30,19.6],[46-T_,46+T_,-30,19.6],[-50,-26,19.6-T_,19.6+T_],[-16,HQ.x-6,19.6-T_,19.6+T_],[HQ.x+6,46,19.6-T_,19.6+T_],[sx-13,sx+13,sz-14-T_,sz-14+T_],[sx-13-T_,sx-13+T_,sz-14,sz+14],[sx+13-T_,sx+13+T_,sz-14,sz+14],[sx-13,sx-4,sz+14-T_,sz+14+T_],[sx+4,sx+13,sz+14-T_,sz+14+T_],[HQ.x-HQD.Wd/2-.3,HQ.x+HQD.Wd/2+.3,HQ.z-HQD.D/2-.3,HQ.z+HQD.D/2+.3],[WH.x-7.3,WH.x+7.3,WH.z-7.4,WH.z-6.8],[WH.x-7.3,WH.x-6.8,WH.z-7.4,WH.z+5.3],[WH.x+6.8,WH.x+7.3,WH.z-7.4,WH.z+5.3],[WH.x-7.3,WH.x-2.45,WH.z+4.8,WH.z+5.3],[WH.x+2.45,WH.x+7.3,WH.z+4.8,WH.z+5.3]];if(lxG&&(G&&(G.lvl||1)>=2))o.push([22.5,45.5,-27.5,-14.5]);for(const r of RVOB)o.push(r);return o}
 function blocked(x,z,r){if(x<-775||x>795||z<-185||z>112)return true;for(const w of WATER)if(x>w[0]-r&&x<w[1]+r&&z>w[2]-r&&z<w[3]+r)return true;for(const [a,b,c,d] of obst())if(x>a-r&&x<b+r&&z>c-r&&z<d+r)return true;return false}
 /* v23 (owner: «المدير يخترق السيارة وأدوات العمل»): every solid thing on the ground (cars, piles, tools, trees, lamps, houses…) blocks the boss and his car */
 let SOL=null,SOLt=-99;const SG=new Map(),_sb=new T.Box3(),_sm=new T.Matrix4(),_sb2=new T.Box3();
@@ -1458,17 +1458,52 @@ new ResizeObserver(fit).observe(el);fit();
 if(small){Object.assign(PRESET.all,{t:[0,3,-4],r:125,th:.95,ph:1.08});PRESET.wh.th=.6;PRESET.site.th=.9;PRESET.site.r=56}
 C.t.set(...PRESET.all.t);C.r=PRESET.all.r;C.th=PRESET.all.th;C.ph=PRESET.all.ph;
 api.ok=true;requestAnimationFrame(animate);return true};
-/* v56 (owner: «كل من اطلع بالسيارة أشوف شركة فلان موجودة»): companies of the same district (online list) stand along the main road, north side x 145…250 */
-let rivG=null,RIVK='';const RVX=[145,160,175,190,205,220,235,250],RVZ=46,RVC=['#c9b79c','#9fb3c8','#d4c6a8','#b8c9b0','#d8b4a0','#a9a9b8','#cfc19a','#b0c4c4'];
-function rivals(){const L=(window.ON&&ON.dist?ON.dist():[]).slice(0,8),k=L.map(x=>[x.u,x.n,x.l,x.j?1:0].join(':')).join('|');window.RIVS=L;
-const need=()=>{for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].co)PLACES.splice(i,1);L.forEach((x,i)=>PLACES.push({n:x.n,i:'🏢',x:RVX[i],z:RVZ-7,co:1}))};
-if(k===RIVK){if(L.length&&!PLACES.some(q=>q.co))need();return}RIVK=k;if(rivG){scene.remove(rivG);clear(rivG)}rivG=grp(scene);need();
-L.forEach((x,i)=>{const g=grp(rivG,RVX[i],0,RVZ),f=Math.min(4,1+Math.floor((x.l||1)/4)),h=f*3.2,wm=mat(RVC[i%8],{roughness:.85}),gl=mat('#5b7d99',{roughness:.2,metalness:.3}),dk=mat('#3a3f44',{roughness:.7});
-bx(g,10,.3,9,mat('#9a958c',{roughness:.95}),0,.15,0);bx(g,9,h,7,wm,0,h/2+.3,0);bx(g,9.3,.35,7.3,dk,0,h+.45,0);
-for(let fl=0;fl<f;fl++)for(let c=-3;c<=3;c+=2)bx(g,1.2,1.4,.08,gl,c*1.05,fl*3.2+2.1,-3.53);
-bx(g,2,2.5,.1,x.j?mat('#555',{}):mat('#6b4a2e',{roughness:.6}),0,1.55,-3.55);
-const s1=spr(`🏢 ${x.n}`,{h:.95});s1.position.set(0,h+2.1,0);g.add(s1);
-const s2=spr(x.j?'⛔ مسدودة — أفلست':`${x.sx=='f'?'المديرة':'المدير'} ${x.b||''} · مستوى ${x.l||1}`,{h:.6});s2.position.set(0,h+1.1,0);g.add(s2)});SOL=null}
+/* v109 (owner: «نفس الشارع بالمدينة من أجول أشوف شركاتهم… وحدة بعد عني 100 متر، وحدة ألكيها من أطلع أجول»): district companies are real buildings spread along the main road,
+   nearest first (south side by the compound, then both sides further out, then the north row by the garage). Slot = [x, z, front: 1 faces +z (south side) / -1 faces -z (north side)] */
+let rivG=null,RIVK='',RWM=null;const RVOB=[];const RVS=[[74,8,1],[-80,8,1],[102,8,1],[-108,8,1],[130,8,1],[-136,8,1],[160,8,1],[-166,8,1],[192,8,1],[-198,8,1],[226,8,1],[-232,8,1],[142,48,-1],[168,48,-1],[194,48,-1],[220,48,-1],[246,48,-1]],
+RVC=['#c9b79c','#9fb3c8','#d4c6a8','#b8c9b0','#d8b4a0','#a9a9b8','#cfc19a','#b0c4c4'],RSG=[['#1d4f8a','#fff'],['#1d6b3a','#fff'],['#8a1d1d','#fff'],['#f1c40f','#1b1f22'],['#2b2f33','#f1d27a'],['#5a3d6b','#fff']];
+function rivB(x,i){const [sx,sz,fr]=RVS[i],g=grp(rivG,sx,0,sz);g.rotation.y=fr>0?0:Math.PI;const tr=Math.max(0,Math.min(5,x.bl|0)),j=!!x.j;
+const F=Math.max(1,Math.min(FL[tr],1+Math.floor((x.l||1)/3))),Wd=Math.min(BW[tr],15),D=tr?8:5,FH2=3.4,base=.3,H=base+F*FH2;
+const PW=Wd+7,PD=D+9,pz=-1;
+/* yard + wall with a gate toward the road */
+const pv=bx(g,PW,.16,PD,new T.MeshStandardMaterial({map:rep(TX2.pave,PW/3,PD/3),roughness:.9}),0,.08,pz);pv.castShadow=false;
+const wl=new T.MeshStandardMaterial({map:rep(TX2.conc,2,1),color:'#e6dccb',roughness:.95}),wh=1.7;
+const seg=(w,x0,z0,rot)=>{for(let k=0;k<Math.ceil(w/10);k++){const ww=Math.min(10,w-k*10),c=-w/2+k*10+ww/2;rot?bx(g,.25,wh,ww,wl,x0,wh/2,z0+c):bx(g,ww,wh,.25,wl,x0+c,wh/2,z0)}};
+seg(PW,0,pz-PD/2,0);seg(PD,-PW/2,pz,1);seg(PD,PW/2,pz,1);const gw=5,sideW=(PW-gw)/2;seg(sideW,-PW/2+sideW/2,pz+PD/2,0);seg(sideW,PW/2-sideW/2,pz+PD/2,0);
+[-gw/2,gw/2].forEach(q=>bx(g,.5,2.3,.5,mat('#cbbd9f',{roughness:.8}),q,1.15,pz+PD/2));
+if(j){const gm=mat('#4a4f55',{metalness:.6,roughness:.5});bx(g,gw,1.9,.08,gm,0,1.05,pz+PD/2);bx(g,.5,.4,.2,mat('#c9a11f',{metalness:.8,roughness:.3}),0,1.1,pz+PD/2+.1)}
+/* the building */
+const fm=TX2['f'+tr],glassy=tr>=3,fo={roughness:glassy?.15:.85,metalness:glassy?.55:0,color:glassy?'#ffffff':RVC[i%8]},bz=pz-PD/2+D/2+1.2;
+const fac=new T.MeshStandardMaterial(Object.assign({map:rep(fm,Wd/3,F)},fo)),facS=new T.MeshStandardMaterial(Object.assign({map:rep(fm,D/3,F)},fo)),roof=mat('#8d8a84',{roughness:.95});
+{const cz=sz+fr*bz;RVOB.push([sx-Wd/2-.2,sx+Wd/2+.2,cz-D/2-.2,cz+D/2+.2])}const b=sh(new T.Mesh(new T.BoxGeometry(Wd,H-base,D),[facS,facS,roof,roof,fac,fac]));b.position.set(0,base+(H-base)/2,bz);g.add(b);
+const trim=mat(TRIM[tr],{roughness:.7});for(let f=0;f<=F;f++)bx(g,Wd+.25,.22,D+.25,trim,0,base+f*FH2,bz);
+bx(g,Wd+.3,.6,.25,trim,0,H+.3,bz+D/2);bx(g,Wd+.3,.6,.25,trim,0,H+.3,bz-D/2);bx(g,.25,.6,D,trim,-Wd/2,H+.3,bz);bx(g,.25,.6,D,trim,Wd/2,H+.3,bz);
+if(!RWM){RWM=mat('#22303a',{roughness:.08,metalness:.85,emissive:'#5a4526',emissiveIntensity:.25});LAMPM.push(RWM)}
+const dk=mat('#1a2026',{roughness:.1,metalness:.8}),mul=mat(tr>=4?'#3a3128':'#3b4147',{metalness:.6,roughness:.4});
+for(let f=0;f<F;f++){const y=base+f*FH2+FH2/2+.15;if(glassy){const gl=bx(g,Wd-.6,FH2-.9,.06,j?dk:RWM,0,y,bz+D/2+.04);gl.castShadow=false;for(let q=-Wd/2+.3;q<=Wd/2;q+=1.6)bx(g,.06,FH2-.9,.1,mul,Math.min(q,Wd/2-.3),y,bz+D/2+.06)}
+else for(let q=-Wd/2+1.4;q<Wd/2-1;q+=2.4){if(f==0&&Math.abs(q)<1.6)continue;const w=bx(g,1.3,1.5,.06,j?dk:RWM,q,y,bz+D/2+.04);w.castShadow=false;bx(g,1.5,.1,.2,trim,q,y-.8,bz+D/2+.1)}}
+/* door, canopy, steps */
+bx(g,2,2.4,.08,j?mat('#3a3d40'):mat(glassy?'#2d3e48':'#6b4a2e',{roughness:.5,metalness:glassy?.6:0}),0,base+1.2,bz+D/2+.05);
+bx(g,3.4,.15,1.4,trim,0,base+2.75,bz+D/2+.7);bx(g,3,.15,.9,mat('#bfb6a6',{roughness:.9}),0,.38,bz+D/2+.45);
+/* name sign on the front + rooftop */
+const nm=String(x.n||'شركة').slice(0,40),[sb,sf]=RSG[i%RSG.length],sm=new T.MeshStandardMaterial({map:signTex(nm,j?'#3a3d40':sb,j?'#d0d0d0':sf),roughness:.5,emissive:'#ffffff',emissiveIntensity:.08});
+const sgn=new T.Mesh(new T.PlaneGeometry(Math.min(Wd-1,9),Math.min(Wd-1,9)*180/1024),sm);sgn.position.set(0,base+(F>1?FH2+.1:FH2-.25),bz+D/2+.14);g.add(sgn);
+const rs=grp(g,0,H+.6,bz-D/2+1.2);[-2.6,2.6].forEach(q=>cy(rs,.06,.06,1.6,'#5b6167',q,.8,0,6));const rb2=new T.Mesh(new T.PlaneGeometry(6,6*180/1024),sm);rb2.position.set(0,1.9,0);rs.add(rb2);
+/* Iraqi roof: water tanks + AC units */
+for(let k=0;k<Math.min(3,1+(tr>>1));k++)cy(g,.55,.55,1.1,mat(k%2?'#e8e8e4':'#2f6fa5',{roughness:.6}),-Wd/2+1.2+k*1.4,H+.55,bz-D/2+1.1,14);
+for(let q=-Wd/2+1.5;q<Wd/2-1;q+=3.5)bx(g,.9,.6,.35,mat('#e9e9e5',{roughness:.6}),q,base+FH2*.6,bz-D/2-.2);
+/* manager's car in the yard (none if bankrupt) */
+if(!j){const cc=['#f2f2f0','#1b1d22','#8a8f94','#6e1f2a'][i%4];const v=car(cc,0,0,0,tr>=2?'car':'pick');scene.remove(v);v.position.set(PW/2-3,0,pz+PD/2-3.2);v.rotation.y=Math.PI;g.add(v)}
+palms2r(g,[[-PW/2+1.4,pz+PD/2-1.4,5.5],[PW/2-1.4,pz-PD/2+1.4,6]]);
+/* floating labels: seen from far while driving */
+const s1=spr(`🏢 ${nm}`,{h:1.1});s1.position.set(0,H+3.4,bz);g.add(s1);
+const s2=spr(j?'⛔ مسدودة — أفلست':`${x.sx=='f'?'المديرة':'المدير'} ${x.b||''} · مستوى ${x.l||1}`,{h:.7});s2.position.set(0,H+2.3,bz);g.add(s2);
+g.traverse(o=>{if(o.isMesh)o.receiveShadow=true})}
+function palms2r(g,l){g.updateMatrixWorld(true);const before=scene.children.length;palms(l.map(([x,z,h])=>{const v=new T.Vector3(x,0,z).applyMatrix4(g.matrixWorld);return [v.x,v.z,h]}));scene.children.splice(before).forEach(o=>rivG.add(o))}
+function rivals(){const L=(window.ON&&ON.dist?ON.dist():[]).slice().sort((a,b)=>String(a.u)<String(b.u)?-1:1).slice(0,RVS.length),k=L.map(x=>[x.u,x.n,x.b,x.l,x.bl,x.sx,x.j?1:0].join(':')).join('|');window.RIVS=L;
+const need=()=>{for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].co)PLACES.splice(i,1);L.forEach((x,i)=>{const [sx,sz,fr]=RVS[i];PLACES.push({n:x.n,i:'🏢',x:sx,z:sz+fr*9,co:1,u:x.u})})};
+if(k===RIVK){if(L.length&&!PLACES.some(q=>q.co))need();return}RIVK=k;RVOB.length=0;if(rivG){scene.remove(rivG);clear(rivG)}rivG=grp(scene);need();
+L.forEach((x,i)=>{try{rivG.updateMatrixWorld(true);rivB(x,i)}catch(e){console.warn('rivB',e)}});SOL=null;GRD=null}
 api.sync=S=>{if(!api.ok)return;G=S;try{rivals()}catch(e){}
 {const l=S.loc,lk=l?[l.c,l.p,l.a,l.n||''].join('|'):'';if(K.loc!==lk){K.loc=lk;distBoard(l);town(l&&l.c=='IQ'?l:null);HOMEK='';areas(l&&l.c=='IQ'?l:null)}homeB(l&&l.c=='IQ'?l:null,S)}
 const hk=[S.bld||0,S.pc,S.pcBroken>0,S.name,S.bb?S.bb.n+':'+(S.day-S.bb.d0):''].join('|');if(K.hq!==hk){K.hq=hk;hq(S)}
