@@ -195,6 +195,7 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 .rpl{gap:10px}.rph{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font:800 15px Cairo,Tahoma,sans-serif}.rph:first-child{margin-top:0}.rph b{font-size:12.5px;padding:0 8px;border-radius:10px;background:var(--line)}.rph.r{color:#e05a4a}.rph.y{color:#d4a017}.rph.g{color:#2f9e6a}
 .rpi{align-items:center;padding:12px 14px;border-radius:14px}.rpic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(127,127,127,.15);align-self:flex-start}.rpt{line-height:1.75}.rpa{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rpa .btn{margin:0;padding:7px 14px;min-height:38px;font-size:14.5px;border-radius:10px}
 .foot{display:block;padding:14px 16px 26px}.fbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px;margin:0 auto 12px}.fbtns button,.foot .fbtns .updb{width:100%;margin:0;min-height:46px;padding:8px 6px;border-radius:12px;font:800 14px Cairo,Tahoma,sans-serif;line-height:1.3}.fbtns .fbb{background:linear-gradient(#5aa8f0,#1d5fa8);box-shadow:0 3px 0 #144477}.fln{text-align:center;font-size:13px;color:var(--mute)}.fln a{color:inherit}
+#spd{display:none!important}
 </style>
 </head>
 <body>
@@ -212,7 +213,7 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 </nav>
 <main id="panel"></main>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
-<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 53</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
+<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 54</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -237,12 +238,12 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=53"></script>
-<script src="nawahi.js?v=53"></script>
-<script src="world.js?v=53"></script>
-<script src="game.js?v=53"></script>
-<script src="online.js?v=53"></script>
-<script src="taalim.js?v=53"></script>
+<script src="iqmap.js?v=54"></script>
+<script src="nawahi.js?v=54"></script>
+<script src="world.js?v=54"></script>
+<script src="game.js?v=54"></script>
+<script src="online.js?v=54"></script>
+<script src="taalim.js?v=54"></script>
 <script>
 /* v24 (owner: «زر يم الإصدار تحديث، منزّل تطبيق ويطوّل حتى يوصلي التحديث»): check the live page (no cache) on open, when the app comes back, every 10 min, and on the button */
 (function(){var VER=+((/(\d+)/.exec(document.getElementById('verT').textContent)||[0,0])[1]),busy=0;
