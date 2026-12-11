@@ -9,7 +9,7 @@ const STEPS=[
 {s:'#hud',t:'💰 هنا فلوس شركتك، ومستواك، وسمعتك، واليوم. عينك عليها دائمًا: إذا الفلوس صارت بالسالب يومين تفلس الشركة.'},
 {s:'#spd',t:'⏱️ هذا الوقت. ⏸ يوقف اللعبة، و×1 ×2 ×4 يسرّعها. اليوم باللعبة = 6 ساعات من عندنا، والشركة تشتغل حتى لو سدّيت اللعبة.'},
 {s:'#world',t:'🏢 هاي شركتك مجسّمة. اسحب بإصبع حتى تلف، وبإصبعين تكبّر وتصغّر. اضغط على أي موظف أو بناية حتى تشوف تفاصيله.'},
-{s:'#vb',t:'🎥 هالأزرار تنقلك بسرعة: البناية (المكتب)، المخزن، والموقع اللي يشتغل بيه العمال.'},
+{s:'#world',t:'🖐️ بإصبعين: قرّبهن تبعّد، وفرّقهن تقرّب، واسحبهن سوه حتى تروح للمخزن أو الموقع أو أي مكان، ولفّهن بشكل دائري حتى تدوّر الشركة.'},
 {s:'#tabs [data-t=proj]',go:tab('proj'),t:'📑 هنا «المشاريع»: العقود اللي تجيك من الزباين. أهم شي باللعبة.'},
 {s:'#panel [data-take]:not([disabled])',go:tab('proj'),wait:()=>(S().projects||[]).length>0,t:'✅ اضغط «اقبل العقد» على عقد يناسبك. العقد يجيك بيه 20% من فلوسه أول ما توقّعه، والباقي لمن تخلّصه.'},
 {s:'#tabs [data-t=co]',go:tab('co'),t:'📦 «البناية والمخزن»: تشتري مواد البناء وتطوّر بنايتك وتشتري المعدات.'},
@@ -68,5 +68,11 @@ const placeNeeded=/github\.io$|^localhost$|^127\./.test(location.hostname)&&!s.l
 if(g.modal||!s.boss||!s.name||!s.age||placeNeeded||!$('#world canvas'))return;clearInterval(auto);seen=1;setTimeout(()=>{if(!g.modal)start();else{seen=0;}},900)},1000);
 /* زر إعادة التعليم بالأسفل */
 setTimeout(()=>{const f=$('.foot');if(!f||$('#tutB'))return;const b=document.createElement('button');b.type='button';b.id='tutB';b.className='tutb';b.textContent='🎓 تعليم اللعبة';b.onclick=()=>{if(!timer){window.scrollTo(0,0);start()}};const u=$('#updB');u?u.parentNode.insertBefore(b,u):f.appendChild(b)},500);
+/* v47 زر الرسوم: تلقائي / عالي / متوسط / خفيف */
+const QN={a:'تلقائي',2:'عالي',1:'متوسط',0:'خفيف'};
+setTimeout(()=>{const f=$('.foot');if(!f||$('#qB'))return;const b=document.createElement('button');b.type='button';b.id='qB';b.className='tutb';
+const lab=()=>{const q=W.qInfo?W.qInfo():{set:'a',cur:2};b.textContent='⚙️ الرسوم: '+QN[q.set]+(q.set=='a'?' ('+QN[q.cur]+')':'')};lab();
+b.onclick=()=>{const q=W.qInfo?W.qInfo():{set:'a'},g=G();g.show({t:'⚙️ الرسوم',b:'إذا اللعبة تعلّك بموبايلك اختار «خفيف». الموبايلات القوية «عالي». «تلقائي» يقرأ قوة موبايلك ويختار.',o:[['a','تلقائي'],['2','عالي'],['1','متوسط'],['0','خفيف']].map(([k,n])=>[(q.set==k?'✔ ':'')+n,()=>{try{localStorage.setItem('muq-q',k);localStorage.removeItem('muq-qa')}catch(e){}try{g.save()}catch(e){}location.reload()},q.set==k?'y':'']).concat([['رجوع',null,'']])})};
+const t=$('#tutB');t&&t.nextSibling?f.insertBefore(b,t.nextSibling):f.appendChild(b)},700);
 window.TUT={start,end};
 })();
