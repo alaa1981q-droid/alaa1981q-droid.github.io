@@ -1,7 +1,7 @@
 /* v65 «🏪 سوق القضاء + طلبات المواد» (owner: «مدير المشروع يخاطب المحاسب، المحاسب يرفع لي رسالة: محتاجين طنين اسمنت، طنين حديد…
    أوافق، أروح للسوق، الطن حديد يمّه زائد وناقص، أشتري، يدخل المخزن، والمحاسب يكول شكرًا مديرنا وصلت البضاعة»).
    Every item turns into the game's material units (u = base price / 50), so the building engine is unchanged.
-   S.inv {id:qty} = what is in the warehouse by name (shrinks with use), S.rq = the pending request {d,c:{id:qty},nm}. */
+   S.stk {id:qty} (was S.inv until v66 — clashed with ziyadat investments) = what is in the warehouse by name (shrinks with use), S.rq = the pending request {d,c:{id:qty},nm}. */
 (function(){
 const G=()=>window.__G,S=()=>G()&&G().S,fm=n=>G().fm(n),E=s=>G().esc(s),toast=(t,k)=>G().toast(t,k);
 const SH=[
@@ -25,7 +25,7 @@ const s=S(),t=tot(),sh=SH.find(x=>x.k==M.sh),dist=s.loc&&s.loc.a?s.loc.a:'الق
 b.innerHTML=`<div class="twb"><div class="twh"><h2>🏪 سوق ${E(dist)}</h2><button class="twx" data-tw="x">✖</button></div>
 ${M.why?`<div class="twq">🧮 ${E(M.why)}</div>`:''}<p class="note">أسعار اليوم ${mf>1.05?'📈 غالية شوية':mf<.95?'📉 رخيصة، فرصة!':'عادية'}. الشي اللي تشتريه ينزل بالمخزن ويشتغلون بيه العمّال.</p>
 <div class="twt">${SH.map(x=>`<button data-tw="s:${x.k}" class="${x.k==M.sh?'on':''}">${x.i} ${x.n}${x.L.some(l=>M.c[l[0]])?' •':''}</button>`).join('')}</div>
-<div class="twl">${sh.L.map(([id])=>{const it=IT[id],n=M.c[id]||0,have=Math.floor((s.inv&&s.inv[id])||0);return `<div class="twi${n?' on':''}"><span class="twe">${it.i}</span><div class="twn"><b>${it.n}</b><small>${fm(pr(id))} لكل ${it.un}${have?` · بالمخزن ${have}`:''}</small></div><div class="tws"><button data-tw="-:${id}">−</button><b>${n}</b><button data-tw="+:${id}">+</button></div></div>`}).join('')}</div>
+<div class="twl">${sh.L.map(([id])=>{const it=IT[id],n=M.c[id]||0,have=Math.floor((s.stk&&s.stk[id])||0);return `<div class="twi${n?' on':''}"><span class="twe">${it.i}</span><div class="twn"><b>${it.n}</b><small>${fm(pr(id))} لكل ${it.un}${have?` · بالمخزن ${have}`:''}</small></div><div class="tws"><button data-tw="-:${id}">−</button><b>${n}</b><button data-tw="+:${id}">+</button></div></div>`}).join('')}</div>
 <div class="twf"><div><span>المجموع</span><b>${fm(t.a)}</b></div><div><span>مكان المخزن</span><b class="${t.u>free()+.01?'neg':''}">${Math.ceil(t.u)} من ${Math.floor(free())} وحدة فاضية</b></div><div><span>فلوسك</span><b class="${t.a>s.money?'neg':''}">${fm(s.money)}</b></div>
 <button class="btn g" data-tw="buy" ${t.a>0?'':'disabled'}>🛒 اشتري ونزّلها بالمخزن</button></div></div>`}
 function clk(e){const t=e.target.closest('[data-tw]');if(!t)return;const a=t.dataset.tw;if(a=='x'){close();return}
@@ -33,7 +33,7 @@ if(a.indexOf('s:')==0){M.sh=a.slice(2);draw();return}
 if(a[1]==':'){const id=a.slice(2),n=M.c[id]||0;if(a[0]=='+')M.c[id]=n+1;else if(n>1)M.c[id]=n-1;else delete M.c[id];if(navigator.vibrate)try{navigator.vibrate(6)}catch(x){}draw();return}
 if(a=='buy')buy()}
 function buy(){const s=S(),t=tot();if(t.a<=0)return;if(t.u>free()+.01){toast('المخزن ما يكفي، وسّعه من «البناية والمخزن» أو نقّص الكمية','r');return}if(s.money<t.a){toast('الفلوس ما تكفي','r');return}
-const M_c=Object.assign({},M.c);s.money-=t.a;s.mats+=t.u;s.inv=s.inv||{};Object.keys(M.c).forEach(id=>s.inv[id]=(s.inv[id]||0)+M.c[id]);
+const M_c=Object.assign({},M.c);s.money-=t.a;s.mats+=t.u;s.stk=s.stk||{};Object.keys(M.c).forEach(id=>s.stk[id]=(s.stk[id]||0)+M.c[id]);
 const txt=Object.keys(M.c).map(id=>`${M.c[id]} ${IT[id].un} ${IT[id].n}`).join('، ');G().log(`🏪 اشترينا من السوق: ${txt} بـ${fm(t.a)}`,'g');
 const had=s.rq;s.rq=null;close();if(window.W&&W.fx)W.fx('truck');G().save();G().render();
 const bf=s.money+t.a,cc=Object.assign({},M_c);setTimeout(()=>run([[...ACC(),`شكرًا ${BOSS()} 🌹 البضاعة وصلت للمخزن، وهذا الحساب:\n${calc(cc,1)}\nالمجموع: ${fm(t.a)}\nبالصندوق جان ${fm(bf)} وصار ${fm(s.money)}.${had?'\nبلّغت مدير المشروع، والعمّال رجعوا يشتغلون.':''}`,'a']],[['تمام',null,'g']]),600)}
@@ -63,7 +63,7 @@ const [ic,from,txt,c]=L[i++],ty=document.createElement('div');ty.className='twg 
 setTimeout(()=>{ty.classList.remove('ty');ty.innerHTML=`<b>${ic} ${E(from)}</b><span>${E(txt)}</span>`;ty.scrollIntoView({block:'end',behavior:'smooth'});setTimeout(nx,900)},Math.min(2200,700+txt.length*12))};nx()}
 function ask(force){const s=S();if(!s||s.over||s.job||RUN)return;if(!force&&(G().modal||document.hidden||!s.speed||document.getElementById('twM')||(window.W&&W.dState&&W.dState())||(window.W&&W.tripOn&&W.tripOn())))return;
 if(!force&&s.rqD===s.day)return;if(s.dlv)return;const r=s.rq||need();if(!r)return;s.rq=r;s.rqD=s.day;
-const c=r.c,ids=Object.keys(c),cost=ids.reduce((x,id)=>x+pr(id)*c[id],0),inv=s.inv||{},miss={},have=[];ids.forEach(id=>{const h=Math.floor(inv[id]||0);if(h>=c[id])have.push(id);else miss[id]=c[id]-h});
+const c=r.c,ids=Object.keys(c),cost=ids.reduce((x,id)=>x+pr(id)*c[id],0),inv=s.stk||{},miss={},have=[];ids.forEach(id=>{const h=Math.floor(inv[id]||0);if(h>=c[id])have.push(id);else miss[id]=c[id]-h});
 const P=PMN(),A=ACC(),K=STO(),mc=Object.keys(miss).reduce((x,id)=>x+pr(id)*miss[id],0),list=ids.map(id=>'• '+qty(c,id)).join('\n');
 const L=[[P[0],`${P[1]} ← ${A[1]}`,`${(G().of('acc')[0]||{}).f?'ست':'أستاذ'}، الشغل بـ«${r.nm}» يحتاج مواد. جهّزلنا قائمة بحدود ${fm(Math.round(cost/50)*50)}، حتى ما يوكف الشغل.`,''],
 [A[0],`${A[1]} ← ${K?K[1]:'المخزن'}`,`${K?'أبو المخزن':'راح أشوف المخزن بنفسي'}، هاي القائمة:\n${list}\n${K?'شوف شنو موجود عندك وشنو ناقص.':''}`,'a']];
@@ -79,14 +79,15 @@ function dlv(c){const s=S(),K=STO()||['📦','أبو المخزن'],ids=Object.k
 if(s.money<tot){run([[...ACC(),`${BOSS()}، الصندوق بي ${fm(s.money)} بس، والمشتريات تحتاج ${fm(tot)}. ما نكدر هسه.`,'a']]);return}
 const bf=s.money;s.money-=tot;s.dlv={c,sum,nq,bf,at:Date.now()+25000};G().log(`📦 أبو المخزن طلع يشتري: ${ids.map(id=>qty(c,id)).join('، ')} (${fm(tot)})`,'y');G().save();G().render();if(window.W&&W.talk)W.talk(6,'acc');
 run([[K[0],`${K[1]} ← لك`,`على راسي ${BOSS()}، آخذ سيارة الحمل وأروح للسوق، وأرجع بالأغراض بعد شوية.`,'k'],[...ACC(),`سلّمته ${fm(tot)} من الصندوق (منها ${fm(nq)} أجرة نقل).`,'a']])}
-setInterval(()=>{const s=S();if(!s||!s.dlv||RUN||G().modal)return;if(Date.now()<s.dlv.at)return;const d=s.dlv;s.dlv=null;const ids=Object.keys(d.c);let u=0;s.inv=s.inv||{};ids.forEach(id=>{u+=IT[id].u*d.c[id];s.inv[id]=(s.inv[id]||0)+d.c[id]});s.mats=Math.min(G().mcap(),s.mats+u);s.rq=null;
+setInterval(()=>{const s=S();if(!s||!s.dlv||RUN||G().modal)return;if(Date.now()<s.dlv.at)return;const d=s.dlv;s.dlv=null;const ids=Object.keys(d.c);let u=0;s.stk=s.stk||{};ids.forEach(id=>{u+=IT[id].u*d.c[id];s.stk[id]=(s.stk[id]||0)+d.c[id]});s.mats=Math.min(G().mcap(),s.mats+u);s.rq=null;
 if(window.W&&W.fx)W.fx('truck');G().log('🚚 أبو المخزن رجع والبضاعة نزلت بالمخزن','g');G().save();G().render();const K=STO()||['📦','أبو المخزن'];
 run([[K[0],`${K[1]} ← لك`,`${BOSS()}، رجعت من السوق والبضاعة نزلت بالمخزن ✅`,'k'],[...ACC(),`شكرًا ${BOSS()} 🌹 هذا الحساب:\n${calc(d.c)}\nأجرة النقل: ${fm(d.nq)}\nالمجموع: ${fm(d.sum+d.nq)}\nبالصندوق جان ${fm(d.bf)} وصار ${fm(s.money)}.\nبلّغت مدير المشروع، والعمّال رجعوا يشتغلون.`,'a']])},1000);
 setInterval(()=>{try{ask()}catch(e){}},5000);
 /* المخزن بالأسماء ينقص ويّا الشغل */
-setInterval(()=>{const s=S();if(!s||!s.inv)return;const ids=Object.keys(s.inv);let tu=0;ids.forEach(id=>{if(IT[id])tu+=IT[id].u*s.inv[id];else delete s.inv[id]});if(tu>s.mats+.01){const f=tu>0?Math.max(0,s.mats)/tu:0;ids.forEach(id=>{if(IT[id]){s.inv[id]*=f;if(s.inv[id]<.05)delete s.inv[id]}})}},2000);
+setInterval(()=>{const s=S();if(s&&s.inv&&!Array.isArray(s.inv)){s.stk=Object.assign(s.stk||{},s.inv);s.inv=[]}},700);
+setInterval(()=>{const s=S();if(!s||!s.stk)return;const ids=Object.keys(s.stk);let tu=0;ids.forEach(id=>{if(IT[id])tu+=IT[id].u*s.stk[id];else delete s.stk[id]});if(tu>s.mats+.01){const f=tu>0?Math.max(0,s.mats)/tu:0;ids.forEach(id=>{if(IT[id]){s.stk[id]*=f;if(s.stk[id]<.05)delete s.stk[id]}})}},2000);
 
 window.TW={open,ask,btn:()=>`<div class="card twcard"><h3>🏪 سوق القضاء</h3><p class="note">محلات مواد إنشائية، صحيات، كهربائيات، أجهزة منزلية، صبغ وكاشي. اشتري بالعدد (طن، نقلة، كرتون…) وينزل بالمخزن. أرخص من «+10» بالمخزن.</p><div class="acts"><button class="btn g" data-twopen="1">🏪 روح للسوق</button></div></div>`,
-stock:()=>{const s=S(),ids=Object.keys(s.inv||{}).filter(id=>IT[id]&&s.inv[id]>=.5);return `<div class="card twcard"><h3>🏪 سوق القضاء</h3>${ids.length?`<div class="twin">${ids.map(id=>`<span>${IT[id].i} ${IT[id].n}: <b>${Math.round(s.inv[id])}</b> ${IT[id].un}</span>`).join('')}</div>`:'<p class="note">المخزن ما بي بضاعة مشتراة من السوق بالأسماء.</p>'}<div class="acts"><button class="btn g" data-twopen="1">🏪 روح للسوق</button>${s.rq?`<button class="btn y" data-twopen="rq">📨 طلب مدير المشروع</button>`:''}</div></div>`}};
+stock:()=>{const s=S(),ids=Object.keys(s.stk||{}).filter(id=>IT[id]&&s.stk[id]>=.5);return `<div class="card twcard"><h3>🏪 سوق القضاء</h3>${ids.length?`<div class="twin">${ids.map(id=>`<span>${IT[id].i} ${IT[id].n}: <b>${Math.round(s.stk[id])}</b> ${IT[id].un}</span>`).join('')}</div>`:'<p class="note">المخزن ما بي بضاعة مشتراة من السوق بالأسماء.</p>'}<div class="acts"><button class="btn g" data-twopen="1">🏪 روح للسوق</button>${s.rq?`<button class="btn y" data-twopen="rq">📨 طلب مدير المشروع</button>`:''}</div></div>`}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-twopen]');if(!t)return;const s=S();if(t.dataset.twopen=='rq'&&s.rq)ask(1);else open()});
 })();

@@ -67,14 +67,14 @@ db.ref('pub/'+user.uid).set({n:s.name,b:s.boss,sx:s.sex||'m',ag:s.age||0,l:s.lvl
 document.addEventListener('visibilitychange',()=>{if(document.hidden)push(1)});
 
 /* ===== مكان الشركة ===== */
-function placeModal(change){asked=1;const l=loc()||{c:'IQ'};
+let pDraft=null;function placeModal(change){asked=1;const l=pDraft||loc()||{c:'IQ'};pDraft=null;
 G().show({t:change?'انقل الشركة لمكان ثاني':'وين شركتك؟',b:'اختار دولتك ومحافظتك وقضاءك وناحيتك (منطقتك). شغلك يكون بنواحي قضائك. الشركات اللي بنفس القضاء تلتقي ويا بعض: تشوف شركاتهم وتزورهم وتحچي وياهم بديوان القضاء.',
 html:`<label class="fl">الدولة<select id="pc_c">${CT.map(c=>`<option value="${c[0]}" ${c[0]==l.c?'selected':''}>${c[1]}</option>`).join('')}</select></label><div id="pc_x"></div>`,
 o:[['تمام',()=>{const c=$('#pc_c').value;let p='',a='',k='';
 let n='';if(c=='IQ'){const pi=+$('#pc_p').value,di=$('#pc_d').value;p=IQ[pi][0];if(di=='o'){a=($('#pc_o').value||'').trim();k='IQ-'+pi+'-x'+h(a)}else{a=IQ[pi][1][+di];k='IQ-'+pi+'-'+di}
-const nv=$('#pc_n')&&$('#pc_n').style.display!='none'?$('#pc_n').value:'o';n=nv!='o'?nv:($('#pc_no').value||'').trim().replace(/\s+/g,' ').slice(0,20);const ne=!n?'✍️ اختار ناحيتك أو اكتب اسم منطقتك':(window.NWH?NWH.bad(n,'اسم المنطقة'):'');if(a&&ne){G().toast&&G().toast(ne,'r');setTimeout(()=>placeModal(change),0);return}}
+const nv=$('#pc_n')&&$('#pc_n').style.display!='none'?$('#pc_n').value:'o';n=nv!='o'?nv:($('#pc_no').value||'').trim().replace(/\s+/g,' ').slice(0,20);const ne=!n?'✍️ اختار ناحيتك أو اكتب اسم منطقتك':(window.NWH?NWH.bad(n,'اسم المنطقة'):'');if(a&&ne){G().toast&&G().toast(ne,'r');pDraft={c,p,a,n:''};setTimeout(()=>placeModal(change),0);return}}
 else{p=($('#pc_city').value||'').trim();a=($('#pc_area').value||'').trim()||p;k=c+'-'+h(p)+'-'+h(a)}
-if(!a||!p){setTimeout(()=>placeModal(change),0);return}
+if(!a||!p){pDraft={c,p,a};setTimeout(()=>placeModal(change),0);return}
 const s=S();if(change&&s.loc&&s.loc.k!=k)s.locN=(s.locN||0)+1;s.loc={c,p,a,k};if(n)s.loc.n=n;s.nwA=1;G().save();lastPub=0;push(1);joinRoom();fetchList();G().toast&&G().toast('صارت شركتك بـ'+(n?n+' — ':'')+a);G().render&&G().render();re()},'y']].concat(change?[['رجوع',null,'']]:[])});
 setTimeout(()=>{const fill=()=>{const c=$('#pc_c').value,x=$('#pc_x');if(!x)return;
 if(c=='IQ'){const pi=l.c=='IQ'?Math.max(0,IQ.findIndex(q=>q[0]==l.p)):1;

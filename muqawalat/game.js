@@ -75,7 +75,7 @@ function genCands(){const out=[],m=cMax(S.lvl);for(let i=0;i<4;i++){const x=R(),
 
 function newGame(){S={name:'',boss:'',day:1,money:20000,rep:30,staff:[],bld:0,lvl:1,xp:0,pc:1,pcBroken:0,mats:20,whLv:1,projects:[],offers:[],cands:[],recv:[],log:[],built:[],hist:[20000],safety:false,rain:0,nid:1,over:false,speed:0,debt:0,done:0,net:0,warn:0,up:{},ts:Date.now()};
 S.staff.push(mk('eng',1),mk('wrk',1),mk('wrk',1));S.offers=[genOffer(),genOffer()];S.cands=genCands();
-log('بدت الشركة بكرفان صغير: مهندس ضعيف وعاملين ضعاف و15 مليون','n');save();render();nameModal(true)}
+log('بدت الشركة بكرفان صغير: مهندس ضعيف وعاملين ضعاف و20 مليون','n');save();render();nameModal(true)}
 
 /* v27 (owner: «التسجيل يكتب عمره، ذكر أنثى، عادي مديرة شركة») */
 const FM=()=>!!(S&&S.sex=='f'),MD=()=>FM()?'المديرة':'المدير',GF=(m,f)=>FM()?f:m;
@@ -296,7 +296,7 @@ st.filter(p=>!p.sick&&p.mood>=30&&p.mood<50).forEach(p=>L.push({k:'y',i:'😟',t
 st.filter(p=>p.lv<4&&(p.er||[]).filter(d=>S.day-d<10).length>=2).forEach(p=>L.push({k:'y',i:'📚',t:`${nm(p)} غلط ${(p.er||[]).filter(d=>S.day-d<10).length} مرات هالأيام. يحتاج تدريب حتى يصير ${LVN[p.lv+1]}.`,a:[[`📚 درّبه (${fm(trainCost(p))})`,'tr:'+p.id]]}));
 if(!L.some(x=>x.i=='📚')){const w=st.filter(p=>p.lv==1&&S.money>trainCost(p)*3);if(w.length)L.push({k:'g',i:'📚',t:`عندك ${w.length} موظف ضعيف وفلوسك تسمح. التدريب يقلّل الأغلاط ويسرّع الشغل. أوّلهم ${nm(w[0])}.`,a:[[`📚 درّب ${esc(w[0].nm)} (${fm(trainCost(w[0]))})`,'tr:'+w[0].id]]})}
 st.filter(p=>p.sick).forEach(p=>L.push({k:'y',i:'🤒',t:`${nm(p)} مريض، يرجع بعد ${p.sick} يوم.`,a:[]}));
-S.projects.forEach(p=>{if(p.out&&p.ph===0){L.push({k:'y',i:'📐',t:`«${esc(p.nm)}» ينتظر معاينتك بالحي.`,a:[['🚗 الفريق يعاين','trip:'+p.id],['🚶 اطلع روح','out']]});return}const left=p.dl-S.day,pc=p.d/p.w;
+S.projects.forEach(p=>{if(p.out&&p.ph===0){const lt=p.dl-S.day;L.push({k:lt<0?'r':'y',i:lt<0?'⏰':'📐',t:lt<0?`«${esc(p.nm)}» متأخر ${-lt} يوم وعليه غرامة كل يوم، وبعده ينتظر معاينتك بالحي! روح عاينه هسه.`:`«${esc(p.nm)}» ينتظر معاينتك بالحي.`,a:[['🚗 الفريق يعاين','trip:'+p.id],['🚶 اطلع روح','out']]});return}const left=p.dl-S.day,pc=p.d/p.w;
 if(left<0)L.push({k:'r',i:'⏰',t:`«${esc(p.nm)}» متأخر ${-left} يوم وعليه غرامة كل يوم. أنجزنا ${Math.floor(pc*100)}%.`,a:p.out?[['🚶 زور الموقع','out']]:[['👷 عمال من برة','tab:proj']]});
 else if(left<=3&&pc<.85)L.push({k:'y',i:'⏳',t:`«${esc(p.nm)}» باقي عليه ${left} يوم وأنجزنا ${Math.floor(pc*100)}% بس. ممكن نتأخر.`,a:p.out?[['🚶 زور الموقع','out']]:[['👷 عمال من برة','tab:proj']]});
 if(p.out&&p.ph!==0&&p.ph!==1&&slk(p))L.push({k:'y',i:'🏘️',t:`عمال «${esc(p.nm)}» متكاسلين، ما زرتهم من أيام.`,a:[['🚶 روح زورهم','out']]})});
@@ -463,7 +463,7 @@ function tripGo(p){if(!p||p.ph!==0)return;if(W.dState&&W.dState()){toast('إنت
 const e=engOf(),a=of('acc')[0],cu=p.cu||(p.inf?'مهندس البلدية':'صاحب البيت'),fe=/^أم /.test(cu),bl=Object.assign({},TBL[S.look]||TBL.s,(TBL[S.look]||{}).fem?{eye:1,skin:'#d4a988'}:{must:1,beard:1,eye:1,hair:'#1a1410',skin:'#c99a74'});
 const pm=e?e.nm:'مدير المشاريع',ac=a?a.nm:'المحاسب',an=p.inf?'شارع حيّ الجيران':(p.an||'حيّ الجيران');
 const L=[[3,`${fe?'أهلًا بيكم، تفضّلوا':'أهلًا وسهلًا، تفضّلوا'}، هذا المكان`],[1,'خلّي أقيس وأكتب الكميات'],[2,'أحسب المواد والكلفة'],[4,'الله يوفّقكم، شغلكم معروف'],[0,'إن شاء الله نتّفق ونبدي'],[3,fe?'خلّي نتّفق على السعر':'خلّي نتّفق على السعر']];
-log(`🚗 ${MD()} ${S.boss||''} ومدير المشاريع ${pm} والمحاسب ${ac} طلعوا يعاينون «${p.nm}»`,'n');S.cmp=e?e.id:null;
+log(`🚗 ${MD()} ${S.boss||''} ومدير المشاريع ${pm} و${a?'المحاسب '+ac:'السكرتير'} طلعوا يعاينون «${p.nm}»`,'n');S.cmp=e?e.id:null;
 const ok=W.trip&&W.trip({lot:p.lot,ban:`📍 ${an} يرحّب بكم`,boss:bl,lines:L,tags:[`${MD()} ${S.boss||''}`,`مدير المشاريع ${e?e.nm:''}`,`${a?'المحاسب '+a.nm:'السكرتير'}`,cu,'',''],done:()=>{S.cmp=e?e.id:null;inspect(p.id)}});if(!ok){inspect(p.id)}}
 function okFor(p){const k=OJ[p.oj].kit,used=outs().filter(q=>q!==p&&q.ph!==0&&OJ[q.oj].kit==k).length;if(kitN(k)<=used)return `تحتاج «${KITS[k].n}» — اشتريها من «البناية والمخزن» وارجع`;if(!p.xw&&outs().filter(q=>q!==p&&q.ph!==0&&!q.xw).length>=outCap())return 'ما عندك عمّال فاضين: كل شغل برّه ياخذ عاملين، وظّف عمّال زيادة';return true}
 const CUSN=['أبو علي','أبو حسين','أم محمد','الحاج كاظم','أبو زينب','أبو عباس','حجي جاسم','أم حيدر','أبو مصطفى'],CUSQ={b:'بيتي قديم وطاح منه جدار، والسقف بدا يتشقّق. أريد أحد يرمّمه.',e:'بيتي ما بي كهرباء زينة، الواير محترق والبلكات عاطلة.',p:'أريد أصبغ بيتي، الصبغ قديم ومقشّر.',t:'حوش بيتي تراب، أريد أبلّطه.'};
