@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>شركة المقاولات</title>
+<title>لعبة شركة المقاولات — لعبة إدارة شركة بناء عراقية مجسّمة</title>
+<meta name="description" content="لعبة شركة المقاولات: لعبة عراقية مجانية مجسّمة ثلاثية الأبعاد لإدارة شركة بناء. ابدأ بكرفان وموظفين قلائل، خذ عقود بناء بيوت ومدارس وأبراج، وظّف المهندسين والعمال، اشترِ المعدات، اطلع بسيارتك وتفقّد مواقع العمل في محافظتك وقضائك، وتنافس مع شركات منطقتك. تعمل على الموبايل والحاسبة بدون تحميل.">
+<meta name="keywords" content="لعبة شركة المقاولات, لعبة مقاولات, لعبة بناء, لعبة إدارة شركة, لعبة عراقية, ألعاب عراقية, لعبة مجسمة, تايكون, لعبة البصرة, لعبة القرنة">
+<link rel="canonical" href="https://alaa1981q-droid.github.io/muqawalat/">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffc61a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_IQ">
+<meta property="og:title" content="لعبة شركة المقاولات — لعبة إدارة شركة بناء عراقية">
+<meta property="og:description" content="لعبة عراقية مجانية مجسّمة: كبّر شركة المقاولات مالتك من كرفان لبرج، وظّف واشتغل بمشاريع محافظتك.">
+<meta property="og:url" content="https://alaa1981q-droid.github.io/muqawalat/">
+<meta property="og:image" content="https://alaa1981q-droid.github.io/muqawalat/icon-512.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"لعبة شركة المقاولات","alternateName":"شركة المقاولات","url":"https://alaa1981q-droid.github.io/muqawalat/","image":"https://alaa1981q-droid.github.io/muqawalat/icon-512.png","description":"لعبة شركة المقاولات: لعبة عراقية مجانية مجسّمة ثلاثية الأبعاد لإدارة شركة بناء. ابدأ بكرفان وموظفين قلائل، خذ عقود بناء بيوت ومدارس وأبراج، وظّف المهندسين والعمال، اشترِ المعدات، اطلع بسيارتك وتفقّد مواقع العمل في محافظتك وقضائك، وتنافس مع شركات منطقتك. تعمل على الموبايل والحاسبة بدون تحميل.","inLanguage":"ar","genre":["Simulation","Tycoon","Strategy"],"gamePlatform":["Web browser","Android"],"applicationCategory":"Game","operatingSystem":"Android, iOS, Windows","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"علاء المطوري"}}</script>
 <meta name="claude:search" content="لعبة إدارة شركة مقاولات مجسّمة ثلاثية الأبعاد باللهجة العراقية: تبدأ بموظفين ضعاف ومكتب صغير، تاخذ عقود بناء، تشتري مواد للمخزن، وتفصل وتوظف موظفين أقوى كلما زادت الفلوس. عالم مجسّم تلفّه وتكبّره: مكاتب بموظفين قاعدين، مخزن، رافعة، وبناية ترتفع طابق بطابق، ومدينة من المشاريع المنتهية. 20 مستوى وبنايات تكبر من كرفان لبرج عملاق، واسم المدير هو اسم اللاعب، مع مشاكل وأرباح وخسائر وسرقات. لعبة محاكاة وتايكون للكبار والصغار.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -195,7 +208,7 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 </nav>
 <main id="panel"></main>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
-<div class="foot"><span class="ftx">شركة المقاولات · <span id="verT">الإصدار 51</span><br><span dir="ltr">Alaa</span></span><button type="button" id="updB" class="updb">🔄 تحديث</button></div>
+<div class="foot"><span class="ftx">شركة المقاولات · <span id="verT">الإصدار 52</span><br><span dir="ltr">Alaa</span></span><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb" style="background:linear-gradient(#5aa8f0,#1d5fa8);box-shadow:0 3px 0 #144477" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button><a href="privacy.html" target="_blank" rel="noopener" style="font-size:12px">🔒 الخصوصية</a></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -220,12 +233,12 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=51"></script>
-<script src="nawahi.js?v=51"></script>
-<script src="world.js?v=51"></script>
-<script src="game.js?v=51"></script>
-<script src="online.js?v=51"></script>
-<script src="taalim.js?v=51"></script>
+<script src="iqmap.js?v=52"></script>
+<script src="nawahi.js?v=52"></script>
+<script src="world.js?v=52"></script>
+<script src="game.js?v=52"></script>
+<script src="online.js?v=52"></script>
+<script src="taalim.js?v=52"></script>
 <script>
 /* v24 (owner: «زر يم الإصدار تحديث، منزّل تطبيق ويطوّل حتى يوصلي التحديث»): check the live page (no cache) on open, when the app comes back, every 10 min, and on the button */
 (function(){var VER=+((/(\d+)/.exec(document.getElementById('verT').textContent)||[0,0])[1]),busy=0;
