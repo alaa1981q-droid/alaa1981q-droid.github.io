@@ -63,7 +63,7 @@ function push(force){const s=S();if(blocked||!ready||!user||!s||s.uid!==user.uid
 if(now-(s.bkC||0)>7*864e5&&s.staff&&s.name){s.bkC=now;const j=JSON.stringify(s);if(j.length<900000)db.ref('bk/'+user.uid).set({t:firebase.database.ServerValue.TIMESTAMP,l:s.lvl,n:s.name,dy:s.day||0,j}).then(()=>{bkI={t:now,l:s.lvl,n:s.name,dy:s.day}}).catch(()=>{s.bkC=0})}
 if(!force&&now-lastP<30000){clearTimeout(pend);pend=setTimeout(()=>push(1),30000-(now-lastP));return}lastP=now;
 if(s.loc&&(force||now-lastPub>60000)){lastPub=now;const sn={};['name','boss','lvl','bld','staff','projects','built','up','pc','mats','whLv','safety','job','day'].forEach(k=>sn[k]=s[k]);if(s.wk)sn.wk=[s.wk.id,Math.round(s.wk.e),s.wk.n];if(s.tb)sn.tb=s.tb;if(s.mk&&s.mk.length)sn.mk=s.mk;{const mp=(s.projects||[]).find(p=>p.mq!=null);if(mp)sn.tp=[mp.mq,Math.floor(mp.d/mp.w*100)]}if(s.cr&&s.cr.length)sn.cr=[Math.round(s.cr.reduce((q,x)=>q+x.s,0)/s.cr.length*10)/10,s.cr.length];
-db.ref('pub/'+user.uid).set({n:s.name,b:s.boss,sx:s.sex||'m',ag:s.age||0,l:s.lvl,m:Math.round(s.money||0),dy:s.day||0,bl:s.bld,d:s.loc.k,dn:place(s.loc),j:!!s.job,t:firebase.database.ServerValue.TIMESTAMP,s:JSON.stringify(sn)}).catch(()=>{})}}
+db.ref('pub/'+user.uid).set({n:s.name,b:s.boss,sx:s.sex||'m',ag:s.age||0,l:s.lvl,m:Math.round(s.money||0),dy:s.day||0,bl:s.bld,d:s.loc.k,dn:place(s.loc),j:!!s.job,ck:s.chk||0,t:firebase.database.ServerValue.TIMESTAMP,s:JSON.stringify(sn)}).catch(()=>{})}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)push(1)});
 
 /* ===== مكان الشركة ===== */
@@ -125,7 +125,7 @@ if(b.id=='visback'){G().visit(null);ban(null);return}
 if(a=='login')login();else if(a=='logout')logout();else if(a=='place')placeModal(!!loc());else if(a=='refresh')fetchList();else if(a=='send')send();
 else if(a=='visit'){const x=(list||[]).find(q=>q.u==b.dataset.u)||(AL||[]).find(q=>q.u==b.dataset.u);if(x)visit(x)}
 else if(a=='bsave')bakSave();else if(a=='bkcl')bkRestore(0);else if(a=='fbo')fbOpen();else if(a=='afb'&&ADM){fbShow=!fbShow;re()}else if(a=='afr'&&ADM)fbRead(b.dataset.k);else if(a=='afd'&&ADM)fbDel(b.dataset.k);else if(a=='afp'&&ADM)fbReply(b.dataset.k);else if(a=='bload')bakLoad();
-else if(a=='mdel'&&ADM)mDel(b.dataset.k);else if(a=='arf'&&ADM)aLoad();else if(a=='agift'&&ADM)aGift(b.dataset.u);else if(a=='aall'&&ADM)aGift('*');else if(a=='aban'&&ADM)aBan(b.dataset.u);else if(a=='aunb'&&ADM)aUnban(b.dataset.u);else if(a=='aopen'&&ADM){aOpen=!aOpen;aSel='';re()}else if(a=='asec'&&ADM){aSec=aSec==b.dataset.k?'':b.dataset.k;aSel='';re()}else if(a=='afbf'&&ADM){fbF0=b.dataset.k;re()}else if(a=='anok'&&ADM)nmOk(b.dataset.k);else if(a=='asel'&&ADM){aSel=aSel==b.dataset.u?'':b.dataset.u;const c=$('#adL');if(c)c.innerHTML=aRows()}});
+else if(a=='mdel'&&ADM)mDel(b.dataset.k);else if(a=='arf'&&ADM)aLoad();else if(a=='agift'&&ADM)aGift(b.dataset.u);else if(a=='aall'&&ADM)aGift('*');else if(a=='aban'&&ADM)aBan(b.dataset.u);else if(a=='aunb'&&ADM)aUnban(b.dataset.u);else if(a=='aopen'&&ADM){aOpen=!aOpen;aSel='';re()}else if(a=='asec'&&ADM){aSec=aSec==b.dataset.k?'':b.dataset.k;aSel='';re()}else if(a=='afbf'&&ADM){fbF0=b.dataset.k;re()}else if(a=='anok'&&ADM)nmOk(b.dataset.k);else if(a=='asus'&&ADM){const x=(AL||[]).find(q=>q.u==b.dataset.u);if(x){aSec='sub';aSel=x.u;aq=x.n||'';re();setTimeout(()=>{const e=$('#adL');e&&e.scrollIntoView({behavior:'smooth',block:'start'})},60)}}else if(a=='asel'&&ADM){aSel=aSel==b.dataset.u?'':b.dataset.u;const c=$('#adL');if(c)c.innerHTML=aRows()}});
 document.addEventListener('input',e=>{if(e.target.id=='adq'){aq=e.target.value;const c=$('#adL');if(c)c.innerHTML=aRows()}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='on_msg'){e.preventDefault();send()}});
 setInterval(()=>{if(G()&&($('#tabs [aria-selected=true]')||{dataset:{}}).dataset.t=='dist'&&user&&ready&&!document.hidden)fetchList()},60000);let fl10=0;setInterval(()=>{if(user&&ready&&!document.hidden&&++fl10%10==0)fetchList()},60000);
@@ -150,6 +150,16 @@ const CAPN=100,CAPMB=1024;
 function capInfo(L){const now=Date.now();let by=0;L.forEach(x=>{by+=(x.s?x.s.length:0)+400});return {on:L.filter(x=>now-(x.t||0)<3*60000).length,mb:by*2.2/1048576}}
 function capPeak(on){let p={};try{p=JSON.parse(localStorage.getItem('mq-peak')||'{}')}catch(e){}const d=new Date().toDateString();if(p.d!==d){p.d=d;p.n=0}let ch=0;if(on>(p.n||0)){p.n=on;ch=1}if(on>(p.mx||0)){p.mx=on;ch=1}if(ch)try{localStorage.setItem('mq-peak',JSON.stringify(p))}catch(e){}return p}
 function capLv(c,pk){const r=Math.max(c.on,pk.n||0)/CAPN,m=c.mb/CAPMB;return r>=.7||m>=.7?'r':r>=.5||m>=.5?'y':'g'}
+/* v73 أمان — «شركات مشكوك بيها» بلوحة الإدارة: ما تحكم على أحد، بس تطلّع اللي أرقامه ما تنطقي حتى صاحب اللعبة يقرر */
+function susOf(x,mon){const G0=G(),l=Math.max(1,Math.min(20,+x.l||1)),dy=+x.dy||0,m=+x.m||0,v=G0.JOBS[[1,1,2,2,3,3,3,4,4,4,5,5,5,6,6,6,7,7,7,7][l-1]].v,R=[];let sn={};try{sn=JSON.parse(x.s||'{}')||{}}catch(e){}
+ if(x.ck>0)R.push(`🛡️ حارس الفلوس مسكه ${x.ck} مرة`);const B=G0.BLD[x.bl];if(B&&B.lv>l)R.push(`🏢 بنايته «${B.n}» أكبر من مستواه`);
+ if(m>300000&&m>20000+(dy+3)*v*.5)R.push(`💰 فلوسه (${G0.fm(m)}) هواية على مستواه وأيامه`);if(l>=6&&dy<l*1.5)R.push(`⭐ مستوى ${l} بـ ${dy} يوم بس`);
+ if(sn.tb&&sn.tb.p!=null&&!(+sn.tb.p>=.87&&+sn.tb.p<=1.13))R.push('🏛️ سعر مناقصة مزوّر');
+ const p=mon[x.u];if(p&&m-p.m>200000+Math.max(0,dy-p.dy+1)*v)R.push(`📈 فلوسه قفزت ${G0.fm(m-p.m)} من آخر مرة شفته`);return R}
+function susCard(L){if(!AL)return '';let mon={};try{mon=JSON.parse(localStorage.getItem('mq-mon')||'{}')||{}}catch(e){}
+ const S2=L.filter(x=>!bans[x.u]).map(x=>({x,r:susOf(x,mon)})).filter(o=>o.r.length);const nm={};L.forEach(x=>nm[x.u]={m:+x.m||0,dy:+x.dy||0});try{localStorage.setItem('mq-mon',JSON.stringify(nm))}catch(e){}
+ if(!S2.length)return `<div class="card capc"><h3>🕵️ شركات مشكوك بيها</h3><p class="note">✅ ماكو شركة أرقامها غريبة هسه.</p></div>`;
+ return `<div class="card capc"><h3>🕵️ شركات مشكوك بيها (${S2.length})</h3><p class="note">هذي أرقامها ما تنطقي. مو شرط غشّاشين — افتح الشركة وشوف، وإنت تقرر توقفها لو لا.</p>${S2.slice(0,30).map(o=>`<div class="susr"><b>${E(o.x.n)}</b> <small>${o.x.sx=='f'?'المديرة':'المدير'} ${E(o.x.b)}</small><ul>${o.r.map(t=>`<li>${E(t)}</li>`).join('')}</ul><button class="btn" data-on="asus" data-u="${E(o.x.u)}">افتح الشركة</button></div>`).join('')}</div>`}
 function capCard(L){if(!AL)return '';const c=capInfo(L),pk=capPeak(c.on),lv=capLv(c,pk),pc=v=>Math.min(100,Math.round(v*100)),bar=(v,cl)=>`<div class="cpb"><i class="${cl}" style="width:${Math.max(2,pc(v))}%"></i></div>`,col=v=>v>=.7?'r':v>=.5?'y':'g';
 const msg={g:'✅ كلشي زين، باقي مكان هواية بالخطة المجانية.',y:'🟡 قربنا من نص الخطة المجانية. خلّي عينك عليها، وكلّم Claude نتجهّز.',r:'🔴 قربنا من حد الخطة المجانية! لازم نحوّل لخطة Blaze المدفوعة هسه حتى ما يوكف الأونلاين على اللاعبين. كلّم Claude.'}[lv];
 return `<div class="capc ${lv}"><h3>📊 سعة اللعبة (الخطة المجانية)</h3>
@@ -163,13 +173,15 @@ const g=G();g&&g.show&&g.show({t:'🔴 تنبيه السعة',b:`فاتحين ه
 (()=>{const st=document.createElement('style');st.textContent=`.capc{border-radius:16px;padding:12px 14px;margin:0 0 12px;background:#fff;border:2px solid #cfe9d9;box-shadow:0 4px 0 #b9d8c5}.capc.y{border-color:#f3d37a;box-shadow:0 4px 0 #d9b44a;background:#fffbea}.capc.r{border-color:#f0a0a0;box-shadow:0 4px 0 #cf6b6b;background:#fff3f3}
 .capc h3{margin:0 0 8px;font-size:16px}.cpr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;margin-top:6px}.cpr b{margin-inline-end:10px}.cpr span{opacity:.8}
 .cpb{height:12px;border-radius:8px;background:#e9ecef;overflow:hidden;margin:4px 0 2px}.cpb i{display:block;height:100%;border-radius:8px}.cpb i.g{background:#2fae66}.cpb i.y{background:#f0b400}.cpb i.r{background:#e04848}
-.cpm{font-weight:700;margin:10px 0 4px;font-size:14.5px}`;document.head.appendChild(st)})();
+.cpm{font-weight:700;margin:10px 0 4px;font-size:14.5px}
+.susr{border-top:1px solid var(--line);padding:10px 0}.susr ul{margin:6px 0 8px;padding-inline-start:20px;color:#c0392b;font-size:14px}.susr small{opacity:.7}`;document.head.appendChild(st)})();
 function aView(){if(!ADM)return '<p class="note">هذا القسم لصاحب اللعبة فقط.</p>';if(!AL&&!abusy)setTimeout(aLoad,0);const L=AL||[],now=Date.now();
 const on=L.filter(x=>now-(x.t||0)<3*60000).length,dy=L.filter(x=>now-(x.t||0)<864e5).length,nb=L.filter(x=>bans[x.u]).length,F=FB||[],NR=F.filter(x=>nmReq(x)),MS=F.filter(x=>!nmReq(x)),nu=MS.filter(x=>!x.r).length,nn=NR.filter(x=>!x.r).length,h=new Date().getHours();
 const T=(k,i,t,n,red)=>`<button type="button" class="admt${aSec==k?' on':''}" data-on="asec" data-k="${k}"><span class="ai">${i}</span><b>${t}</b>${n!=null?`<em class="${red?'red':''}">${n}</em>`:''}</button>`;
 let o=`<div class="admh"><div class="acr">👑</div><div class="atx"><b>إدارة لعبة شركة المقاولات</b><span>${h<12?'صباح الخير':'مساء الخير'} يا صاحب اللعبة · ${new Date().toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'})}</span></div></div>
 <div class="admk"><div><span>👥</span><b>${L.length}</b><i>كل اللاعبين</i></div><div><span>🟢</span><b>${on}</b><i>فاتحين هسه</i></div><div><span>📅</span><b>${dy}</b><i>دخلوا اليوم</i></div><div><span>⛔</span><b>${nb}</b><i>موقوفين</i></div></div>
 ${capCard(L)}
+${susCard(L)}
 <div class="admg">${T('fb','📬','الرسائل',nu||MS.length,nu)}${T('nm','✍️','طلبات الأسماء',nn||NR.length,nn)}${T('sub','👥','المشتركون',L.length)}<button type="button" class="admt gold" data-on="aall"><span class="ai">🎁</span><b>مكافأة للكل</b></button><button type="button" class="admt" data-on="arf"><span class="ai">🔄</span><b>${abusy?'دنحدّث…':'حدّث'}</b></button><div class="admt note0"><span class="ai">🏢</span><b>شركتك</b><small>شركة عادية مثل الباقين</small></div></div>
 ${fbErr&&/الإدارة/.test(fbErr)?`<p class="note neg">${E(fbErr)}</p>`:''}`;
 if(aSec=='fb')o+=`<div class="adsec"><h3>📬 رسائل اللاعبين</h3><div class="adf">${[['a','الكل'],['p','🐞 مشاكل'],['s','💡 اقتراحات']].map(([k,n])=>`<button type="button" class="${fbF0==k?'on':''}" data-on="afbf" data-k="${k}">${n}</button>`).join('')}</div>${fbList(MS.filter(x=>fbF0=='a'||x.k==fbF0))}</div>`;

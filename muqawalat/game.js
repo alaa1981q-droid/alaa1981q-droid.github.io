@@ -380,8 +380,15 @@ if(tab=='log'){o=opView()+`<h2>الفلوس بآخر ${S.hist.length} يوم</h2
 <h2>شصار بالشركة</h2><ul class="log">${S.log.map(l=>`<li class="${l.k}"><span>يوم ${l.d}</span>${esc(l.t)}</li>`).join('')}</ul>`}
 if(tab=='dist')o=(window.TW?TW.btn():'')+(window.ON?ON.view():'');else if(tab=='adm')o=window.ON?ON.adm():'';else if(S.job)o=jobView();if(pm.__h!==o){pm.innerHTML=o;pm.__h=o}document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==tab));chart()}
 
+/* v73 أمان — حارس الفلوس: كل فلوس حقيقية باللعبة تجي ويّا سطر بالسجل (عقد، بيع، مكافأة…) أو ويّا يوم جديد.
+   إذا الفلوس زادت مبلغ كبير فجأة بدون سطر بالسجل وبدون يوم جديد = انضافت من برّه (لوحة المطوّر) → نرجّعها ونسجّلها بـ S.chk.
+   وختم S.h ينحسب ويّا كل حفظ: إذا واحد عدّل الحفظ والّلعبة مسدودة، نكشفه لمن تفتح (ما نكدر نعرف الرقم الصح، فبس نسجّل). */
+const mwH=()=>{const t=`${Math.round(S.money||0)}|${S.day}|${S.lvl}|${Math.round(S.xp||0)}|${S.bld}|mq-w71`;let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
+function mwLoad(){if(!S)return;if(S.h!=null&&S.h!==mwH()){S.chk=(S.chk||0)+1;S.chkL={d:S.day,a:0,f:1};log('🛡️ حارس الفلوس: الحفظ انعدّل من برّه اللعبة','r')}MW={s:null}}
+let MW={s:null};setInterval(()=>{if(!S||!S.log)return;const top=S.log[0];if(MW.s!==S||S.day!==MW.d||top!==MW.l||!(S.money>MW.m)){MW={s:S,m:S.money,d:S.day,l:top};return}
+ const j=S.money-MW.m,lim=Math.max(20000,JOBS[JMX[(S.lvl||1)-1]||0].v*2);if(j>lim){S.money=MW.m;S.chk=(S.chk||0)+1;S.chkL={d:S.day,a:Math.round(j)};log(`🛡️ حارس الفلوس رجّع ${fm(j)} انضافت بدون مصدر`,'r');toast('🛡️ فلوس بدون مصدر — رجّعناها','r');save();render()}MW={s:S,m:S.money,d:S.day,l:S.log[0]}},400);
 function render(){hud();repTab();try{carBtn()}catch(e){}if(W.ok)W.sync(VIS||S);panel()}let VIS=null;
-function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.ON&&window.ON.saved&&window.ON.saved(S)}
+function save(){S.at=Date.now();if(S)S.h=mwH();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.ON&&window.ON.saved&&window.ON.saved(S)}
 const byId=id=>S.staff.find(p=>p.id==id);
 function spend(c,f){if(S.money<c){toast('الفلوس ما تكفي','r');return}S.money-=c;f();save();render()}
 
@@ -537,11 +544,11 @@ window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.
 function migrate(){if(!S.opv){S.opv=1;(S.projects||[]).forEach(p=>{if(p.d>0)p.cp=1})}S.built=S.built||[];S.up=S.up||{};if(!S.ts)S.ts=Date.now();if(!S.rt){S.rt=1;S.ts=DST(RN())}if(!S.rt2){S.rt2=1;(S.projects||[]).forEach(p=>{const l=p.dl-S.day;if(l>3)p.dl=S.day+Math.max(3,Math.ceil(l/3))});(S.offers||[]).forEach(f=>{if(f.days>5)f.days=Math.max(4,Math.ceil(f.days/3))})}if(S.lvl==null){S.lvl=Math.min(20,1+(S.rank||0)*4);S.xp=XPT[S.lvl-1];S.bld=0;for(let i=1;i<BLD.length;i++)if(BLD[i].lv<=S.lvl&&(S.offices||1)>i)S.bld=i;delete S.offices;delete S.rank}
 S.staff.concat(S.cands).forEach(p=>{if(p.f==null)p.f=FN.includes(p.nm);if(p.role=='sto'&&p.f){p.f=false;p.nm=pick(MN);p.h=pick(HAIR)}})}
 function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-const st=(d&&d.staff)?d:saved;if(st&&st.staff){S=st;migrate();const sp=S.speed;S.speed=0;catchUp();save();render();if(S.over)show({t:'أفلست الشركة',b:'نبدي شركة جديدة؟',o:[['شركة جديدة',newGame,'y']]});else{if(!S.boss||!S.sex||!S.age)nameModal(!S.boss);setSpeed(1)}}else newGame()}
+const st=(d&&d.staff)?d:saved;if(st&&st.staff){S=st;mwLoad();migrate();const sp=S.speed;S.speed=0;catchUp();save();render();if(S.over)show({t:'أفلست الشركة',b:'نبدي شركة جديدة؟',o:[['شركة جديدة',newGame,'y']]});else{if(!S.boss||!S.sex||!S.age)nameModal(!S.boss);setSpeed(1)}}else newGame()}
 const boot=()=>{const el=$('#world');{const l=$('#ld');l&&l.remove()}if(!W.init||!W.init(el))el.innerHTML='<p class="nogl">جهازك ما يدعم الرسم المجسّم، بس تكدر تلعب من القوائم تحت.</p>';
 ((window.claude&&window.claude.hot)||{}).ready?window.claude.hot.ready(start):start(((window.claude&&window.claude.hot)||{}).data||{})};
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(boot);
 window.__G={get S(){return S},tripGo,engOf,of,outs,mains,carTow,nameModal,repAuto,repItems,toast,xp,day,show,render,custVisit,qkCall,qkTick,gT,genArea,genInf,agree,complete,mqAward,log,now:()=>RN(),room,mcap,matP,EQ,ROLES,eqN,payIn,matQ,eqQ,JOBS,SPD,wkAdd,sal,get tab(){return tab},inspect,panel,esc,fm,LT,BLD,save,get modal(){return modal},
 setTab(t){tab=t;panel()},visit(v){VIS=vClean(v);if(W.ok)W.focus('all');render()},
-load(st){S=st;['staff','projects','offers','cands','recv','log','built','hist'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=S[k]?Object.values(S[k]):[]});migrate();const sp=S.speed;S.speed=0;catchUp();save();render();setSpeed(1)}};
+load(st){S=st;mwLoad();['staff','projects','offers','cands','recv','log','built','hist'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=S[k]?Object.values(S[k]):[]});migrate();const sp=S.speed;S.speed=0;catchUp();save();render();setSpeed(1)}};
 }
