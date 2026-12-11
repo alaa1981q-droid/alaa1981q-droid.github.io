@@ -793,9 +793,10 @@ if(D.m=='walk'){const fx=-Math.sin(C.th),fz=-Math.cos(C.th),rx=Math.cos(C.th),rz
 if(m>.08){const k=Math.min(1,m)*(m>.85?4.2:2.6)/m;vx*=k;vz*=k;D.sp=Math.hypot(vx,vz);const nx=D.x+vx*dt,nz=D.z+vz*dt,stuck=hitS(D.x,D.z,.3,null);if(stuck||!hitS(nx,D.z,.3,null))D.x=nx;if(stuck||!hitS(D.x,nz,.3,null))D.z=nz;D.ry+=angW(Math.atan2(vx,vz)-D.ry)*Math.min(1,dt*10)}
 const k=1-Math.pow(.003,dt);C.t.x+=(D.x-C.t.x)*k;C.t.z+=(D.z-C.t.z)*k;C.t.y+=(1.1-C.t.y)*k;C.r+=(D.cr-C.r)*k*.6}
 else if(BCG){/* v28 (owner: «بانزين تبقى تمشي… بريك تخفّف، الضغط المطوّل يوقف، لمسة خفيفة تخفيف») */
-const gas=PGs||JY>.1,brk=PB||JY<-.1;if(brk)PBt+=dt;else PBt=0;const vm0=GEAR>0?D.fast:5;
-if(gas&&!brk){const a=GEAR>0?5.2*(1-Math.max(0,D.v)/vm0*.55):3;D.v+=GEAR*a*dt}
-if(brk){const dec=2.2+Math.min(1,PBt/1.1)*12;D.v-=Math.sign(D.v)*Math.min(Math.abs(D.v),dec*dt)}
+/* v29 (owner: «ما بيها رجوع للخلف»): holding the brake while stopped (or already going back) = reverse; gas while going back brakes then goes forward */
+const gas=PGs||JY>.1,brk=PB||JY<-.1;if(brk)PBt+=dt;else PBt=0;if(brk&&D.v<=.3)D.rvt=(D.rvt||0)+dt;else if(!brk)D.rvt=0;
+if(gas&&!brk){if(D.v<-.2)D.v+=Math.min(-D.v,9*dt);else D.v+=5.2*(1-Math.max(0,D.v)/D.fast*.55)*dt}
+if(brk){if(D.v>.3){const dec=2.2+Math.min(1,PBt/1.1)*12;D.v-=Math.min(D.v,dec*dt)}else if(D.rvt>.45)D.v=Math.max(-5,D.v-3.2*dt);else D.v-=Math.sign(D.v)*Math.min(Math.abs(D.v),6*dt)}
 else if(!gas)D.v-=Math.sign(D.v)*Math.min(Math.abs(D.v),(.3+Math.abs(D.v)*.025)*dt);
 D.v=Math.max(-5,Math.min(D.fast,D.v));
 if(Math.abs(D.v)>.2)D.ry-=JX*Math.min(1.6,Math.abs(D.v)*.35)*Math.sign(D.v)*dt;
@@ -849,7 +850,7 @@ C.t.set(px,1.2,pz);goal.on=false;return true};
 api.carIn=()=>{if(!DRV||!BCG||DRV.an)return;if(BCG.userData.veh){if(DRV.m=='walk'){DRV.an={k:'in',t:0,ph:0};DRV.gy=BCG.position.y;DRV.bs={x:DRV.x,z:DRV.z,y:gY(DRV.x,DRV.z),ry:DRV.ry,mode:'stand'};DRV.sp=0}else{if(Math.abs(DRV.v)>1.2)return;DRV.v=0;DRV.an={k:'out',t:0,ph:0}}return}if(DRV.m=='walk'){DRV.m='car';DRV.x=BCG.position.x;DRV.z=BCG.position.z;DRV.ry=BCG.rotation.y;DRV.v=0;C.th=Math.atan2(-Math.cos(DRV.ry),Math.sin(DRV.ry));C.r=12;C.ph=1.02}
 else{DRV.v=0;const ox=Math.sin(DRV.ry)*-1.7,oz=Math.cos(DRV.ry)*-1.7;let x=DRV.x+ox,z=DRV.z+oz;if(blocked(x,z,.35)){x=DRV.x-ox;z=DRV.z-oz}DRV.m='walk';DRV.x=x;DRV.z=z;DRV.cr=8}};
 api.mapInfo=()=>{const P=DRV?(DRV.m=='car'&&BCG?{x:BCG.position.x,z:BCG.position.z,ry:BCG.rotation.y}:{x:DRV.x,z:DRV.z,ry:DRV.ry-Math.PI/2}):null;return {P,MAPR,PLACES,HQ,SITE,WH,GAR,OUTL:OUTL.map(l=>({x:l.x,z:l.z,f:l.f}))}};
-api.dState=()=>DRV?Object.assign({m:DRV.an?'busy':DRV.m,v:Math.abs(DRV.v||0)},DRV.an?{}:drvNear()):null;
+api.dState=()=>DRV?Object.assign({m:DRV.an?'busy':DRV.m,v:Math.abs(DRV.v||0),rv:(DRV.v||0)<-.3},DRV.an?{}:drvNear()):null;
 /* ---- animation ---- */
 function animate(now){requestAnimationFrame(animate);if(document.hidden)return;const raw=(now-last)/1000||0,dt=Math.min(.05,raw);last=now;if(api._studio){api._studio(dt);return}step(dt);adapt(raw)}
 /* phones: if frames are slow, lower the resolution step by step (never below 1) */

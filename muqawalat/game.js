@@ -262,7 +262,7 @@ const jset=e=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+
 joy.addEventListener('pointerdown',e=>{jp=e.pointerId;try{joy.setPointerCapture(jp)}catch(x){}jset(e);e.preventDefault()});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===jp)jset(e)});
 const jend=e=>{if(e.pointerId!==jp)return;jp=null;knob.style.transform='';W.joy(0,0)};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
-const KEYS={};addEventListener('keydown',e=>{if(!(W.dState&&W.dState())||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;KEYS[e.key]=1;if(e.key=='r'||e.key=='R'||e.key=='ق'){gearT();return}kj();if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>{delete KEYS[e.key];if(W.dState&&W.dState())kj()});
+const KEYS={};addEventListener('keydown',e=>{if(!(W.dState&&W.dState())||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;KEYS[e.key]=1;kj();if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>{delete KEYS[e.key];if(W.dState&&W.dState())kj()});
 /* v28 (owner: «اكو بريك وبانزين… خلي المدير داخل أو خارج السيارة بالنسبة للرؤيا… أوصل بالتقريب للمكان سهلة») */
 let CIN=0;function gearT(){const g=W.gear&&W.gear();if(g===0){toast('🛑 وقّف السيارة أول، بعدين بدّل الگير','r');return}if(g==null)return;const b=$('#gear');b.textContent=g>0?'D':'R';b.classList.toggle('rv',g<0);toast(g>0?'⬆️ الگير قدّام (D)':'⬇️ الگير ريوس (R): البانزين يرجّعك لورا')}
 $('#gear').addEventListener('click',gearT);
@@ -294,7 +294,7 @@ setInterval(()=>{const d=W.dState&&W.dState();if(!d){if(!$('#drv').hidden){$('#d
 const inc=d.m=='car';$('#joy').style.display=inc?'none':'';$('#apad').style.display=$('#peds').style.display=$('#camB').style.display=inc?'':'none';stg.classList.toggle('incar',inc);if(!inc&&CIN){CIN=0;$('#camB').textContent='🎥 من داخل'}outChk();
 const work=S.speed&&!S.job&&TOD<.5;if(d.away&&work){AWT+=.25;if(AWT>=45&&!S.lazy){S.lazy=1;toast('😴 طوّلت برّه الشركة… الموظفين بالمكتب بدوا يتكاسلون','r');log(GF('المدير طوّل','المديرة طوّلت')+' برّه وقت الدوام، الموظفين تكاسلوا','r');W.sync(S)}if(S.lazy)S.lzd=(S.lzd||0)+.25}
 else if(!d.away){if(S.lazy){S.lazy=0;toast('🏢 رجعت للشركة، الموظفين رجعوا للشغل');W.sync(S)}AWT=0}
-const sp=$('#dsp');if(d.m=='car'){sp.style.display='block';sp.textContent=Math.round(d.v*3.6)+' كم/س'+(S.carD?` · 🔧 عطل ${S.carD}%`:'')}else sp.style.display='none';
+const sp=$('#dsp');if(d.m=='car'){sp.style.display='block';sp.textContent=(d.rv?'⬇️ رجوع · ':'')+Math.round(d.v*3.6)+' كم/س'+(S.carD?` · 🔧 عطل ${S.carD}%`:'')}else sp.style.display='none';
 const b=[];if(d.m=='walk'&&d.car)b.push(['car','🚗 اركب سيارتك','w']);if(d.m=='car'&&d.v<1)b.push(['car','🚪 انزل من السيارة','x']);
 if(d.site&&mains().length)b.push(['site','👷 تفقّد الشغل',''])
 ;if(d.out){const q=S.projects.find(x=>x.id==d.out);if(q)b.push(q.ph===0?['ins:'+q.id,'📐 عاين '+q.nm,'w']:q.ph===1?['otw','🚐 العمال بالطريق…','x']:['out:'+q.id,'👷 تفقّد '+q.nm,''])}if(d.pl)b.push(['pl',`${d.pi} شوف ${d.pl}`,'w']);if(d.wh)b.push(['wh','📦 شوف المخزن','']);if(d.gar&&S.carD>0)b.push(['fix',`🔧 صلّح السيارة (${fm(fixC())})`,'w']);else if(d.gar)b.push(['gok','🔧 الكراج: سيارتك سليمة','x']);if(d.hq)b.push(['hq','🏢 ادخل مكتبك','x']);

@@ -56,6 +56,7 @@ button{font:inherit;cursor:pointer}
 .apad{display:flex;gap:12px;width:auto!important;height:auto!important}.apad button{position:static!important;width:76px!important;height:76px!important;font-size:30px!important}
 .peds{position:absolute;right:12px;bottom:16px;display:flex;align-items:flex-end;gap:10px;direction:rtl;pointer-events:none}
 .peds button{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;border:0;color:#fff;font:800 14px Cairo,Tahoma,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .06s}
+.peds .brk small{font:700 8.5px/1.15 Cairo,Tahoma,sans-serif;opacity:.85;padding:0 4px;text-align:center}
 .peds button i{font-style:normal;font-size:22px}
 .peds .gas{width:68px;height:116px;border-radius:14px 14px 10px 10px;background:repeating-linear-gradient(0deg,#3b464d 0 9px,#2b343a 9px 13px);box-shadow:0 6px 0 #151b1f,0 8px 16px rgba(0,0,0,.4)}
 .peds .brk{width:92px;height:80px;border-radius:14px;background:repeating-linear-gradient(90deg,#3b464d 0 10px,#2b343a 10px 14px);box-shadow:0 6px 0 #151b1f,0 8px 16px rgba(0,0,0,.4)}
@@ -63,7 +64,7 @@ button{font:inherit;cursor:pointer}
 .peds .brk.on{background:linear-gradient(#ef5350,#b71c1c);transform:translateY(5px) scaleY(.95);box-shadow:0 1px 0 #6d0f0f}
 .peds .gear{width:50px;height:50px;border-radius:50%;font-size:20px;background:linear-gradient(#2f6fa5,#1d4f8a);box-shadow:0 4px 0 #123a66,0 6px 12px rgba(0,0,0,.35)}
 .peds .gear.rv{background:linear-gradient(#f39c34,#c96a0c);box-shadow:0 4px 0 #7a3f05}
-.apad{gap:8px}.apad button{width:64px!important;height:64px!important}
+.apad{gap:8px;direction:ltr}.peds .gear{display:none!important}.apad button{width:64px!important;height:64px!important}
 .peds{gap:8px;right:10px}.peds .gas{width:60px;height:108px}.peds .brk{width:80px;height:74px}
 .peds .gear{position:absolute;left:15px;top:-60px;width:48px;height:48px}
 .stage.incar .dacts{bottom:196px}
@@ -180,13 +181,13 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 </div>
 </header>
 <section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب حتى تلف، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl">يحمّل عالم الشركة…</p>
-<div class="vb" id="vb"><button data-f="all">الكل</button><button data-f="hq">البناية</button><button data-f="wh">المخزن</button><button data-f="site">الموقع</button><button id="snd" aria-label="الصوت">🔊</button><button id="goOut" class="go">🚶 اطلع من مكتبك</button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i>بانزين</button><button data-k="b" class="brk" aria-label="بريك"><i>🛑</i>بريك</button><button type="button" id="gear" class="gear" aria-label="الگير">D</button></div><button type="button" class="camb" id="camB" style="display:none">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b>📍 اختار مكان وتوصل له:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
+<div class="vb" id="vb"><button data-f="all">الكل</button><button data-f="hq">البناية</button><button data-f="wh">المخزن</button><button data-f="site">الموقع</button><button id="snd" aria-label="الصوت">🔊</button><button id="goOut" class="go">🚶 اطلع من مكتبك</button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i>بانزين</button><button data-k="b" class="brk" aria-label="بريك ورجوع"><i>🛑</i>بريك<small>اضغطه وانت واكف = رجوع</small></button><button type="button" id="gear" class="gear" aria-label="الگير">D</button></div><button type="button" class="camb" id="camB" style="display:none">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b>📍 اختار مكان وتوصل له:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
 <nav class="tabs" id="tabs">
 <button data-t="staff">الموظفين</button><button data-t="hire">التوظيف</button><button data-t="proj">المشاريع</button><button data-t="up">التطوير</button><button data-t="co">البناية والمخزن</button><button data-t="log">الحسابات</button><button data-t="dist">🏙️ القضاء</button>
 </nav>
 <main id="panel"></main>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
-<div class="foot"><span class="ftx">شركة المقاولات · <span id="verT">الإصدار 28</span><br><span dir="ltr">Alaa</span></span><button type="button" id="updB" class="updb">🔄 تحديث</button></div>
+<div class="foot"><span class="ftx">شركة المقاولات · <span id="verT">الإصدار 29</span><br><span dir="ltr">Alaa</span></span><button type="button" id="updB" class="updb">🔄 تحديث</button></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -211,10 +212,10 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=28"></script>
-<script src="world.js?v=28"></script>
-<script src="game.js?v=28"></script>
-<script src="online.js?v=28"></script>
+<script src="iqmap.js?v=29"></script>
+<script src="world.js?v=29"></script>
+<script src="game.js?v=29"></script>
+<script src="online.js?v=29"></script>
 <script>
 /* v24 (owner: «زر يم الإصدار تحديث، منزّل تطبيق ويطوّل حتى يوصلي التحديث»): check the live page (no cache) on open, when the app comes back, every 10 min, and on the button */
 (function(){var VER=+((/(\d+)/.exec(document.getElementById('verT').textContent)||[0,0])[1]),busy=0;
