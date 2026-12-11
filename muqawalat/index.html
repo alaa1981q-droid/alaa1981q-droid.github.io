@@ -228,6 +228,9 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 .rot small{font-size:15px;color:#cfd5d8}
 @keyframes rotP{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:900px){.rot{display:flex}}
+html.rotok .rot{display:none!important}
+.rota{display:block;margin-top:8px;padding:12px 20px;border-radius:14px;background:linear-gradient(#3fd3a3,#1fa47a);color:#fff;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 4px 0 #127a59}.rota[hidden]{display:none}
+.rotk{margin-top:14px;border:1px solid #5b6268;background:transparent;color:#cfd5d8;border-radius:12px;padding:8px 16px;font:700 14px Cairo,Tahoma,sans-serif}
 /* الموبايل بالعرض: الشريط الأصفر سطر واحد نحيف حتى تبقى الشاشة للعبة */
 @media (max-height:560px){
 .top{display:flex!important;flex-wrap:nowrap!important;padding:4px 10px!important;gap:8px!important}
@@ -263,9 +266,9 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 <button data-t="rep">📋 التقرير</button><button data-t="staff">الموظفين</button><button data-t="hire">التوظيف</button><button data-t="proj">المشاريع</button><button data-t="up">التطوير</button><button data-t="co">البناية والمخزن</button><button data-t="log">الحسابات</button><button data-t="dist">🏙️ القضاء</button>
 </nav>
 <div class="hubm" id="hubM"><main id="panel"></main>
-<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 74</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
+<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 75</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
 </div></div></div>
-<div class="rot" id="rot"><div><i>📱</i><b>لفّ موبايلك بالعرض</b><small>اللعبة تنلعب والشاشة عرضية، مثل كل الألعاب</small></div></div>
+<div class="rot" id="rot"><div><i>📱</i><b>لفّ موبايلك بالعرض</b><small id="rotT">اللعبة تنلعب والشاشة عرضية، مثل كل الألعاب</small><a id="rotA" class="rota" hidden href="https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/muqawalat/muqawalat.apk">📥 نزّل التطبيق الجديد</a><button type="button" id="rotK" class="rotk">▶️ كمّل بالطول هالمرة</button></div></div>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
@@ -291,16 +294,16 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=74"></script>
-<script src="nawahi.js?v=74"></script>
-<script src="world.js?v=74"></script>
-<script src="game.js?v=74"></script>
-<script src="online.js?v=74"></script>
-<script src="munaqasa.js?v=74"></script>
-<script src="tawrid.js?v=74"></script>
-<script src="ziyadat.js?v=74"></script>
-<script src="souq.js?v=74"></script>
-<script src="taalim.js?v=74"></script>
+<script src="iqmap.js?v=75"></script>
+<script src="nawahi.js?v=75"></script>
+<script src="world.js?v=75"></script>
+<script src="game.js?v=75"></script>
+<script src="online.js?v=75"></script>
+<script src="munaqasa.js?v=75"></script>
+<script src="tawrid.js?v=75"></script>
+<script src="ziyadat.js?v=75"></script>
+<script src="souq.js?v=75"></script>
+<script src="taalim.js?v=75"></script>
 <script>
 /* v74 «🗂️ إدارة الشركة»: كل القوائم بشاشة وحدة فوق اللعبة + «🎮 ارجع للعبة»؛ ورجوع الموبايل يسدّها. واللعبة بالعرض */
 (function(){var hub=document.getElementById('hub'),hm=document.getElementById('hubM');
@@ -311,6 +314,10 @@ addEventListener('popstate',function(){hide0()});
 document.getElementById('hubB').onclick=show;document.getElementById('hubX').onclick=hide;
 addEventListener('keydown',function(e){if(e.key=='Escape'&&!hub.hidden&&document.getElementById('mo').hidden)hide()});
 document.getElementById('tabs').addEventListener('click',function(e){if(e.target.closest('button'))hm.scrollTop=0});
+/* التطبيق القديم مقفول بالطول: نكلّه ينزّل الجديد، وزر يكمّل بالطول حتى ما يعلق */
+var twa=/^android-app:\/\/io\.github\.alaa1981qdroid\.muqawalat/.test(document.referrer||'');try{if(twa)sessionStorage.setItem('muq-twa','1');twa=twa||sessionStorage.getItem('muq-twa')=='1'}catch(e){}
+if(twa){document.getElementById('rotT').textContent='التطبيق اللي عندك نسخة قديمة مقفولة بالطول. نزّل التطبيق الجديد وثبّته فوق القديم، وراح تنفتح اللعبة بالعرض.';document.getElementById('rotA').hidden=false}
+document.getElementById('rotK').onclick=function(){document.documentElement.classList.add('rotok')};
 window.HUB={show:show,hide:hide,get on(){return !hub.hidden}};
 /* بالموبايل: أول لمسة تكبّر الشاشة كاملة وتقفلها بالعرض (إذا المتصفح يسمح) */
 var touch=matchMedia('(pointer:coarse)').matches,tried=0;
