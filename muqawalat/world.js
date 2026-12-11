@@ -692,9 +692,19 @@ if(tr>=2){bx(hqG,Math.min(6,Wd*.4),.18,2.2,trim,0,base+3.1,D/2+1.2)}
 if(tr>=4){cy(hqG,.05,.07,7,'#c0c6cb',-Wd/2+2,ry+3.9,0,8);const rl=mesh(hqG,new T.SphereGeometry(.15,10,8),mat('#ff2a2a',{emissive:'#ff0000',emissiveIntensity:1}),-Wd/2+2,ry+7.4,0);rl.userData.blink=1}
 if(tr==5){cy(hqG,3.4,3.4,.12,'#3a3f44',2,ry+.5,-.8,32);const Hm=new T.Mesh(new T.PlaneGeometry(2.6,2.6),new T.MeshStandardMaterial({map:ctex(128,128,g=>{g.strokeStyle='#e8e4d6';g.lineWidth=7;g.beginPath();g.arc(64,64,56,0,7);g.stroke();g.fillStyle='#e8e4d6';g.font='900 78px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('H',64,68)}),transparent:true}));Hm.rotation.x=-Math.PI/2;Hm.position.set(2,ry+.57,-.8);hqG.add(Hm)}
 HQM.inn=inn;HQM.lamp=lamp;HQM.floor=floorM;HQD={Wd,D,ry,F,tr};K.lx=null;hqAC(Wd,D,F,base,tr);if(NMK.size)relief(hqG);
-setPick(hqG,{t:'hq'});
+if(S.bb)bbScaf(S);setPick(hqG,{t:'hq'});
 const Ht=ry+2.5,narrow=R.domElement.clientWidth<700;PRESET.hq={t:[HQ.x,F>1?Ht*.47:1.8,HQ.z+dz*.5],r:Math.max(13,Ht*1.25+Wd*.55)*(narrow?1.2:1),th:narrow?.06:.14,ph:1.42}}
 
+/* v40 building under construction: scaffolding of the NEW building's size rises around the old one */
+function bbScaf(S){const B=S.bb,n=B.n,Wt=BW[n]+1.4,Dt=DP[n]+1.4,Hf=(n?.3:.6)+FL[n]*FH+1.2,pr=Math.min(1,(S.day-B.d0+.5)/B.days),h=Math.max(2.6,Hf*pr),G=new T.Group();G.userData.nosol=1;hqG.add(G);
+const pm=mat('#c9cdd1',{metalness:.7,roughness:.35}),lm=mat('#d9822b',{roughness:.6}),pk=mat('#8a6a43',{roughness:.9}),nm=new T.MeshStandardMaterial({color:'#2f8a4a',transparent:true,opacity:.42,side:T.DoubleSide,depthWrite:false,roughness:.9});
+const nx=Math.max(2,Math.round(Wt/2.2)),nz=Math.max(2,Math.round(Dt/2.2)),pts=[];for(let i=0;i<=nx;i++){const x=-Wt/2+i*Wt/nx;pts.push([x,Dt/2],[x,-Dt/2])}for(let k=1;k<nz;k++){const z=-Dt/2+k*Dt/nz;pts.push([Wt/2,z],[-Wt/2,z])}
+pts.forEach(([x,z])=>{const c=new T.Mesh(new T.CylinderGeometry(.05,.05,h,6),pm);c.position.set(x,h/2,z);G.add(c)});
+for(let y=2;y<h;y+=2){[[Wt,.07,.07,0,Dt/2],[Wt,.07,.07,0,-Dt/2],[.07,.07,Dt,Wt/2,0],[.07,.07,Dt,-Wt/2,0]].forEach(([w,hh,d,x,z])=>{const m=new T.Mesh(new T.BoxGeometry(w,hh,d),lm);m.position.set(x,y,z);G.add(m)});
+const pl=new T.Mesh(new T.BoxGeometry(Wt,.06,.7),pk);pl.position.set(0,y-.05,Dt/2-.38);G.add(pl)}
+[[Wt,0,-Dt/2,0],[Dt,Wt/2,0,Math.PI/2],[Dt,-Wt/2,0,Math.PI/2]].forEach(([w,x,z,r])=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),nm);m.position.set(x,h/2,z);m.rotation.y=r;G.add(m)});
+const lb=spr(`🏗️ قيد البناء: ${['','مكتب صغير','بناية الشركة','عمارة زجاجية','برج الشركة','المقر العملاق'][n]} · ${Math.round(pr*100)}%`,{h:.7});lb.position.set(0,h+1.4,Dt/2);G.add(lb);
+for(let i=0;i<3;i++){const b=new T.Mesh(new T.BoxGeometry(.9,.35,.6),mat(i%2?'#b5532e':'#9e9a92',{roughness:.95}));b.position.set(-Wt/2+1+i*1.1,.3,Dt/2+1.6);G.add(b)}}
 /* ---- people sync ---- */
 const PP=new Map();
 const LOOK={eng:p=>({top:['#e9eef2','#cfdbe6','#f2efe8'][p.id%3],low:'#33373d',tie:['#1f3550','#4a2228','#2d3a2f'][p.id%3]}),acc:()=>({top:'#4b5058',low:'#4b5058',shirt:'#f1f1ef',tie:'#2a2d33',sleeve:1,suit:1}),sto:()=>({top:'#6a5b45',low:'#3a352e',sleeve:1,cap:'#3d4a3a'}),tea:()=>({top:'#f2efe8',low:'#3a2e24',sleeve:1}),wrk:p=>({top:'#2b3f57',low:'#2b3f57',sleeve:p.id%2,vest:p.id%2?'#d8e23a':'#f07a1a',helm:p.id%3?'#f1f1ee':'#f2c21b'})};
@@ -1072,7 +1082,7 @@ C.t.set(...PRESET.all.t);C.r=PRESET.all.r;C.th=PRESET.all.th;C.ph=PRESET.all.ph;
 api.ok=true;requestAnimationFrame(animate);return true};
 api.sync=S=>{if(!api.ok)return;G=S;
 {const l=S.loc,lk=l?[l.c,l.p,l.a].join('|'):'';if(K.loc!==lk){K.loc=lk;distBoard(l);town(l&&l.c=='IQ'?l:null);HOMEK=''}homeB(l&&l.c=='IQ'?l:null,S)}
-const hk=[S.bld||0,S.pc,S.pcBroken>0,S.name].join('|');if(K.hq!==hk){K.hq=hk;hq(S)}
+const hk=[S.bld||0,S.pc,S.pcBroken>0,S.name,S.bb?S.bb.n+':'+(S.day-S.bb.d0):''].join('|');if(K.hq!==hk){K.hq=hk;hq(S)}
 const ids=new Set(S.staff.map(p=>p.id));for(const [id,o] of PP)if(!ids.has(id)){people.remove(o.g);rmPick(o.g);PP.delete(id)}
 S.staff.forEach(p=>{let o=PP.get(p.id);const k=p.role+p.lv+p.h+p.f;if(o&&o.k!==k){people.remove(o.g);rmPick(o.g);PP.delete(p.id);o=null}if(!o){o=mkP(p);PP.set(p.id,o)}bubble(o,p,S)});
 let i=0;S.staff.forEach(p=>{if(p.role=='eng'||p.role=='acc'){const d=DESKS[i++];if(d)d.seat.material=mat(SEAT[p.lv],{roughness:.85})}});for(;i<DESKS.length;i++)DESKS[i].seat.material=mat(SEAT[1],{roughness:.85});
