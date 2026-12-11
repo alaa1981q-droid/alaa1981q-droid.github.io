@@ -26,7 +26,7 @@ const IQ=[
 const CT=[['IQ','العراق'],['KW','الكويت'],['SA','السعودية'],['IR','إيران'],['SY','سوريا'],['JO','الأردن'],['LB','لبنان'],['BH','البحرين'],['QA','قطر'],['AE','الإمارات'],['OM','عُمان'],['EG','مصر'],['TR','تركيا'],['XX','دولة ثانية']];
 const G=()=>window.__G,$=s=>document.querySelector(s),E=s=>G().esc(String(s!=null?s:''));
 const okHost=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-let ADM=false,bans={},gRef=null,bRef=null,AL=null,aq='',abusy=0,blocked=null;
+let ADM=false,bans={},gRef=null,bRef=null,AL=null,aq='',abusy=0,aOpen=0,aSel='',blocked=null;
 const AH='dfaf6d591acaadaed8941e972076eff1fc60e32b2290805e9b69cba94f8dc489';
 let auth=null,db=null,user=null,ready=false,fbErr='',list=null,msgs=[],room=null,roomRef=null,lastP=0,lastPub=0,pend=0,busy=0,asked=0;
 const h=t=>{let x=2166136261;for(const c of t.replace(/\s+/g,' ').trim())x=Math.imul(x^c.codePointAt(0),16777619)>>>0;return x.toString(36)};
@@ -114,7 +114,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-on],#visba
 if(b.id=='visback'){G().visit(null);ban(null);return}
 if(a=='login')login();else if(a=='logout')logout();else if(a=='place')placeModal(!!loc());else if(a=='refresh')fetchList();else if(a=='send')send();
 else if(a=='visit'){const x=(list||[]).find(q=>q.u==b.dataset.u)||(AL||[]).find(q=>q.u==b.dataset.u);if(x)visit(x)}
-else if(a=='mdel'&&ADM)mDel(b.dataset.k);else if(a=='arf'&&ADM)aLoad();else if(a=='agift'&&ADM)aGift(b.dataset.u);else if(a=='aall'&&ADM)aGift('*');else if(a=='aban'&&ADM)aBan(b.dataset.u);else if(a=='aunb'&&ADM)aUnban(b.dataset.u)});
+else if(a=='mdel'&&ADM)mDel(b.dataset.k);else if(a=='arf'&&ADM)aLoad();else if(a=='agift'&&ADM)aGift(b.dataset.u);else if(a=='aall'&&ADM)aGift('*');else if(a=='aban'&&ADM)aBan(b.dataset.u);else if(a=='aunb'&&ADM)aUnban(b.dataset.u);else if(a=='aopen'&&ADM){aOpen=!aOpen;aSel='';re()}else if(a=='asel'&&ADM){aSel=aSel==b.dataset.u?'':b.dataset.u;const c=$('#adL');if(c)c.innerHTML=aRows()}});
 document.addEventListener('input',e=>{if(e.target.id=='adq'){aq=e.target.value;const c=$('#adL');if(c)c.innerHTML=aRows()}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='on_msg'){e.preventDefault();send()}});
 setInterval(()=>{if(G()&&($('#tabs [aria-selected=true]')||{dataset:{}}).dataset.t=='dist'&&user&&ready&&!document.hidden)fetchList()},60000);
@@ -130,15 +130,15 @@ const o={t:'🎁 وصلتك مكافأة!',b:`إدارة اللعبة انطتك
 function aLoad(){if(!ADM||!db)return;abusy=1;re();Promise.all([db.ref('pub').once('value'),db.ref('bans').once('value')]).then(([p,b])=>{bans=b.val()||{};const v=p.val()||{};AL=Object.entries(v).map(([u,x])=>({u,...x})).sort((a,b)=>(b.t||0)-(a.t||0));abusy=0;re()}).catch(e=>{abusy=0;AL=AL||[];fbErr='الإدارة: '+(e.code||e.message);re()})}
 const aMatch=x=>{if(!aq.trim())return true;const t=(x.n+' '+x.b+' '+(x.dn||'')).toLowerCase();return aq.trim().toLowerCase().split(/\s+/).every(w=>t.indexOf(w)>=0)};
 function aRows(){const L=(AL||[]).filter(aMatch);if(!L.length)return `<p class="note">${AL?'ماكو لاعب بهذا الاسم.':'دنجيب اللاعبين…'}</p>`;
-return L.map(x=>{const me=x.u==user.uid,bn=bans[x.u],B=G().BLD[x.bl]||G().BLD[0];return `<div class="card adc${bn?' adb':''}"><h3>${E(x.n)}${me?' (شركتك)':''}${bn?' <span class="neg">⛔ موقوف</span>':''}</h3>
+return L.map(x=>{const me=x.u==user.uid,bn=bans[x.u],B=G().BLD[x.bl]||G().BLD[0],on=x.u==aSel,now=Date.now();const nm=`<button type="button" class="adn${on?' on':''}${bn?' adb':''}" data-on="asel" data-u="${E(x.u)}"><span class="adt">${now-(x.t||0)<3*60000?'🟢 ':''}${E(x.n)}${me?' (شركتك)':''}${bn?' ⛔':''}</span><small>${x.sx=='f'?'المديرة':'المدير'} ${E(x.b)} · ${ago(x.t)}</small><i>${on?'▲':'▼'}</i></button>`;if(!on)return nm;return nm+`<div class="card adc${bn?' adb':''}"><h3>${E(x.n)}${me?' (شركتك)':''}${bn?' <span class="neg">⛔ موقوف</span>':''}</h3>
 <div class="row">${x.sx=='f'?'المديرة':'المدير'}<b>${E(x.b)}${x.ag?` · ${x.ag} سنة`:''}</b></div><div class="row">المستوى<b>${x.l} · ${E(G().LT[x.l-1]||'')}</b></div><div class="row">الفلوس<b class="${(x.m||0)<0?'neg':''}">${x.m!=null?G().fm(x.m):'—'}</b></div><div class="row">المكان<span>${E(x.dn||'—')}</span></div><div class="row">البناية<span>${E(B.n)}${x.j?' · <b class="neg">مفلس</b>':''}</span></div><div class="row">آخر مرة<span>${ago(x.t)}</span></div>${bn&&bn.why?`<div class="row">سبب الإيقاف<span>${E(bn.why)}</span></div>`:''}
 <div class="acts"><button class="btn g" data-on="agift" data-u="${E(x.u)}">🎁 مكافأة</button>${me?'':`<button class="btn" data-on="visit" data-u="${E(x.u)}">👁️ زور</button>`+(bn?`<button class="btn y" data-on="aunb" data-u="${E(x.u)}">✅ رجّع حسابه</button>`:`<button class="btn r" data-on="aban" data-u="${E(x.u)}">⛔ أوقفه</button>`)}</div></div>`}).join('')}
 function aView(){if(!ADM)return '<p class="note">هذا القسم لصاحب اللعبة فقط.</p>';if(!AL&&!abusy)setTimeout(aLoad,0);const L=AL||[],now=Date.now();
 const on=L.filter(x=>now-(x.t||0)<3*60000).length,dy=L.filter(x=>now-(x.t||0)<864e5).length,nb=L.filter(x=>bans[x.u]).length;
 return `<h2>🛡️ إدارة اللعبة</h2><p class="note">هذا القسم يطلع لحسابك بس. شركتك تبقى شركة عادية مثل باقي اللاعبين.</p>
 <div class="adk"><div><b>${L.length}</b><span>كل اللاعبين</span></div><div><b class="pos">${on}</b><span>فاتحين هسه</span></div><div><b>${dy}</b><span>دخلوا اليوم</span></div><div><b class="neg">${nb}</b><span>موقوفين</span></div></div>
-<div class="acts" style="margin:8px 0"><input type="text" id="adq" value="${E(aq)}" placeholder="🔍 دوّر باسم الشركة أو المدير أو المكان…" style="flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn" data-on="arf">${abusy?'دنحدّث…':'🔄 حدّث'}</button><button class="btn g" data-on="aall">🎁 مكافأة للكل</button></div>
-${fbErr&&/الإدارة/.test(fbErr)?`<p class="note neg">${E(fbErr)}</p>`:''}<div class="grid" id="adL">${aRows()}</div>`}
+<div class="acts" style="margin:8px 0"><button class="btn" data-on="arf">${abusy?'دنحدّث…':'🔄 حدّث'}</button><button class="btn g" data-on="aall">🎁 مكافأة للكل</button></div>
+${fbErr&&/الإدارة/.test(fbErr)?`<p class="note neg">${E(fbErr)}</p>`:''}<button type="button" class="adsub${aOpen?' on':''}" data-on="aopen">👥 المشتركون <b>${L.length}</b><i>${aOpen?'▲ سدّ القائمة':'▼ اضغط تطلع الأسماء'}</i></button>${aOpen?`<div class="acts" style="margin:8px 0"><input type="text" id="adq" value="${E(aq)}" placeholder="🔍 دوّر باسم الشركة أو المدير أو المكان…" style="flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"></div><div class="adls" id="adL">${aRows()}</div>`:''}`}
 const AMT=[[100,'100 ألف'],[500,'500 ألف'],[1000,'مليون'],[5000,'5 مليون'],[10000,'10 مليون'],[50000,'50 مليون']];
 function aGift(u){const all=u=='*',x=all?null:(AL||[]).find(q=>q.u==u);if(!all&&!x)return;const L=all?(AL||[]).filter(q=>!bans[q.u]):[x];if(!L.length)return;
 G().show({t:all?`🎁 مكافأة لكل اللاعبين (${L.length})`:`🎁 مكافأة لـ«${x.n}»`,b:all?'كل لاعب غير موقوف تنضاف المكافأة لفلوس شركته لمن يفتح اللعبة.':`المدير ${x.b}. تنضاف لفلوس شركته لمن يفتح اللعبة.`,
