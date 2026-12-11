@@ -583,7 +583,7 @@ const st=(d&&d.staff)?d:saved;if(st&&st.staff){S=st;mwLoad();migrate();const sp=
 const boot=()=>{const el=$('#world');{const l=$('#ld');l&&l.remove()}if(!W.init||!W.init(el))el.innerHTML='<p class="nogl">جهازك ما يدعم الرسم المجسّم، بس تكدر تلعب من القوائم تحت.</p>';
 ((window.claude&&window.claude.hot)||{}).ready?window.claude.hot.ready(start):start(((window.claude&&window.claude.hot)||{}).data||{})};
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(boot);
-window.__G={get S(){return S},tick,tripGo,engOf,of,outs,mains,carTow,nameModal,repAuto,repItems,toast,xp,day,show,render,custVisit,qkCall,qkTick,gT,genArea,genInf,agree,complete,mqAward,log,now:()=>RN(),room,mcap,matP,EQ,ROLES,eqN,payIn,matQ,eqQ,JOBS,SPD,wkAdd,sal,get tab(){return tab},inspect,panel,esc,fm,LT,BLD,save,get modal(){return modal},
+window.__G={get S(){return S},get AC(){return AC},get SND(){return SND},tick,tripGo,engOf,of,outs,mains,carTow,nameModal,repAuto,repItems,toast,xp,day,show,render,custVisit,qkCall,qkTick,gT,genArea,genInf,agree,complete,mqAward,log,now:()=>RN(),room,mcap,matP,EQ,ROLES,eqN,payIn,matQ,eqQ,JOBS,SPD,wkAdd,sal,get tab(){return tab},inspect,panel,esc,fm,LT,BLD,save,get modal(){return modal},
 setTab(t){tab=t;panel();window.HUB&&HUB.show()},visit(v){window.HUB&&HUB.hide();VIS=vClean(v);if(W.ok)W.focus('all');render()},
 load(st){S=st;mwLoad();['staff','projects','offers','cands','recv','log','built','hist'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=S[k]?Object.values(S[k]):[]});migrate();const sp=S.speed;S.speed=0;catchUp();save();render();setSpeed(1)}};
 }
