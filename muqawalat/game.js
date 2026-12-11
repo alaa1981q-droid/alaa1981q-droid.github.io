@@ -429,7 +429,7 @@ function mwLoad(){if(!S)return;if(S.h!=null&&S.h!==mwH()){S.chk=(S.chk||0)+1;S.c
 let MW={s:null};setInterval(()=>{if(!S||!S.log)return;const top=S.log[0];if(MW.s!==S||S.day!==MW.d||top!==MW.l||!(S.money>MW.m)){MW={s:S,m:S.money,d:S.day,l:top};return}
  const j=S.money-MW.m,lim=Math.max(20000,JOBS[JMX[(S.lvl||1)-1]||0].v*2);if(j>lim){S.money=MW.m;S.chk=(S.chk||0)+1;S.chkL={d:S.day,a:Math.round(j)};log(`🛡️ حارس الفلوس رجّع ${fm(j)} انضافت بدون مصدر`,'r');toast('🛡️ فلوس بدون مصدر — رجّعناها','r');save();render()}MW={s:S,m:S.money,d:S.day,l:S.log[0]}},400);
 function render(){hud();repTab();try{carBtn()}catch(e){}if(W.ok)W.sync(VIS||S);panel()}let VIS=null;
-function save(){S.at=Date.now();if(S)S.h=mwH();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.ON&&window.ON.saved&&window.ON.saved(S)}
+function save(){if(window.__SWITCH)return;S.at=Date.now();if(S)S.h=mwH();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.ON&&window.ON.saved&&window.ON.saved(S)}
 const byId=id=>S.staff.find(p=>p.id==id);
 function spend(c,f){if(S.money<c){toast('الفلوس ما تكفي','r');return}S.money-=c;f();save();render()}
 

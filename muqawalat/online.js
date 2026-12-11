@@ -40,7 +40,7 @@ const V='https://www.gstatic.com/firebasejs/10.12.2/';
 if(okHost)js(V+'firebase-app-compat.js').then(()=>Promise.all([js(V+'firebase-auth-compat.js'),js(V+'firebase-database-compat.js')])).then(()=>{
 firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.database();
 auth.getRedirectResult().catch(e=>{fbErr=e.code||'';});
-auth.onAuthStateChanged(u=>{user=u;ready=false;list=null;ADM=false;blocked=null;AL=null;gRef&&gRef.off();dRef&&dRef.off();bRef&&bRef.off();gRef=bRef=dRef=null;admTab();if(u){down();isAdm(u)}else{room=null;roomRef&&roomRef.off();roomRef=null}acct();re()})}).catch(()=>{fbErr='load';acct();re()});
+auth.onAuthStateChanged(u=>{user=u;ready=false;list=null;ADM=false;blocked=null;AL=null;gRef&&gRef.off();dRef&&dRef.off();bRef&&bRef.off();gRef=bRef=dRef=null;admTab();if(u){if(swapCo(u))return;down();isAdm(u)}else{room=null;roomRef&&roomRef.off();roomRef=null}acct();re()})}).catch(()=>{fbErr='load';acct();re()});
 
 function login(){if(window.INAPP){G().show({t:'افتح اللعبة بالمتصفح',b:'الدخول بحساب Google ممنوع من داخل واتساب وفيسبوك وإنستغرام. اضغط الزر حتى تنفتح اللعبة بالمتصفح، وادخل بحسابك من هناك.',o:[['افتح بالمتصفح',()=>window.openOut(),'y'],['بعدين',null,'']]});return}if(!auth){G().show({t:'ما اشتغل الإنترنت',b:okHost?'تأكد من الإنترنت وارجع افتح اللعبة.':'اللعب ويا الناس يشتغل من رابط اللعبة الرسمي: '+LINK,o:[['تمام',null,'y']]});return}
 const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
@@ -90,8 +90,8 @@ setInterval(()=>{const g=G(),s=S();if(!g||!s||g.modal||!s.boss)return;if(!s.loc&
 /* ===== الشركات بالقضاء + الديوان ===== */
 let listT=0;function fetchList(){if(!db||!user||!loc())return;busy=1;re();db.ref('pub').orderByChild('d').equalTo(loc().k).once('value').then(r=>{listT=Date.now();const v=r.val()||{};list=Object.entries(v).map(([u,x])=>({u,...x})).filter(x=>!bans[x.u]||x.u==user.uid).sort((a,b)=>(b.l-a.l)||((b.t||0)-(a.t||0)));busy=0;re()}).catch(e=>{busy=0;fbErr=e.code||'list';re()})}
 function joinRoom(){const l=loc();if(!db||!user||!l||room==l.k)return;roomRef&&roomRef.off();room=l.k;msgs=[];
-roomRef=db.ref('msg/'+l.k).limitToLast(40);roomRef.on('child_added',r=>{const m=r.val();m.k=r.key;msgs.push(m);if(msgs.length>40)msgs.shift();re()});roomRef.on('child_removed',r=>{msgs=msgs.filter(m=>m.k!=r.key);re()})}
-function send(){const i=$('#on_msg');if(!i)return;const t=i.value.trim().slice(0,200);if(!t||!room)return;i.value='';i.blur();
+roomRef=db.ref('msg/'+l.k).limitToLast(40);roomRef.on('child_added',r=>{const m=r.val();m.k=r.key;if(m&&window.NWH&&NWH.badMsg(m.x))return;msgs.push(m);if(msgs.length>40)msgs.shift();re()});roomRef.on('child_removed',r=>{msgs=msgs.filter(m=>m.k!=r.key);re()})}
+function send(){const i=$('#on_msg');if(!i)return;const t=i.value.trim().slice(0,200);if(!t||!room)return;const bm=window.NWH&&NWH.badMsg(t);if(bm){G().show({t:'🚫 ما تنرسل',b:bm,o:[['تمام',null,'y']]});return}i.value='';i.blur();
 db.ref('msg/'+room).push({u:user.uid,b:S().boss,n:S().name,x:t,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>G().show({t:'ما انرسلت',b:e.code||'',o:[['تمام',null,'y']]}))}
 function visit(x){let sn=null;try{sn=JSON.parse(x.s)}catch(e){}if(!sn||!sn.staff)return;sn.staff=sn.staff||[];['projects','built'].forEach(k=>{if(!Array.isArray(sn[k]))sn[k]=[]});sn.up=sn.up||{};
 G().visit(sn);ban(`أنت بزيارة «${E(x.n)}» — ${x.sx=='f'?'المديرة':'المدير'} ${E(x.b)} · المستوى ${x.l}`);(document.querySelector('.stage')||{scrollIntoView(){}}).scrollIntoView({behavior:'smooth'})}
@@ -117,7 +117,11 @@ o+=`<h2>💬 ديوان القضاء</h2><div class="card"><ul class="log" id="o
 <div class="acts"><input type="text" id="on_msg" maxlength="200" placeholder="اكتب رسالة لأهل القضاء…" style="flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn y" data-on="send">إرسال</button></div></div>`;
 return o}
 function re(){const g=G();if(g&&S()){const ae=document.activeElement;if(ae&&ae.id=='on_msg')return;g.panel();const lg=$('#on_log');if(lg)lg.scrollTop=lg.scrollHeight}}
-function acct(){let b=$('#acct');if(!okHost)return;if(!b){b=document.createElement('button');b.id='acct';b.className='acct';($('#spd')||document.body).appendChild(b);b.onclick=()=>user?(G().setTab('dist'),(window.HUB&&HUB.show())):login()}
+/* v111 (owner: «زر الدخول يطلّع خروج أو تسجيل بحساب آخر… واحد عنده جيميلين يسوي حسابين بنفس الجهاز»): each Google account keeps its OWN company on this device. The active company is in KEY; when another account signs in, the current one is stored in muqawalat-save-u-<uid> and that account's company (or a new one) is loaded */
+function swapCo(u){const s=S();if(!s||!s.uid||s.uid===u.uid)return false;try{G().save();const K='muqawalat-save-v1',cur=localStorage.getItem(K);if(cur)localStorage.setItem('muqawalat-save-u-'+s.uid,cur);const o=localStorage.getItem('muqawalat-save-u-'+u.uid);window.__SWITCH=1;if(o)localStorage.setItem(K,o);else localStorage.removeItem(K)}catch(e){return false}
+const f=document.createElement('div');f.className='trfade';f.textContent=localStorage.getItem('muqawalat-save-u-'+u.uid)?'🔄 نرجع لشركة هذا الحساب…':'🔄 حساب جديد — نفتح شركة جديدة…';document.body.append(f);setTimeout(()=>location.reload(),900);return true}
+function acctMenu(){const nm=E(user.displayName||''),em=E(user.email||'');G().show({t:'☁️ حسابك',html:`<p class="note">داخل بحساب: <b>${nm}</b><br><span dir="ltr">${em}</span></p>`,b:`كل حساب Gmail إله شركته الخاصة بهذا الموبايل. إذا دخلت بحساب ثاني، شركتك هذي تبقى محفوظة وترجعلك لما ترجع لهذا الحساب.`,o:[['🔄 ادخل بحساب ثاني',login,'y'],['🚪 اطلع من الحساب',logout,'r'],['رجوع',null,'']]})}
+function acct(){let b=$('#acct');if(!okHost)return;if(!b){b=document.createElement('button');b.id='acct';b.className='acct';($('#spd')||document.body).appendChild(b);b.onclick=()=>user?acctMenu():login()}
 b.textContent=user?'☁️ '+(user.displayName||'').split(' ')[0]:'☁️ دخول';b.title=user?'محفوظ بحسابك':'ادخل بحساب Google'}
 setTimeout(acct,0);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-on],#visback');if(!b)return;const a=b.dataset.on;
