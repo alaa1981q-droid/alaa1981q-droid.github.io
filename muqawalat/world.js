@@ -529,6 +529,13 @@ PLACES.push({n:C2.W,i:'🏘️',x:(WX0+WX1)/2,z:26,big:1});
 /* roadside palms on the open road */
 palms2([...Array(14)].map((_,i)=>[150+i*8.5,34,6+rnd()*2]).concat([...Array(14)].map((_,i)=>[-150-i*8.5,18,6+rnd()*2])));
 townG.traverse(o=>{if(o.isMesh)o.receiveShadow=true});GRD=null;SOL=null}
+/* v30 (owner: «أنا بالقرنة، من أروح بيتي يكون أكو معالم القرنة»): the boss's house in his own district (west town = his district / Qurna, else the governorate centre) */
+let homeG=null,HOMEK='';
+function homeB(l,S){const C2=cityCfg(l),a=(l&&l.a)||'',west=!!(a&&(a==C2.W||a.indexOf('مركز')<0)),k=[C2.p,C2.W,west,S.boss,S.sex].join('|');if(k===HOMEK&&homeG)return;HOMEK=k;if(homeG){scene.remove(homeG);clear(homeG)}
+const x=west?(C2.conf?-448:-428):330,z=west?(C2.conf?-20:-22):-4,ry=west?-Math.PI/2:Math.PI;homeG=grp(scene,x,0,z);const g=grp(homeG,0,0,0);g.rotation.y=ry;const M=lm();
+houseBody(g,10,6.6,M.fac('#efe3cc'));houseX(g,6.6,1);yardWall(g);const s=spr(`🏠 بيت ${S.sex=='f'?'المديرة':'المدير'} ${S.boss||''}`,{h:.85});s.position.set(0,9.2,2);g.add(s);
+palms2([[x+(west?-3:6),z+(west?7:3),7],[x+(west?-3:-6),z+(west?-7:3),7]]);const pl=scene.children.slice(-0);
+const fx=west?-8.5:0,fz=west?0:-8.5;for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].home)PLACES.splice(i,1);PLACES.push({n:'بيتك',i:'🏠',x:x+fx,z:z+fz,home:1});homeG.traverse(o=>{if(o.isMesh)o.receiveShadow=true});SOL=null;GRD=null}
 function palms2(l){const before=scene.children.length;palms(l);const add=scene.children.splice(before);add.forEach(o=>townG.add(o))}
 /* v26 garage by the road (repairs after an accident) */
 const GAR={x:112,z:40};
@@ -825,6 +832,12 @@ else{if(A.ph==0){vDoor(A.t/.5);D.bs=seat;if(A.t>=.55){A.ph=1;A.t=0}}
  else if(A.ph==1){D.bs=mid(1-A.t/.9);if(A.t>=.9){A.ph=2;A.t=0}}
  else{vDoor(1-A.t/.45);D.bs={x:P.x,z:P.z,y:gp,ry:cy+Math.PI,mode:'stand'};if(A.t>=.5){vDoor(0);D.an=null;D.m='walk';D.x=P.x;D.z=P.z;D.ry=cy+Math.PI;D.cr=8}}}
 const b=D.bs,k=1-Math.pow(.004,dt);C.t.x+=(b.x-C.t.x)*k;C.t.z+=(b.z-C.t.z)*k;C.t.y+=(1.1-C.t.y)*k;C.r+=(7-C.r)*k*.5;goal.on=false}
+/* v30 (owner: «المدير ياخذ المهندس يشوفون العمل»): the engineer (G.cmp = staff id) rides in the passenger seat and walks behind the boss */
+function cmpStep(dt){const o=G&&G.cmp!=null?PP.get(G.cmp):null;if(!o)return;const g=o.g,j=o.j,D=DRV,V=BCG&&BCG.userData.veh;g.visible=true;if(j.dress)j.dress.visible=true;
+if((D.m=='car'||D.an)&&V){const S=BCG.localToWorld(V.seat.clone().setZ(-V.seat.z)),cy=BCG.rotation.y;g.position.set(S.x,S.y-.93,S.z);g.rotation.y=Math.atan2(Math.cos(cy),-Math.sin(cy));sitPose(j,false,0,false);o.cx=null;return}
+const fx=Math.sin(D.ry),fz=Math.cos(D.ry),cand=[[-1.5,.9],[-1.5,-.9],[-2.3,0],[0,1.3],[0,-1.3],[1.3,1],[1.3,-1],[1.6,0],[-.6,1.8],[-.6,-1.8]];let bx_=null,bz=null;for(const [f,sd] of cand){const x=D.x+fx*f+fz*sd,z=D.z+fz*f-fx*sd;if(!hitS(x,z,.3,null)){bx_=x;bz=z;break}}if(bx_==null){bx_=o.cx!=null?o.cx:D.x;bz=o.cz!=null?o.cz:D.z}
+if(o.cx==null){if(V){const P=BCG.localToWorld(V.out.clone().setZ(-V.out.z));o.cx=P.x;o.cz=P.z}else{o.cx=bx_;o.cz=bz}}const dx=bx_-o.cx,dz=bz-o.cz,dd=Math.hypot(dx,dz);const sp=dd>.25?Math.min(dd*3,4.5):0;if(dd>.01){const st=Math.min(dd,sp*dt);o.cx+=dx/dd*st;o.cz+=dz/dd*st}
+g.position.set(o.cx,gY(o.cx,o.cz),o.cz);g.rotation.y=sp>.1?Math.atan2(dx,dz):D.ry;j.head.rotation.x=0;if(sp>.1){const w=t*7.5,sn=Math.sin(w),c=Math.cos(w),a=Math.min(1,sp/2);pose(j,[sn*.45*a,-sn*.45*a],[Math.max(0,-c)*.75*a,Math.max(0,c)*.75*a],[-sn*.38*a,sn*.38*a],[-.25,-.25])}else pose(j,[0,0],[0,0],[.05,.05],[-.15,-.15])}
 function drvBoss(dt){const g=bossP.g,D=DRV,j=bossP.j,V=BCG&&BCG.userData.veh;let b;
 if(D.an)b=D.bs;else if(D.m=='car'){if(!V){g.visible=false;return}const S=BCG.localToWorld(V.seat.clone()),cy=BCG.rotation.y;b={x:S.x,z:S.z,y:S.y-.93,ry:Math.atan2(Math.cos(cy),-Math.sin(cy)),mode:'drive'}}
 else{D.gyb=D.gyb==null?gY(D.x,D.z):D.gyb+(gY(D.x,D.z)-D.gyb)*Math.min(1,dt*12);b={x:D.x,z:D.z,y:D.gyb,ry:D.ry,mode:D.sp>.1?'walk':'stand',sp:D.sp}}
@@ -867,7 +880,7 @@ else{g.position.set(HQ.x-9+(oi%8)*1.1,.16,HQ.z+DP[S.bld||0]/2+4);g.rotation.y=0;
 else if(p.role=='sto'){const x=WH.x-2.4+si++*4.8;g.position.set(x,.12,WH.z+13);g.rotation.y=Math.sin(t*.4+o.ph)*.9;pose(j,[0,0],[0,0],[-.2,.05],[-1.2,-.1]);j.head.rotation.x=o.sad?.35:.1}
 else{const k=wi++;g.visible=!night;const oj=OJ[Math.floor(k/2)];if(oj&&!sick){const L=OUTL[oj.lot],sl=slk(S,oj),[px,pz]=lw(L,4.4,5.1),[bx2,bz2]=lw(L,k%2?-1.6:.4,4.55),[ix,iz]=lw(L,2.6+(k%2)*.9,5.6);walker(o,k,!sl||k%2==0,rainy,px,pz,bx2,bz2,sick,ix,iz,L.f>0?Math.PI:0);return}
 const mk=k-OJ.length*2;if(MSL&&mk%2==1&&!sick){walker(o,mk,false,rainy,0,0,0,0,false);return}if(lunch&&act&&!sick){g.position.set(SITE.x+6+(k%4)*.9,0,SITE.z+11.3-Math.floor(k/4)*1.1);g.rotation.y=Math.PI;pose(j,[-1.5,-1.5],[1.5,1.5],[-.6,-.5],[-1.6+Math.sin(t*2+o.ph)*.3,-.4]);g.position.y=-.45;j.head.rotation.x=.1;j.load.visible=false}else walker(o,k,act&&!sick,rainy,SITE.x+9-(k%3)*1.3,SITE.z+7.6,SITE.x-4+(k%6)*1.6,SITE.z+5.4,sick)}});
-if(bossP&&DRV)drvBoss(dt);else if(bossP&&BOSSP){bossP.g.visible=true;bossP.g.position.set(BOSSP.x,BOSSP.y+SIT,BOSSP.z);bossP.g.rotation.y=0;sitPose(bossP.j,false,0,false);bossP.j.s[1].rotation.x=-.6+Math.sin(t*1.1)*.25;bossP.j.e[1].rotation.x=-1.2;bossP.j.head.rotation.y=Math.sin(t*.3)*.5}
+if(bossP&&DRV){drvBoss(dt);cmpStep(dt)}else if(bossP&&BOSSP){bossP.g.visible=true;bossP.g.position.set(BOSSP.x,BOSSP.y+SIT,BOSSP.z);bossP.g.rotation.y=0;sitPose(bossP.j,false,0,false);bossP.j.s[1].rotation.x=-.6+Math.sin(t*1.1)*.25;bossP.j.e[1].rotation.x=-1.2;bossP.j.head.rotation.y=Math.sin(t*.3)*.5}
 const cr=S.projects.some(p=>p.crew>0)&&!night;crew.forEach((g,i)=>{g.visible=cr;if(cr)walker({g,j:g.userData.j,ph:i*1.9},i,true,rainy,SITE.x-10,SITE.z+6,SITE.x-6.5,SITE.z-1+i*1.3)});
 const cu=crane.userData;cu.jib.rotation.y=Math.sin(t*.1)*1.1+.6;cu.trol.position.x=-6-((Math.sin(t*.22)+1)*6);const hy=Math.max(2,36.6-topY-3+Math.sin(t*.35)*1.5);cu.cable.scale.y=hy;cu.cable.position.y=-hy/2;cu.hook.position.y=-hy;cu.load.position.y=-hy+1;cu.load.visible=act;
 mixer.userData.d.rotation.x=t*1.2;
@@ -1042,7 +1055,7 @@ if(small){Object.assign(PRESET.all,{t:[0,3,-4],r:125,th:.95,ph:1.08});PRESET.wh.
 C.t.set(...PRESET.all.t);C.r=PRESET.all.r;C.th=PRESET.all.th;C.ph=PRESET.all.ph;
 api.ok=true;requestAnimationFrame(animate);return true};
 api.sync=S=>{if(!api.ok)return;G=S;
-{const l=S.loc,lk=l?[l.c,l.p,l.a].join('|'):'';if(K.loc!==lk){K.loc=lk;distBoard(l);town(l&&l.c=='IQ'?l:null)}}
+{const l=S.loc,lk=l?[l.c,l.p,l.a].join('|'):'';if(K.loc!==lk){K.loc=lk;distBoard(l);town(l&&l.c=='IQ'?l:null);HOMEK=''}homeB(l&&l.c=='IQ'?l:null,S)}
 const hk=[S.bld||0,S.pc,S.pcBroken>0,S.name].join('|');if(K.hq!==hk){K.hq=hk;hq(S)}
 const ids=new Set(S.staff.map(p=>p.id));for(const [id,o] of PP)if(!ids.has(id)){people.remove(o.g);rmPick(o.g);PP.delete(id)}
 S.staff.forEach(p=>{let o=PP.get(p.id);const k=p.role+p.lv+p.h+p.f;if(o&&o.k!==k){people.remove(o.g);rmPick(o.g);PP.delete(p.id);o=null}if(!o){o=mkP(p);PP.set(p.id,o)}bubble(o,p,S)});

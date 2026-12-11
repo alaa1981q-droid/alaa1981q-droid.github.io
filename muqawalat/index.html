@@ -103,6 +103,11 @@ button{font:inherit;cursor:pointer}
 @media(max-width:700px){.top{position:relative;padding:8px 12px;gap:6px 8px}.top h1{font-size:24px}#boss{font-size:13px}#hud{gap:5px}.chip{font-size:12.5px;padding:3px 8px}.xpb{width:56px}.spd button{min-width:40px;height:34px}}
 .foot{text-align:center;color:var(--mute);font-size:13px;padding:6px 16px 24px}
 .foot a{color:inherit}
+.phn{position:fixed;top:0;left:0;right:0;bottom:0;z-index:1000;background:rgba(10,14,18,.55);display:flex;align-items:center;justify-content:center}
+.phs{width:min(300px,86vw);border-radius:34px;padding:26px 16px 18px;background:linear-gradient(#1d2b38,#0f1820);border:6px solid #2c3a46;box-shadow:0 20px 50px rgba(0,0,0,.5);color:#fff;font-family:Cairo,Tahoma,sans-serif;text-align:center}
+.pht{font:800 18px Cairo,Tahoma,sans-serif;margin-bottom:12px}.phr{display:flex;flex-direction:column;gap:2px;padding:10px;margin:8px 0;border-radius:14px;background:rgba(255,255,255,.08)}
+.phr b{font-size:16px}.phr span{font-size:13px;opacity:.9}.phr.rg{animation:phr .5s infinite alternate;background:rgba(63,211,163,.18)}.phr.ok{background:rgba(54,194,124,.28)}
+@keyframes phr{from{transform:translateX(-3px)}to{transform:translateX(3px)}}.phm{font-size:13px;margin:10px 0;opacity:.85}.phs .btn{width:100%}
 .sexr{display:flex;gap:10px}.sexr .fl{flex:1;min-width:0}
 .foot{display:flex;align-items:center;justify-content:center;gap:14px;line-height:1.7}.foot .ftx{text-align:right}.foot .updb{flex:none;margin:0;padding:7px 14px}
 .tabs{display:flex;gap:4px;overflow-x:auto;padding:10px max(16px,3vw) 0;border-bottom:2px solid var(--line)}
@@ -187,7 +192,7 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 </nav>
 <main id="panel"></main>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
-<div class="foot"><span class="ftx">شركة المقاولات · <span id="verT">الإصدار 29</span><br><span dir="ltr">Alaa</span></span><button type="button" id="updB" class="updb">🔄 تحديث</button></div>
+<div class="foot"><span class="ftx">شركة المقاولات · <span id="verT">الإصدار 30</span><br><span dir="ltr">Alaa</span></span><button type="button" id="updB" class="updb">🔄 تحديث</button></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -212,10 +217,10 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=29"></script>
-<script src="world.js?v=29"></script>
-<script src="game.js?v=29"></script>
-<script src="online.js?v=29"></script>
+<script src="iqmap.js?v=30"></script>
+<script src="world.js?v=30"></script>
+<script src="game.js?v=30"></script>
+<script src="online.js?v=30"></script>
 <script>
 /* v24 (owner: «زر يم الإصدار تحديث، منزّل تطبيق ويطوّل حتى يوصلي التحديث»): check the live page (no cache) on open, when the app comes back, every 10 min, and on the button */
 (function(){var VER=+((/(\d+)/.exec(document.getElementById('verT').textContent)||[0,0])[1]),busy=0;
