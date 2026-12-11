@@ -56,9 +56,9 @@ PCL.forEach((x,i)=>{if(x==l&&i>1)u.push(`حاسبات ${PCN[i]}`)});if(cMax(l)>c
 function xp(n,why){if(S.lvl>=20){S.xp+=n;return}S.xp+=n;while(S.lvl<20&&S.xp>=XPT[S.lvl]){S.lvl++;const l=S.lvl,u=unlocks(l);log(`صعدنا للمستوى ${l}: ${LT[l-1]}`,'g');snd('lv');
 show({t:`🎉 المستوى ${l}: ${LT[l-1]}`,b:`مبروك يا ${S.boss}! الشركة كبرت.`+(u.length?' شنو انفتحلك: '+u.join('، ')+'.':''),o:[['يلا نكمل',null,'y']]})}}
 
-function genOut(){const oi=ri(0,OJ.length-1),j=OJ[oi],f=.85+R()*.3,w=Math.round(j.w*f);return {id:S.nid++,out:1,oj:oi,k:j.k,nm:j.n,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)/50)*50,days:Math.round(w/4)+6,exp:S.day+8,crew:0}}
+function genOut(){const oi=ri(0,OJ.length-1),j=OJ[oi],f=.85+R()*.3,w=Math.round(j.w*f);return {id:S.nid++,out:1,oj:oi,k:j.k,nm:j.n,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*crF()/50)*50,days:Math.round(w/4)+6,exp:S.day+8,crew:0}}
 function genOffer(){if(R()<.4)return genOut();const t=JMX[S.lvl-1],i=Math.max(0,Math.min(JOBS.length-1,t-ri(0,2)+(S.rep>70&&R()<.3?1:0))),j=JOBS[i],f=.8+R()*.4,w=Math.round(j.w*f);
-return {id:S.nid++,ji:i,nm:j.n,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*(1+.06*ul('mk'))/50)*50,days:Math.round(w/((4+S.lvl*.8)*SPD))+7,exp:S.day+10,crew:0}}
+return {id:S.nid++,ji:i,nm:j.n,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*(1+.06*ul('mk'))*crF()/50)*50,days:Math.round(w/((4+S.lvl*.8)*SPD))+7,exp:S.day+10,crew:0}}
 function genCands(){const out=[],m=cMax(S.lvl);for(let i=0;i<4;i++){const x=R(),role=x<.35?'wrk':x<.65?'eng':x<.83?'acc':'sto';let lv=1+Math.floor(R()*m);if(S.rep>70&&R()<.3)lv++;out.push(mk(role,Math.min(m,Math.max(1,lv))))}return out}
 
 function newGame(){S={name:'شركة البناء الذهبي',boss:'',day:1,money:15000,rep:30,staff:[],bld:0,lvl:1,xp:0,pc:1,pcBroken:0,mats:20,whLv:1,projects:[],offers:[],cands:[],recv:[],log:[],built:[],hist:[15000],safety:false,rain:0,nid:1,over:false,speed:0,debt:0,done:0,net:0,warn:0,up:{},ts:Date.now()};
@@ -78,10 +78,20 @@ if(first)show({t:`أهلاً يا مدير ${S.boss}!`,b:'تبدي بكرفان 
 const SPD=1.35;
 function payIn(p,f,why){const a=Math.round(p.v*f/50)*50;if(a<=0)return;S.money+=a;p.pd=(p.pd||0)+a;log(`💵 ${why}: استلمنا ${fm(a)} من «${p.nm}»`,'g');toast(`💵 ${why} +${fm(a)}`,'g')}
 function midPay(){(S.projects||[]).forEach(p=>{if(p.pd!=null&&!p.m50&&p.w>0&&p.d>=p.w*.5){p.m50=1;payIn(p,.3,'دفعة نص الشغل')}})}
+/* v34: ⭐ تقييم الزبائن — كل زبون يقيّم الشغل بعد التسليم (1–5) */
+const CRC={5:['شغل نظيف ومرتّب، وسلّمتوا بالوكت. الله يوفقكم','ممتاز! أنصح كل الناس بيكم','ما قصّرتوا، الشغل أحسن مما توقعت'],4:['الشغل زين، بس كان ممكن أحسن','زين، تأخير بسيط بس الشغل مرتّب'],3:['الشغل مقبول، بس تأخرتوا علينا','عادي، مو أكثر'],2:['تأخرتوا هواية ولازم نعيد شغلات','ما عجبني، كلش تأخير'],1:['شغل خايس! ما أرجع لكم','غشّيتونا، الشغل بيه عيوب']};
+function crAvg(){const L=S.cr||[];return L.length?L.reduce((a,x)=>a+x.s,0)/L.length:0}
+function crF(){const a=crAvg();return a?1+.05*(a-3):1}
+const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+function crCard(){const L=S.cr||[];const a=crAvg();return `<div class="card crc"><h3>👍 تقييم الزبائن ${L.length?`<span class="crs">${stars(a)}</span> <b>${a.toFixed(1)}</b> من 5`:''}</h3>${L.length?`<p class="note">آخر ${L.length} زبائن. التقييم العالي يجيب زبائن أكثر وعروض أغلى${a?` (هسه ${a>=3?'+':''}${Math.round((crF()-1)*100)}% على الأسعار)`:''}، والواطي يبعدهم.</p>${L.slice(0,4).map(x=>`<div class="cri"><span class="crs">${stars(x.s)}</span> <b>${esc(x.n)}</b>${x.cu?` · ${esc(x.cu)}`:''}<div>«${esc(x.c)}»${x.w?`<small class="neg"> — ${esc(x.w)}</small>`:''}</div></div>`).join('')}`:'<p class="note">بعد ما تسلّم أول مشروع، الزبون يقيّم شغلك من 5 نجوم. سلّم بالوكت، لا تغش المواد، وزور مواقعك حتى تاخذ 5 نجوم.</p>'}</div>`}
+function crGive(p){const late=S.day-p.dl;let s=late<=0?5:late<=2?4:late<=5?3:2;const why=[];if(late>0)why.push(`تأخرنا ${late} يوم`);
+if(p.ch){s-=2;why.push('الحديد مغشوش')}if((p.dm||0)>=2){s--;why.push('هدمنا وعدنا أكثر من مرة')}if((p.sk||0)>=4){s--;why.push('العمال تكاسلوا لأنك ما زرتهم')}
+s=Math.max(1,Math.min(5,s));const c=CRC[s][ri(0,CRC[s].length-1)];(S.cr=S.cr||[]).unshift({n:p.nm,cu:p.cu||'',s,c,d:S.day,w:why.join('، ')});if(S.cr.length>12)S.cr.length=12;
+log(`${stars(s)} تقييم زبون «${p.nm}»: «${c}»`,s>=4?'g':s==3?'y':'r');if(s<=2)S.rep=Math.max(0,S.rep-2);return s}
 function complete(p){S.projects=S.projects.filter(x=>x!==p);S.done++;if(!p.out)S.built.push(p.ji!=null?p.ji:Math.max(0,JOBS.findIndex(j=>j.n==p.nm)));const acc=best('acc'),early=S.day<=p.dl;S.rep=Math.min(100,S.rep+(early?6:2));
 const rest=Math.max(0,p.v-(p.pd||0));if(R()<.3-.07*acc){const now=Math.round(rest*.6);S.money+=now;S.recv.push({nm:p.nm,a:rest-now,day:S.day+ri(8,15)});log(`خلصنا ${p.nm}! الزبون دفع ${fm(now)} والباقي بعدين`,'g');toast(`خلصنا ${p.nm} +${fm(now)}`,'g')}
 else{S.money+=rest;log(`خلصنا ${p.nm}${early?' قبل الموعد':''}! استلمنا الباقي ${fm(rest)}`,'g');toast(`خلصنا ${p.nm} +${fm(rest)}`,'g')}
-xp(Math.max(8,Math.round(p.w/4))+(early?5:0));if(!QUIET){if(window.W&&W.fx)W.fx('done');snd('cel')}}
+xp(Math.max(8,Math.round(p.w/4))+(early?5:0));const cs=crGive(p);if(!QUIET){if(window.W&&W.fx)W.fx('done');snd('cel');setTimeout(()=>toast(`${stars(cs)} الزبون قيّم شغلنا`,cs>=4?'g':'r'),1800)}}
 
 function day(){
 if(S.over||modal||!S.speed)return;tick();S.ts=Date.now();save();render();setTimeout(repAuto,1500)}
@@ -101,11 +111,11 @@ const act=mains();
 act.forEach(p=>{if(p.flee===S.day&&p.crew>0){p.crew=0;S.money-=600;log('عمال من برة هربوا ويّا السلفة! خسرنا 600 ألف','r');toast('العمال هربوا!','r')}});
 if(act.length){const share=(pw*(rain?.5:1)+site)/act.length;act.forEach(p=>{if(p.stop>S.day)return;let g=share+(p.crew>0?(rain?2:7):0);if(p.crew>0)p.crew--;
 if(S.mats<g*.5){g=S.mats/.5;if(S.day-S.warn>4){log('المخزن فارغ! الشغل واكف، اشتري مواد','r');toast('المخزن فارغ!','r');S.warn=S.day}}
-S.mats=Math.max(0,S.mats-g*.5);if(slk(p))g*=.45;g*=SPD;p.d=Math.min(p.w,p.d+g)})}
-OP.forEach(([q,pr])=>{if(q.stop>S.day)return;let g=pr.reduce((a,x)=>a+SK[x.lv]*mf(x),0)*(rain?.2:1)*(1+.2*ul('eq'));if(slk(q)){g*=.4;if((S.day-(q.vis!=null?q.vis:q.st))%3==1)log(`العمال بـ${q.nm} تكاسلوا، ما زرتهم من أيام`,'r')}
+S.mats=Math.max(0,S.mats-g*.5);if(slk(p)){g*=.45;p.sk=(p.sk||0)+1}g*=SPD;p.d=Math.min(p.w,p.d+g)})}
+OP.forEach(([q,pr])=>{if(q.stop>S.day)return;let g=pr.reduce((a,x)=>a+SK[x.lv]*mf(x),0)*(rain?.2:1)*(1+.2*ul('eq'));if(slk(q)){g*=.4;q.sk=(q.sk||0)+1;if((S.day-(q.vis!=null?q.vis:q.st))%3==1)log(`العمال بـ${q.nm} تكاسلوا، ما زرتهم من أيام`,'r')}
 if(S.mats<g*.4)g=S.mats/.4;S.mats=Math.max(0,S.mats-g*.4);q.d=Math.min(q.w,q.d+g*SPD)});
 st.forEach(p=>{if(p.sick||R()>ERR[p.lv]*(1-.12*ul('tr')))return;p.fl=S.day+2;(p.er=(p.er||[]).filter(d=>S.day-d<10)).push(S.day);const who=`${p.nm} (${ROLES[p.role].n} ${LVN[p.lv]})`;
-if(p.role=='eng'&&act.length){const q=pick(act),l=ri(4,9);q.d=Math.max(0,q.d-l);log(`${who} غلط بالتصميم، هدمنا وعدنا بـ${q.nm}`,'r')}
+if(p.role=='eng'&&act.length){const q=pick(act),l=ri(4,9);q.d=Math.max(0,q.d-l);q.dm=(q.dm||0)+1;log(`${who} غلط بالتصميم، هدمنا وعدنا بـ${q.nm}`,'r')}
 else if(p.role=='wrk'&&S.mats>2){const l=Math.min(Math.floor(S.mats),ri(2,5));S.mats-=l;log(`${who} كسر ${l} وحدات مواد`,'r')}
 else if(p.role=='acc'){const l=Math.max(100,Math.round(Math.abs(S.money)*.02));S.money-=l;log(`${who} غلط بالحساب، خسرنا ${fm(l)}`,'r')}
 else if(p.role=='sto'&&S.mats>3){S.mats-=3;log(`${who} ضيّع 3 وحدات بالجرد`,'r')}});
@@ -117,7 +127,7 @@ if(st.length&&R()<.03){const p=pick(st);if(!p.sick){p.sick=ri(2,4);log(`${p.nm} 
 midPay();[...S.projects].forEach(p=>{if(p.d>=p.w)complete(p)});
 S.projects.forEach(p=>{if(S.day>p.dl&&(p.fn||0)<p.v*.3){const f=Math.round(p.v*.01);p.fn=(p.fn||0)+f;S.money-=f;if((S.day-p.dl)%3==1)S.rep=Math.max(0,S.rep-1);if((S.day-p.dl)%5==1)log(`تأخرنا بـ${p.nm}، غرامة ${fm(f)} كل يوم`,'r')}});
 S.recv=S.recv.filter(r=>{if(S.day<r.day)return true;let a=r.a;if(!acc&&R()<.4){a=Math.round(a/2);log(`زبون ${r.nm} دفع نص الباقي بس (${fm(a)})، ماكو محاسب يطالب`,'r')}else log(`وصل باقي فلوس ${r.nm}: ${fm(a)}`,'g');S.money+=a;return false});
-S.offers=S.offers.filter(o=>o.exp>S.day);if(S.day%3==0&&S.offers.length<4+ul('mk'))S.offers.push(genOffer());if(S.day>=2&&R()<.3)setTimeout(custVisit,1500);
+S.offers=S.offers.filter(o=>o.exp>S.day);if(S.day%3==0&&S.offers.length<4+ul('mk'))S.offers.push(genOffer());if(S.day>=2&&R()<.3*(crAvg()?crAvg()/3.75:1))setTimeout(custVisit,1500);
 if(S.day%7==0)S.cands=genCands();
 if(S.money<0){S.debt++;if(!S.negAt)S.negAt=NOW();st.forEach(p=>p.mood=Math.max(0,p.mood-2));if(S.debt%3==1){log(`الفلوس بالسالب! باقي ${hLeft()} ساعة على الإفلاس إذا ما تعدّلت`,'r');toast('الفلوس بالسالب!','r')}}
 else{S.debt=0;S.negAt=0;st.forEach(p=>{if(p.mood<70)p.mood+=.5})}
@@ -162,7 +172,7 @@ EV.push(
 {c:()=>S.projects.length,f:()=>{const p=pick(S.projects);return{t:'الزبون يريد يغيّر التصميم',b:`زبون «${p.nm}» يريد يغيّر شكل الواجهة. التغيير يأخر الشغل يومين، بس يدفع 10% زيادة.`,o:[['نغيّر',()=>{p.w=Math.round(p.w*1.06);p.v=Math.round(p.v*1.1);p.dl+=2;S.rep=Math.min(100,S.rep+1);log(`غيّرنا تصميم ${p.nm} حسب طلب الزبون`,'g')},'g'],['نعتذر',()=>{S.rep=Math.max(0,S.rep-1)},'']]}}},
 {c:()=>of('wrk').length&&S.projects.length&&!S.safety,f:()=>{const p=pick(of('wrk'));return{t:'عامل تأذّى بالموقع',b:`${p.nm} وگع من السقالة وتأذّى. علاجه بالمستشفى 400 ألف.`,o:[['نعالجه',()=>{S.money-=400;p.mood=100;S.rep=Math.min(100,S.rep+2);of('wrk').forEach(x=>x.mood=Math.min(100,x.mood+5));log(`عالجنا ${p.nm} والعمال فرحوا بموقف الشركة`,'g')},'g'],['يتعالج على حسابه',()=>{S.rep=Math.max(0,S.rep-6);of('wrk').forEach(x=>x.mood=Math.max(0,x.mood-15));log(`ما عالجنا ${p.nm} والعمال زعلوا`,'r')},'r']]}}},
 {c:()=>S.projects.length,f:()=>{const p=pick(S.projects);return{t:'مفتش البلدية جاي',b:`مفتش البلدية يريد يشوف إجازة بناء «${p.nm}». رسم الإجازة 300 ألف، وبدونها يوقّف الشغل 3 أيام.`,o:[['ندفع الرسم',()=>{S.money-=300;S.rep=Math.min(100,S.rep+1);log('دفعنا رسم إجازة البناء','g')},'g'],['نوقف الشغل',()=>{p.stop=S.day+3;S.rep=Math.max(0,S.rep-2);log(`البلدية وقّفت ${p.nm} 3 أيام`,'r')},'r']]}}},
-{c:()=>S.projects.length&&S.lvl>=2,f:()=>({t:'حديد مغشوش رخيص',b:'تاجر يعرض حديد أرخص بالنص، بس مو مطابق للمواصفات. يوفّر عليك 800 ألف.',o:[['ما أغش الناس',()=>{S.rep=Math.min(100,S.rep+3);xp(5);log('رفضنا الحديد المغشوش، سمعتنا زادت','g')},'g'],['آخذه',()=>{S.money+=800;S.cheat=(S.cheat||0)+1;log('أخذنا حديد مغشوش…','r')},'r']]})},
+{c:()=>S.projects.length&&S.lvl>=2,f:()=>({t:'حديد مغشوش رخيص',b:'تاجر يعرض حديد أرخص بالنص، بس مو مطابق للمواصفات. يوفّر عليك 800 ألف.',o:[['ما أغش الناس',()=>{S.rep=Math.min(100,S.rep+3);xp(5);log('رفضنا الحديد المغشوش، سمعتنا زادت','g')},'g'],['آخذه',()=>{S.money+=800;S.cheat=(S.cheat||0)+1;S.projects.forEach(q=>q.ch=1);log('أخذنا حديد مغشوش…','r')},'r']]})},
 {c:()=>(S.cheat||0)>0&&S.done>0,f:()=>({t:'⚖️ شكوى بالمحكمة',b:'بناية سوّيناها بيها تشقّقات بسبب الحديد المغشوش. الزبون رفع دعوى: تعويض 3 مليون والسمعة تنزل هواي.',o:[['ندفع ونتوب',()=>{S.money-=3000;S.rep=Math.max(0,S.rep-15);S.cheat=Math.max(0,(S.cheat||1)-1);log('دفعنا تعويض 3 مليون بسبب الغش','r')},'r']]})});
 function ev(){const ok=EV.filter(e=>e.c());if(ok.length)show(pick(ok).f())}
 
@@ -185,7 +195,7 @@ show({t:`تشتري «${b.n}»؟`,b:`سعرها ${fm(b.p)} وإيجارها ${fm
 
 function hud(){const st=Math.round(S.rep/20),l=S.lvl,a=XPT[l-1],b=XPT[l]!=null?XPT[l]:XPT[19],pc=l>=20?100:Math.min(100,(S.xp-a)/(b-a)*100);
 $('#cname').textContent=S.name;$('#boss').textContent=S.boss?`${MD()}: ${S.boss}`:'';
-$('#hud').innerHTML=`<span class="chip lvc"><b>المستوى ${l}</b><span class="lt"> ${LT[l-1]}</span><i class="xpb"><i style="width:${pc}%"></i></i></span><span class="chip"><span class="lb">الفلوس </span><span class="ic">💰</span><b class="${S.money<0?'neg':''}">${fm(S.money)}</b></span>${S.money<0&&!S.job?`<span class="chip"><b class="neg">⚠️ باقي ${hLeft()} ساعة على الإفلاس</b></span>`:''}<span class="chip"><span class="lb">اليوم </span><b class="${S.net<0?'neg':'pos'}">${S.net>=0?'+':''}${fm(S.net)}</b></span><span class="chip"><span class="lb">يوم </span><span class="ic">📅</span><b>${S.day}</b></span><span class="chip" title="السمعة"><span class="lb">السمعة </span><span class="lb"><b style="color:#e0a100">${'★'.repeat(st)}</b><b style="opacity:.25">${'★'.repeat(5-st)}</b></span><span class="ic">⭐<b>${st}</b></span></span>`;
+$('#hud').innerHTML=`<span class="chip lvc"><b>المستوى ${l}</b><span class="lt"> ${LT[l-1]}</span><i class="xpb"><i style="width:${pc}%"></i></i></span><span class="chip"><span class="lb">الفلوس </span><span class="ic">💰</span><b class="${S.money<0?'neg':''}">${fm(S.money)}</b></span>${S.money<0&&!S.job?`<span class="chip"><b class="neg">⚠️ باقي ${hLeft()} ساعة على الإفلاس</b></span>`:''}<span class="chip"><span class="lb">اليوم </span><b class="${S.net<0?'neg':'pos'}">${S.net>=0?'+':''}${fm(S.net)}</b></span><span class="chip"><span class="lb">يوم </span><span class="ic">📅</span><b>${S.day}</b></span><span class="chip" title="السمعة"><span class="lb">السمعة </span><span class="lb"><b style="color:#e0a100">${'★'.repeat(st)}</b><b style="opacity:.25">${'★'.repeat(5-st)}</b></span><span class="ic">⭐<b>${st}</b></span></span>${(S.cr||[]).length?`<span class="chip" title="تقييم الزبائن"><span class="lb">تقييم الزبائن </span>👍<b>${crAvg().toFixed(1)}</b></span>`:''}`;
 document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed))}
 
 function card(p,mode){const r=ROLES[p.role];
@@ -220,6 +230,7 @@ const need=S.projects.length*8;if(S.projects.length&&S.mats<need)L.push({k:S.mat
 if(!S.projects.length)L.push({k:'y',i:'🏗️',t:'ماكو ولا مشروع شغّال، الرواتب تمشي والشغل واكف.',a:[['📑 شوف العقود','tab:proj']]});
 else if(mains().length<maxProj()&&S.offers.some(o=>!o.out))L.push({k:'g',i:'📑',t:`عندك مكان لمشروع ثاني (${mains().length}/${maxProj()}) وأكو عقود معروضة.`,a:[['📑 العقود','tab:proj']]});
 (S.recv||[]).forEach(r=>L.push({k:'g',i:'💰',t:`باقي فلوس «${esc(r.nm)}» ${fm(r.a)} توصلنا بعد ${Math.max(0,r.day-S.day)} يوم.`,a:[]}));
+{const c=(S.cr||[])[0];if(c&&S.day-c.d<=2&&c.s<=3)L.push({k:c.s<=2?'r':'y',i:'👎',t:`زبون «${esc(c.n)}» انطانا ${c.s} نجوم بس: «${esc(c.c)}»${c.w?` (السبب: ${esc(c.w)})`:''}. التقييم الواطي يقلّل الزبائن.`,a:[['👍 شوف التقييمات','tab:proj']]})}
 const o={r:0,y:1,g:2};return L.sort((a,b)=>o[a.k]-o[b.k])}
 function repView(){const L=repItems(),bad=L.filter(x=>x.k!='g').length;
 return `<h2>📋 تقرير الصبح — اليوم ${S.day}</h2><p class="note">${(best('acc')?`المحاسب ${esc(of('acc')[0].nm)} جهّز التقرير`:'ماكو محاسب، التقرير كتبه السكرتير')}. ${bad?`أكو ${bad} شغلات تحتاج انتباهك.`:'✅ كلشي ماشي زين اليوم.'}</p>
@@ -240,7 +251,7 @@ o=`<h2>الموظفين (${S.staff.length})</h2><p class="note">رواتب ال�
 if(tab=='hire'){o=`<h2>سوق التوظيف</h2><p class="note">يتجدد كل 7 أيام (بعد ${7-S.day%7} يوم). أقوى موظف بالسوق هسه: ${LVN[cMax(S.lvl)]}. المكاتب: ${of('eng').length+of('acc').length}/${seats()} · العمال: ${of('wrk').length}/${wcap()} · الخازن: ${of('sto').length}/2</p>
 <div class="acts" style="margin-bottom:10px"><button class="btn" id="ads">إعلان توظيف جديد (300 ألف)</button></div><div class="grid">${S.cands.map(p=>card(p,'hire')).join('')||'<p>ماكو أحد هسه.</p>'}</div>`}
 if(tab=='proj'){const full=mains().length>=maxProj();
-o=`<h2>مشاريعنا (${mains().length}/${maxProj()}) · برّه الشركة (${outs().length}/${Math.min(8,outCap())})</h2><p class="note">كل مهندس يكدر يمسك مشروع. الشغل ياكل مواد من المخزن. كل مشروع تخلصه يصعّدك نقاط.</p><div class="grid">${S.projects.map(p=>{const left=p.dl-S.day;return `<div class="card"><h3>${p.out?'🏘️ ':''}${esc(p.nm)}</h3>${p.out?`<div class="note">بحيّ الجيران ورا الشارع${slk(p)?' · <b class="neg">العمال متكاسلين، روح زورهم بسيارتك</b>':''}</div>`:''}<div class="bar"><i style="width:${p.d/p.w*100}%"></i></div>
+o=`<h2>مشاريعنا (${mains().length}/${maxProj()}) · برّه الشركة (${outs().length}/${Math.min(8,outCap())})</h2><p class="note">كل مهندس يكدر يمسك مشروع. الشغل ياكل مواد من المخزن. كل مشروع تخلصه يصعّدك نقاط.</p>${crCard()}<div class="grid">${S.projects.map(p=>{const left=p.dl-S.day;return `<div class="card"><h3>${p.out?'🏘️ ':''}${esc(p.nm)}</h3>${p.out?`<div class="note">بحيّ الجيران ورا الشارع${slk(p)?' · <b class="neg">العمال متكاسلين، روح زورهم بسيارتك</b>':''}</div>`:''}<div class="bar"><i style="width:${p.d/p.w*100}%"></i></div>
 <div class="row">الإنجاز<b>${Math.floor(p.d/p.w*100)}%</b></div><div class="row">الفلوس<b>${fm(p.v)}</b></div>${p.pd!=null?`<div class="row">استلمنا منها<b class="pos">${fm(p.pd)}</b></div><div class="note">💵 ${p.m50?'الباقي بالتسليم':'30% لما يوصل الشغل للنص، والباقي بالتسليم'}</div>`:''}<div class="row">الموعد<b class="${left<0?'neg':''}">${left<0?`متأخر ${-left} يوم`:`باقي ${left} يوم`}</b></div>
 ${p.crew>0?`<div class="row">عمال من برة<b>${p.crew} أيام</b></div>`:''}${p.out?'':`<div class="acts"><button class="btn y" data-crew="${p.id}">عمال من برة 6 أيام (${fm(CREW)} باليوم)</button></div>`}</div>`}).join('')||'<p class="note">ماكو مشروع شغّال، اقبل عقد من تحت.</p>'}</div>
 <h2>عقود معروضة</h2><div class="grid">${S.offers.map(f=>{const ok=f.out?outOk(f):!full;return `<div class="card"><h3>${f.out?'🏘️ ':''}${esc(f.nm)}</h3>${f.out?`<div class="note">شغل برّه الشركة · يحتاج ${KITS[OJ[f.oj].kit].i} ${KITS[OJ[f.oj].kit].n} وعاملين</div>`:''}<div class="row">يدفع<b class="pos">${fm(f.v)}</b></div><div class="note">💵 ${f.out?'بعد الاتفاق':'لما تقبل'} تستلم 20% مقدّمة، و30% بنص الشغل، والباقي بالتسليم</div><div class="row">حجم الشغل<b>${f.w}</b></div><div class="row">مواد تحتاج تقريباً<b>${Math.round(f.w*.5)} وحدة</b></div><div class="row">المدة<b>${f.days} يوم</b></div><div class="row">العرض ينتهي بعد<b>${f.exp-S.day} يوم</b></div>
