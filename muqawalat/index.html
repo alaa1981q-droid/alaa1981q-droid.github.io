@@ -49,6 +49,10 @@ button{font:inherit;cursor:pointer}
 .dacts button.x{background:linear-gradient(#5c6670,#3a4148);box-shadow:0 4px 0 #22282d}
 .dsp{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:4px 12px;border-radius:10px;background:rgba(20,24,28,.7);color:#fff;font:800 14px Cairo,Tahoma;display:none}
 .drvon .vb button[data-f]{display:none}
+.apad{position:absolute;left:14px;bottom:18px;width:176px;height:176px;pointer-events:none}
+.apad button{position:absolute;width:60px;height:60px;border:0;border-radius:16px;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;font:900 26px/1 Tahoma,sans-serif;color:#1b2126;background:linear-gradient(#ffffff,#cfd5da);box-shadow:0 5px 0 #7d868d,0 8px 16px rgba(0,0,0,.35)}
+.apad button.on{transform:translateY(4px);box-shadow:0 1px 0 #7d868d,0 3px 8px rgba(0,0,0,.3);background:linear-gradient(#3fd3a3,#1fa47a);color:#fff}
+.apad [data-k=u]{left:58px;top:0}.apad [data-k=d]{left:58px;bottom:0}.apad [data-k=l]{left:0;top:58px}.apad [data-k=r]{right:0;top:58px}
 .vb button{pointer-events:auto;min-height:40px;padding:6px 12px;border:0;border-radius:12px;background:rgba(30,36,40,.86);color:#fff;font-weight:700;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .vb #snd{margin-inline-start:auto;min-width:44px}
 .vb button:focus-visible{outline:3px solid var(--y)}
@@ -140,12 +144,12 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 </div>
 </header>
 <section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب حتى تلف، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl">يحمّل عالم الشركة…</p>
-<div class="vb" id="vb"><button data-f="all">الكل</button><button data-f="hq">البناية</button><button data-f="wh">المخزن</button><button data-f="site">الموقع</button><button id="snd" aria-label="الصوت">🔊</button><button id="goOut" class="go">🚶 اطلع من مكتبك</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="dacts" id="dacts"></div><div class="dsp" id="dsp"></div></div></section>
+<div class="vb" id="vb"><button data-f="all">الكل</button><button data-f="hq">البناية</button><button data-f="wh">المخزن</button><button data-f="site">الموقع</button><button id="snd" aria-label="الصوت">🔊</button><button id="goOut" class="go">🚶 اطلع من مكتبك</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="u" aria-label="قدّام">⬆</button><button data-k="l" aria-label="يسار">⬅</button><button data-k="r" aria-label="يمين">➡</button><button data-k="d" aria-label="ورا">⬇</button></div><div class="dacts" id="dacts"></div><div class="dsp" id="dsp"></div></div></section>
 <nav class="tabs" id="tabs">
 <button data-t="staff">الموظفين</button><button data-t="hire">التوظيف</button><button data-t="proj">المشاريع</button><button data-t="up">التطوير</button><button data-t="co">البناية والمخزن</button><button data-t="log">الحسابات</button><button data-t="dist">🏙️ القضاء</button>
 </nav>
 <main id="panel"></main>
-<p class="foot">شركة المقاولات · الإصدار 22 · تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></p>
+<p class="foot">شركة المقاولات · الإصدار 23 · تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></p>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -170,9 +174,9 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=22"></script>
-<script src="world.js?v=22"></script>
-<script src="game.js?v=22"></script>
-<script src="online.js?v=22"></script>
+<script src="iqmap.js?v=23"></script>
+<script src="world.js?v=23"></script>
+<script src="game.js?v=23"></script>
+<script src="online.js?v=23"></script>
 </body>
 </html>
