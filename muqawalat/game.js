@@ -22,7 +22,7 @@ const UP=[{k:'eq',n:'🚜 معدات الموقع',d:'حفّارات وخلّا�
 {k:'mk',n:'📣 التسويق والعلاقات',d:'إعلانات ومعارف بالدوائر: عقود أكثر وأغلى.',e:l=>`+${l} عقد معروض والعقود أغلى ${l*6}%`,c:[4000,10000,25000,55000,110000],u:[2,5,8,11,14]},
 {k:'sc',n:'🛡️ الأمن والصيانة',d:'كاميرات وحراس وفني صيانة: سرقات وأعطال وحوادث أقل.',e:l=>`السرقات أقل ${l*18}% والأعطال أقل`,c:[3000,8000,18000,40000,80000],u:[3,6,9,12,15]}];
 const ul=k=>(S.up&&S.up[k])||0,matP=()=>Math.round(MATP*(1-.1*ul('fl')));
-const OFFL=6*3600e3,GOAL=10000,RIV=['شركة الرافدين للمقاولات','شركة بابل الهندسية','مجموعة دجلة للإعمار','شركة الفرات الذهبي','شركة سومر للبناء','شركة أور الحديثة'];
+const OFFL=24*3600e3,BGO=3*3600e3,DST=t=>Math.floor((t+BGO)/OFFL)*OFFL-BGO,RTOD=t=>((((t+BGO)%OFFL)/OFFL)+.75)%1,GOAL=10000,RIV=['شركة الرافدين للمقاولات','شركة بابل الهندسية','مجموعة دجلة للإعمار','شركة الفرات الذهبي','شركة سومر للبناء','شركة أور الحديثة'];
 const loanAmt=()=>Math.round(10000+S.lvl*6000);
 let QUIET=false,SIMT=0;const NOW=()=>SIMT||Date.now(),BROKEH=48,hLeft=()=>S.negAt?Math.max(0,Math.ceil(BROKEH-(NOW()-S.negAt)/3600e3)):BROKEH;
 const fm=k=>{const a=Math.abs(k),s=k<0?'-':'';return a>=1000?s+(a/1000).toFixed(a>=100000?0:1).replace(/\.0$/,'')+' مليون':s+Math.round(a)+' ألف'};
@@ -56,14 +56,14 @@ PCL.forEach((x,i)=>{if(x==l&&i>1)u.push(`حاسبات ${PCN[i]}`)});if(cMax(l)>c
 function xp(n,why){if(S.lvl>=20){S.xp+=n;return}S.xp+=n;while(S.lvl<20&&S.xp>=XPT[S.lvl]){S.lvl++;const l=S.lvl,u=unlocks(l);log(`صعدنا للمستوى ${l}: ${LT[l-1]}`,'g');snd('lv');
 show({t:`🎉 المستوى ${l}: ${LT[l-1]}`,b:`مبروك يا ${S.boss}! الشركة كبرت.`+(u.length?' شنو انفتحلك: '+u.join('، ')+'.':''),o:[['يلا نكمل',null,'y']]})}}
 
-function genOut(){const oi=ri(0,OJ.length-2),j=OJ[oi],f=.85+R()*.3,w=Math.round(j.w*f);const AL=window.NWH?NWH.all(S.loc):[],an=AL.length?AL[ri(0,AL.length-1)]:'';return {id:S.nid++,out:1,oj:oi,k:j.k,nm:j.n+(an?' بـ'+an:''),an,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*crF()/50)*50,days:Math.round(w/4)+6,exp:S.day+8,crew:0}}
+function genOut(){const oi=ri(0,OJ.length-2),j=OJ[oi],f=.85+R()*.3,w=Math.round(j.w*f);const AL=window.NWH?NWH.all(S.loc):[],an=AL.length?AL[ri(0,AL.length-1)]:'';return {id:S.nid++,out:1,oj:oi,k:j.k,nm:j.n+(an?' بـ'+an:''),an,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*crF()/50)*50,days:Math.round(w/16)+3,exp:S.day+8,crew:0}}
 /* v43 named areas: «بناء بيت جديد في الشرش» on an empty plot (OUTL lots 8..10), with rented roller + excavator */
 const ARN=()=>window.NWH?NWH.three(S.loc):['الحي الشمالي','الحي الجديد','الحي الزراعي'];
 const arFree=()=>{const u=new Set(S.projects.concat(S.offers).filter(q=>q.lot!=null&&q.lot>=8).map(q=>q.lot));return [8,9,10].filter(l=>!u.has(l))};
-function genArea(){const fr=arFree();if(!fr.length)return null;const lot=pick(fr),an=ARN()[lot-8],oi=OJ.length-1,j=OJ[oi],f=.85+R()*.3,w=Math.round(j.w*f);return {id:S.nid++,out:1,oj:oi,k:'h',nm:`بناء بيت في ${an}`,an,lot,w,d:0,v:Math.round(j.v*f*(1+S.lvl*.05)*(.9+S.rep/300)*crF()/50)*50,days:Math.round(w/3.5)+8,exp:S.day+9,crew:0,eqK:['rl','dz']}}
+function genArea(){const fr=arFree();if(!fr.length)return null;const lot=pick(fr),an=ARN()[lot-8],oi=OJ.length-1,j=OJ[oi],f=.85+R()*.3,w=Math.round(j.w*f);return {id:S.nid++,out:1,oj:oi,k:'h',nm:`بناء بيت في ${an}`,an,lot,w,d:0,v:Math.round(j.v*f*(1+S.lvl*.05)*(.9+S.rep/300)*crF()/50)*50,days:Math.round(w/14)+3,exp:S.day+9,crew:0,eqK:['rl','dz']}}
 function genOffer(){if(R()<.4)return genOut();if(R()<.3){const a=genArea();if(a)return a}return genMain(0)}
 function genMain(bm){const t=JMX[S.lvl-1],i=Math.max(0,Math.min(JOBS.length-1,t-ri(0,2)+(S.rep>70&&R()<.3?1:0)+(bm||0))),j=JOBS[i],f=.8+R()*.4,w=Math.round(j.w*f);
-return {id:S.nid++,ji:i,nm:j.n,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*(1+.06*ul('mk'))*crF()/50)*50,days:Math.round(w/((4+S.lvl*.8)*SPD))+7,exp:S.day+10,crew:0}}
+return {id:S.nid++,ji:i,nm:j.n,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*(1+.06*ul('mk'))*crF()/50)*50,days:Math.round(w/((4+S.lvl*.8)*SPD))+3,exp:S.day+10,crew:0}}
 function genCands(){const out=[],m=cMax(S.lvl);for(let i=0;i<4;i++){const x=R(),role=x<.33?'wrk':x<.6?'eng':x<.76?'acc':x<.9?'sto':'tea';let lv=1+Math.floor(R()*m);if(S.rep>70&&R()<.3)lv++;out.push(mk(role,Math.min(m,Math.max(1,lv))))}return out}
 
 function newGame(){S={name:'',boss:'',day:1,money:20000,rep:30,staff:[],bld:0,lvl:1,xp:0,pc:1,pcBroken:0,mats:20,whLv:1,projects:[],offers:[],cands:[],recv:[],log:[],built:[],hist:[20000],safety:false,rain:0,nid:1,over:false,speed:0,debt:0,done:0,net:0,warn:0,up:{},ts:Date.now()};
@@ -81,10 +81,10 @@ o:[[first?'ابدي الشغل':'تمام',()=>{const b=$('#bn').value.trim().re
 const old=first?null:S.name;if(c!==S.name||first){const cl=window.ON&&ON.claim?ON.claim(c,old):Promise.resolve(window.NWH?NWH.bad(c,'اسم الشركة'):'');cl.then(e=>{if(e){toast(e,'r');show({t:'✍️ اسم الشركة',b:e,o:[['غيّره',()=>setTimeout(()=>nameModal(first),0),'y']]});return}S.name=c;save();render();if(first)welcome()});return}
 if(first)welcome()},'y']]})}
 function welcome(){
-show({t:`أهلاً يا مدير ${S.boss}!`,b:'تبدي بكرفان صغير وموظفين ضعاف. اقبل عقود من «المشاريع» واشتري مواد للمخزن. كل مشروع تخلصه وكل موظف تدرّبه يصعّدك مستوى، وعندك 20 مستوى. بالمستويات تفتحلك بنايات أكبر: من الكرفان لحد المقر العملاق. انتبه للحرامية والأغلاط والمطر، طوّر شركتك من «التطوير». وانتبه: الشركة تشتغل حتى لو سدّيت اللعبة (كل 6 ساعات يوم)، وإذا بقت الفلوس بالسالب يومين كاملين (48 ساعة حقيقية) تفلس وتصير عامل عند شركة ثانية لحد ما تجمع وترجع.',o:[['يلا نبدي',()=>setSpeed(1),'y']]})}
+show({t:`أهلاً يا مدير ${S.boss}!`,b:'تبدي بكرفان صغير وموظفين ضعاف. اقبل عقود من «المشاريع» واشتري مواد للمخزن. كل مشروع تخلصه وكل موظف تدرّبه يصعّدك مستوى، وعندك 20 مستوى. بالمستويات تفتحلك بنايات أكبر: من الكرفان لحد المقر العملاق. انتبه للحرامية والأغلاط والمطر، طوّر شركتك من «التطوير». وانتبه: الشركة تشتغل حتى لو سدّيت اللعبة (يومها مثل يومنا بالضبط، يتبدّل بنص الليل)، وإذا بقت الفلوس بالسالب يومين كاملين (48 ساعة حقيقية) تفلس وتصير عامل عند شركة ثانية لحد ما تجمع وترجع.',o:[['يلا نبدي',()=>setSpeed(1),'y']]})}
 
 /* v32: الدفعات حسب الإنجاز — 20% مقدّمة بالتوقيع، 30% بنص الشغل، والباقي بالتسليم */
-const SPD=1.35;
+const SPD=1.35*4;
 /* v36: دخل الأسبوع الحقيقي (السبت بداية الأسبوع) لبطل القضاء */
 const wkId=()=>Math.floor((Date.now()/864e5+5)/7);function wkAdd(a){if(!(a>0))return;const id=wkId();if(!S.wk||S.wk.id!==id)S.wk={id,e:0,n:0};S.wk.e+=a}
 function payIn(p,f,why){const a=Math.round(p.v*f/50)*50;if(a<=0)return;S.money+=a;wkAdd(a);p.pd=(p.pd||0)+a;log(`💵 ${why}: استلمنا ${fm(a)} من «${p.nm}»`,'g');toast(`💵 ${why} +${fm(a)}`,'g')}
@@ -101,7 +101,7 @@ s=Math.max(1,Math.min(5,s));const c=CRC[s][ri(0,CRC[s].length-1)];(S.cr=S.cr||[]
 log(`${stars(s)} تقييم زبون «${p.nm}»: «${c}»`,s>=4?'g':s==3?'y':'r');if(p.q=='h')S.rep=Math.min(100,S.rep+2);if(p.q=='l'&&R()<.3){const f=Math.round(p.v*.06/50)*50;S.money-=f;S.rep=Math.max(0,S.rep-2);log(`😠 زبون «${p.nm}» اشتكى: المواد الرخيصة تلفت، صلّحناها ببلاش (${fm(f)})`,'r')}if(s<=2)S.rep=Math.max(0,S.rep-2);return s}
 /* v38 quick jobs (owner: «مشاريع صغيرة أرباحها قليلة بس نقضيها بسرعة، صبغ بيت بيوم أو 5 ساعات»): a customer phones, one or two workers go, done within game hours */
 const QJ=[{n:'صبغ غرفة',i:'🎨',h:5,v:310,w:1},{n:'تصليح تسريب مي',i:'🚰',h:3,v:170,w:1},{n:'تصليح عطل كهرباء',i:'⚡',h:3,v:200,w:1},{n:'تبديل كاشي مكسور',i:'🧱',h:4,v:250,w:1},{n:'تركيب باب',i:'🚪',h:4,v:280,w:1},{n:'تركيب سبلت',i:'❄️',h:3,v:220,w:1},{n:'عزل سطح من المطر',i:'🏠',h:6,v:490,w:2},{n:'صبغ واجهة بيت',i:'🖌️',h:8,v:670,w:2},{n:'صبغ بيت كامل',i:'🏡',h:12,v:1260,w:2}];
-const gT=()=>S.day+Math.max(0,Math.min(.9999,S.speed?(Date.now()-S.ts)/DLEN():S.pz?(S.pz-S.ts)/DLEN():0));
+const gT=()=>S.day+Math.max(0,Math.min(.9999,(Date.now()-S.ts)/OFFL));
 const qkW=()=>new Set((S.qk||[]).reduce((a,q)=>a.concat(q.ws),[]));
 function qkFree(){const used=qkW(),wk=of('wrk').filter(p=>!used.has(p.id)&&!p.sick).sort((a,b)=>a.id-b.id),busy=outs().filter(wkOn).length*2;return wk.slice(busy)}
 const hrTxt=h=>{const T=Math.round(Math.max(0,h)*60),H=Math.floor(T/60),M=T%60;return H?`${H==1?'ساعة':H==2?'ساعتين':H<=10?H+' ساعات':H+' ساعة'}${M>=10?` و${M} دقيقة`:''}`:`${Math.max(5,M)} دقيقة`};
@@ -112,7 +112,7 @@ if(fr.length<j.w){show({t:'📞 زبون يتصل',b:`${cn} ${fem?'تگول':'ي
 let asked=0;const offer=()=>show({t:'📞 زبون يتصل — شغلة سريعة',b:`${cn} ${fem?'تگول':'يگول'}: «عندي ${j.i} ${j.n}، شگد تاخذون؟»\nالسعر: ${fm(v)} · تحتاج ${j.w>1?'عاملين':'عامل واحد'} · تخلص بحدود ${hrTxt(j.h/(.8+.2*fr.slice(0,j.w).reduce((a,x)=>a+SK[x.lv],0)/j.w))}\nالعامل الشاطر يخلص أسرع.`,o:[['👍 نقبل — نرسل '+(j.w>1?'عاملين':'عامل'),()=>{QKC=0;go(v)},'y'],asked?null:['💬 أطلب أكثر',()=>{asked=1;if(R()<.5){const v2=Math.round(v*1.2/10)*10;QKC=0;show({t:'🤝 وافق',b:`${fem?'وافقت':'وافق'} على ${fm(v2)}.`,o:[['تمام',()=>go(v2),'y']]})}else{show({t:'😐 ما وافق',b:'«هذا آخر سعري، تجون لو أدوّر غيركم؟»',o:[['👍 نجي بسعرك',()=>{QKC=0;go(v)},'y'],['❌ لا',()=>{QKC=0},'x']]})}},''],['❌ نعتذر',()=>{QKC=0},'x']].filter(Boolean)});offer()}
 function qkTick(){if(!S||!S.qk||!S.qk.length)return;const now=gT();let ch=0;S.qk=S.qk.filter(q=>{if(now<q.e)return true;S.money+=q.v;wkAdd(q.v);xp(2);S.rep=Math.min(100,S.rep+.5);msHit('done');log(`✅ خلّصنا «${q.n}» عند ${q.cu} واستلمنا ${fm(q.v)}`,'g');toast(`✅ ${q.i} خلصت «${q.n}» +${fm(q.v)}`,'g');ch=1;return false});if(ch){save();render()}}
 function qkCard(){const L=S.qk||[],now=gT();return `<div class="card qkc"><h3>⚡ الشغلات السريعة</h3><p class="note">زبائن يتصلون بالنهار على شغلات صغيرة (صبغ، تصليح، تركيب) تخلص بساعات. ربحها قليل بس سريعة. تحتاج عامل فاضي.</p>${L.length?L.map(q=>`<div class="qki"><b>${q.i} ${esc(q.n)}</b><span>${esc(q.cu)} · ${esc(q.wn)} · ${fm(q.v)}</span><div class="bar"><i style="width:${Math.min(100,(now-q.s)/(q.e-q.s)*100)}%"></i></div><small>باقي ${hrTxt((q.e-now)*24)}</small></div>`).join(''):`<p class="note">ماكو شغلة سريعة هسه. العمال الفاضين: ${qkFree().length}</p>`}</div>`}
-setInterval(()=>{if(!S||S.over||S.job)return;qkTick();if(S.speed&&!modal&&!QKC&&TOD<.42&&!document.hidden&&Math.random()<4.5/(OFFL/1000*.42)*(MUL[S.speed]||1)*(1+Math.min(.6,S.lvl*.05)))qkCall()},1000);
+setInterval(()=>{if(!S||S.over||S.job)return;qkTick();if(S.speed&&!modal&&!QKC&&TOD<.42&&!document.hidden&&Math.random()<8/(OFFL/1000*.42)*(1+Math.min(.6,S.lvl*.05)))qkCall()},1000);
 /* v40 (owner: «الشركة إذا صار بها أرباح زينة نروح نشتري شركة جاهزة») */
 function genCo(){const used=new Set((S.bought||[]).concat((S.mkt||[]).map(c=>c.nm))),L=RIV.filter(n=>!used.has(n)),nm=L.length?pick(L):pick(RIV)+' '+ri(2,9),m=cMax(S.lvl),st=[],nn=ri(2,4),rl=['eng','wrk','wrk','acc','eng','wrk'];for(let i=0;i<nn;i++)st.push(mk(rl[i],Math.max(1,Math.min(m,ri(1,m)))));
 let pj=null;if(R()<.6){pj=genMain(0);pj.d=Math.round(pj.w*(.2+R()*.4));pj.pd=Math.round(pj.v*.2)}const pr=Math.round((st.reduce((a,p)=>a+sal(p)*6,0)+(pj?(pj.v-pj.pd)*.35:0)+2500+S.lvl*900)/100)*100;return {id:S.nid++,nm,st,pj,p:pr,exp:S.day+10}}
@@ -126,7 +126,7 @@ else{S.money+=rest;wkAdd(rest);log(`خلصنا ${p.nm}${early?' قبل المو�
 xp(Math.max(8,Math.round(p.w/4))+(early?5:0));const cs=crGive(p);msHit('done');wkAdd(0.0001);if(S.wk&&S.wk.id===wkId())S.wk.n++;if(!QUIET){if(window.W&&W.fx)W.fx('done');snd('cel');setTimeout(()=>toast(`${stars(cs)} الزبون قيّم شغلنا`,cs>=4?'g':'r'),1800)}}
 
 function day(){
-if(S.over||modal||!S.speed)return;tick();S.ts=Date.now();save();render();setTimeout(repAuto,1500)}
+if(S.over||modal||!S.speed)return;tick();S.ts=DST(Date.now());save();render();setTimeout(repAuto,1500)}
 function tick(){if(S.job){jobDay();return}
 const m0=S.money;S.day++;const st=S.staff;
 st.forEach(p=>{if(p.sick>0)p.sick--});
@@ -179,10 +179,10 @@ function reopen(){const j=S.job;if(!j||j.sv<GOAL)return;const lv=Math.max(1,j.lv
 S.staff=[mk('eng',1),mk('wrk',1),mk('wrk',1)];S.offers=[genOffer(),genOffer()];S.cands=genCands();S.hist=[S.money];
 log(`🏗️ رجع ${S.boss} فتح «${S.name}» من جديد بـ${fm(S.money)}`,'g');snd('lv');
 show({t:'🏗️ رجعت مدير!',b:`فتحت «${S.name}» من جديد بفلوسك (${fm(S.money)}). خبرتك ما ضاعت: تبدي من المستوى ${lv}. هالمرة انتبه للصادر والوارد!`,o:[['يلا',()=>W.focus('hq'),'y']]})}
-function catchUp(){if(!S)return;const now=Date.now();if(!S.ts){S.ts=now;return}let n=Math.floor((now-S.ts)/OFFL);if(n<1)return;
-if(n>60){n=60;S.ts=now}else S.ts+=n*OFFL;const m0=S.money,d0=S.done,l0=S.lvl,j0=!!S.job;QUIET=true;const t0=S.ts-n*OFFL;for(let k=0;k<n;k++){SIMT=t0+(k+1)*OFFL;tick()}SIMT=0;QUIET=false;
+function catchUp(){if(!S)return;const now=Date.now();if(!S.ts){S.ts=now;return}S.ts=DST(S.ts);let n=Math.floor((now-S.ts)/OFFL);if(n<1)return;
+if(n>60){n=60;S.ts=DST(now)}else S.ts+=n*OFFL;const m0=S.money,d0=S.done,l0=S.lvl,j0=!!S.job;QUIET=true;const t0=S.ts-n*OFFL;for(let k=0;k<n;k++){SIMT=t0+(k+1)*OFFL;tick()}SIMT=0;QUIET=false;
 const b=[];if(!j0&&S.job)b.push('⚠️ الشركة أفلست وانت غايب! صرت عامل.');else if(S.job)b.push(`اشتغلت كعامل وجمعت هسه ${fm(S.job.sv)}.`);else{b.push(`الفلوس صارت ${fm(S.money)} (${S.money-m0>=0?'+':''}${fm(S.money-m0)}).`);if(S.done>d0)b.push(`خلّصنا ${S.done-d0} مشروع.`);if(S.lvl>l0)b.push(`صعدنا للمستوى ${S.lvl}.`);if(S.money<0)b.push(`🔴 الفلوس بالسالب! إذا بقت هيچ ${hLeft()} ساعة ثانية تفلس الشركة.`);if(!S.projects.length)b.push('ماكو مشروع شغّال، الشركة تصرف رواتب بلا وارد!')}
-show({t:`⏰ وانت غايب مرّت ${n} أيام`,b:'الشركة تشتغل حتى لو سدّيت اللعبة (كل 6 ساعات يوم). '+b.join(' '),o:[['تمام',null,'y']]})}
+show({t:n==1?'⏰ وانت غايب مرّ يوم':n==2?'⏰ وانت غايب مرّ يومين':`⏰ وانت غايب مرّت ${n} أيام`,b:'الشركة تشتغل حتى لو سدّيت اللعبة (يومها مثل يومنا بالضبط، يتبدّل بنص الليل). '+b.join(' '),o:[['تمام',null,'y']]})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){catchUp();save();render();setTimeout(repAuto,2500)}});setTimeout(()=>{if(S)repAuto()},5000);
 function upView(){const U=UP.map(u=>{const l=ul(u.k),lk=l<5&&S.lvl<u.u[l];return `<div class="card"><h3>${u.n} <span class="lv l${Math.max(1,Math.min(4,l))}">${l}/5</span></h3><p class="note">${u.d}</p><div class="row">هسه<b>${l?u.e(l):'ما مطوّر بعد'}</b></div>${l<5?`<div class="row">الدرجة الجاية<b class="pos">${u.e(l+1)}</b></div>`:''}<div class="acts">${l>=5?'<b>كامل ✔</b>':lk?`<button class="btn" disabled>تنفتح بالمستوى ${u.u[l]}</button>`:`<button class="btn y" data-up="${u.k}">طوّر (${fm(u.c[l])})</button>`}</div></div>`}).join('');
 const bank=`<div class="card"><h3>🏦 البنك</h3>${S.loan?`<div class="row">باقي عليك<b class="neg">${fm(S.loan.a)}</b></div><div class="row">القسط اليومي<b>${fm(S.loan.d)}</b></div><p class="note">ينقص من فلوسك كل يوم لحد ما يخلص.</p>`:`<p class="note">قرض حتى تطوّر أسرع. ترجعه أقساط يومية خلال 30 يوم ويّا فائدة 12%. انتبه: إذا ما عندك وارد، القرض يوصّلك للإفلاس.</p><div class="acts"><button class="btn g" id="loan">خذ قرض ${fm(loanAmt())}</button></div>`}</div>`;
@@ -207,7 +207,7 @@ const EV=[
 EV.push(
 {c:()=>S.projects.length,f:()=>{const p=pick(S.projects);return{t:'الزبون يريد يغيّر التصميم',b:`زبون «${p.nm}» يريد يغيّر شكل الواجهة. التغيير يأخر الشغل يومين، بس يدفع 10% زيادة.`,o:[['نغيّر',()=>{p.w=Math.round(p.w*1.06);p.v=Math.round(p.v*1.1);p.dl+=2;S.rep=Math.min(100,S.rep+1);log(`غيّرنا تصميم ${p.nm} حسب طلب الزبون`,'g')},'g'],['نعتذر',()=>{S.rep=Math.max(0,S.rep-1)},'']]}}},
 {c:()=>of('wrk').length&&S.projects.length&&!S.safety,f:()=>{const p=pick(of('wrk'));return{t:'عامل تأذّى بالموقع',b:`${p.nm} وگع من السقالة وتأذّى. علاجه بالمستشفى 400 ألف.`,o:[['نعالجه',()=>{S.money-=400;p.mood=100;S.rep=Math.min(100,S.rep+2);of('wrk').forEach(x=>x.mood=Math.min(100,x.mood+5));log(`عالجنا ${p.nm} والعمال فرحوا بموقف الشركة`,'g')},'g'],['يتعالج على حسابه',()=>{S.rep=Math.max(0,S.rep-6);of('wrk').forEach(x=>x.mood=Math.max(0,x.mood-15));log(`ما عالجنا ${p.nm} والعمال زعلوا`,'r')},'r']]}}},
-{c:()=>S.projects.length,f:()=>{const p=pick(S.projects);return{t:'مفتش البلدية جاي',b:`مفتش البلدية يريد يشوف إجازة بناء «${p.nm}». رسم الإجازة 300 ألف، وبدونها يوقّف الشغل 3 أيام.`,o:[['ندفع الرسم',()=>{S.money-=300;S.rep=Math.min(100,S.rep+1);log('دفعنا رسم إجازة البناء','g')},'g'],['نوقف الشغل',()=>{p.stop=S.day+3;S.rep=Math.max(0,S.rep-2);log(`البلدية وقّفت ${p.nm} 3 أيام`,'r')},'r']]}}},
+{c:()=>S.projects.length,f:()=>{const p=pick(S.projects);return{t:'مفتش البلدية جاي',b:`مفتش البلدية يريد يشوف إجازة بناء «${p.nm}». رسم الإجازة 300 ألف، وبدونها يوقّف الشغل يوم كامل.`,o:[['ندفع الرسم',()=>{S.money-=300;S.rep=Math.min(100,S.rep+1);log('دفعنا رسم إجازة البناء','g')},'g'],['نوقف الشغل',()=>{p.stop=S.day+1;S.rep=Math.max(0,S.rep-2);log(`البلدية وقّفت ${p.nm} 3 أيام`,'r')},'r']]}}},
 {c:()=>S.projects.length&&S.lvl>=2,f:()=>({t:'حديد مغشوش رخيص',b:'تاجر يعرض حديد أرخص بالنص، بس مو مطابق للمواصفات. يوفّر عليك 800 ألف.',o:[['ما أغش الناس',()=>{S.rep=Math.min(100,S.rep+3);xp(5);log('رفضنا الحديد المغشوش، سمعتنا زادت','g')},'g'],['آخذه',()=>{S.money+=800;S.cheat=(S.cheat||0)+1;S.projects.forEach(q=>q.ch=1);log('أخذنا حديد مغشوش…','r')},'r']]})},
 {c:()=>(S.cheat||0)>0&&S.done>0,f:()=>({t:'⚖️ شكوى بالمحكمة',b:'بناية سوّيناها بيها تشقّقات بسبب الحديد المغشوش. الزبون رفع دعوى: تعويض 3 مليون والسمعة تنزل هواي.',o:[['ندفع ونتوب',()=>{S.money-=3000;S.rep=Math.max(0,S.rep-15);S.cheat=Math.max(0,(S.cheat||1)-1);log('دفعنا تعويض 3 مليون بسبب الغش','r')},'r']]})});
 function ev(){const ok=EV.filter(e=>e.c());if(ok.length)show(pick(ok).f())}
@@ -217,8 +217,8 @@ $('#mo').hidden=false;$('#mbox').onclick=e=>{const b=e.target.closest('[data-o]'
 const fi=$('#mbox input')||$('#mbox button');fi&&fi.focus()}
 
 /* v15 (owner): one game day + night = 6 real hours at 1× (3 h day, 3 h night); 2× = 3 h, 4× = 1.5 h */
-let AWT=0,TOD=0;const MUL=[0,1,2,4],DLEN=()=>OFFL/(MUL[S.speed]||1);
-function setSpeed(s){s=s?1:0;const now=Date.now();if(S.speed&&s&&s!==S.speed){const f=(now-S.ts)/DLEN();S.speed=s;S.ts=now-f*DLEN()}else{if(!S.speed&&s&&S.pz){S.ts+=now-S.pz;S.pz=0}if(S.speed&&!s)S.pz=now;S.speed=s}
+let AWT=0,TOD=0;const MUL=[0,1,1,1],DLEN=()=>OFFL;
+function setSpeed(s){s=s?1:0;const now=Date.now();{if(!S.speed&&s)S.pz=0;if(S.speed&&!s)S.pz=now;S.speed=s}
 clk();render()}
 /* v41 night (owner: «المدير يبقى لحد 11 بالليل ويروح للبيت، ورا 12 الموظفين كلهم يروحون، بس هو يكدر يرجع للشركة… بالليل يطلع مشاوير لمعالم منطقته، يسوّي اتصالات من البيت ويرتّب شغل… لعبة للكبار، ما تبقى معزّلة») */
 const nk=()=>TOD<.0417?S.day-1:S.day,lateN=()=>TOD>.708||TOD<.0417,nightT=()=>TOD>.5||TOD<.0417,bossIn=()=>!lateN()||S.nin===nk();
@@ -233,14 +233,14 @@ if(a=='home'){const H=M&&M.PLACES.find(p=>p.home);if(H){out(H.x,H.z,'n');toast('
 else if(a=='out'){out(0,0,'');setTimeout(()=>{const b=$('#mapB');if(b)b.click()},900);toast('🌃 اختار معلم من الخارطة وروح له')}
 else if(a=='hq'&&M){out(M.HQ.x,M.HQ.z,'hq');toast('🏢 رحت للشركة، اضغط «🏢 ادخل مكتبك»')}}
 function ncall(){const k=nk();if(S.nCall===k)return;S.nCall=k;const n=ri(1,2),got=[];for(let i=0;i<n;i++){const f=genOffer();f.exp=S.day+7;S.offers.push(f);got.push(f.nm)}let q='';if(R()<.5){S.qkM=1;q='\n📞 وواحد ثاني اتّفق ويّاك: يتصل الصبح على شغلة سريعة.'}xp(2);log(`📞 سوّينا اتصالات من البيت بالليل ورتّبنا: ${got.join('، ')}`,'g');snd('g');show({t:'📞 اتصالات من البيت',b:`قعدت بالبيت واتصلت بمعارفك وبالزبائن.\nرتّبت شغل جديد: ${got.join(' و')} — صار بـ«المشاريع» ← العروض.${q}`,o:[['تمام',null,'y']]});save();render()}
-function clk(){if(!S)return;if(S.speed&&!S.over&&!modal&&Date.now()-S.ts>=DLEN())day();const f=S.speed?(Date.now()-S.ts)/DLEN():S.pz?(S.pz-S.ts)/DLEN():.15;if(window.W&&W.setT)W.setT(Math.max(0,Math.min(.9999,f)));TOD=Math.max(0,Math.min(.9999,f));const tf=Math.max(0,Math.min(1,f));if(SND&&S.speed&&!S.job&&S.projects.length&&tf<.5&&!(tf>.22&&tf<.27)&&!document.hidden){if(Math.random()<.7)setTimeout(()=>snd('h'),Math.random()*500);if(Math.random()<.45)setTimeout(()=>snd('h'),500+Math.random()*400)}if(SND&&S.speed&&!document.hidden&&Math.random()<.03)snd('horn')}
+function clk(){if(!S)return;if(S.speed&&!S.over&&!modal&&Date.now()-S.ts>=OFFL){if(Date.now()-S.ts>=2*OFFL)catchUp();else day()}const f=RTOD(Date.now());if(window.W&&W.setT)W.setT(Math.max(0,Math.min(.9999,f)));TOD=Math.max(0,Math.min(.9999,f));const tf=Math.max(0,Math.min(1,f));if(SND&&S.speed&&!S.job&&S.projects.length&&tf<.5&&!(tf>.22&&tf<.27)&&!document.hidden){if(Math.random()<.7)setTimeout(()=>snd('h'),Math.random()*500);if(Math.random()<.45)setTimeout(()=>snd('h'),500+Math.random()*400)}if(SND&&S.speed&&!document.hidden&&Math.random()<.03)snd('horn')}
 setInterval(clk,1000);setInterval(nightTick,1000);
 
 function fire(p){const c=Math.round(sal(p)*.5);show({t:`تفصل ${p.nm}؟`,b:`${ROLES[p.role].n} ${LVN[p.lv]}. تدفع تعويض ${fm(c)}، وباقي الموظفين يزعلون شوية.`,o:[['افصل',()=>{S.money-=c;S.staff=S.staff.filter(x=>x!==p);S.staff.forEach(x=>x.mood=Math.max(0,x.mood-3));log(`فصلنا ${p.nm} (${ROLES[p.role].n} ${LVN[p.lv]})`,'r');toast(`فصلنا ${p.nm}`)},'r'],['لا، خلّي',null,'']]})}
 const trainCost=p=>Math.round(ROLES[p.role].b*SM[p.lv+1]*1.5*(1-.15*ul('tr')));
 function train(p){if(p.lv>=4)return;const c=trainCost(p);if(S.money<c){toast('الفلوس ما تكفي للتدريب','r');return}S.money-=c;msHit('tr');p.lv++;p.mood=Math.min(100,p.mood+10);log(`درّبنا ${p.nm} وصار ${LVN[p.lv]} (${fm(c)})`,'g');toast(`${p.nm} صار ${LVN[p.lv]}`,'g');xp(15*p.lv)}
 /* v40 (owner: «نفلش الكرفان ونبني بناء يصير حلو»): the new building is built over game days, scaffolding rises around the old one */
-const BDAYS=[0,3,5,7,10,14];
+const BDAYS=[0,2,3,4,6,8];
 function buyBld(){const n=S.bld+1,b=BLD[n];if(!b)return;if(S.bb){toast(`البناء شغّال: «${BLD[S.bb.n].n}» باقي ${bbLeft()} يوم`);return}if(S.lvl<b.lv){toast(`تحتاج المستوى ${b.lv}`,'r');return}
 show({t:`نبني «${b.n}»؟`,b:`الكلفة ${fm(b.p)} وإيجارها ${fm(b.rent)} بالشهر. بيها ${b.dk} مكاتب للمهندسين والمحاسبين، ومكان ${b.wc} عامل.\n🏗️ البناء ياخذ ${BDAYS[n]} أيام: العمال ينصبون سقالات ويبنون حوالي ${B().n}، والشغل بالشركة يستمر. يوم التسليم نفلّش القديم وننتقل للجديد.`,o:[['🏗️ ابدي البناء',()=>spend(b.p,()=>{S.bb={n,d0:S.day,days:BDAYS[n]};log(`🏗️ بدينا نبني «${b.n}» (${BDAYS[n]} أيام)`,'g');toast(`🏗️ بدا بناء «${b.n}»`,'g');xp(10);if(window.W){W.sync(S);W.focus('hq')}}),'y'],['بعدين',null,'']]})}
 const bbLeft=()=>S.bb?Math.max(0,S.bb.d0+S.bb.days-S.day):0;
@@ -494,7 +494,7 @@ else if(k.t=='wh'){tab='co';panel();$('#tabs').scrollIntoView({behavior:'smooth'
 else if(k.t=='site'){tab='proj';panel();$('#tabs').scrollIntoView({behavior:'smooth'})}};
 const ro=new ResizeObserver(chart);ro.observe(document.body);
 window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>S);
-function migrate(){S.built=S.built||[];S.up=S.up||{};if(!S.ts)S.ts=Date.now();if(S.lvl==null){S.lvl=Math.min(20,1+(S.rank||0)*4);S.xp=XPT[S.lvl-1];S.bld=0;for(let i=1;i<BLD.length;i++)if(BLD[i].lv<=S.lvl&&(S.offices||1)>i)S.bld=i;delete S.offices;delete S.rank}
+function migrate(){S.built=S.built||[];S.up=S.up||{};if(!S.ts)S.ts=Date.now();if(!S.rt){S.rt=1;S.ts=DST(Date.now())}if(S.lvl==null){S.lvl=Math.min(20,1+(S.rank||0)*4);S.xp=XPT[S.lvl-1];S.bld=0;for(let i=1;i<BLD.length;i++)if(BLD[i].lv<=S.lvl&&(S.offices||1)>i)S.bld=i;delete S.offices;delete S.rank}
 S.staff.concat(S.cands).forEach(p=>{if(p.f==null)p.f=FN.includes(p.nm)})}
 function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const st=(d&&d.staff)?d:saved;if(st&&st.staff){S=st;migrate();const sp=S.speed;S.speed=0;catchUp();save();render();if(S.over)show({t:'أفلست الشركة',b:'نبدي شركة جديدة؟',o:[['شركة جديدة',newGame,'y']]});else{if(!S.boss||!S.sex||!S.age)nameModal(!S.boss);setSpeed(1)}}else newGame()}
