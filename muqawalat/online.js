@@ -32,7 +32,7 @@ let auth=null,db=null,user=null,ready=false,fbErr='',list=null,msgs=[],room=null
 const h=t=>{let x=2166136261;for(const c of t.replace(/\s+/g,' ').trim())x=Math.imul(x^c.codePointAt(0),16777619)>>>0;return x.toString(36)};
 const S=()=>G()&&G().S;
 const loc=()=>S()&&S().loc;
-const place=l=>l?(l.a+(l.p?' — '+l.p:'')+(l.c!='IQ'?' — '+(CT.find(c=>c[0]==l.c)||['',''])[1]:'')):'';
+const place=l=>l?((l.n&&l.n!=l.a?l.n+' — ':'')+l.a+(l.p?' — '+l.p:'')+(l.c!='IQ'?' — '+(CT.find(c=>c[0]==l.c)||['',''])[1]:'')):'';
 
 /* ===== تحميل Firebase ===== */
 function js(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
@@ -45,42 +45,46 @@ auth.onAuthStateChanged(u=>{user=u;ready=false;list=null;ADM=false;blocked=null;
 function login(){if(window.INAPP){G().show({t:'افتح اللعبة بالمتصفح',b:'الدخول بحساب Google ممنوع من داخل واتساب وفيسبوك وإنستغرام. اضغط الزر حتى تنفتح اللعبة بالمتصفح، وادخل بحسابك من هناك.',o:[['افتح بالمتصفح',()=>window.openOut(),'y'],['بعدين',null,'']]});return}if(!auth){G().show({t:'ما اشتغل الإنترنت',b:okHost?'تأكد من الإنترنت وارجع افتح اللعبة.':'اللعب ويا الناس يشتغل من رابط اللعبة الرسمي: '+LINK,o:[['تمام',null,'y']]});return}
 const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
 auth.signInWithPopup(p).catch(e=>{if(/popup|operation-not-supported|web-storage/.test(e.code||''))auth.signInWithRedirect(p);else G().show({t:'ما تم الدخول',b:'صار خطأ: '+(e.code||e.message),o:[['تمام',null,'y']]})})}
-function logout(){G().show({t:'تطلع من الحساب؟',b:'شركتك تبقى محفوظة بالحساب، وترجعلك لمن تدخل مرة ثانية.',o:[['اطلع',()=>{push(1);auth.signOut()},'r'],['رجوع',null,'y']]})}
+function logout(){G().show({t:'تطلع من الحساب؟',b:'شركتك تبقى محفوظة بهذا الموبايل، واسمها يبقى محجوز إلك.',o:[['اطلع',()=>{push(1);auth.signOut()},'r'],['رجوع',null,'y']]})}
 
 /* ===== حفظ الشركة بالسيرفر ===== */
 function down(){const uid=user.uid;db.ref('players/'+uid).once('value').then(r=>{const v=r.val();let rs=null;try{rs=v&&JSON.parse(v.j)}catch(e){}const s=S();
-const done=()=>{ready=true;S().uid=uid;G().save();push(1);joinRoom();fetchList();watch(uid);re()};
+/* v44: اللعبة تنحفظ بالموبايل بس. النسخة القديمة اللي كانت بالسحابة تنعرض مرة وحدة للاسترجاع، وبعدها تنمسح من السحابة */
+const drop=()=>db.ref('players/'+uid).remove().catch(()=>{});
+const done=()=>{ready=true;S().uid=uid;G().save();push(1);joinRoom();fetchList();watch(uid);claimMine();re()};
 if(!rs||!rs.staff){done();return}
-if(s.uid===uid){if((rs.at||0)>(s.at||0))G().load(rs);done();return}
+const fin=x=>{if(x)G().load(rs);drop();done()};
+if(s.uid===uid&&(rs.at||0)<=(s.at||0)){fin(0);return}
 const fresh=s.lvl<=1&&s.day<=5&&!s.done;
-if(fresh){G().load(rs);done();return}
-G().show({t:'عندك شركتين!',b:`بحسابك محفوظة «${rs.name}» (المستوى ${rs.lvl})، وبهذا الجهاز «${s.name}» (المستوى ${s.lvl}). يا هي تكمل بيها؟ الثانية تنمسح.`,
-o:[[`اللي بالحساب: ${rs.name}`,()=>{G().load(rs);done()},'y'],[`اللي بالجهاز: ${s.name}`,done,'']]})}).catch(e=>{fbErr=e.code||'db';acct();re()})}
+if(fresh){fin(1);return}
+G().show({t:'☁️ لقينا نسخة قديمة لشركتك',b:`بحسابك نسخة قديمة: «${rs.name}» (المستوى ${rs.lvl})، وبهذا الموبايل «${s.name}» (المستوى ${s.lvl}). هسه اللعبة تنحفظ بموبايلك بس، فالنسخة القديمة تنمسح من السحابة بعد ما تختار. يا هي تكمل بيها؟`,
+o:[[`↩️ استرجع القديمة: ${rs.name}`,()=>fin(1),'y'],[`اللي بالموبايل: ${s.name}`,()=>fin(0),'']]})}).catch(e=>{fbErr=e.code||'db';acct();re()})}
 function push(force){const s=S();if(blocked||!ready||!user||!s||s.uid!==user.uid)return;const now=Date.now();
 if(!force&&now-lastP<30000){clearTimeout(pend);pend=setTimeout(()=>push(1),30000-(now-lastP));return}lastP=now;
-db.ref('players/'+user.uid).set({j:JSON.stringify(s),at:s.at||now}).catch(()=>{});
 if(s.loc&&(force||now-lastPub>60000)){lastPub=now;const sn={};['name','boss','lvl','bld','staff','projects','built','up','pc','mats','whLv','safety','job','day'].forEach(k=>sn[k]=s[k]);if(s.wk)sn.wk=[s.wk.id,Math.round(s.wk.e),s.wk.n];if(s.cr&&s.cr.length)sn.cr=[Math.round(s.cr.reduce((q,x)=>q+x.s,0)/s.cr.length*10)/10,s.cr.length];
 db.ref('pub/'+user.uid).set({n:s.name,b:s.boss,sx:s.sex||'m',ag:s.age||0,l:s.lvl,m:Math.round(s.money||0),dy:s.day||0,bl:s.bld,d:s.loc.k,dn:place(s.loc),j:!!s.job,t:firebase.database.ServerValue.TIMESTAMP,s:JSON.stringify(sn)}).catch(()=>{})}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)push(1)});
 
 /* ===== مكان الشركة ===== */
 function placeModal(change){asked=1;const l=loc()||{c:'IQ'};
-G().show({t:change?'انقل الشركة لمكان ثاني':'وين شركتك؟',b:'اختار دولتك ومحافظتك وقضاءك. الشركات اللي بنفس القضاء تلتقي ويا بعض: تشوف شركاتهم وتزورهم وتحچي وياهم بديوان القضاء.',
+G().show({t:change?'انقل الشركة لمكان ثاني':'وين شركتك؟',b:'اختار دولتك ومحافظتك وقضاءك وناحيتك (منطقتك). شغلك يكون بنواحي قضائك. الشركات اللي بنفس القضاء تلتقي ويا بعض: تشوف شركاتهم وتزورهم وتحچي وياهم بديوان القضاء.',
 html:`<label class="fl">الدولة<select id="pc_c">${CT.map(c=>`<option value="${c[0]}" ${c[0]==l.c?'selected':''}>${c[1]}</option>`).join('')}</select></label><div id="pc_x"></div>`,
 o:[['تمام',()=>{const c=$('#pc_c').value;let p='',a='',k='';
-if(c=='IQ'){const pi=+$('#pc_p').value,di=$('#pc_d').value;p=IQ[pi][0];if(di=='o'){a=($('#pc_o').value||'').trim();k='IQ-'+pi+'-x'+h(a)}else{a=IQ[pi][1][+di];k='IQ-'+pi+'-'+di}}
+let n='';if(c=='IQ'){const pi=+$('#pc_p').value,di=$('#pc_d').value;p=IQ[pi][0];if(di=='o'){a=($('#pc_o').value||'').trim();k='IQ-'+pi+'-x'+h(a)}else{a=IQ[pi][1][+di];k='IQ-'+pi+'-'+di}
+const nv=$('#pc_n')&&$('#pc_n').style.display!='none'?$('#pc_n').value:'o';n=nv!='o'?nv:($('#pc_no').value||'').trim().replace(/\s+/g,' ').slice(0,20);const ne=!n?'✍️ اختار ناحيتك أو اكتب اسم منطقتك':(window.NWH?NWH.bad(n,'اسم المنطقة'):'');if(a&&ne){G().toast&&G().toast(ne,'r');setTimeout(()=>placeModal(change),0);return}}
 else{p=($('#pc_city').value||'').trim();a=($('#pc_area').value||'').trim()||p;k=c+'-'+h(p)+'-'+h(a)}
 if(!a||!p){setTimeout(()=>placeModal(change),0);return}
-const s=S();if(change&&s.loc&&s.loc.k!=k)s.locN=(s.locN||0)+1;s.loc={c,p,a,k};G().save();lastPub=0;push(1);joinRoom();fetchList();G().toast&&G().toast('صارت شركتك بـ'+a);re()},'y']].concat(change?[['رجوع',null,'']]:[])});
+const s=S();if(change&&s.loc&&s.loc.k!=k)s.locN=(s.locN||0)+1;s.loc={c,p,a,k};if(n)s.loc.n=n;s.nwA=1;G().save();lastPub=0;push(1);joinRoom();fetchList();G().toast&&G().toast('صارت شركتك بـ'+(n?n+' — ':'')+a);G().render&&G().render();re()},'y']].concat(change?[['رجوع',null,'']]:[])});
 setTimeout(()=>{const fill=()=>{const c=$('#pc_c').value,x=$('#pc_x');if(!x)return;
 if(c=='IQ'){const pi=l.c=='IQ'?Math.max(0,IQ.findIndex(q=>q[0]==l.p)):1;
-x.innerHTML=`<label class="fl">المحافظة<select id="pc_p">${IQ.map((q,i)=>`<option value="${i}" ${i==pi?'selected':''}>${q[0]}</option>`).join('')}</select></label><label class="fl">القضاء<select id="pc_d"></select></label><label class="fl" id="pc_ol" style="display:none">اكتب اسم القضاء<input type="text" id="pc_o" maxlength="24"></label>`;
+x.innerHTML=`<label class="fl">المحافظة<select id="pc_p">${IQ.map((q,i)=>`<option value="${i}" ${i==pi?'selected':''}>${q[0]}</option>`).join('')}</select></label><label class="fl">القضاء<select id="pc_d"></select></label><label class="fl" id="pc_ol" style="display:none">اكتب اسم القضاء<input type="text" id="pc_o" maxlength="24"></label><label class="fl">الناحية / المنطقة<select id="pc_n"></select></label><label class="fl" id="pc_nol" style="display:none">اكتب اسم ناحيتك أو منطقتك<input type="text" id="pc_no" maxlength="20" value="${E(l.n||'')}" placeholder="مثلاً: حي السلام"></label>`;
 const dist=()=>{const q=IQ[+$('#pc_p').value];const di=q[1].indexOf(l.a);$('#pc_d').innerHTML=q[1].map((d,i)=>`<option value="${i}" ${i==di?'selected':''}>${d}</option>`).join('')+'<option value="o">قضاء ثاني (اكتبه)</option>';ol()};
-const ol=()=>{$('#pc_ol').style.display=$('#pc_d').value=='o'?'':'none'};
+const ol=()=>{$('#pc_ol').style.display=$('#pc_d').value=='o'?'':'none';nw()};
+const nw=()=>{const q=IQ[+$('#pc_p').value],dv=$('#pc_d').value,L=dv=='o'||!window.NWH?null:NWH.list({c:'IQ',p:q[0],a:q[1][+dv]}),sel=$('#pc_n'),ni=()=>{$('#pc_nol').style.display=!L||sel.value=='o'?'':'none'};sel.style.display=L?'':'none';sel.parentNode.style.display=L?'':'none';if(L){sel.innerHTML='<option value="">— اختار ناحيتك —</option>'+L.map(x=>`<option ${x==l.n?'selected':''}>${E(x)}</option>`).join('')+`<option value="o" ${l.n&&L.indexOf(l.n)<0?'selected':''}>منطقة ثانية (اكتبها)</option>`;sel.onchange=ni}ni()};
 $('#pc_p').onchange=dist;$('#pc_d').onchange=ol;dist()}
 else x.innerHTML=`<label class="fl">المدينة<input type="text" id="pc_city" maxlength="24" value="${l.c==c?E(l.p):''}"></label><label class="fl">المنطقة<input type="text" id="pc_area" maxlength="24" value="${l.c==c?E(l.a):''}"></label>`};
 const cs=$('#pc_c');if(cs){cs.onchange=fill;fill()}},0)}
-setInterval(()=>{const g=G(),s=S();if(!g||!s||g.modal||!s.boss)return;if(!s.loc&&!asked)placeModal(false)},1500);
+setInterval(()=>{const g=G(),s=S();if(!g||!s||g.modal||!s.boss)return;if(!s.loc&&!asked)placeModal(false);else if(s.loc&&!s.loc.n&&!s.nwA&&!asked&&window.NWH&&NWH.list(s.loc)){s.nwA=1;G().save();G().show({t:'📍 صارت بالعبة نواحي قضائك',b:`هسه تشتغل بنواحي ومناطق قضاء ${s.loc.a}. اختار ناحيتك حتى تطلع أول وحدة بالشغل.`,o:[['اختار ناحيتي',()=>setTimeout(()=>placeModal(true),0),'y'],['بعدين',null,'']]})}},1500);
 
 /* ===== الشركات بالقضاء + الديوان ===== */
 function fetchList(){if(!db||!user||!loc())return;busy=1;re();db.ref('pub').orderByChild('d').equalTo(loc().k).once('value').then(r=>{const v=r.val()||{};list=Object.entries(v).map(([u,x])=>({u,...x})).filter(x=>!bans[x.u]||x.u==user.uid).sort((a,b)=>(b.l-a.l)||((b.t||0)-(a.t||0)));busy=0;re()}).catch(e=>{busy=0;fbErr=e.code||'list';re()})}
@@ -99,10 +103,10 @@ function wkBest(L){const R=L.map(x=>({x,w:wkOf(x)})).filter(r=>r.w&&(r.w[1]>0||r
 const left=7-Math.floor((Date.now()/864e5+5)%7);if(!R.length)return `<div class="card wkb"><h3>🏆 بطل القضاء هذا الأسبوع</h3><p class="note">بعد محد استلم فلوس من مشاريعه هذا الأسبوع. اشتغل وسلّم مشاريعك حتى تكون إنت البطل! (يخلص الأسبوع بعد ${left} يوم)</p></div>`;
 const md=['🥇','🥈','🥉'];return `<div class="card wkb"><h3>🏆 بطل القضاء هذا الأسبوع</h3>${R.map((r,i)=>`<div class="wkr${i?'':' top'}"><span>${md[i]}</span><b>${E(r.x.n)}${user&&r.x.u==user.uid?' (شركتك)':''}</b><em>${G().fm(r.w[1])}</em><small>${r.x.sx=='f'?'المديرة':'المدير'} ${E(r.x.b)} · سلّم ${r.w[2]} مشروع</small></div>`).join('')}<p class="note">الترتيب حسب الفلوس اللي استلمتها الشركة من مشاريعها هذا الأسبوع (من السبت). يخلص الأسبوع بعد ${left} يوم.</p></div>`}
 function crRow(x){let c=null;try{c=JSON.parse(x.s||'{}').cr}catch(e){}return c?`<div class="row">تقييم الزبائن<b style="color:#c98a00">${'★'.repeat(Math.round(c[0]))}${'☆'.repeat(5-Math.round(c[0]))} ${c[0]}</b></div>`:''}
-function view(){const s=S(),l=loc();let o=`<h2>🏙️ ${l?'قضاء '+E(place(l)):'مكان شركتك'}</h2>`;
+function view(){const s=S(),l=loc();let o=bakCard()+`<h2>🏙️ ${l?E(place(l)):'مكان شركتك'}</h2>`;
 if(!okHost)return o+`<p class="note">اللعب ويا الناس (القضاء، الزيارات، الديوان) يشتغل من رابط اللعبة الرسمي:</p><p dir="ltr" style="text-align:right"><a href="${LINK}" target="_blank" rel="noopener">${LINK}</a></p>`;
 if(!l)return o+`<p class="note">بعدك ما اخترت وين شركتك.</p><div class="acts"><button class="btn y" data-on="place">اختار المكان</button></div>`;
-if(!user)return o+`<p class="note">حتى تشوف الشركات اللي بقضائك وتزورهم وتحچي وياهم، ادخل بحساب Google (الجيميل). شركتك هم تنحفظ بحسابك، وإذا بدّلت موبايلك ترجعلك.</p><div class="acts"><button class="btn y" data-on="login">ادخل بحساب Google</button><button class="btn" data-on="place">غيّر المكان</button></div>${fbErr?`<p class="note neg">${E(fbErr)}</p>`:''}`;
+if(!user)return o+`<p class="note">حتى تشوف الشركات اللي بقضائك وتزورهم وتحچي وياهم، ادخل بحساب Google (الجيميل). الدخول يحجز اسم شركتك إلك وحدك.</p><div class="acts"><button class="btn y" data-on="login">ادخل بحساب Google</button><button class="btn" data-on="place">غيّر المكان</button></div>${fbErr?`<p class="note neg">${E(fbErr)}</p>`:''}`;
 if(blocked)return o+`<p class="note neg">⛔ حسابك موقوف من إدارة اللعبة${blocked.why?': '+E(blocked.why):''}.</p>`;
 if(!ready)return o+'<p class="note">دنجيب شركتك من السيرفر…</p>';
 o+=`<div class="acts" style="margin-bottom:8px"><button class="btn" data-on="refresh">${busy?'دنحدّث…':'حدّث القائمة'}</button><button class="btn" data-on="place">انقل الشركة</button><button class="btn" data-on="logout">الحساب: ${E(user.displayName||user.email||'')}</button></div>`;
@@ -119,6 +123,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-on],#visba
 if(b.id=='visback'){G().visit(null);ban(null);return}
 if(a=='login')login();else if(a=='logout')logout();else if(a=='place')placeModal(!!loc());else if(a=='refresh')fetchList();else if(a=='send')send();
 else if(a=='visit'){const x=(list||[]).find(q=>q.u==b.dataset.u)||(AL||[]).find(q=>q.u==b.dataset.u);if(x)visit(x)}
+else if(a=='bsave')bakSave();else if(a=='bload')bakLoad();
 else if(a=='mdel'&&ADM)mDel(b.dataset.k);else if(a=='arf'&&ADM)aLoad();else if(a=='agift'&&ADM)aGift(b.dataset.u);else if(a=='aall'&&ADM)aGift('*');else if(a=='aban'&&ADM)aBan(b.dataset.u);else if(a=='aunb'&&ADM)aUnban(b.dataset.u);else if(a=='aopen'&&ADM){aOpen=!aOpen;aSel='';re()}else if(a=='asel'&&ADM){aSel=aSel==b.dataset.u?'':b.dataset.u;const c=$('#adL');if(c)c.innerHTML=aRows()}});
 document.addEventListener('input',e=>{if(e.target.id=='adq'){aq=e.target.value;const c=$('#adL');if(c)c.innerHTML=aRows()}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='on_msg'){e.preventDefault();send()}});
@@ -155,5 +160,31 @@ o:[['⛔ أوقفه',()=>{const w=($('#ab_w').value||'').trim().slice(0,80);db.r
 function aUnban(u){const x=(AL||[]).find(q=>q.u==u)||{n:''};db.ref('bans/'+u).remove().then(()=>{delete bans[u];re();fetchList();G().toast&&G().toast('رجع حساب '+x.n)}).catch(e=>aErr(e))}
 function mDel(k){if(!k||!room)return;G().show({t:'تمسح الرسالة؟',b:'تنمسح من الديوان عند الكل.',o:[['امسحها',()=>{db.ref('msg/'+room+'/'+k).remove().catch(e=>aErr(e))},'r'],['رجوع',null,'']]})}
 function aErr(e){G().show({t:'ما صار',b:'السيرفر رفض ('+(e&&e.code||'')+'). لازم تنشر قواعد Firebase الجديدة للعبة أول مرة.',o:[['تمام',null,'y']]})}
-window.ON={adm:aView,view,saved:()=>push(0),login,_t(u,l,m){user=u;ready=1;list=l;msgs=m||[];re()},_x(o){if(o.db)db=o.db;if('adm'in o){ADM=o.adm;admTab()}if(o.al)AL=o.al;if(o.bans)bans=o.bans;if(o.room)room=o.room;if(o.w)watch(o.w);re()}};
+/* ===== v44: الحفظ بالموبايل + النسخة الاحتياطية بملف ===== */
+const dstr=t=>{const d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};
+function bakCard(){const s=S(),b=s&&s.bak,ago=b?Math.floor((Date.now()-b)/864e5):-1;
+return `<div class="card bakc"><h3>💾 لعبتك محفوظة على موبايلك</h3><p class="note">شركتك تنحفظ داخل هذا الموبايل، مو بالسحابة. إذا فرمتت الموبايل أو مسحت بيانات المتصفح أو اللعبة، الشركة تروح ولا ترجع.<br><b>الحل:</b> سوّي نسخة احتياطية: ينحفظ ملف بذاكرة موبايلك (مجلد التنزيلات Download). انقل الملف لموبايل ثاني أو فلاشة أو أي مكان يخصك. لمن ترجع للعبة (بأي موبايل)، ادخل بجيميلك واضغط «استرجع نسخة» واختار الملف، وترجعلك شركتك كاملة. إذا ضيّعت الملف وفرمتت الموبايل، ماكو طريقة ترجعها.</p>
+<div class="row">آخر نسخة احتياطية<b class="${ago<0||ago>7?'neg':'pos'}">${ago<0?'ما سويت ولا نسخة':ago==0?'اليوم':`قبل ${ago} يوم`}</b></div>
+<div class="acts"><button class="btn g" data-on="bsave">💾 سوّي نسخة احتياطية</button><button class="btn" data-on="bload">↩️ استرجع نسخة من ملف</button></div></div>`}
+async function bakSave(){const s=S();if(!s)return;s.bak=Date.now();G().save();
+const txt=JSON.stringify({app:'muqawalat',v:1,t:s.bak,S:s}),nm='muqawalat-backup-'+dstr(s.bak)+'.json';
+try{if(window.showSaveFilePicker){const h=await window.showSaveFilePicker({suggestedName:nm,types:[{description:'نسخة شركة المقاولات',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(txt);await w.close();ok(nm);return}}catch(e){if(e&&e.name=='AbortError'){s.bak=0;G().save();re();return}}
+const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);ok(nm)
+function ok(n){re();G().show({t:'✅ انحفظت النسخة',b:`انحفظ الملف «${n}» بذاكرة موبايلك (بمجلد التنزيلات Download إذا ما اخترت مكان).\nانقله لمكان آمن: فلاشة، موبايل ثاني، أو أرسله لنفسك. هذا الملف هو شركتك.`,o:[['تمام',null,'y']]})}}
+function bakLoad(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let d=null;try{d=JSON.parse(r.result)}catch(e){}const rs=d&&d.app=='muqawalat'&&d.S;
+if(!rs||!Array.isArray(rs.staff)){G().show({t:'❌ هذا مو ملف شركة',b:'اختار الملف اللي سويته من «💾 سوّي نسخة احتياطية».',o:[['تمام',null,'y']]});return}const s=S();
+G().show({t:'↩️ تسترجع هذي النسخة؟',b:`بالملف: «${rs.name}» (المستوى ${rs.lvl}، اليوم ${rs.day}) — انحفظ ${dstr(d.t||rs.at||0)}.\nالشركة اللي هسه بالموبايل «${s.name}» (المستوى ${s.lvl}) تتبدّل بيها.`,o:[['↩️ استرجعها',()=>{if(user)rs.uid=user.uid;rs.bak=d.t||Date.now();G().load(rs);push(1);claimMine();re();G().toast&&G().toast('✅ رجعت شركتك «'+rs.name+'»')},'y'],['رجوع',null,'']]})};r.readAsText(f)};i.click()}
+
+/* ===== v44: اسم الشركة لصاحبه بس (names/مفتاح = uid). الأرقام (فروع: «نور البصرة 2») بس لصاحب الاسم ===== */
+function claim(nm,old,keep){return new Promise(res=>{const N=window.NWH;if(!N)return res('');const e=N.bad(nm,'اسم الشركة');if(e)return res(e);
+const k=N.key(nm),ok=old!=null&&N.key(old)===k;if(!k||k.length<3)return res('✍️ اسم الشركة قصير');
+if(!db||!user)return res(N.hasNum(nm)&&!ok?'🔢 الأرقام بالاسم بس لفروع شركتك. ادخل بجيميلك أول حتى نعرف الاسم إلك':'');
+const me=user.uid,r=db.ref('names/'+k);r.once('value').then(v=>{const x=v.val();if(x&&x!==me)return res(`🚫 اسم «${nm}» مأخوذ لشركة ثانية، وما يصير تزيد عليه أرقام. اختار اسمًا ثانيًا`);
+if(!x&&N.hasNum(nm)&&!keep)return res('🔢 الأرقام بالاسم بس لفروع شركة اسمها إلك (مثل «نور البصرة 2»). اكتب الاسم بلا أرقام');
+if(x===me){release(old,k);return res('')}
+r.transaction(v=>v===null||v===me?me:undefined).then(t=>{if(!t.committed)return res(`🚫 اسم «${nm}» مأخوذ، اختار اسمًا ثانيًا`);release(old,k);res('')}).catch(()=>res(''))}).catch(()=>res(''))})}
+function release(old,k){const N=window.NWH;if(!old||!db||!user||!N)return;const o=N.key(old);if(!o||o===k)return;db.ref('names/'+o).transaction(v=>v===user.uid?null:undefined).catch(()=>{})}
+/* لمن يدخل: يحجز اسم شركته الحالي. إذا مأخوذ لغيره لازم يغيّره */
+function claimMine(){const s=S();if(!s||!s.name||!user)return;claim(s.name,null,1).then(e=>{if(!e)return;const go=()=>{const g=G();if(g.modal){setTimeout(go,1500);return}g.show({t:'✍️ غيّر اسم شركتك',b:e+'.\nكل شركة لازم اسمها يختلف عن الباقين.',o:[['غيّر الاسم',()=>setTimeout(()=>g.nameModal&&g.nameModal(false),0),'y']]})};go()})}
+window.ON={adm:aView,view,claim,saved:()=>push(0),login,_t(u,l,m){user=u;ready=1;list=l;msgs=m||[];re()},_x(o){if(o.db)db=o.db;if('adm'in o){ADM=o.adm;admTab()}if(o.al)AL=o.al;if(o.bans)bans=o.bans;if(o.room)room=o.room;if(o.w)watch(o.w);re()}};
 })();

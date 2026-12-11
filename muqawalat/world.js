@@ -733,7 +733,7 @@ function mkTk(P,x,z,ry){const {BK,GL,ST}=eqM(),g=grp(P,x,0,z);g.rotation.y=ry;co
 for(const xx of[2.2,-.6,-1.9])for(const zz of[-1.05,1.05]){const w=cy(g,.48,.48,.36,BK,xx,.48,zz,16);w.rotation.x=Math.PI/2;const h=cy(g,.22,.22,.38,ST,xx,.48,zz,10);h.rotation.x=Math.PI/2}return g}
 /* v43 named areas of the district (owner: «عندك مشروع بالشرش، ببني منصور، بالنصير… يلقى أرض ويبني، يأجر حادلة ودوزر»): 3 villages north of the main road, each with an empty plot = OUTL lots 8..10 */
 let areaG=null,AREAK='';const AX=[-125,-185,-245],AZ=45;
-const areaNames=l=>l&&/القرنة/.test(l.a||'')?['الشرش','بني منصور','النصير']:['الحي الشمالي','الحي الجديد','الحي الزراعي'];
+const areaNames=l=>window.NWH?NWH.three(l):['الحي الشمالي','الحي الجديد','الحي الزراعي'];
 function areas(l){const N=areaNames(l),k=N.join('|');if(k===AREAK&&areaG){if(!PLACES.some(q=>q.ar!=null))N.forEach((n,i)=>PLACES.push({n,i:'📍',x:AX[i],z:AZ-9,ar:i}));return}AREAK=k;if(areaG){scene.remove(areaG);clear(areaG)}areaG=grp(scene);OUTL.length=Math.min(OUTL.length,8);for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].ar!=null)PLACES.splice(i,1);
 const dirt=mat('#a58b62',{roughness:1});N.forEach((n,i)=>{const x=AX[i];const tr=new T.Mesh(new T.PlaneGeometry(5,12),dirt);tr.rotation.x=-Math.PI/2;tr.position.set(x-3.5,.03,AZ-13);tr.receiveShadow=true;areaG.add(tr);
 const sg=grp(areaG,x-7.5,0,32.4);sg.rotation.y=Math.PI;[-1.6,1.6].forEach(q=>cy(sg,.07,.07,3.4,'#6d747a',q,1.7,0,8));bx(sg,3.9,1.2,.08,mat('#245a8a',{roughness:.5}),0,3.2,0);const st=spr('📍 '+n,{h:.62,bg:'rgba(0,0,0,0)'});st.position.set(0,3.2,.1);sg.add(st);
@@ -1108,7 +1108,7 @@ if(small){Object.assign(PRESET.all,{t:[0,3,-4],r:125,th:.95,ph:1.08});PRESET.wh.
 C.t.set(...PRESET.all.t);C.r=PRESET.all.r;C.th=PRESET.all.th;C.ph=PRESET.all.ph;
 api.ok=true;requestAnimationFrame(animate);return true};
 api.sync=S=>{if(!api.ok)return;G=S;
-{const l=S.loc,lk=l?[l.c,l.p,l.a].join('|'):'';if(K.loc!==lk){K.loc=lk;distBoard(l);town(l&&l.c=='IQ'?l:null);HOMEK='';areas(l&&l.c=='IQ'?l:null)}homeB(l&&l.c=='IQ'?l:null,S)}
+{const l=S.loc,lk=l?[l.c,l.p,l.a,l.n||''].join('|'):'';if(K.loc!==lk){K.loc=lk;distBoard(l);town(l&&l.c=='IQ'?l:null);HOMEK='';areas(l&&l.c=='IQ'?l:null)}homeB(l&&l.c=='IQ'?l:null,S)}
 const hk=[S.bld||0,S.pc,S.pcBroken>0,S.name,S.bb?S.bb.n+':'+(S.day-S.bb.d0):''].join('|');if(K.hq!==hk){K.hq=hk;hq(S)}
 const ids=new Set(S.staff.map(p=>p.id));for(const [id,o] of PP)if(!ids.has(id)){people.remove(o.g);rmPick(o.g);PP.delete(id)}
 S.staff.forEach(p=>{let o=PP.get(p.id);const k=p.role+p.lv+p.h+p.f;if(o&&o.k!==k){people.remove(o.g);rmPick(o.g);PP.delete(p.id);o=null}if(!o){o=mkP(p);PP.set(p.id,o)}bubble(o,p,S)});

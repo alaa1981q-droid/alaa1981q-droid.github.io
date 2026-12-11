@@ -176,6 +176,7 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 .updbar[hidden]{display:none}.updbar span{flex:1}
 .updbar button{border:0;border-radius:10px;padding:8px 12px;font:800 14px Cairo,Tahoma,sans-serif;color:#fff;background:linear-gradient(#3fd3a3,#1fa47a);box-shadow:0 3px 0 #127a59}
 .updbar #updX{background:#46525b;box-shadow:0 3px 0 #2b3339;padding:8px 10px}
+.bakc{border:2px solid #2f9e6a;background:linear-gradient(#f2fbf6,#fff)}.bakc .note{line-height:1.8}
 </style>
 </head>
 <body>
@@ -193,7 +194,7 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 </nav>
 <main id="panel"></main>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
-<div class="foot"><span class="ftx">شركة المقاولات · <span id="verT">الإصدار 43</span><br><span dir="ltr">Alaa</span></span><button type="button" id="updB" class="updb">🔄 تحديث</button></div>
+<div class="foot"><span class="ftx">شركة المقاولات · <span id="verT">الإصدار 44</span><br><span dir="ltr">Alaa</span></span><button type="button" id="updB" class="updb">🔄 تحديث</button></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -218,10 +219,11 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=43"></script>
-<script src="world.js?v=43"></script>
-<script src="game.js?v=43"></script>
-<script src="online.js?v=43"></script>
+<script src="iqmap.js?v=44"></script>
+<script src="nawahi.js?v=44"></script>
+<script src="world.js?v=44"></script>
+<script src="game.js?v=44"></script>
+<script src="online.js?v=44"></script>
 <script>
 /* v24 (owner: «زر يم الإصدار تحديث، منزّل تطبيق ويطوّل حتى يوصلي التحديث»): check the live page (no cache) on open, when the app comes back, every 10 min, and on the button */
 (function(){var VER=+((/(\d+)/.exec(document.getElementById('verT').textContent)||[0,0])[1]),busy=0;
