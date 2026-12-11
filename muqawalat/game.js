@@ -65,9 +65,13 @@ function newGame(){S={name:'شركة البناء الذهبي',boss:'',day:1,mo
 S.staff.push(mk('eng',1),mk('wrk',1),mk('wrk',1));S.offers=[genOffer(),genOffer()];S.cands=genCands();
 log('بدت الشركة بكرفان صغير: مهندس ضعيف وعاملين ضعاف و15 مليون','n');save();render();nameModal(true)}
 
+/* v27 (owner: «التسجيل يكتب عمره، ذكر أنثى، عادي مديرة شركة») */
+const FM=()=>!!(S&&S.sex=='f'),MD=()=>FM()?'المديرة':'المدير',GF=(m,f)=>FM()?f:m;
+const LKS={m:[['s','قاط ورباط'],['d','دشداشة'],['y','دشداشة ويشماغ']],f:[['h','حجاب وقاط'],['a','عباية وحجاب']]};
+document.addEventListener('change',e=>{if(e.target&&e.target.id=='sx'){const l=$('#lk');if(l)l.innerHTML=LKS[e.target.value=='f'?'f':'m'].map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}});
 function nameModal(first){show({t:first?'أهلاً بيك بشركة المقاولات!':'اسمك واسم شركتك',b:first?'إنت المدير. اكتب اسمك واسم شركتك حتى ينكتب على البناية:':'تكدر تغيّرهم بأي وقت:',
-html:`<label class="fl">اسم المدير (اسمك)<input type="text" id="bn" maxlength="20" value="${esc(S.boss||'')}" placeholder="مثلاً: علي"></label><label class="fl">اسم الشركة<input type="text" id="cn" maxlength="26" value="${esc(S.name)}"></label><label class="fl">لبس المدير<select id="lk">${[['s','قاط ورباط'],['d','دشداشة'],['y','دشداشة ويشماغ']].map(([k,n])=>`<option value="${k}" ${(S.look||'s')==k?'selected':''}>${n}</option>`).join('')}</select></label>`,
-o:[[first?'ابدي الشغل':'تمام',()=>{const b=$('#bn').value.trim(),c=$('#cn').value.trim();S.boss=b||'المدير';if(c)S.name=c;S.look=$('#lk').value||'s';save();render();
+html:`<label class="fl">اسمك (اسم مدير الشركة)<input type="text" id="bn" maxlength="20" value="${esc(S.boss&&S.boss!='المدير'?S.boss:'')}" placeholder="مثلاً: علي / زينب"></label><div class="sexr"><label class="fl">الجنس<select id="sx"><option value="">— اختار —</option><option value="m" ${S.sex=='m'?'selected':''}>👨 ذكر</option><option value="f" ${S.sex=='f'?'selected':''}>👩 أنثى</option></select></label><label class="fl">العمر<input type="text" id="ag" maxlength="2" inputmode="numeric" value="${S.age||''}" placeholder="مثلاً: 30"></label></div><label class="fl">اسم الشركة<input type="text" id="cn" maxlength="26" value="${esc(S.name)}"></label><label class="fl">اللبس<select id="lk">${LKS[S.sex=='f'?'f':'m'].map(([k,n])=>`<option value="${k}" ${S.look==k?'selected':''}>${n}</option>`).join('')}</select></label>`,
+o:[[first?'ابدي الشغل':'تمام',()=>{const b=$('#bn').value.trim(),c=$('#cn').value.trim();const sx=$('#sx').value,ag=parseInt(String($('#ag').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),10);S.boss=b||S.boss||'';if(c)S.name=c;if(sx)S.sex=sx;if(ag>=10&&ag<=99)S.age=ag;const lk=$('#lk').value;S.look=LKS[S.sex=='f'?'f':'m'].some(x=>x[0]==lk)?lk:(S.sex=='f'?'h':'s');save();render();if(!b||!sx||!(ag>=10&&ag<=99)){toast(!b?'✍️ اكتب اسمك':!sx?'✍️ اختار ذكر أو أنثى':'✍️ اكتب عمرك (من 10 لـ 99)','r');setTimeout(()=>nameModal(first),0);return}
 if(first)show({t:`أهلاً يا مدير ${S.boss}!`,b:'تبدي بكرفان صغير وموظفين ضعاف. اقبل عقود من «المشاريع» واشتري مواد للمخزن. كل مشروع تخلصه وكل موظف تدرّبه يصعّدك مستوى، وعندك 20 مستوى. بالمستويات تفتحلك بنايات أكبر: من الكرفان لحد المقر العملاق. انتبه للحرامية والأغلاط والمطر، طوّر شركتك من «التطوير». وانتبه: الشركة تشتغل حتى لو سدّيت اللعبة (كل 6 ساعات يوم)، وإذا بقت الفلوس بالسالب يومين كاملين (48 ساعة حقيقية) تفلس وتصير عامل عند شركة ثانية لحد ما تجمع وترجع.',o:[['يلا نبدي',()=>setSpeed(1),'y']]})},'y']]})}
 
 function complete(p){S.projects=S.projects.filter(x=>x!==p);S.done++;if(!p.out)S.built.push(p.ji!=null?p.ji:Math.max(0,JOBS.findIndex(j=>j.n==p.nm)));const acc=best('acc'),early=S.day<=p.dl;S.rep=Math.min(100,S.rep+(early?6:2));
@@ -119,7 +123,7 @@ if(S.money<0&&S.negAt&&NOW()-S.negAt>=BROKEH*3600e3){goBroke();return}
 if(!QUIET&&!modal&&R()<.08)ev()}
 function goBroke(){const co=pick(RIV),bs=pick(MN.filter(n=>n!=S.boss));S.falls=(S.falls||0)+1;
 S.job={co,bs,d0:S.day,w:200+S.lvl*40,sv:0,ot:0,lv:S.lvl};Object.assign(S,{staff:[],projects:[],offers:[],recv:[],cands:[],money:0,debt:0,negAt:0,loan:null,bld:0,pc:1,pcBroken:0,whLv:1,mats:0,up:{},safety:false,rain:0});
-log(`💥 أفلست الشركة! المدير ${S.boss} صار عامل بـ«${co}» عند المدير ${bs}`,'r');
+log(`💥 أفلست الشركة! ${MD()} ${S.boss} ${GF('صار عامل','صارت عاملة')} بـ«${co}» عند المدير ${bs}`,'r');
 show({t:'💥 أفلست الشركة',b:`يا ${S.boss}، الفلوس بقت بالسالب هواي أيام، والبنك سدّ الشركة وباع البناية والمعدات. هسه صرت عامل بـ«${co}» عند المدير ${bs}. اشتغل واجمع ${fm(GOAL)}، وبعدها تفتح شركتك من جديد وخبرتك تبقى.`,o:[['أبدي الشغل كعامل',null,'y']]})}
 function jobDay(){const j=S.job;S.day++;j.sv+=j.w;if(R()<.06){const b=j.w*ri(2,4);j.sv+=b;log(`المدير ${j.bs} أنطاك مكافأة ${fm(b)} على شغلك`,'g')}
 S.money=j.sv;S.net=j.w;S.hist.push(Math.round(S.money));if(S.hist.length>90)S.hist.shift();
@@ -176,7 +180,7 @@ function buyBld(){const n=S.bld+1,b=BLD[n];if(!b)return;if(S.lvl<b.lv){toast(`ت
 show({t:`تشتري «${b.n}»؟`,b:`سعرها ${fm(b.p)} وإيجارها ${fm(b.rent)} بالشهر. بيها ${b.dk} مكاتب للمهندسين والمحاسبين، ومكان ${b.wc} عامل.`,o:[['اشتري',()=>spend(b.p,()=>{S.bld=n;log(`انتقلنا لـ«${b.n}»!`,'g');toast(`مبروك «${b.n}»!`,'lv');xp(20);W.focus('hq')}),'y'],['بعدين',null,'']]})}
 
 function hud(){const st=Math.round(S.rep/20),l=S.lvl,a=XPT[l-1],b=XPT[l]!=null?XPT[l]:XPT[19],pc=l>=20?100:Math.min(100,(S.xp-a)/(b-a)*100);
-$('#cname').textContent=S.name;$('#boss').textContent=S.boss?`المدير: ${S.boss}`:'';
+$('#cname').textContent=S.name;$('#boss').textContent=S.boss?`${MD()}: ${S.boss}`:'';
 $('#hud').innerHTML=`<span class="chip lvc"><b>المستوى ${l}</b><span class="lt"> ${LT[l-1]}</span><i class="xpb"><i style="width:${pc}%"></i></i></span><span class="chip"><span class="lb">الفلوس </span><span class="ic">💰</span><b class="${S.money<0?'neg':''}">${fm(S.money)}</b></span>${S.money<0&&!S.job?`<span class="chip"><b class="neg">⚠️ باقي ${hLeft()} ساعة على الإفلاس</b></span>`:''}<span class="chip"><span class="lb">اليوم </span><b class="${S.net<0?'neg':'pos'}">${S.net>=0?'+':''}${fm(S.net)}</b></span><span class="chip"><span class="lb">يوم </span><span class="ic">📅</span><b>${S.day}</b></span><span class="chip" title="السمعة"><span class="lb">السمعة </span><span class="lb"><b style="color:#e0a100">${'★'.repeat(st)}</b><b style="opacity:.25">${'★'.repeat(5-st)}</b></span><span class="ic">⭐<b>${st}</b></span></span>`;
 document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed))}
 
@@ -215,7 +219,7 @@ o=`<h2>البناية والمخزن</h2><div class="grid">
 <div class="card"><h3>المخزن: ${Math.floor(S.mats)} / ${mcap()}</h3><p class="note">الوحدة بـ${fm(matP())}. بلا خازن تكثر السرقات.</p><div class="acts"><button class="btn g" data-mat="10">+10 (${fm(MATP*10)})</button><button class="btn g" data-mat="50">+50 (${fm(MATP*50)})</button><button class="btn" id="buywh">وسّع المخزن (${fm(WHC)})</button></div></div>
 <div class="card"><h3>🧰 عدّة العمل برّه الشركة</h3><p class="note">كل موقع برّه الشركة يحتاج عدّته. كل ما تشتري عدّة أكثر تكدر تاخذ مواقع أكثر بنفس الوقت.</p>${Object.keys(KITS).map(k=>`<div class="row">${KITS[k].i} ${KITS[k].n} <small>(${KITS[k].d})</small><b>${kitN(k)} · شغّالة ${kitUsed(k)}</b></div>`).join('')}<div class="acts">${Object.keys(KITS).map(k=>`<button class="btn y" data-kit="${k}">اشتري ${KITS[k].n} (${fm(KITS[k].p)})</button>`).join('')}</div></div>
 <div class="card"><h3>السلامة: ${S.safety?'عدنا خوذ وأحزمة':'ماكو معدات'}</h3><p class="note">تمنع حوادث الموقع.</p><div class="acts">${S.safety?'':`<button class="btn y" id="safe">اشتري (${fm(SAFE)})</button>`}</div></div>
-<div class="card"><h3>المدير والشركة</h3><p class="note">المدير: <b>${esc(S.boss)}</b> · الشركة: <b>${esc(S.name)}</b></p><div class="acts"><button class="btn" id="names">غيّر الأسماء</button><button class="btn r" id="reset">شركة جديدة</button></div></div></div>`}
+<div class="card"><h3>${MD()} والشركة</h3><p class="note">${MD()}: <b>${esc(S.boss)}</b>${S.age?` · العمر: <b>${S.age}</b>`:''} · الشركة: <b>${esc(S.name)}</b></p><div class="acts"><button class="btn" id="names">غيّر الأسماء</button><button class="btn r" id="reset">شركة جديدة</button></div></div></div>`}
 if(tab=='up'){const l=S.lvl,b=XPT[l];o=upView()+`<h2>المستوى ${l}: ${LT[l-1]}</h2><p class="note">${l<20?`عندك ${S.xp} نقطة، والمستوى ${l+1} يحتاج ${b}. النقاط تجي من: تخليص المشاريع، تدريب الموظفين، توظيف الأقوياء، شراء البنايات، وتكريم البلدية.`:'وصلت لآخر مستوى! إنت إمبراطور المقاولات.'}</p>${lvlList()}`}
 if(tab=='log'){o=`<h2>الفلوس بآخر ${S.hist.length} يوم</h2><div class="fig"><svg id="chart"></svg></div><p class="note">مشاريع خلصناها: ${S.done} · قيمة الشركة: ${fm(worth())}</p>
 <h2>شصار بالشركة</h2><ul class="log">${S.log.map(l=>`<li class="${l.k}"><span>يوم ${l.d}</span>${esc(l.t)}</li>`).join('')}</ul>`}
@@ -267,15 +271,15 @@ function outOk(f){const k=OJ[f.oj].kit;if(kitN(k)<=kitUsed(k))return `تحتاج
 let CRW=0;const fixC=()=>Math.max(50,Math.round((S.carD||0)*12/50)*50);
 function crash(sev){const now=Date.now();if(now-CRW<3000||!S)return;CRW=now;snd('crash');if(navigator.vibrate)try{navigator.vibrate([120,60,200])}catch(e){}
 const d=Math.round(15+sev*55);S.carD=Math.min(100,(S.carD||0)+d);const f=Math.round((100+sev*1400)/50)*50;S.money-=f;S.rep=Math.max(0,S.rep-(sev>.5?2:1));
-log(`💥 المدير ${S.boss||''} سوّى حادث بالشارع: دفعنا تعويض ${fm(f)} لصاحب السيارة، وسيارتنا تضرّرت (${S.carD}%)`,'r');save();render();
+log(`💥 ${MD()} ${S.boss||''} ${GF('سوّى','سوّت')} حادث بالشارع: دفعنا تعويض ${fm(f)} لصاحب السيارة، وسيارتنا تضرّرت (${S.carD}%)`,'r');save();render();
 show({t:'💥 صار حادث!',b:`دعمت سيارة بالشارع. صاحبها طالب بتعويض ${fm(f)} ودفعناه، والسمعة نقصت شوية.\nسيارتك تضرّرت: العطل صار ${S.carD}%${S.carD>=100?' — صارت عاطلة وتمشي ببطء كلش':' وصارت أبطأ'}.\nروح لـ«🔧 كراج التصليح» يمّ الشارع، شرق الشركة، حتى تصلّحها.`,o:[['تمام',null,'y']]})}
-function carFix(){const c=fixC();spend(c,()=>{log(`🔧 صلّحنا سيارة المدير بالكراج بـ${fm(c)}`,'g');S.carD=0;toast('🔧 سيارتك رجعت مثل الجديدة');snd('g')})}
-function visit(){if(S.vis===S.day){toast('شفت الشغل اليوم، العمال متحمّسين');return}S.vis=S.day;const w=of('wrk');w.forEach(p=>p.mood=Math.min(100,(p.mood||60)+8));mains().forEach(p=>{p.vis=S.day;p.d=Math.min(p.w,p.d+Math.max(1,p.w*.03))});S.rep=Math.min(100,S.rep+1);xp(3);snd('cel');log(`المدير ${S.boss||''} زار الموقع، العمال تحمّسوا والشغل تقدّم`,'g');toast('👷 العمال فرحوا بزيارتك! الشغل تقدّم 3%');save();render()}
-function visitOut(id){const p=S.projects.find(x=>x.id==id);if(!p)return;if(p.vis===S.day){toast('زرت هذا الموقع اليوم');return}const was=slk(p);p.vis=S.day;p.d=Math.min(p.w,p.d+Math.max(1,p.w*.04));S.rep=Math.min(100,S.rep+1);xp(2);snd('cel');log(`المدير ${S.boss||''} زار موقع ${p.nm} برّه الشركة`,'g');toast(was?'👷 رجعوا يشتغلون بقوة بعد ما شافوك!':'👷 العمال فرحوا بزيارتك، الشغل تقدّم 4%');save();render()}
+function carFix(){const c=fixC();spend(c,()=>{log(`🔧 صلّحنا سيارة ${MD()} بالكراج بـ${fm(c)}`,'g');S.carD=0;toast('🔧 سيارتك رجعت مثل الجديدة');snd('g')})}
+function visit(){if(S.vis===S.day){toast('شفت الشغل اليوم، العمال متحمّسين');return}S.vis=S.day;const w=of('wrk');w.forEach(p=>p.mood=Math.min(100,(p.mood||60)+8));mains().forEach(p=>{p.vis=S.day;p.d=Math.min(p.w,p.d+Math.max(1,p.w*.03))});S.rep=Math.min(100,S.rep+1);xp(3);snd('cel');log(`${MD()} ${S.boss||''} ${GF('زار','زارت')} الموقع، العمال تحمّسوا والشغل تقدّم`,'g');toast('👷 العمال فرحوا بزيارتك! الشغل تقدّم 3%');save();render()}
+function visitOut(id){const p=S.projects.find(x=>x.id==id);if(!p)return;if(p.vis===S.day){toast('زرت هذا الموقع اليوم');return}const was=slk(p);p.vis=S.day;p.d=Math.min(p.w,p.d+Math.max(1,p.w*.04));S.rep=Math.min(100,S.rep+1);xp(2);snd('cel');log(`${MD()} ${S.boss||''} ${GF('زار','زارت')} موقع ${p.nm} برّه الشركة`,'g');toast(was?'👷 رجعوا يشتغلون بقوة بعد ما شافوك!':'👷 العمال فرحوا بزيارتك، الشغل تقدّم 4%');save();render()}
 function whVisit(){toast(`📦 بالمخزن ${Math.floor(S.mats)} وحدة مواد`+(S.mats<10?' — قليلة، اشتري من «البناية والمخزن»':''))}
 setInterval(()=>{const d=W.dState&&W.dState();if(!d){if(!$('#drv').hidden){$('#drv').hidden=true;stg.classList.remove('drvon');$('#goOut').textContent='🚶 اطلع من مكتبك'}return}
 $('#joy').style.display=d.m=='car'?'none':'';$('#apad').style.display=d.m=='car'?'':'none';
-const work=S.speed&&!S.job&&TOD<.5;if(d.away&&work){AWT+=.25;if(AWT>=45&&!S.lazy){S.lazy=1;toast('😴 طوّلت برّه الشركة… الموظفين بالمكتب بدوا يتكاسلون','r');log('المدير طوّل برّه وقت الدوام، الموظفين تكاسلوا','r');W.sync(S)}if(S.lazy)S.lzd=(S.lzd||0)+.25}
+const work=S.speed&&!S.job&&TOD<.5;if(d.away&&work){AWT+=.25;if(AWT>=45&&!S.lazy){S.lazy=1;toast('😴 طوّلت برّه الشركة… الموظفين بالمكتب بدوا يتكاسلون','r');log(GF('المدير طوّل','المديرة طوّلت')+' برّه وقت الدوام، الموظفين تكاسلوا','r');W.sync(S)}if(S.lazy)S.lzd=(S.lzd||0)+.25}
 else if(!d.away){if(S.lazy){S.lazy=0;toast('🏢 رجعت للشركة، الموظفين رجعوا للشغل');W.sync(S)}AWT=0}
 const sp=$('#dsp');if(d.m=='car'){sp.style.display='block';sp.textContent=Math.round(d.v*3.6)+' كم/س'+(S.carD?` · 🔧 عطل ${S.carD}%`:'')}else sp.style.display='none';
 const b=[];if(d.m=='walk'&&d.car)b.push(['car','🚗 اركب سيارتك','w']);if(d.m=='car'&&d.v<1)b.push(['car','🚪 انزل من السيارة','x']);
@@ -300,10 +304,10 @@ $('#dacts').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.s)});
 function empModal(p){show({t:`${p.nm}: ${ROLES[p.role].n} ${LVN[p.lv]}`,b:`${ROLES[p.role].d}. الراتب ${fm(sal(p))} بالشهر، والمزاج ${Math.round(p.mood)}%.`,o:[...(p.lv<4?[[`تدريب (${fm(trainCost(p))})`,()=>train(p),'g']]:[]),['فصل',()=>setTimeout(()=>fire(p),0),'r'],['رجوع',null,'']]})}
 W.onPick=k=>{if(modal||!S||VIS)return;if(k.t=='p'){const p=byId(k.id);if(p)empModal(p)}
-else if(k.t=='boss')show({t:`المدير ${S.boss}`,b:`هذا إنت! مدير ${S.name}، بالمستوى ${S.lvl} «${LT[S.lvl-1]}».`,o:[['غيّر الأسماء',()=>setTimeout(()=>nameModal(false),0),''],['رجوع',null,'y']]})
+else if(k.t=='boss')show({t:`${MD()} ${S.boss}`,b:`${GF('هذا إنت! مدير','هذه إنتِ! مديرة')} ${S.name}، بالمستوى ${S.lvl} «${LT[S.lvl-1]}».`,o:[['غيّر الأسماء',()=>setTimeout(()=>nameModal(false),0),''],['رجوع',null,'y']]})
 else if(k.t=='hq'){if(BLD[S.bld+1]&&S.lvl>=BLD[S.bld+1].lv)buyBld();else{tab='co';panel();$('#tabs').scrollIntoView({behavior:'smooth'})}}
 else if(k.t=='gen'){show({t:'⚡ مولدة المنطقة',b:'الكهرباء الوطنية تنقطع، والشركة تشتغل على مولدة الأمبيرات. الأسلاك من المولدة للأعمدة مثل أي شارع بالعراق.',o:[['تمام',null,'y']]})}
-else if(k.t=='car'){const i=W.bcTier(S.lvl),c=W.BCAR,nx=c[i+1];show({t:`🚗 سيارة المدير ${S.boss}`,b:`هسه عندك: ${c[i].n}.`+(nx?` لمن توصل المستوى ${nx.l} تبدّلها بـ«${nx.n}».`:' هاي أفخم سيارة باللعبة!'),o:[['تمام',null,'y']]})}
+else if(k.t=='car'){const i=W.bcTier(S.lvl),c=W.BCAR,nx=c[i+1];show({t:`🚗 سيارة ${MD()} ${S.boss}`,b:`هسه عندك: ${c[i].n}.`+(nx?` لمن توصل المستوى ${nx.l} تبدّلها بـ«${nx.n}».`:' هاي أفخم سيارة باللعبة!'),o:[['تمام',null,'y']]})}
 else if(k.t=='wh'){tab='co';panel();$('#tabs').scrollIntoView({behavior:'smooth'})}
 else if(k.t=='site'){tab='proj';panel();$('#tabs').scrollIntoView({behavior:'smooth'})}};
 const ro=new ResizeObserver(chart);ro.observe(document.body);
@@ -311,7 +315,7 @@ window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.
 function migrate(){S.built=S.built||[];S.up=S.up||{};if(!S.ts)S.ts=Date.now();if(S.lvl==null){S.lvl=Math.min(20,1+(S.rank||0)*4);S.xp=XPT[S.lvl-1];S.bld=0;for(let i=1;i<BLD.length;i++)if(BLD[i].lv<=S.lvl&&(S.offices||1)>i)S.bld=i;delete S.offices;delete S.rank}
 S.staff.concat(S.cands).forEach(p=>{if(p.f==null)p.f=FN.includes(p.nm)})}
 function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-const st=(d&&d.staff)?d:saved;if(st&&st.staff){S=st;migrate();const sp=S.speed;S.speed=0;catchUp();save();render();if(S.over)show({t:'أفلست الشركة',b:'نبدي شركة جديدة؟',o:[['شركة جديدة',newGame,'y']]});else{if(!S.boss)nameModal(false);if(sp)setSpeed(sp)}}else newGame()}
+const st=(d&&d.staff)?d:saved;if(st&&st.staff){S=st;migrate();const sp=S.speed;S.speed=0;catchUp();save();render();if(S.over)show({t:'أفلست الشركة',b:'نبدي شركة جديدة؟',o:[['شركة جديدة',newGame,'y']]});else{if(!S.boss||!S.sex||!S.age)nameModal(!S.boss);if(sp)setSpeed(sp)}}else newGame()}
 const boot=()=>{const el=$('#world');{const l=$('#ld');l&&l.remove()}if(!W.init||!W.init(el))el.innerHTML='<p class="nogl">جهازك ما يدعم الرسم المجسّم، بس تكدر تلعب من القوائم تحت.</p>';
 ((window.claude&&window.claude.hot)||{}).ready?window.claude.hot.ready(start):start(((window.claude&&window.claude.hot)||{}).data||{})};
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(boot);
