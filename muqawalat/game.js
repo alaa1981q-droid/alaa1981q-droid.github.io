@@ -62,7 +62,7 @@ html:`<label class="fl">اسم المدير (اسمك)<input type="text" id="bn"
 o:[[first?'ابدي الشغل':'تمام',()=>{const b=$('#bn').value.trim(),c=$('#cn').value.trim();S.boss=b||'المدير';if(c)S.name=c;S.look=$('#lk').value||'s';save();render();
 if(first)show({t:`أهلاً يا مدير ${S.boss}!`,b:'تبدي بكرفان صغير وموظفين ضعاف. اقبل عقود من «المشاريع» واشتري مواد للمخزن. كل مشروع تخلصه وكل موظف تدرّبه يصعّدك مستوى، وعندك 20 مستوى. بالمستويات تفتحلك بنايات أكبر: من الكرفان لحد المقر العملاق. انتبه للحرامية والأغلاط والمطر، طوّر شركتك من «التطوير». وانتبه: الشركة تشتغل حتى لو سدّيت اللعبة (كل 6 ساعات يوم)، وإذا بقت الفلوس بالسالب يومين كاملين (48 ساعة حقيقية) تفلس وتصير عامل عند شركة ثانية لحد ما تجمع وترجع.',o:[['يلا نبدي',()=>setSpeed(1),'y']]})},'y']]})}
 
-function complete(p){S.projects=S.projects.filter(x=>x!==p);S.done++;S.built.push(p.ji??Math.max(0,JOBS.findIndex(j=>j.n==p.nm)));const acc=best('acc'),early=S.day<=p.dl;S.rep=Math.min(100,S.rep+(early?6:2));
+function complete(p){S.projects=S.projects.filter(x=>x!==p);S.done++;S.built.push(p.ji!=null?p.ji:Math.max(0,JOBS.findIndex(j=>j.n==p.nm)));const acc=best('acc'),early=S.day<=p.dl;S.rep=Math.min(100,S.rep+(early?6:2));
 if(R()<.3-.07*acc){const now=Math.round(p.v*.6);S.money+=now;S.recv.push({nm:p.nm,a:p.v-now,day:S.day+ri(8,15)});log(`خلصنا ${p.nm}! الزبون دفع ${fm(now)} والباقي بعدين`,'g');toast(`خلصنا ${p.nm} +${fm(now)}`,'g')}
 else{S.money+=p.v;log(`خلصنا ${p.nm}${early?' قبل الموعد':''}! استلمنا ${fm(p.v)}`,'g');toast(`خلصنا ${p.nm} +${fm(p.v)}`,'g')}
 xp(Math.max(8,Math.round(p.w/4))+(early?5:0));if(!QUIET){if(window.W&&W.fx)W.fx('done');snd('cel')}}
@@ -163,7 +163,7 @@ function train(p){if(p.lv>=4)return;const c=trainCost(p);if(S.money<c){toast('ا
 function buyBld(){const n=S.bld+1,b=BLD[n];if(!b)return;if(S.lvl<b.lv){toast(`تحتاج المستوى ${b.lv}`,'r');return}
 show({t:`تشتري «${b.n}»؟`,b:`سعرها ${fm(b.p)} وإيجارها ${fm(b.rent)} بالشهر. بيها ${b.dk} مكاتب للمهندسين والمحاسبين، ومكان ${b.wc} عامل.`,o:[['اشتري',()=>spend(b.p,()=>{S.bld=n;log(`انتقلنا لـ«${b.n}»!`,'g');toast(`مبروك «${b.n}»!`,'lv');xp(20);W.focus('hq')}),'y'],['بعدين',null,'']]})}
 
-function hud(){const st=Math.round(S.rep/20),l=S.lvl,a=XPT[l-1],b=XPT[l]??XPT[19],pc=l>=20?100:Math.min(100,(S.xp-a)/(b-a)*100);
+function hud(){const st=Math.round(S.rep/20),l=S.lvl,a=XPT[l-1],b=XPT[l]!=null?XPT[l]:XPT[19],pc=l>=20?100:Math.min(100,(S.xp-a)/(b-a)*100);
 $('#cname').textContent=S.name;$('#boss').textContent=S.boss?`المدير: ${S.boss}`:'';
 $('#hud').innerHTML=`<span class="chip lvc"><b>المستوى ${l}</b><span class="lt"> ${LT[l-1]}</span><i class="xpb"><i style="width:${pc}%"></i></i></span><span class="chip"><span class="lb">الفلوس </span><span class="ic">💰</span><b class="${S.money<0?'neg':''}">${fm(S.money)}</b></span>${S.money<0&&!S.job?`<span class="chip"><b class="neg">⚠️ باقي ${hLeft()} ساعة على الإفلاس</b></span>`:''}<span class="chip"><span class="lb">اليوم </span><b class="${S.net<0?'neg':'pos'}">${S.net>=0?'+':''}${fm(S.net)}</b></span><span class="chip"><span class="lb">يوم </span><span class="ic">📅</span><b>${S.day}</b></span><span class="chip" title="السمعة"><span class="lb">السمعة </span><span class="lb"><b style="color:#e0a100">${'★'.repeat(st)}</b><b style="opacity:.25">${'★'.repeat(5-st)}</b></span><span class="ic">⭐<b>${st}</b></span></span>`;
 document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed))}
@@ -209,7 +209,7 @@ if(tab=='log'){o=`<h2>الفلوس بآخر ${S.hist.length} يوم</h2><div cla
 if(tab=='dist')o=window.ON?ON.view():'';else if(S.job)o=jobView();if(pm.__h!==o){pm.innerHTML=o;pm.__h=o}document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==tab));chart()}
 
 function render(){hud();if(W.ok)W.sync(VIS||S);panel()}let VIS=null;
-function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.ON?.saved?.(S)}
+function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.ON&&window.ON.saved&&window.ON.saved(S)}
 const byId=id=>S.staff.find(p=>p.id==id);
 function spend(c,f){if(S.money<c){toast('الفلوس ما تكفي','r');return}S.money-=c;f();save();render()}
 
@@ -265,13 +265,13 @@ else if(k.t=='car'){const i=W.bcTier(S.lvl),c=W.BCAR,nx=c[i+1];show({t:`🚗 س�
 else if(k.t=='wh'){tab='co';panel();$('#tabs').scrollIntoView({behavior:'smooth'})}
 else if(k.t=='site'){tab='proj';panel();$('#tabs').scrollIntoView({behavior:'smooth'})}};
 const ro=new ResizeObserver(chart);ro.observe(document.body);
-window.claude?.hot?.snapshot?.(()=>S);
+window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>S);
 function migrate(){S.built=S.built||[];S.up=S.up||{};if(!S.ts)S.ts=Date.now();if(S.lvl==null){S.lvl=Math.min(20,1+(S.rank||0)*4);S.xp=XPT[S.lvl-1];S.bld=0;for(let i=1;i<BLD.length;i++)if(BLD[i].lv<=S.lvl&&(S.offices||1)>i)S.bld=i;delete S.offices;delete S.rank}
 S.staff.concat(S.cands).forEach(p=>{if(p.f==null)p.f=FN.includes(p.nm)})}
 function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const st=(d&&d.staff)?d:saved;if(st&&st.staff){S=st;migrate();const sp=S.speed;S.speed=0;catchUp();save();render();if(S.over)show({t:'أفلست الشركة',b:'نبدي شركة جديدة؟',o:[['شركة جديدة',newGame,'y']]});else{if(!S.boss)nameModal(false);if(sp)setSpeed(sp)}}else newGame()}
-const boot=()=>{const el=$('#world');$('#ld')?.remove();if(!W.init||!W.init(el))el.innerHTML='<p class="nogl">جهازك ما يدعم الرسم المجسّم، بس تكدر تلعب من القوائم تحت.</p>';
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})};
+const boot=()=>{const el=$('#world');{const l=$('#ld');l&&l.remove()}if(!W.init||!W.init(el))el.innerHTML='<p class="nogl">جهازك ما يدعم الرسم المجسّم، بس تكدر تلعب من القوائم تحت.</p>';
+((window.claude&&window.claude.hot)||{}).ready?window.claude.hot.ready(start):start(((window.claude&&window.claude.hot)||{}).data||{})};
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(boot);
 window.__G={get S(){return S},xp,day,show,render,panel,esc,fm,LT,BLD,save,get modal(){return modal},
 setTab(t){tab=t;panel()},visit(v){VIS=v;if(W.ok)W.focus('all');render()},

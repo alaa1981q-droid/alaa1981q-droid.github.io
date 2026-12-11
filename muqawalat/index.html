@@ -35,12 +35,12 @@ button{font:inherit;cursor:pointer}
 .spd button{min-width:44px;height:40px;border:2px solid #1b1f22;background:transparent;border-radius:10px;font-weight:800;color:#1b1f22}
 .spd button[aria-pressed=true]{background:#1b1f22;color:var(--y)}
 .stage{position:relative;height:clamp(320px,58vh,680px);background:linear-gradient(#a9dcf5,#7cb85a)}
-#world{position:absolute;inset:0;overflow:hidden}
+#world{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
 #world canvas{display:block;cursor:grab}
-.nogl{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;font-weight:800;font-size:18px;color:#1b1f22}
+.nogl{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;font-weight:800;font-size:18px;color:#1b1f22}
 .vb{position:absolute;top:10px;right:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
 .vb button.go{background:linear-gradient(#e7b437,#b9821a);color:#1d1406;box-shadow:0 3px 0 #7a5410}
-#drv{position:absolute;inset:0;pointer-events:none}
+#drv{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
 .joy{position:absolute;left:18px;bottom:22px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(20,24,28,.45));border:2px solid rgba(255,255,255,.5);pointer-events:auto;touch-action:none;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .joy b{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9dde0 45%,#8d959b);box-shadow:0 4px 8px rgba(0,0,0,.45)}
 .dacts{position:absolute;right:14px;bottom:22px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
@@ -99,8 +99,8 @@ h2{font:400 26px/1.1 Lalezar,Cairo,sans-serif;margin:16px 0 8px}
 .log .r{color:var(--r)}
 .log .g{color:var(--g)}
 .fig{position:relative;height:180px;background:var(--pan);border-radius:14px;border:1px solid var(--line)}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.mo{position:fixed;inset:0;background:rgba(10,14,16,.6);display:grid;place-items:center;z-index:20;padding:16px}
+.fig svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.mo{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(10,14,16,.6);display:grid;place-items:center;z-index:20;padding:16px}
 .mo[hidden]{display:none}
 .box{background:var(--bg);border-radius:18px;max-width:440px;width:100%;padding:20px;border-top:10px solid var(--y)}
 .box h2{margin-top:0}
@@ -127,6 +127,7 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 #visban{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(20,24,28,.82);color:#fff;padding:8px 10px;border-radius:12px;font-size:14px;z-index:5}
 #visban span{flex:1;min-width:0;line-height:1.35}#visban .btn{flex:none;min-height:34px;padding:4px 10px;white-space:nowrap}
 @media(max-width:700px){.acct{height:28px;font-size:11.5px;padding:0 6px;border-width:1.5px;border-radius:8px}.tabs{grid-template-columns:repeat(4,1fr)}}
+.inapp{position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;box-sizing:border-box;display:flex;align-items:center;gap:8px;background:rgba(27,31,34,.96);color:#fff;padding:8px 10px;border-radius:14px;font-size:13px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.35)}.inapp span{flex:1;min-width:0}.inapp .y{flex:none;background:#ffc61a;color:#1b1f22;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-family:inherit;font-size:13px;cursor:pointer}.inapp .x{flex:none;background:none;border:0;color:#fff;font-size:18px;padding:2px 6px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -143,25 +144,34 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 <button data-t="staff">الموظفين</button><button data-t="hire">التوظيف</button><button data-t="proj">المشاريع</button><button data-t="up">التطوير</button><button data-t="co">البناية والمخزن</button><button data-t="log">الحسابات</button><button data-t="dist">🏙️ القضاء</button>
 </nav>
 <main id="panel"></main>
-<p class="foot">شركة المقاولات · الإصدار 18 · تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></p>
+<p class="foot">شركة المقاولات · الإصدار 19 · تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></p>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/MaskPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/math/SimplexNoise.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/SSAOShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/SSAOPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/FXAAShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="iqmap.js?v=18"></script>
-<script src="world.js?v=18"></script>
-<script src="game.js?v=18"></script>
-<script src="online.js?v=18"></script>
+<script>
+/* يشتغل بكل المتصفحات: يكشف متصفح التطبيقات (واتساب/فيسبوك/إنستغرام) ويطلع زر «افتح بالمتصفح»، ويبيّن الخطأ إذا المتصفح قديم */
+(function(){var ua=navigator.userAgent||'',and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+var app=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|WhatsApp|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\//i.test(ua)||(and&&/; wv\)/.test(ua))||(ios&&!/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua));
+window.INAPP=app;
+window.openOut=function(){var u=location.href.split('#')[0];if(and){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'}else{try{navigator.clipboard.writeText(u)}catch(e){}alert('انسخ الرابط ✔️\nاضغط زر النقاط ⋯ أو زر المشاركة، واختار «فتح في Safari» أو «فتح بالمتصفح».')}};
+window.addEventListener('error',function(e){var l=document.getElementById('ld');if(l)l.textContent='صار خطأ بهذا المتصفح. جرّب تفتح الرابط بكروم أو سفاري، أو حدّث المتصفح. ('+(e.message||'')+')'});
+document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=document.createElement('div');b.className='inapp';b.innerHTML='<span>📱 انت داخل تطبيق؛ الدخول بحساب Google يشتغل بالمتصفح بس.</span><button type="button" class="y">افتح بالمتصفح</button><button type="button" class="x" aria-label="سد">✕</button>';document.body.appendChild(b);b.querySelector('.y').onclick=window.openOut;b.querySelector('.x').onclick=function(){b.parentNode.removeChild(b)}})})();
+</script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/EffectComposer.js"></script>
+<script src="vendor/RenderPass.js"></script>
+<script src="vendor/ShaderPass.js"></script>
+<script src="vendor/MaskPass.js"></script>
+<script src="vendor/CopyShader.js"></script>
+<script src="vendor/LuminosityHighPassShader.js"></script>
+<script src="vendor/UnrealBloomPass.js"></script>
+<script src="vendor/SimplexNoise.js"></script>
+<script src="vendor/SSAOShader.js"></script>
+<script src="vendor/SSAOPass.js"></script>
+<script src="vendor/FXAAShader.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="iqmap.js?v=19"></script>
+<script src="world.js?v=19"></script>
+<script src="game.js?v=19"></script>
+<script src="online.js?v=19"></script>
 </body>
 </html>

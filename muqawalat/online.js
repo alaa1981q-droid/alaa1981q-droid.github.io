@@ -24,7 +24,7 @@ const IQ=[
 ['ميسان',['العمارة','علي الغربي','الميمونة','المجر الكبير','قلعة صالح','الكحلاء']],
 ['واسط',['الكوت','الصويرة','العزيزية','النعمانية','الحي','بدرة']]];
 const CT=[['IQ','العراق'],['KW','الكويت'],['SA','السعودية'],['IR','إيران'],['SY','سوريا'],['JO','الأردن'],['LB','لبنان'],['BH','البحرين'],['QA','قطر'],['AE','الإمارات'],['OM','عُمان'],['EG','مصر'],['TR','تركيا'],['XX','دولة ثانية']];
-const G=()=>window.__G,$=s=>document.querySelector(s),E=s=>G().esc(String(s??''));
+const G=()=>window.__G,$=s=>document.querySelector(s),E=s=>G().esc(String(s!=null?s:''));
 const okHost=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 let auth=null,db=null,user=null,ready=false,fbErr='',list=null,msgs=[],room=null,roomRef=null,lastP=0,lastPub=0,pend=0,busy=0,asked=0;
 const h=t=>{let x=2166136261;for(const c of t.replace(/\s+/g,' ').trim())x=Math.imul(x^c.codePointAt(0),16777619)>>>0;return x.toString(36)};
@@ -40,7 +40,7 @@ firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.database();
 auth.getRedirectResult().catch(e=>{fbErr=e.code||'';});
 auth.onAuthStateChanged(u=>{user=u;ready=false;list=null;if(u)down();else{room=null;roomRef&&roomRef.off();roomRef=null}acct();re()})}).catch(()=>{fbErr='load';acct();re()});
 
-function login(){if(!auth){G().show({t:'ما اشتغل الإنترنت',b:okHost?'تأكد من الإنترنت وارجع افتح اللعبة.':'اللعب ويا الناس يشتغل من رابط اللعبة الرسمي: '+LINK,o:[['تمام',null,'y']]});return}
+function login(){if(window.INAPP){G().show({t:'افتح اللعبة بالمتصفح',b:'الدخول بحساب Google ممنوع من داخل واتساب وفيسبوك وإنستغرام. اضغط الزر حتى تنفتح اللعبة بالمتصفح، وادخل بحسابك من هناك.',o:[['افتح بالمتصفح',()=>window.openOut(),'y'],['بعدين',null,'']]});return}if(!auth){G().show({t:'ما اشتغل الإنترنت',b:okHost?'تأكد من الإنترنت وارجع افتح اللعبة.':'اللعب ويا الناس يشتغل من رابط اللعبة الرسمي: '+LINK,o:[['تمام',null,'y']]});return}
 const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
 auth.signInWithPopup(p).catch(e=>{if(/popup|operation-not-supported|web-storage/.test(e.code||''))auth.signInWithRedirect(p);else G().show({t:'ما تم الدخول',b:'صار خطأ: '+(e.code||e.message),o:[['تمام',null,'y']]})})}
 function logout(){G().show({t:'تطلع من الحساب؟',b:'شركتك تبقى محفوظة بالحساب، وترجعلك لمن تدخل مرة ثانية.',o:[['اطلع',()=>{push(1);auth.signOut()},'r'],['رجوع',null,'y']]})}
@@ -69,7 +69,7 @@ o:[['تمام',()=>{const c=$('#pc_c').value;let p='',a='',k='';
 if(c=='IQ'){const pi=+$('#pc_p').value,di=$('#pc_d').value;p=IQ[pi][0];if(di=='o'){a=($('#pc_o').value||'').trim();k='IQ-'+pi+'-x'+h(a)}else{a=IQ[pi][1][+di];k='IQ-'+pi+'-'+di}}
 else{p=($('#pc_city').value||'').trim();a=($('#pc_area').value||'').trim()||p;k=c+'-'+h(p)+'-'+h(a)}
 if(!a||!p){setTimeout(()=>placeModal(change),0);return}
-const s=S();if(change&&s.loc&&s.loc.k!=k)s.locN=(s.locN||0)+1;s.loc={c,p,a,k};G().save();lastPub=0;push(1);joinRoom();fetchList();G().toast?.('صارت شركتك بـ'+a);re()},'y']].concat(change?[['رجوع',null,'']]:[])});
+const s=S();if(change&&s.loc&&s.loc.k!=k)s.locN=(s.locN||0)+1;s.loc={c,p,a,k};G().save();lastPub=0;push(1);joinRoom();fetchList();G().toast&&G().toast('صارت شركتك بـ'+a);re()},'y']].concat(change?[['رجوع',null,'']]:[])});
 setTimeout(()=>{const fill=()=>{const c=$('#pc_c').value,x=$('#pc_x');if(!x)return;
 if(c=='IQ'){const pi=l.c=='IQ'?Math.max(0,IQ.findIndex(q=>q[0]==l.p)):1;
 x.innerHTML=`<label class="fl">المحافظة<select id="pc_p">${IQ.map((q,i)=>`<option value="${i}" ${i==pi?'selected':''}>${q[0]}</option>`).join('')}</select></label><label class="fl">القضاء<select id="pc_d"></select></label><label class="fl" id="pc_ol" style="display:none">اكتب اسم القضاء<input type="text" id="pc_o" maxlength="24"></label>`;
@@ -87,7 +87,7 @@ roomRef=db.ref('msg/'+l.k).limitToLast(40);roomRef.on('child_added',r=>{msgs.pus
 function send(){const i=$('#on_msg');if(!i)return;const t=i.value.trim().slice(0,200);if(!t||!room)return;i.value='';i.blur();
 db.ref('msg/'+room).push({u:user.uid,b:S().boss,n:S().name,x:t,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>G().show({t:'ما انرسلت',b:e.code||'',o:[['تمام',null,'y']]}))}
 function visit(x){let sn=null;try{sn=JSON.parse(x.s)}catch(e){}if(!sn||!sn.staff)return;sn.staff=sn.staff||[];['projects','built'].forEach(k=>{if(!Array.isArray(sn[k]))sn[k]=[]});sn.up=sn.up||{};
-G().visit(sn);ban(`أنت بزيارة «${E(x.n)}» — المدير ${E(x.b)} · المستوى ${x.l}`);document.querySelector('.stage')?.scrollIntoView({behavior:'smooth'})}
+G().visit(sn);ban(`أنت بزيارة «${E(x.n)}» — المدير ${E(x.b)} · المستوى ${x.l}`);(document.querySelector('.stage')||{scrollIntoView(){}}).scrollIntoView({behavior:'smooth'})}
 function ban(t){let b=$('#visban');if(!t){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='visban';$('.stage').appendChild(b)}b.innerHTML=`<span>${t}</span><button class="btn y" id="visback">ارجع لشركتي</button>`}
 const ago=t=>{if(!t)return'';const m=(Date.now()-t)/60000;return m<3?'<b class="pos">● هسه فاتح</b>':m<60?`قبل ${Math.round(m)} دقيقة`:m<1440?`قبل ${Math.round(m/60)} ساعة`:`قبل ${Math.round(m/1440)} يوم`};
 const tm=t=>t?new Date(t).toLocaleTimeString('ar-IQ',{hour:'numeric',minute:'2-digit'}):'';
@@ -112,6 +112,6 @@ if(b.id=='visback'){G().visit(null);ban(null);return}
 if(a=='login')login();else if(a=='logout')logout();else if(a=='place')placeModal(!!loc());else if(a=='refresh')fetchList();else if(a=='send')send();
 else if(a=='visit'){const x=(list||[]).find(q=>q.u==b.dataset.u);if(x)visit(x)}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='on_msg'){e.preventDefault();send()}});
-setInterval(()=>{if(G()&&$('#tabs [aria-selected=true]')?.dataset.t=='dist'&&user&&ready&&!document.hidden)fetchList()},60000);
+setInterval(()=>{if(G()&&($('#tabs [aria-selected=true]')||{dataset:{}}).dataset.t=='dist'&&user&&ready&&!document.hidden)fetchList()},60000);
 window.ON={view,saved:()=>push(0),login,_t(u,l,m){user=u;ready=1;list=l;msgs=m||[];re()}};
 })();
