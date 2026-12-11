@@ -1118,7 +1118,18 @@ new ResizeObserver(fit).observe(el);fit();
 if(small){Object.assign(PRESET.all,{t:[0,3,-4],r:125,th:.95,ph:1.08});PRESET.wh.th=.6;PRESET.site.th=.9;PRESET.site.r=56}
 C.t.set(...PRESET.all.t);C.r=PRESET.all.r;C.th=PRESET.all.th;C.ph=PRESET.all.ph;
 api.ok=true;requestAnimationFrame(animate);return true};
-api.sync=S=>{if(!api.ok)return;G=S;
+/* v56 (owner: «كل من اطلع بالسيارة أشوف شركة فلان موجودة»): companies of the same district (online list) stand along the main road, north side x 145…250 */
+let rivG=null,RIVK='';const RVX=[145,160,175,190,205,220,235,250],RVZ=46,RVC=['#c9b79c','#9fb3c8','#d4c6a8','#b8c9b0','#d8b4a0','#a9a9b8','#cfc19a','#b0c4c4'];
+function rivals(){const L=(window.ON&&ON.dist?ON.dist():[]).slice(0,8),k=L.map(x=>[x.u,x.n,x.l,x.j?1:0].join(':')).join('|');window.RIVS=L;
+const need=()=>{for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].co)PLACES.splice(i,1);L.forEach((x,i)=>PLACES.push({n:x.n,i:'🏢',x:RVX[i],z:RVZ-7,co:1}))};
+if(k===RIVK){if(L.length&&!PLACES.some(q=>q.co))need();return}RIVK=k;if(rivG){scene.remove(rivG);clear(rivG)}rivG=grp(scene);need();
+L.forEach((x,i)=>{const g=grp(rivG,RVX[i],0,RVZ),f=Math.min(4,1+Math.floor((x.l||1)/4)),h=f*3.2,wm=mat(RVC[i%8],{roughness:.85}),gl=mat('#5b7d99',{roughness:.2,metalness:.3}),dk=mat('#3a3f44',{roughness:.7});
+bx(g,10,.3,9,mat('#9a958c',{roughness:.95}),0,.15,0);bx(g,9,h,7,wm,0,h/2+.3,0);bx(g,9.3,.35,7.3,dk,0,h+.45,0);
+for(let fl=0;fl<f;fl++)for(let c=-3;c<=3;c+=2)bx(g,1.2,1.4,.08,gl,c*1.05,fl*3.2+2.1,-3.53);
+bx(g,2,2.5,.1,x.j?mat('#555',{}):mat('#6b4a2e',{roughness:.6}),0,1.55,-3.55);
+const s1=spr(`🏢 ${x.n}`,{h:.95});s1.position.set(0,h+2.1,0);g.add(s1);
+const s2=spr(x.j?'⛔ مسدودة — أفلست':`${x.sx=='f'?'المديرة':'المدير'} ${x.b||''} · مستوى ${x.l||1}`,{h:.6});s2.position.set(0,h+1.1,0);g.add(s2)});SOL=null}
+api.sync=S=>{if(!api.ok)return;G=S;try{rivals()}catch(e){}
 {const l=S.loc,lk=l?[l.c,l.p,l.a,l.n||''].join('|'):'';if(K.loc!==lk){K.loc=lk;distBoard(l);town(l&&l.c=='IQ'?l:null);HOMEK='';areas(l&&l.c=='IQ'?l:null)}homeB(l&&l.c=='IQ'?l:null,S)}
 const hk=[S.bld||0,S.pc,S.pcBroken>0,S.name,S.bb?S.bb.n+':'+(S.day-S.bb.d0):''].join('|');if(K.hq!==hk){K.hq=hk;hq(S)}
 const ids=new Set(S.staff.map(p=>p.id));for(const [id,o] of PP)if(!ids.has(id)){people.remove(o.g);rmPick(o.g);PP.delete(id)}

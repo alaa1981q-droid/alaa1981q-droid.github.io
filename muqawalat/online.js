@@ -128,7 +128,7 @@ else if(a=='bsave')bakSave();else if(a=='bkcl')bkRestore(0);else if(a=='fbo')fbO
 else if(a=='mdel'&&ADM)mDel(b.dataset.k);else if(a=='arf'&&ADM)aLoad();else if(a=='agift'&&ADM)aGift(b.dataset.u);else if(a=='aall'&&ADM)aGift('*');else if(a=='aban'&&ADM)aBan(b.dataset.u);else if(a=='aunb'&&ADM)aUnban(b.dataset.u);else if(a=='aopen'&&ADM){aOpen=!aOpen;aSel='';re()}else if(a=='asel'&&ADM){aSel=aSel==b.dataset.u?'':b.dataset.u;const c=$('#adL');if(c)c.innerHTML=aRows()}});
 document.addEventListener('input',e=>{if(e.target.id=='adq'){aq=e.target.value;const c=$('#adL');if(c)c.innerHTML=aRows()}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='on_msg'){e.preventDefault();send()}});
-setInterval(()=>{if(G()&&($('#tabs [aria-selected=true]')||{dataset:{}}).dataset.t=='dist'&&user&&ready&&!document.hidden)fetchList()},60000);
+setInterval(()=>{if(G()&&($('#tabs [aria-selected=true]')||{dataset:{}}).dataset.t=='dist'&&user&&ready&&!document.hidden)fetchList()},60000);let fl10=0;setInterval(()=>{if(user&&ready&&!document.hidden&&++fl10%10==0)fetchList()},60000);
 /* ===== v22: إدارة اللعبة (حساب صاحب اللعبة فقط) + المكافآت والإيقاف لكل لاعب ===== */
 function isAdm(u){const em=(u&&u.email||'').trim().toLowerCase();if(!em||!u.emailVerified||!window.crypto||!crypto.subtle)return;
 crypto.subtle.digest('SHA-256',new TextEncoder().encode(em)).then(b=>{const x=Array.from(new Uint8Array(b)).map(v=>('0'+v.toString(16)).slice(-2)).join('');if(user===u&&x===AH){ADM=true;admTab();re()}}).catch(()=>{})}
@@ -211,5 +211,5 @@ function fbRead(k){db.ref('fb/'+k+'/r').set(1).then(()=>{const x=fbF(k);if(x)x.r
 function fbDel(k){G().show({t:'تمسح الرسالة؟',b:'تنمسح نهائيًا.',o:[['امسحها',()=>db.ref('fb/'+k).remove().then(()=>{FB=(FB||[]).filter(x=>(x.k0)!=k);re()}).catch(e=>aErr(e)),'r'],['رجوع',null,'']]})}
 function fbReply(k){const x=fbF(k);if(!x)return;G().show({t:'💬 ردّ على '+x.n,b:'الرد يوصله باللعبة لمن يفتحها.',html:`<label class="fl">ردّك<input type="text" id="fr_x" maxlength="200" placeholder="مثلًا: شكرًا، صلّحناها بالإصدار الجديد"></label>`,
 o:[['📨 أرسل الرد',()=>{const t=($('#fr_x').value||'').trim().slice(0,200);if(!t)return;Promise.all([db.ref('gift/'+x.u).push({a:0,r:1,x:t,t:firebase.database.ServerValue.TIMESTAMP}),db.ref('fb/'+k).update({r:1,rp:t})]).then(()=>{x.r=1;x.rp=t;re();G().toast&&G().toast('✅ انرسل الرد')}).catch(e=>aErr(e))},'g'],['رجوع',null,'']]})}
-window.ON={fb:fbOpen,adm:aView,view,claim,saved:()=>push(0),login,_t(u,l,m){user=u;ready=1;list=l;msgs=m||[];re()},_x(o){if(o.db)db=o.db;if('adm'in o){ADM=o.adm;admTab()}if(o.al)AL=o.al;if(o.bans)bans=o.bans;if(o.room)room=o.room;if(o.w)watch(o.w);re()}};
+window.ON={dist:()=>(list||[]).filter(x=>!user||x.u!==user.uid),fb:fbOpen,adm:aView,view,claim,saved:()=>push(0),login,_t(u,l,m){user=u;ready=1;list=l;msgs=m||[];re()},_x(o){if(o.db)db=o.db;if('adm'in o){ADM=o.adm;admTab()}if(o.al)AL=o.al;if(o.bans)bans=o.bans;if(o.room)room=o.room;if(o.w)watch(o.w);re()}};
 })();
