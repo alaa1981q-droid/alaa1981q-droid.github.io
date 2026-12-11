@@ -57,7 +57,8 @@ function xp(n,why){if(S.lvl>=20){S.xp+=n;return}S.xp+=n;while(S.lvl<20&&S.xp>=XP
 show({t:`🎉 المستوى ${l}: ${LT[l-1]}`,b:`مبروك يا ${S.boss}! الشركة كبرت.`+(u.length?' شنو انفتحلك: '+u.join('، ')+'.':''),o:[['يلا نكمل',null,'y']]})}}
 
 function genOut(){const oi=ri(0,OJ.length-1),j=OJ[oi],f=.85+R()*.3,w=Math.round(j.w*f);return {id:S.nid++,out:1,oj:oi,k:j.k,nm:j.n,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*crF()/50)*50,days:Math.round(w/4)+6,exp:S.day+8,crew:0}}
-function genOffer(){if(R()<.4)return genOut();const t=JMX[S.lvl-1],i=Math.max(0,Math.min(JOBS.length-1,t-ri(0,2)+(S.rep>70&&R()<.3?1:0))),j=JOBS[i],f=.8+R()*.4,w=Math.round(j.w*f);
+function genOffer(){if(R()<.4)return genOut();return genMain(0)}
+function genMain(bm){const t=JMX[S.lvl-1],i=Math.max(0,Math.min(JOBS.length-1,t-ri(0,2)+(S.rep>70&&R()<.3?1:0)+(bm||0))),j=JOBS[i],f=.8+R()*.4,w=Math.round(j.w*f);
 return {id:S.nid++,ji:i,nm:j.n,w,d:0,v:Math.round(j.v*f*(.9+S.rep/300)*(1+.06*ul('mk'))*crF()/50)*50,days:Math.round(w/((4+S.lvl*.8)*SPD))+7,exp:S.day+10,crew:0}}
 function genCands(){const out=[],m=cMax(S.lvl);for(let i=0;i<4;i++){const x=R(),role=x<.35?'wrk':x<.65?'eng':x<.83?'acc':'sto';let lv=1+Math.floor(R()*m);if(S.rep>70&&R()<.3)lv++;out.push(mk(role,Math.min(m,Math.max(1,lv))))}return out}
 
@@ -127,7 +128,7 @@ if(st.length&&R()<.03){const p=pick(st);if(!p.sick){p.sick=ri(2,4);log(`${p.nm} 
 midPay();[...S.projects].forEach(p=>{if(p.d>=p.w)complete(p)});
 S.projects.forEach(p=>{if(S.day>p.dl&&(p.fn||0)<p.v*.3){const f=Math.round(p.v*.01);p.fn=(p.fn||0)+f;S.money-=f;if((S.day-p.dl)%3==1)S.rep=Math.max(0,S.rep-1);if((S.day-p.dl)%5==1)log(`تأخرنا بـ${p.nm}، غرامة ${fm(f)} كل يوم`,'r')}});
 S.recv=S.recv.filter(r=>{if(S.day<r.day)return true;let a=r.a;if(!acc&&R()<.4){a=Math.round(a/2);log(`زبون ${r.nm} دفع نص الباقي بس (${fm(a)})، ماكو محاسب يطالب`,'r')}else log(`وصل باقي فلوس ${r.nm}: ${fm(a)}`,'g');S.money+=a;return false});
-S.offers=S.offers.filter(o=>o.exp>S.day);if(S.day%3==0&&S.offers.length<4+ul('mk'))S.offers.push(genOffer());if(S.day>=2&&R()<.3*(crAvg()?crAvg()/3.75:1))setTimeout(custVisit,1500);
+S.offers=S.offers.filter(o=>o.exp>S.day);if(S.day%3==0&&S.offers.length<4+ul('mk'))S.offers.push(genOffer());seekTick();if(S.day>=2&&R()<.45*(crAvg()?crAvg()/3.75:1))setTimeout(custVisit,1500);
 if(S.day%7==0)S.cands=genCands();
 if(S.money<0){S.debt++;if(!S.negAt)S.negAt=NOW();st.forEach(p=>p.mood=Math.max(0,p.mood-2));if(S.debt%3==1){log(`الفلوس بالسالب! باقي ${hLeft()} ساعة على الإفلاس إذا ما تعدّلت`,'r');toast('الفلوس بالسالب!','r')}}
 else{S.debt=0;S.negAt=0;st.forEach(p=>{if(p.mood<70)p.mood+=.5})}
@@ -242,6 +243,22 @@ if(a=='out'){const g=$('#goOut');if(g&&!(W.dState&&W.dState()))g.click();else to
 function repTab(){const b=$('#tabs [data-t=rep]');if(!b)return;const n=repItems().filter(x=>x.k=='r').length;b.innerHTML='📋 التقرير'+(n?` <span class="rpn">${n}</span>`:'')}
 let rpT=0;function repAuto(){if(!S||S.over||S.job||S.day<2||S.rps===S.day||!S.boss)return;if(modal||(W.dState&&W.dState())||document.hidden){if(!rpT)rpT=setTimeout(()=>{rpT=0;repAuto()},15000);return}const L=repItems().filter(x=>x.k!='g');S.rps=S.day;if(!L.length)return;
 show({t:`📋 تقرير الصبح — اليوم ${S.day}`,b:L.slice(0,4).map(x=>x.i+' '+x.t.replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,'')).join('\n')+(L.length>4?`\nو${L.length-4} شغلات ثانية…`:''),o:[['📋 شوف التقرير كامل',()=>{tab='rep'},'g'],['بعدين',null,'']]})}
+/* v35: 🔎 دوّر على شغل — إعلان بالجريدة / مناقصة البلدية / اتصل بمعارفك */
+const adCost=()=>200+S.lvl*60,bidCost=()=>100+S.lvl*30;
+const BIDS=[['💸 سعر واطي',.8,.9,'فرصة الفوز كبيرة بس الربح أقل'],['⚖️ سعر وسط',.55,1,'فرصة متوسطة وربح عادي'],['💰 سعر عالي',.3,1.18,'فرصة قليلة بس الربح أعلى']];
+function seekCard(){const ad=S.ad&&S.ad.d>S.day,bid=S.bid&&S.bid.d>S.day,bw=(S.bidL||-99)+5-S.day,cw=(S.callL||-99)+7-S.day;
+return `<div class="card skc"><h3>🔎 دوّر على شغل</h3><p class="note">لا تنتظر العروض تجيك، روح دوّر عليها. كل طريقة إلها كلفة ووكت.</p><div class="skg">
+<div class="ski"><b>📰 إعلان بالجريدة</b><span>بعد يوم أو يومين يتصل بيك زبونين: شغلات صغيرة وبيوت.</span>${ad?`<em>⏳ الإعلان منشور، الزبائن يتصلون بعد ${S.ad.d-S.day} يوم</em>`:`<button class="btn g" data-sk="ad">انشر إعلان (${fm(adCost())})</button>`}</div>
+<div class="ski"><b>🏛️ مناقصة البلدية</b><span>مشروع أكبر من مستواك، تقدّم سعرك وتنافس الشركات الثانية.</span>${bid?`<em>⏳ النتيجة تطلع باچر</em>`:bw>0?`<em>المناقصة الجاية بعد ${bw} يوم</em>`:`<button class="btn y" data-sk="bid">ادخل المناقصة (${fm(bidCost())})</button>`}</div>
+<div class="ski"><b>📞 اتصل بمعارفك</b><span>مجانًا، يدلّوك على شغل هسه. مرة كل أسبوع.</span>${cw>0?`<em>اتصلت بيهم قبل، ارجع بعد ${cw} يوم</em>`:`<button class="btn" data-sk="call">اتصل</button>`}</div></div></div>`}
+function seek(k){if(k=='ad'){if(S.ad&&S.ad.d>S.day)return;spend(adCost(),()=>{S.ad={d:S.day+ri(1,2)};log('📰 نشرنا إعلان بالجريدة عن الشركة','n');toast('📰 الإعلان انتشر، انتظر اتصالات الزبائن','g')});return}
+if(k=='call'){if((S.callL||-99)+7>S.day)return;S.callL=S.day;const f=R()<.5?genMain(0):genOut();f.exp=S.day+6;S.offers.push(f);const fr=['أبو مصطفى','الحاج كريم','أبو زينب','صديقك عباس','ابن عمك حيدر'][ri(0,4)];
+log(`📞 ${fr} دلّنا على شغل: «${f.nm}»`,'g');show({t:'📞 اتصلت بمعارفك',b:`${fr} كال: «أكو واحد يريد ${f.nm}، يدفع تقريبًا ${fm(f.v)}. كلّمته عليك».\nالعرض صار بقائمة العقود.`,o:[['📑 شوف العقود',()=>{tab='proj'},'g']]});save();render();return}
+if(k=='bid'){if((S.bidL||-99)+5>S.day||(S.bid&&S.bid.d>S.day))return;if(S.money<bidCost()){toast('الفلوس ما تكفي لأوراق المناقصة','r');return}const f=genMain(1);
+show({t:'🏛️ مناقصة البلدية',b:`البلدية تريد «${f.nm}» (حجم الشغل ${f.w}، المدة ${f.days} يوم). تقديرها ${fm(f.v)}.\nأوراق المناقصة ${fm(bidCost())}. شكد تقدّم سعرك؟`,o:[...BIDS.map(b=>[`${b[0]}: ${fm(Math.round(f.v*b[2]/50)*50)}`,()=>{S.money-=bidCost();S.bidL=S.day;f.v=Math.round(f.v*b[2]/50)*50;S.bid={d:S.day+1,p:b[1]*(crAvg()?.85+crAvg()*.05:1),f};log(`🏛️ قدّمنا على مناقصة «${f.nm}» بسعر ${fm(f.v)}`,'n');toast('🏛️ قدّمت، النتيجة باچر','g')},'']),['بعدين',null,'']]})}}
+function seekTick(){if(S.ad&&S.ad.d<=S.day){S.ad=null;const a=genOut(),b=genMain(-1);a.exp=b.exp=S.day+7;S.offers.push(a,b);log(`📰 من الإعلان اتصل زبونين: «${a.nm}» و«${b.nm}»`,'g');toast('📰 زبائن من الإعلان! شوف العقود','g')}
+if(S.bid&&S.bid.d<=S.day){const B=S.bid;S.bid=null;if(R()<B.p){B.f.exp=S.day+5;B.f.bid=1;S.offers.push(B.f);log(`🏛️ ربحنا مناقصة «${B.f.nm}» بـ${fm(B.f.v)}!`,'g');setTimeout(()=>show({t:'🏆 ربحت المناقصة!',b:`البلدية رسّت عليك «${B.f.nm}» بـ${fm(B.f.v)}. العقد بقائمة العقود، اقبله قبل ${5} أيام.`,o:[['📑 شوف العقود',()=>{tab='proj'},'g'],['تمام',null,'']]}),1200)}
+else{log(`🏛️ مناقصة «${B.f.nm}» رست على شركة ثانية`,'r');toast('🏛️ المناقصة راحت لشركة ثانية','r')}}}
 function panel(){const ae=document.activeElement;if(ae&&ae.tagName=='INPUT'&&$('#panel').contains(ae))return;let o='';const pm=$('#panel');
 if(tab=='rep')o=repView();
 if(tab=='staff'){const sals=S.staff.reduce((a,p)=>a+sal(p),0),bonus=Math.round(sals*.5);
@@ -251,10 +268,10 @@ o=`<h2>الموظفين (${S.staff.length})</h2><p class="note">رواتب ال�
 if(tab=='hire'){o=`<h2>سوق التوظيف</h2><p class="note">يتجدد كل 7 أيام (بعد ${7-S.day%7} يوم). أقوى موظف بالسوق هسه: ${LVN[cMax(S.lvl)]}. المكاتب: ${of('eng').length+of('acc').length}/${seats()} · العمال: ${of('wrk').length}/${wcap()} · الخازن: ${of('sto').length}/2</p>
 <div class="acts" style="margin-bottom:10px"><button class="btn" id="ads">إعلان توظيف جديد (300 ألف)</button></div><div class="grid">${S.cands.map(p=>card(p,'hire')).join('')||'<p>ماكو أحد هسه.</p>'}</div>`}
 if(tab=='proj'){const full=mains().length>=maxProj();
-o=`<h2>مشاريعنا (${mains().length}/${maxProj()}) · برّه الشركة (${outs().length}/${Math.min(8,outCap())})</h2><p class="note">كل مهندس يكدر يمسك مشروع. الشغل ياكل مواد من المخزن. كل مشروع تخلصه يصعّدك نقاط.</p>${crCard()}<div class="grid">${S.projects.map(p=>{const left=p.dl-S.day;return `<div class="card"><h3>${p.out?'🏘️ ':''}${esc(p.nm)}</h3>${p.out?`<div class="note">بحيّ الجيران ورا الشارع${slk(p)?' · <b class="neg">العمال متكاسلين، روح زورهم بسيارتك</b>':''}</div>`:''}<div class="bar"><i style="width:${p.d/p.w*100}%"></i></div>
+o=`<h2>مشاريعنا (${mains().length}/${maxProj()}) · برّه الشركة (${outs().length}/${Math.min(8,outCap())})</h2><p class="note">كل مهندس يكدر يمسك مشروع. الشغل ياكل مواد من المخزن. كل مشروع تخلصه يصعّدك نقاط.</p>${crCard()}${seekCard()}<div class="grid">${S.projects.map(p=>{const left=p.dl-S.day;return `<div class="card"><h3>${p.out?'🏘️ ':''}${esc(p.nm)}</h3>${p.out?`<div class="note">بحيّ الجيران ورا الشارع${slk(p)?' · <b class="neg">العمال متكاسلين، روح زورهم بسيارتك</b>':''}</div>`:''}<div class="bar"><i style="width:${p.d/p.w*100}%"></i></div>
 <div class="row">الإنجاز<b>${Math.floor(p.d/p.w*100)}%</b></div><div class="row">الفلوس<b>${fm(p.v)}</b></div>${p.pd!=null?`<div class="row">استلمنا منها<b class="pos">${fm(p.pd)}</b></div><div class="note">💵 ${p.m50?'الباقي بالتسليم':'30% لما يوصل الشغل للنص، والباقي بالتسليم'}</div>`:''}<div class="row">الموعد<b class="${left<0?'neg':''}">${left<0?`متأخر ${-left} يوم`:`باقي ${left} يوم`}</b></div>
 ${p.crew>0?`<div class="row">عمال من برة<b>${p.crew} أيام</b></div>`:''}${p.out?'':`<div class="acts"><button class="btn y" data-crew="${p.id}">عمال من برة 6 أيام (${fm(CREW)} باليوم)</button></div>`}</div>`}).join('')||'<p class="note">ماكو مشروع شغّال، اقبل عقد من تحت.</p>'}</div>
-<h2>عقود معروضة</h2><div class="grid">${S.offers.map(f=>{const ok=f.out?outOk(f):!full;return `<div class="card"><h3>${f.out?'🏘️ ':''}${esc(f.nm)}</h3>${f.out?`<div class="note">شغل برّه الشركة · يحتاج ${KITS[OJ[f.oj].kit].i} ${KITS[OJ[f.oj].kit].n} وعاملين</div>`:''}<div class="row">يدفع<b class="pos">${fm(f.v)}</b></div><div class="note">💵 ${f.out?'بعد الاتفاق':'لما تقبل'} تستلم 20% مقدّمة، و30% بنص الشغل، والباقي بالتسليم</div><div class="row">حجم الشغل<b>${f.w}</b></div><div class="row">مواد تحتاج تقريباً<b>${Math.round(f.w*.5)} وحدة</b></div><div class="row">المدة<b>${f.days} يوم</b></div><div class="row">العرض ينتهي بعد<b>${f.exp-S.day} يوم</b></div>
+<h2>عقود معروضة</h2><div class="grid">${S.offers.map(f=>{const ok=f.out?outOk(f):!full;return `<div class="card"><h3>${f.out?'🏘️ ':''}${f.bid?'🏛️ ':''}${esc(f.nm)}${f.bid?' <small>(مناقصة البلدية)</small>':''}</h3>${f.out?`<div class="note">شغل برّه الشركة · يحتاج ${KITS[OJ[f.oj].kit].i} ${KITS[OJ[f.oj].kit].n} وعاملين</div>`:''}<div class="row">يدفع<b class="pos">${fm(f.v)}</b></div><div class="note">💵 ${f.out?'بعد الاتفاق':'لما تقبل'} تستلم 20% مقدّمة، و30% بنص الشغل، والباقي بالتسليم</div><div class="row">حجم الشغل<b>${f.w}</b></div><div class="row">مواد تحتاج تقريباً<b>${Math.round(f.w*.5)} وحدة</b></div><div class="row">المدة<b>${f.days} يوم</b></div><div class="row">العرض ينتهي بعد<b>${f.exp-S.day} يوم</b></div>
 <div class="acts"><button class="btn g" data-take="${f.id}" ${ok===true?'':'disabled'}>اقبل العقد</button></div>${ok===true?'':`<div class="note">${f.out?ok:'تحتاج مهندس زيادة'}</div>`}</div>`}).join('')||'<p class="note">ماكو عروض هسه، تجي كل 3 أيام.</p>'}</div>
 ${S.recv.length?`<h2>ديون عند الزبائن</h2><div class="grid">${S.recv.map(r=>`<div class="card"><div class="row">${esc(r.nm)}<b>${fm(r.a)}</b></div><div class="row">توصل بعد<b>${Math.max(0,r.day-S.day)} يوم</b></div></div>`).join('')}</div>`:''}`}
 if(tab=='co'){const np=PCC[S.pc+1],nb=BLD[S.bld+1];
@@ -277,7 +294,8 @@ function spend(c,f){if(S.money<c){toast('الفلوس ما تكفي','r');return
 
 let PD=null;$('#panel').addEventListener('pointerdown',e=>{const t=e.target.closest('button');PD=t&&!t.disabled?{id:t.id,dataset:{...t.dataset},at:Date.now()}:null});
 $('#panel').addEventListener('click',e=>{let t=e.target.closest('button');if(t&&t.disabled)return;if(!t&&PD&&Date.now()-PD.at<1500)t=PD;PD=null;if(!t)return;const d=t.dataset;
-if(d.rp){repDo(d.rp)}
+if(d.sk){seek(d.sk)}
+else if(d.rp){repDo(d.rp)}
 else if(d.train){train(byId(d.train));save();render()}
 else if(d.fire)fire(byId(d.fire));
 else if(d.hire){const p=S.cands.find(x=>x.id==d.hire);if(p&&room(p.role)){S.staff.push(p);S.cands=S.cands.filter(x=>x!==p);log(`وظّفنا ${p.nm} (${ROLES[p.role].n} ${LVN[p.lv]})`,'g');toast(`أهلاً ${p.nm}!`,'g');xp(5*p.lv);save();render()}}
