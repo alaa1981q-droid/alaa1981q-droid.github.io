@@ -795,7 +795,21 @@ let CRT=-99;const SMK=[];
 function crash(sp,c){if(t-CRT<2.5)return;CRT=t;c.hold=6;c.cv=0;SND_HIT=1;const sev=Math.min(1,sp/16);if(api.onCrash)api.onCrash(sev)}
 function smoke(dt){const d=(G&&G.carD)||0;if(!BCG)return;if(!SMK.length){const tx=ctex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,2,32,32,30);r.addColorStop(0,'rgba(55,55,55,.95)');r.addColorStop(.6,'rgba(70,70,70,.5)');r.addColorStop(1,'rgba(80,80,80,0)');g.fillStyle=r;g.fillRect(0,0,w,h)},[1,1]);for(let i=0;i<8;i++){const m=new T.Sprite(new T.SpriteMaterial({map:tx,depthWrite:false,transparent:true}));m.userData.p=i/8;scene.add(m);SMK.push(m)}}
 const on=d>=35;SMK.forEach(m=>{m.visible=on;if(!on)return;const u=m.userData;u.p=(u.p+dt*.45)%1;const P=BCG.localToWorld(new T.Vector3(1.75,1.1,0));m.position.set(P.x+u.p*.6,P.y+u.p*2.2,P.z+Math.sin(u.p*9+u.p)*.2);const k=.9+u.p*2.6;m.scale.set(k,k,1);m.material.opacity=(1-u.p*.85)*(d>=100?1:.8)})}
-function drvStep(dt){smoke(dt);if(!DRV)return;const D=DRV;if(D.an){anStep(D,dt);return}
+/* v37 mechanic on call: walks to the damaged car, repairs it beside the hood, walks away */
+let MECH=null;
+function mechStep(dt){const M=MECH;if(!M)return;const g=M.g,j=g.userData.j;M.t+=dt;
+const walk=(tx,tz,sp)=>{const dx=tx-M.x,dz=tz-M.z,dd=Math.hypot(dx,dz);if(dd>.05){const st=Math.min(dd,sp*dt);M.x+=dx/dd*st;M.z+=dz/dd*st;M.ry+=angW(Math.atan2(dx,dz)-M.ry)*Math.min(1,dt*8)}const w=t*7.5,sn=Math.sin(w),c=Math.cos(w);pose(j,[sn*.45,-sn*.45],[Math.max(0,-c)*.75,Math.max(0,c)*.75],[-sn*.3,.25],[-.25,-1.1]);return dd<.12};
+if(M.ph==0){if(walk(M.tx,M.tz,2.4)){M.ph=1;M.t=0}}
+else if(M.ph==1){const c=BCG?BCG.position:{x:M.tx,z:M.tz};M.ry+=angW(Math.atan2(c.x-M.x,c.z-M.z)-M.ry)*Math.min(1,dt*6);const hm=Math.sin(t*9);pose(j,[-1.2,-1.2],[1.6,1.6],[-1.3+hm*.35,-.9],[-.6,-.7]);j.head.rotation.x=.35;if(M.t-M.st>.62){M.st=M.t;if(api.onMech)api.onMech('h')}if(M.t>7){M.ph=2;M.t=0;j.head.rotation.x=0;if(api.onMech)api.onMech('done')}}
+else{if(walk(M.ox,M.oz,2.4)||M.t>14){scene.remove(g);MECH=null;return}}
+g.position.set(M.x,gY(M.x,M.z),M.z);g.rotation.y=M.ry}
+api.mech=()=>{if(!BCG||MECH)return false;const V=BCG.userData.veh,P=(lx,lz)=>BCG.localToWorld(new T.Vector3(lx,0,lz));let tg=null;for(const [lx,lz] of [[2.75,0],[1.6,1.55],[1.6,-1.55],[2.6,1.2],[2.6,-1.2]]){const q=P(lx,lz);if(!hitS(q.x,q.z,.3,BCG)){tg=q;break}}if(!tg)tg=P(1.6,1.55);
+let st=null;for(let i=0;i<16&&!st;i++){const a=BCG.rotation.y+i*Math.PI/8,x=tg.x+Math.cos(a)*14,z=tg.z-Math.sin(a)*14;if(!hitS(x,z,.3,null))st={x,z}}if(!st)st={x:tg.x+12,z:tg.z};
+const g=person({top:'#1d4f8f',low:'#1d4f8f',sleeve:1,cap:'#1d4f8f',vest:0,skin:SKIN[2],must:1});g.userData.nosol=1;g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+const j=g.userData.j,bx=new T.Mesh(new T.BoxGeometry(.42,.22,.2),mat('#c0392b',{roughness:.5}));bx.position.set(0,-.62,.06);(j.e&&j.e[1]?j.e[1]:g).add(bx);const wr=new T.Mesh(new T.CylinderGeometry(.018,.018,.34,6),mat('#b9c0c6',{metalness:.8,roughness:.3}));wr.position.set(0,-.55,.06);wr.rotation.x=1.2;if(j.e&&j.e[0])j.e[0].add(wr);
+scene.add(g);MECH={g,x:st.x,z:st.z,ry:0,tx:tg.x,tz:tg.z,ox:st.x,oz:st.z,ph:0,t:0,st:0};SOL=null;return true};
+api.mechOn=()=>!!MECH&&MECH.ph<2;api._mstep=mechStep;api._mech=()=>MECH&&{ph:MECH.ph,t:+MECH.t.toFixed(1),x:+MECH.x.toFixed(1),z:+MECH.z.toFixed(1),tx:+MECH.tx.toFixed(1),tz:+MECH.tz.toFixed(1)};
+function drvStep(dt){smoke(dt);mechStep(dt);if(!DRV)return;const D=DRV;if(D.an){anStep(D,dt);return}
 if(D.m=='walk'){const fx=-Math.sin(C.th),fz=-Math.cos(C.th),rx=Math.cos(C.th),rz=-Math.sin(C.th);let vx=fx*JY+rx*JX,vz=fz*JY+rz*JX;const m=Math.hypot(vx,vz);D.sp=0;
 if(m>.08){const k=Math.min(1,m)*(m>.85?4.2:2.6)/m;vx*=k;vz*=k;D.sp=Math.hypot(vx,vz);const nx=D.x+vx*dt,nz=D.z+vz*dt,stuck=hitS(D.x,D.z,.3,null);if(stuck||!hitS(nx,D.z,.3,null))D.x=nx;if(stuck||!hitS(D.x,nz,.3,null))D.z=nz;D.ry+=angW(Math.atan2(vx,vz)-D.ry)*Math.min(1,dt*10)}
 const k=1-Math.pow(.003,dt);C.t.x+=(D.x-C.t.x)*k;C.t.z+=(D.z-C.t.z)*k;C.t.y+=(1.1-C.t.y)*k;C.r+=(D.cr-C.r)*k*.6}
@@ -809,7 +823,7 @@ D.v=Math.max(-5,Math.min(D.fast,D.v));
 if(Math.abs(D.v)>.2)D.ry-=JX*Math.min(1.6,Math.abs(D.v)*.35)*Math.sign(D.v)*dt;
 const tc=(x,z)=>{for(const c of cars){if(Math.abs(x-c.x)<2.55&&Math.abs(z-c.g.position.z)<1.2)return c}return null},fwx=Math.cos(D.ry)*1.9,fwz=-Math.sin(D.ry)*1.9,tcAt=(x,z)=>tc(x,z)||tc(x+fwx,z+fwz)||tc(x-fwx,z-fwz);
 {const c=tcAt(D.x,D.z);if(c){const sp=Math.abs(c.cv)+Math.abs(D.v);if(sp>2.5)crash(sp,c);else c.hold=Math.max(c.hold,1);D.x-=Math.cos(D.ry)*Math.sign(D.v||1)*.15;D.z+=Math.sin(D.ry)*Math.sign(D.v||1)*.15;D.v=0}}
-const dmg=(G&&G.carD)||0,vmax=dmg>=100?4:D.fast*(1-Math.min(.6,dmg/170));D.v=Math.max(-5,Math.min(vmax,D.v));
+const dmg=(G&&G.carD)||0,vmax=MECH&&MECH.ph<2?0:dmg>=100?4:D.fast*(1-Math.min(.6,dmg/170));D.v=Math.max(MECH&&MECH.ph<2?0:-5,Math.min(vmax,D.v));
 const nx=D.x+Math.cos(D.ry)*D.v*dt,nz=D.z-Math.sin(D.ry)*D.v*dt,hx=Math.cos(D.ry)*1.9*Math.sign(D.v||1),hz=-Math.sin(D.ry)*1.9*Math.sign(D.v||1);
 const sx_=Math.sin(D.ry)*.55,sz_=Math.cos(D.ry)*.55,stk=hitS(D.x,D.z,.7,BCG);let hitT=0;{const c=tcAt(nx,nz);if(c){const sp=Math.abs(c.cv)+Math.abs(D.v);if(sp>2.5)crash(sp,c);else c.hold=Math.max(c.hold,1);D.v=-D.v*.25;hitT=1}}if(hitT||Math.abs(D.v)<1e-3){}else if(!stk&&(hitS(nx+hx,nz+hz,.7,BCG)||hitS(nx+hx*.7+sx_,nz+hz*.7+sz_,.45,BCG)||hitS(nx+hx*.7-sx_,nz+hz*.7-sz_,.45,BCG)||hitS(nx,nz,.8,BCG))){if(Math.abs(D.v)>3)SND_HIT=1;D.v*=-.2}else{D.x=nx;D.z=nz}
 D.gy=D.gy==null?gY(D.x,D.z):D.gy+(gY(D.x,D.z)-D.gy)*Math.min(1,dt*8);BCG.position.set(D.x,D.gy,D.z);BCG.rotation.y=D.ry;BCG.traverse(o=>{if(o.userData.wh)o.rotation.z-=D.v*dt/.4});
