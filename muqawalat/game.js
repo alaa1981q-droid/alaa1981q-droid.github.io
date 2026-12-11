@@ -153,8 +153,8 @@ function tick(){if(S.job){jobDay();return}
 const m0=S.money;S.day++;const st=S.staff;
 st.forEach(p=>{if(p.sick>0)p.sick--});
 const sals=st.reduce((a,p)=>a+sal(p),0);let cost=(sals+B().rent)/30+eqUp();
-S.projects.forEach(p=>{if(p.crew>0){cost+=CREW;pcA(p,'cr',CREW)}});S.money-=cost;const dSal=sals/30,dRent=B().rent/30+eqUp(),WRK=[];
-if(S.loan){const q=Math.min(S.loan.a,S.loan.d);S.money-=q;S.loan.a-=q;if(S.loan.a<=0){S.loan=null;log('سدّدنا القرض كامل للبنك','g')}}
+let crC=0;S.projects.forEach(p=>{if(p.crew>0){cost+=CREW;crC+=CREW;pcA(p,'cr',CREW)}});S.money-=cost;const dSal=sals/30,dRent=B().rent/30+eqUp(),WRK=[];
+let lnQ=0;if(S.loan){const q=Math.min(S.loan.a,S.loan.d);lnQ=q;S.money-=q;S.loan.a-=q;if(S.loan.a<=0){S.loan=null;log('سدّدنا القرض كامل للبنك','g')}}
 const mf=p=>p.sick?0:p.mood>=60?1:p.mood>=30?.8:.5;
 const pcb=PCB[S.pc]*(S.pcBroken>0?.6:1);if(S.pcBroken>0){S.pcBroken--;if(!S.pcBroken)log('الحاسبات رجعت تشتغل','n')}
 const TEA=of('tea').some(p=>!p.sick);if(TEA)st.forEach(p=>{if(p.mood<90)p.mood=Math.min(90,p.mood+1.2)});st.forEach(p=>{if(p.ns)p.mood=Math.max(0,p.mood-.3)});
@@ -187,7 +187,7 @@ if(S.day%7==0)S.cands=genCands();
 if(S.money<0){S.debt++;if(!S.negAt)S.negAt=NOW();st.forEach(p=>p.mood=Math.max(0,p.mood-2));if(S.debt%3==1){log(`الفلوس بالسالب! باقي ${hLeft()} ساعة على الإفلاس إذا ما تعدّلت`,'r');toast('الفلوس بالسالب!','r')}}
 else{S.debt=0;S.negAt=0;st.forEach(p=>{if(p.mood<70)p.mood+=.5})}
 [...S.staff].forEach(p=>{if(p.mood<20&&R()<.15){S.staff=S.staff.filter(x=>x!==p);log(`${p.nm} (${ROLES[p.role].n}) ترك الشغل لأنه زعلان`,'r')}});
-S.net=S.money-m0;S.hist.push(Math.round(S.money));if(S.hist.length>90)S.hist.shift();
+S.net=S.money-m0;S.yd={sl:Math.round(dSal),rn:Math.round(dRent),cr:crC,ln:Math.round(lnQ),n:Math.round(S.net)};S.hist.push(Math.round(S.money));if(S.hist.length>90)S.hist.shift();
 if(S.money<0&&S.negAt&&NOW()-S.negAt>=BROKEH*3600e3){goBroke();return}
 if(!QUIET&&!modal&&R()<.08*(1+Math.max(0,S.lvl-5)*.1))ev()}
 function goBroke(){const DC=(window.ON&&ON.dist?ON.dist():[]).filter(x=>!x.j&&x.n&&x.b),rc=DC.length?pick(DC):null,co=rc?rc.n:pick(RIV),bs=rc?rc.b:pick(MN.filter(n=>n!=S.boss));S.falls=(S.falls||0)+1;
@@ -358,6 +358,10 @@ function debts(){const L=[];if(S.loan&&S.loan.a>0)L.push({i:'🏦',n:'قرض ا�
 if(S.money<0)L.push({i:'💸',n:'فلوسنا بالسالب',a:Math.round(-S.money),w:'لازم نرجّعها بسرعة قبل ما نفلس'});
 Object.values(S.sqB||{}).filter(b=>b.ok).forEach(b=>L.push({i:'🤝',n:`مقاولة ثانوية: «${esc(b.n)}»`,a:Math.round(b.v),w:`ندفعها لـ«${esc(b.xn||'')}» لمن تخلّص شغلها`}));return L}
 function dbCard(L,t){return `<div class="card" style="margin-top:10px"><h3>🧾 الديون على الشركة</h3>${L.length?L.map(x=>`<div class="row">${x.i} ${x.n}<b class="neg">${fm(x.a)}</b></div><p class="note" style="margin:-2px 0 6px">${x.w}</p>`).join('')+`<div class="row"><b>المجموع</b><b class="neg">${fm(t)}</b></div>`:'<p class="note">✅ ما علينا ولا دين لأحد.</p>'}</div>`}
+function ydTile(T){const y=S.yd,n=S.net||0;if(!y)return T('📊','حركة الفلوس أمس',(n>=0?'دخل ':'طلع ')+fm(Math.abs(n)),'');
+const P=[];if(y.ln)P.push(`قسط القرض ${fm(y.ln)} (نسدّد دين، مو خسارة)`);if(y.sl)P.push(`رواتب ${fm(y.sl)}`);if(y.rn)P.push(`إيجار وصيانة ${fm(y.rn)}`);if(y.cr)P.push(`عمال من برّه ${fm(y.cr)}`);
+const ot=y.n+y.ln+y.sl+y.rn+y.cr;if(Math.abs(ot)>=1)P.push(`${ot>=0?'دخل':'غرامات ومصاريف ثانية'} ${fm(Math.abs(ot))}`);
+return T('📊','حركة الفلوس أمس',(n>=0?'دخل للصندوق ':'طلع من الصندوق ')+fm(Math.abs(n)),'',P.join(' · '))}
 function homeView(){const st=S.staff||[],ops=(S.ops||[]).concat(S.oa||[]),opP=ops.reduce((a,x)=>a+(x.pr||0),0),opW=ops.filter(x=>x.pr>=0).length,opL=ops.length-opW,
  ln=S.loan?S.loan.a:0,tot=Math.round(S.money-(S.m0||20000)-ln),sals=st.reduce((a,p)=>a+sal(p),0),cnt=k=>st.filter(p=>p.role==k).length,
  RN={eng:'مهندس',acc:'محاسب',sto:'خازن',tea:'أبو الشاي',wrk:'عامل'},br=Object.keys(RN).filter(k=>cnt(k)).map(k=>`${cnt(k)} ${RN[k]}`).join(' · ')||'ماكو موظفين بعد',
@@ -368,7 +372,7 @@ return `<h2>🏠 ${esc(S.name||'شركتنا')}</h2><p class="note">${MD()}: <b>
 ${T('💰','فلوسنا هسه',fm(S.money),S.money<0?'neg':'pos')}
 ${T('💼','فلوسنا بالمشاريع الشغّالة',fm(Math.max(0,inW)),'',inW>0?'صرفناها وترجع لما نسلّمها — مو خسارة':'ما عدنا فلوس محبوسة بالشغل')}
 ${T(lsA?'📉':'✅','الخساير الحقيقية',lsA?fm(lsA):'ماكو',lsA?'neg':'pos',lsA?`${lsN} عملية صرفنا عليها أكثر مما قبضنا`:'ولا عملية صرفنا عليها أكثر مما قبضنا')}
-${T('📊','أمس',(S.net>=0?'ربحنا ':'خسرنا ')+fm(Math.abs(S.net||0)),(S.net||0)>=0?'pos':'neg')}
+${ydTile(T)}
 ${T('🗓️','عمر الشركة',`${S.day} يوم`,'')}
 ${T('👥','موظفينا',`${st.length}`,'',br)}
 ${T('💵','رواتبهم بالشهر',fm(sals),'')}
@@ -579,7 +583,7 @@ const st=(d&&d.staff)?d:saved;if(st&&st.staff){S=st;mwLoad();migrate();const sp=
 const boot=()=>{const el=$('#world');{const l=$('#ld');l&&l.remove()}if(!W.init||!W.init(el))el.innerHTML='<p class="nogl">جهازك ما يدعم الرسم المجسّم، بس تكدر تلعب من القوائم تحت.</p>';
 ((window.claude&&window.claude.hot)||{}).ready?window.claude.hot.ready(start):start(((window.claude&&window.claude.hot)||{}).data||{})};
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(boot);
-window.__G={get S(){return S},tripGo,engOf,of,outs,mains,carTow,nameModal,repAuto,repItems,toast,xp,day,show,render,custVisit,qkCall,qkTick,gT,genArea,genInf,agree,complete,mqAward,log,now:()=>RN(),room,mcap,matP,EQ,ROLES,eqN,payIn,matQ,eqQ,JOBS,SPD,wkAdd,sal,get tab(){return tab},inspect,panel,esc,fm,LT,BLD,save,get modal(){return modal},
+window.__G={get S(){return S},tick,tripGo,engOf,of,outs,mains,carTow,nameModal,repAuto,repItems,toast,xp,day,show,render,custVisit,qkCall,qkTick,gT,genArea,genInf,agree,complete,mqAward,log,now:()=>RN(),room,mcap,matP,EQ,ROLES,eqN,payIn,matQ,eqQ,JOBS,SPD,wkAdd,sal,get tab(){return tab},inspect,panel,esc,fm,LT,BLD,save,get modal(){return modal},
 setTab(t){tab=t;panel();window.HUB&&HUB.show()},visit(v){window.HUB&&HUB.hide();VIS=vClean(v);if(W.ok)W.focus('all');render()},
 load(st){S=st;mwLoad();['staff','projects','offers','cands','recv','log','built','hist'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=S[k]?Object.values(S[k]):[]});migrate();const sp=S.speed;S.speed=0;catchUp();save();render();setSpeed(1)}};
 }
