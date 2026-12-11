@@ -1,0 +1,84 @@
+/* v46.0 حركات مثل تطبيق المدارس (owner): mouse hover on the computer, pop-in / light wave / finger ripple on the phone */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:-80%;bottom:-80%;width:90px;left:-25%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:rotate(18deg);animation:hray 6s ease-in-out infinite}
+@keyframes hray{0%{left:-25%}55%,100%{left:125%}}
+.hero>*{position:relative}
+.ksale button{position:relative;overflow:hidden}
+.ksale button::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:qsh 5s ease-in-out infinite;pointer-events:none}
+.ksale button:nth-child(2)::after{animation-delay:.25s}.ksale button:nth-child(3)::after{animation-delay:.5s}
+@keyframes qsh{0%{left:-80px}40%,100%{left:110%}}
+.kc .ki2{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+@media (hover:hover) and (pointer:fine){
+ nav.tabs button,.qrow .btn,.kc,.item,.lcard,.ccard,.ksale button,.btn,.secnew,.alrt{transition:transform .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s,background .2s,color .2s,border-color .2s,filter .2s}
+ nav.tabs button:hover,nav.tabs button.act:hover{background:linear-gradient(180deg,#3fd3a3,#1fa47a)!important;color:#fff;transform:translateX(-5px);box-shadow:0 6px 16px rgba(47,211,161,.35)}
+ .qrow .btn:hover,.qrow .btn[data-tone=alt]:hover,.qrow .btn.gray:hover{background:linear-gradient(180deg,#3fd3a3,#1fa47a)!important;color:#fff!important;border-color:#1b9670!important;transform:translateY(-4px);box-shadow:0 4px 0 #147a5a,0 12px 20px -6px rgba(31,164,122,.55)}
+ .qrow .btn:hover i{display:inline-block;animation:icj .35s cubic-bezier(.3,1.6,.5,1)}
+ .kc:hover{background:linear-gradient(180deg,#fff,var(--kb));border-color:var(--kc);transform:translateY(-5px);box-shadow:0 4px 0 var(--kc),0 16px 26px -10px var(--kc)}
+ .kc:hover .ki2{transform:scale(1.15) rotate(-8deg)}
+ .ksale button:hover{transform:translateY(-4px);filter:brightness(1.12);box-shadow:0 7px 0 rgba(0,0,0,.25),0 14px 22px -8px var(--k)}
+ .item:hover,.lcard:hover{background:linear-gradient(90deg,#e6faf2,#c8f1e2);border-color:#1fa47a;transform:translateX(-4px);box-shadow:0 8px 16px -8px rgba(31,164,122,.5)}
+ .btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+ .secnew:hover,.alrt:hover{transform:translateY(-3px);filter:brightness(1.08)}
+}
+@media (hover:none){
+ nav.tabs button,.qrow .btn,.kc,.item,.lcard,.ksale button,.btn,.secnew{transition:transform .12s,background .15s,color .15s;-webkit-tap-highlight-color:transparent}
+ .qrow .btn:active,.qrow .btn.gray:active{background:linear-gradient(180deg,#3fd3a3,#1fa47a)!important;color:#fff!important;transform:translateY(3px)}
+ .kc:active{background:linear-gradient(180deg,#fff,var(--kb));transform:translateY(3px)}
+ .item:active,.lcard:active{background:#c8f1e2;transform:scale(.98)}
+ .ksale button:active,.btn:active{transform:translateY(3px)}
+ .qrow .btn:active i,.kc:active .ki2{display:inline-flex;animation:icj .35s cubic-bezier(.3,1.6,.5,1)}
+ .qrow .btn,.kc,.item,.lcard,.btn,.secnew{position:relative;overflow:hidden}
+ .mvH{opacity:0;transform:translateY(18px) scale(.95)}
+ .mvS{animation:mvs .5s cubic-bezier(.3,1.4,.5,1) both}
+ @keyframes mvs{from{opacity:0;transform:translateY(18px) scale(.95)}60%{filter:brightness(1.12)}to{opacity:1;transform:none}}
+ .wv::after{content:"";position:absolute;top:0;bottom:0;width:55%;left:-70%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:wvs .9s ease-out}
+ @keyframes wvs{to{left:130%}}
+ .rip{position:absolute;border-radius:50%;pointer-events:none;z-index:3;background:rgba(255,255,255,.5);transform:scale(0);animation:rip .55s ease-out forwards}
+ .qrow .btn .rip,.kc .rip,.item .rip,.lcard .rip{background:rgba(31,164,122,.33)}
+ @keyframes rip{to{transform:scale(1);opacity:0}}
+}
+@keyframes icj{40%{transform:scale(1.25) rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.hero::before,.ksale button::after,.mvS,.wv::after,.rip{animation:none!important}.mvH{opacity:1;transform:none}}
+/* v46.1 (owner): home quick buttons = 4 + 4 equal, each with its own pastel colour (green on hover/tap stays); استرجاع moved out of home (sidebar on the computer, bottom bar on the phone); phone bottom bar scrolls sideways and shows every item */
+body .qrow.q5,body .qrow.q4,body .qrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 2px}
+body .qrow .btn.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:7px 4px;font-size:13px;font-weight:700;line-height:1.3;border-radius:13px;
+ background:linear-gradient(180deg,#fff 0%,var(--qc) 100%)!important;border:1.5px solid var(--qd)!important;color:#1f3a36!important;box-shadow:inset 0 2px 0 #fff,0 4px 0 var(--qd),0 8px 14px -6px var(--qd)!important;margin:0}
+body .qrow .btn.btn i{font-size:19px}
+.qrow .btn:nth-child(1){--qc:#d8f3e6;--qd:#9fd9bd}.qrow .btn:nth-child(2){--qc:#dbe9fb;--qd:#a6c4ec}.qrow .btn:nth-child(3){--qc:#fbf0cf;--qd:#e7cc7c}.qrow .btn:nth-child(4){--qc:#ece2fa;--qd:#c5afe8}
+.qrow+.qrow .btn:nth-child(1){--qc:#d6f1f3;--qd:#97d3d8}.qrow+.qrow .btn:nth-child(2){--qc:#fbe1ea;--qd:#eeb0c4}.qrow+.qrow .btn:nth-child(3){--qc:#fde6d2;--qd:#f0bb8c}.qrow+.qrow .btn:nth-child(4){--qc:#e1effb;--qd:#a9cbe8}
+body .qrow .btn.btn.ckbad{--qc:#fde3e0;--qd:#e59b92;color:#a52a1d!important}
+@media (hover:hover) and (pointer:fine){
+ body .qrow .btn.btn:hover{background:linear-gradient(180deg,#3fd3a3,#1fa47a)!important;color:#fff!important;border-color:#1b9670!important;transform:translateY(-4px);box-shadow:0 5px 0 #147a5a,0 14px 22px -8px rgba(31,164,122,.6)!important}
+}
+@media (hover:none){
+ body .qrow .btn.btn:active{background:linear-gradient(180deg,#3fd3a3,#1fa47a)!important;color:#fff!important;border-color:#1b9670!important;transform:translateY(3px);box-shadow:0 1px 0 #147a5a!important}
+}
+@media(max-width:959px){
+ nav.tabs{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 100%);mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 100%)}
+ nav.tabs::-webkit-scrollbar{display:none}
+ nav.tabs .nx{display:flex}
+ nav.tabs button{flex:0 0 auto;min-width:72px;max-width:none;scroll-snap-align:start}
+}
+/* v46.2 (owner): quick buttons shorter — icon and word on one line; number tiles under them smaller */
+body .qrow .btn.btn{flex-direction:row;gap:6px;min-height:40px;padding:6px 6px;font-size:13px;white-space:nowrap}
+body .qrow .btn.btn i{font-size:16px}
+body .qrow .btn.btn .ckn{position:static;margin:0}
+.kc{padding:7px 10px!important}
+.kc .ki2{width:24px!important;height:24px!important;margin-bottom:2px!important}.kc .ki2 svg{width:14px!important;height:14px!important}
+.kc b{font-size:15.5px!important;line-height:1.25}.kc.w b{font-size:17px!important}
+.kc span{font-size:12px!important}.kc em{font-size:11px!important}
+@media(max-width:420px){body .qrow .btn.btn{gap:3px;padding:6px 2px;font-size:12px}body .qrow .btn.btn i{font-size:14px}}
+/* v46.3 (owner): phone bottom bar icons bigger; on the computer the 5 number tiles smaller (icon in the corner, no own line) */
+@media(max-width:959px){
+ nav.tabs button svg,nav.tabs button.act svg{width:36px!important;height:36px!important;padding:7px!important;border-radius:10px}
+ nav.tabs button{min-width:76px;font-size:11.5px}
+}
+@media(min-width:960px){
+ .kq{gap:8px!important;margin:6px 0 4px!important}
+ .kc{position:relative;padding:6px 12px 6px 44px!important;min-height:0}
+ .kc .ki2{position:absolute;left:10px;top:50%;transform:translateY(-50%);margin:0!important;width:26px!important;height:26px!important}
+ .kc:hover .ki2{transform:translateY(-50%) scale(1.15) rotate(-8deg)}
+ .kc b{font-size:15px!important}.kc.w b{font-size:16px!important}
+ .kc span{font-size:11.5px!important}.kc em{font-size:10.5px!important}
+}

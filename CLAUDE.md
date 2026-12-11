@@ -6,6 +6,9 @@ This repo has two things:
 - `index.html` — landing page of the owner's kids app «جنّتي الصغيرة» (the app itself is the `usool-deeni` repo).
 - `madrasa/` — **«تطبيق إدارة المدرسة الأهلية»** (the owner calls it that). When he says that name, this is the app.
 
+## 📐 شكل الأزرار والحركات — ثابت لكل التطبيقات (الشيخ 2026-12-11: «احفظ التعديلات كلها، حتى أي تطبيق أسوي مثله يصير نفس الشكل»)
+Every NEW app or copy (school, shop, any accounts app) starts with this look without being asked: read `.dev/harakat/README.md` (rules) and copy the tested blocks there (`madrasa.css` + `madrasa-phone.js.html` from madrasa v107–113, `aqsat.css` + `aqsat-phone.js.html` from aqsat v46.0–46.3), renaming classes to the new app. Copies made by make-zuhr.sh / make-hashd.sh / make-aqsat.sh already get it. Skills aqsat-app and madrasa-app (skills/*.zip) mention it — the owner must re-upload them.
+
 ## تطبيق إدارة المدرسة الأهلية (`madrasa/`)
 Built 2026-11-27/28 for the owner's FRIEND's school: «مدرسة الأوائل الابتدائية الأهلية» (Iraq, 3-floor building, school buses). The owner manages it and asks for all changes; the friend only uses it.
 - Live link (give this to users): https://alaa1981q-droid.github.io/madrasa/ — GitHub Pages from `main`. Push to `main` (owner approved publishing there; commit on the session branch then `git push origin <branch>:main`).

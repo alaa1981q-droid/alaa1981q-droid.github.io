@@ -1,0 +1,14 @@
+<script>/* v113 phone life */(()=>{
+if(!matchMedia("(hover:none)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+const SEL=".navb,.kpi,.qb,.grade",seen=new WeakSet();
+const io=new IntersectionObserver(es=>{for(const e of es){const t=e.target;
+ if(!seen.has(t)){seen.add(t);if(!e.isIntersecting&&e.boundingClientRect.top>0)t.classList.add("mvH");else io.unobserve(t);continue}
+ if(e.isIntersecting&&t.classList.contains("mvH")){t.classList.remove("mvH");t.classList.add("mvS");io.unobserve(t);setTimeout(()=>t.classList.remove("mvS"),700)}}},{threshold:.15});
+const scan=()=>document.querySelectorAll(SEL).forEach(el=>{if(!seen.has(el)&&!el.dataset.mv){el.dataset.mv=1;io.observe(el)}});
+new MutationObserver(()=>{clearTimeout(scan.t);scan.t=setTimeout(scan,60)}).observe(document.body,{childList:true,subtree:true});scan();
+setInterval(()=>{if(document.hidden||document.querySelector(".ov"))return;const L=[...document.querySelectorAll(".navb,button.kpi")].filter(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
+ L.slice(0,16).forEach((e,i)=>setTimeout(()=>{e.classList.add("wv");setTimeout(()=>e.classList.remove("wv"),950)},i*90))},7000);
+document.addEventListener("pointerdown",ev=>{const b=ev.target.closest(".navb,.kpi,.qb,.btn,.stu");if(!b||getComputedStyle(b).position==="static")return;
+ const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,x=document.createElement("span");x.className="rip";
+ x.style.cssText=`width:${d}px;height:${d}px;left:${ev.clientX-r.left-d/2}px;top:${ev.clientY-r.top-d/2}px`;b.appendChild(x);setTimeout(()=>x.remove(),600)},{passive:true});
+})()</script>
