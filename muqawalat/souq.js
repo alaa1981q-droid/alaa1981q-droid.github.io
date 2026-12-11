@@ -71,7 +71,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(b
 
 /* ---------- card in «القضاء» ---------- */
 const RN=['','ضعيف','متوسط','شاطر','خبير'];
-function card(){const s=S();if(!s||!online())return '';const O=others(),mp=G().matP();let o=`<div class="card" style="border:2px solid #2f7d5a"><h3>🛒 سوق القضاء</h3><p class="note">بيع مواد وأجّر معداتك للشركات اللي يمّك، واشتري منهم. الطلب يوصلهم لمن يفتحون اللعبة.</p>`;
+function card(){const s=S();if(!s||!online())return '';const O=others(),mp=G().matP();let o=`<div class="card" style="border:2px solid #2f7d5a"><h3>🤝 بيع وأجّر لجيرانك</h3><p class="note">بيع مواد وأجّر معداتك للشركات اللي يمّك، واشتري منهم. الطلب يوصلهم لمن يفتحون اللعبة.</p>`;
  const my=s.mk||[];if(my.length)o+=`<div class="note"><b>عروضك:</b></div>`+my.map(m=>`<div class="row">${m.t=='m'?`📦 ${m.q} وحدة مواد · ${fm(m.p)} للوحدة`:`${G().EQ[m.k].i} ${G().EQ[m.k].n} · ${m.d} يوم`}<b>${m.t=='e'?fm(m.p):''} <button class="btn" data-sq="mdel" data-id="${m.id}" style="padding:3px 8px">شيله</button></b></div>`).join('');
  const p0=Math.max(1,Math.round(mp*.9));o+=`<div class="acts">${[10,25,50].filter(q=>s.mats>=q).map(q=>`<button class="btn g" data-sq="mpost" data-q="${q}" data-p="${p0}">📦 اعرض ${q} وحدة (${fm(p0)} للوحدة)</button>`).join('')||'<span class="note">ما عندك مواد كافية تعرضها.</span>'}</div>`;
  const eqs=Object.keys(G().EQ).filter(k=>G().eqN(k)-busyEq(k)>=1);if(eqs.length)o+=`<div class="acts">${eqs.map(k=>{const pr=Math.round(G().EQ[k].r*2*.9);return `<button class="btn" data-sq="epost" data-k="${k}" data-p="${pr}">🔑 أجّر ${G().EQ[k].i} ${G().EQ[k].n} (10 أيام · ${fm(pr)})</button>`}).join('')}</div>`;
