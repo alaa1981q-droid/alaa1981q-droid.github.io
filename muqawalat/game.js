@@ -235,7 +235,26 @@ else if(t.id=='reopen'){reopen();save();render()}
 else if(t.id=='names')nameModal(false)
 else if(t.id=='reset')show({t:'شركة جديدة؟',b:'راح تنمسح الشركة الحالية كلها وتبدي من الصفر.',o:[['نعم، من جديد',()=>{clearInterval(timer);newGame()},'r'],['لا',null,'']]})});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;panel()}});
-$('#vb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='snd'){SND=!SND;try{localStorage.setItem('muqawalat-snd',SND?'1':'0')}catch(x){}sndBtn();snd('n');return}W.focus(b.dataset.f)});sndBtn();
+$('#vb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id=='goOut')return;if(b.id=='snd'){SND=!SND;try{localStorage.setItem('muqawalat-snd',SND?'1':'0')}catch(x){}sndBtn();snd('n');return}W.focus(b.dataset.f)});sndBtn();
+/* v17: player controls the manager (walk / drive / visit the site) */
+const stg=document.querySelector('.stage'),joy=$('#joy'),knob=joy.querySelector('b');let jp=null,dK='';
+const drvOn=on=>{if(!window.W||!W.drive||!W.ok)return;if(on&&(VIS||S.job)){toast('ارجع لشركتك أول');return}W.drive(on);$('#drv').hidden=!on;stg.classList.toggle('drvon',on);$('#goOut').textContent=on?'🏢 ارجع للمكتب':'🚶 اطلع من مكتبك';dK='';if(on)toast('حرّك الدائرة حتى تمشي، وروح لسيارتك')};
+$('#goOut').addEventListener('click',()=>drvOn(!(W.dState&&W.dState())));
+const jset=e=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2-14;let dx=e.clientX-cx,dy=e.clientY-cy;const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}knob.style.transform=`translate(${dx}px,${dy}px)`;W.joy(dx/R,-dy/R)};
+joy.addEventListener('pointerdown',e=>{jp=e.pointerId;try{joy.setPointerCapture(jp)}catch(x){}jset(e);e.preventDefault()});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===jp)jset(e)});
+const jend=e=>{if(e.pointerId!==jp)return;jp=null;knob.style.transform='';W.joy(0,0)};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+const KEYS={};addEventListener('keydown',e=>{if(!(W.dState&&W.dState())||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;KEYS[e.key]=1;kj();if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>{delete KEYS[e.key];if(W.dState&&W.dState())kj()});
+function kj(){if(jp!==null)return;const k=n=>KEYS[n]?1:0;W.joy(k('ArrowRight')+k('d')-k('ArrowLeft')-k('a'),k('ArrowUp')+k('w')-k('ArrowDown')-k('s'))}
+function visit(){if(S.vis===S.day){toast('شفت الشغل اليوم، العمال متحمّسين');return}S.vis=S.day;const w=of('wrk');w.forEach(p=>p.mood=Math.min(100,(p.mood||60)+8));S.projects.forEach(p=>p.d=Math.min(p.w,p.d+Math.max(1,p.w*.03)));S.rep=Math.min(100,S.rep+1);xp(3);snd('cel');log(`المدير ${S.boss||''} زار الموقع، العمال تحمّسوا والشغل تقدّم`,'g');toast('👷 العمال فرحوا بزيارتك! الشغل تقدّم 3%');save();render()}
+function whVisit(){toast(`📦 بالمخزن ${Math.floor(S.mats)} وحدة مواد`+(S.mats<10?' — قليلة، اشتري من «البناية والمخزن»':''))}
+setInterval(()=>{const d=W.dState&&W.dState();if(!d){if(!$('#drv').hidden){$('#drv').hidden=true;stg.classList.remove('drvon');$('#goOut').textContent='🚶 اطلع من مكتبك'}return}
+const sp=$('#dsp');if(d.m=='car'){sp.style.display='block';sp.textContent=Math.round(d.v*3.6)+' كم/س'}else sp.style.display='none';
+const b=[];if(d.m=='walk'&&d.car)b.push(['car','🚗 اركب سيارتك','w']);if(d.m=='car'&&d.v<1)b.push(['car','🚪 انزل من السيارة','x']);
+if(d.site&&S.projects.length)b.push(['site','👷 تفقّد الشغل','']);if(d.wh)b.push(['wh','📦 شوف المخزن','']);if(d.hq)b.push(['hq','🏢 ادخل مكتبك','x']);
+const k=b.map(x=>x[0]+x[1]).join();if(k!==dK){dK=k;$('#dacts').innerHTML=b.map(([a,t,c])=>`<button data-a="${a}" class="${c}">${t}</button>`).join('')}},250);
+$('#dacts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a=='car'){W.carIn();snd('n')}else if(a=='site')visit();else if(a=='wh')whVisit();else if(a=='hq')drvOn(false)});
+
 $('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.s)});
 function empModal(p){show({t:`${p.nm}: ${ROLES[p.role].n} ${LVN[p.lv]}`,b:`${ROLES[p.role].d}. الراتب ${fm(sal(p))} بالشهر، والمزاج ${Math.round(p.mood)}%.`,o:[...(p.lv<4?[[`تدريب (${fm(trainCost(p))})`,()=>train(p),'g']]:[]),['فصل',()=>setTimeout(()=>fire(p),0),'r'],['رجوع',null,'']]})}
 W.onPick=k=>{if(modal||!S||VIS)return;if(k.t=='p'){const p=byId(k.id);if(p)empModal(p)}

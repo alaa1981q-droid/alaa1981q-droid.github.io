@@ -39,6 +39,16 @@ button{font:inherit;cursor:pointer}
 #world canvas{display:block;cursor:grab}
 .nogl{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;font-weight:800;font-size:18px;color:#1b1f22}
 .vb{position:absolute;top:10px;right:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.vb button.go{background:linear-gradient(#e7b437,#b9821a);color:#1d1406;box-shadow:0 3px 0 #7a5410}
+#drv{position:absolute;inset:0;pointer-events:none}
+.joy{position:absolute;left:18px;bottom:22px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(20,24,28,.45));border:2px solid rgba(255,255,255,.5);pointer-events:auto;touch-action:none;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.joy b{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9dde0 45%,#8d959b);box-shadow:0 4px 8px rgba(0,0,0,.45)}
+.dacts{position:absolute;right:14px;bottom:22px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.dacts button{pointer-events:auto;min-height:48px;padding:8px 16px;border:0;border-radius:14px;font:800 15px Cairo,Tahoma,sans-serif;color:#fff;background:linear-gradient(#2f9e6a,#1d7a4f);box-shadow:0 4px 0 #11573a,0 6px 14px rgba(0,0,0,.3)}
+.dacts button.w{background:linear-gradient(#e7b437,#b9821a);color:#1d1406;box-shadow:0 4px 0 #7a5410,0 6px 14px rgba(0,0,0,.3)}
+.dacts button.x{background:linear-gradient(#5c6670,#3a4148);box-shadow:0 4px 0 #22282d}
+.dsp{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:4px 12px;border-radius:10px;background:rgba(20,24,28,.7);color:#fff;font:800 14px Cairo,Tahoma;display:none}
+.drvon .vb button[data-f]{display:none}
 .vb button{pointer-events:auto;min-height:40px;padding:6px 12px;border:0;border-radius:12px;background:rgba(30,36,40,.86);color:#fff;font-weight:700;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .vb #snd{margin-inline-start:auto;min-width:44px}
 .vb button:focus-visible{outline:3px solid var(--y)}
@@ -128,12 +138,12 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 </div>
 </header>
 <section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب حتى تلف، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl">يحمّل عالم الشركة…</p>
-<div class="vb" id="vb"><button data-f="all">الكل</button><button data-f="hq">البناية</button><button data-f="wh">المخزن</button><button data-f="site">الموقع</button><button id="snd" aria-label="الصوت">🔊</button></div></section>
+<div class="vb" id="vb"><button data-f="all">الكل</button><button data-f="hq">البناية</button><button data-f="wh">المخزن</button><button data-f="site">الموقع</button><button id="snd" aria-label="الصوت">🔊</button><button id="goOut" class="go">🚶 اطلع من مكتبك</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="dacts" id="dacts"></div><div class="dsp" id="dsp"></div></div></section>
 <nav class="tabs" id="tabs">
 <button data-t="staff">الموظفين</button><button data-t="hire">التوظيف</button><button data-t="proj">المشاريع</button><button data-t="up">التطوير</button><button data-t="co">البناية والمخزن</button><button data-t="log">الحسابات</button><button data-t="dist">🏙️ القضاء</button>
 </nav>
 <main id="panel"></main>
-<p class="foot">شركة المقاولات · الإصدار 16 · تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></p>
+<p class="foot">شركة المقاولات · الإصدار 17 · تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a></p>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -149,9 +159,9 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/SSAOPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/FXAAShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="iqmap.js?v=16"></script>
-<script src="world.js?v=16"></script>
-<script src="game.js?v=16"></script>
-<script src="online.js?v=16"></script>
+<script src="iqmap.js?v=17"></script>
+<script src="world.js?v=17"></script>
+<script src="game.js?v=17"></script>
+<script src="online.js?v=17"></script>
 </body>
 </html>
