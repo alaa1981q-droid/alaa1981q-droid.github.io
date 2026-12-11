@@ -73,6 +73,6 @@ const QN={a:'تلقائي',2:'عالي',1:'متوسط',0:'خفيف'};
 setTimeout(()=>{const f=$('.foot');if(!f||$('#qB'))return;const b=document.createElement('button');b.type='button';b.id='qB';b.className='tutb';
 const lab=()=>{const q=W.qInfo?W.qInfo():{set:'a',cur:2};b.textContent='⚙️ الرسوم: '+QN[q.set]+(q.set=='a'?' ('+QN[q.cur]+')':'')};lab();
 b.onclick=()=>{const q=W.qInfo?W.qInfo():{set:'a'},g=G();g.show({t:'⚙️ الرسوم',b:'إذا اللعبة تعلّك بموبايلك اختار «خفيف». الموبايلات القوية «عالي». «تلقائي» يقرأ قوة موبايلك ويختار.',o:[['a','تلقائي'],['2','عالي'],['1','متوسط'],['0','خفيف']].map(([k,n])=>[(q.set==k?'✔ ':'')+n,()=>{try{localStorage.setItem('muq-q',k);localStorage.removeItem('muq-qa')}catch(e){}try{g.save()}catch(e){}location.reload()},q.set==k?'y':'']).concat([['رجوع',null,'']])})};
-const t=$('#tutB');t&&t.nextSibling?f.insertBefore(b,t.nextSibling):f.appendChild(b)},700);
+const t=$("#tutB");t?t.parentNode.insertBefore(b,t.nextSibling):f.appendChild(b)},700);
 window.TUT={start,end};
 })();
