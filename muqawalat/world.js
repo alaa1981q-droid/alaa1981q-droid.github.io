@@ -450,11 +450,39 @@ const cn=new T.Mesh(new T.PlaneGeometry(6,28.6),asp);cn.rotation.x=-Math.PI/2;cn
 for(let x=-86;x<=86;x+=24)[59.9,68.1].forEach((z,k)=>{const l=grp(hoodG,x+(k?12:0),0,z);cy(l,.07,.1,6,'#5b6167',0,3,0,10);rb(l,.3,.1,.6,.04,HLM||(HLM=(LAMPM.push(mat('#d8d8d0',{emissive:'#fff2c8',emissiveIntensity:.25})),LAMPM[LAMPM.length-1])),0,5.9,k?-.4:.4)});
 const lab=spr('🏘️ حيّ الجيران — شغل برّه الشركة',{h:1});lab.position.set(-2,4,40);hoodG.add(lab);
 const jk=JOBL.map(([r,x])=>r+x);let i=0;HN.forEach(x=>{if(!jk.includes('n'+x))house(x,52,1,i++)});HS.forEach(x=>{if(!jk.includes('s'+x))house(x,76,-1,i++)});
-JOBL.forEach(([r,x])=>{const z=r=='n'?52:76,f=r=='n'?1:-1,g=grp(hoodG,x,0,z);g.rotation.y=f>0?0:Math.PI;OUTL.push({x,z,f,g,key:''})})}
+JOBL.forEach(([r,x])=>{const z=r=='n'?52:76,f=r=='n'?1:-1,g=grp(hoodG,x,0,z);g.rotation.y=f>0?0:Math.PI;OUTL.push({x,z,f,g,key:''})});
+SEGS=SEGX.map(x=>({x,z:58,f:1,g:grp(hoodG,x,0,58),key:'',st:1}));const sl=spr('🛣️ شارع حيّ الجيران',{h:.8});sl.position.set(-88,3.2,64);hoodG.add(sl)}
+/* v53 أشغال البلدية: 4 segments of the neighbourhood street (OUTL 11..14, pushed after the 3 area lots in areas()). Local frame: street centre z 6 (world 64), x −18..18 */
+const SEGX=[-63,-27,9,45];let SEGS=[];
+function segDraw(n,p,S){const L=OUTL[n],si=n-11,dn=(S.stw&&S.stw[si])||{},q=p?Math.min(1,p.d/p.w):1,k=p?p.k:'',key=['seg',p?p.id:'-',k,Math.floor(q*24),p?p.ph:'',dn.s?1:0,dn.w?1:0,dn.r?1:0,S.name,(p&&(p.eqR||[]).concat(p.eqO||[]).join(''))||''].join('|');if(L.key===key)return;L.key=key;const g=L.g,M=lm(),SL=36;clear(g);rmPick(g);
+const ASP=mat('#1d1f21',{roughness:.86}),OLD=mat('#585b5e',{roughness:.97}),HOLE=mat('#2b2a28',{roughness:1}),LIN=mat('#efefe6',{roughness:.6}),KY=mat('#e2b31b',{roughness:.6}),KB=mat('#1c1c1c',{roughness:.6}),TR=mat('#241c14',{roughness:1}),PIPE=mat('#aaa69d',{roughness:.95}),IRON=mat('#2e3134',{metalness:.55,roughness:.45}),PAT=mat('#4a4c4e',{roughness:.95}),OR=mat('#e8661c',{roughness:.5}),WH=mat('#f4f4ee',{roughness:.5});
+const flat=(w,d,m,x,z,y)=>{const o=bx(g,w,y,d,m,x,.035+y/2,z);o.castShadow=false;o.receiveShadow=true;return o};
+const eq=p?(p.eqR||[]).concat(p.eqO||[]):[],act=p&&k;
+/* paving */
+const rq=k=='r'?q:dn.r?1:0;if(k=='r'){flat(SL,7,OLD,0,6,.012);for(let i=0;i<9;i++){const h=cy(g,.35+(i%3)*.2,.35+(i%3)*.2,.02,HOLE,-16+i*4+(i%2)*1.3,.06,4+(i*37%5)*.9,10);h.castShadow=false}}
+if(rq>0){const ln=SL*rq;flat(ln,7,ASP,-18+ln/2,6,.024);for(let x=-16.5;x<-18+ln-1;x+=4)flat(2,.14,LIN,x+1,6,.028)}
+/* sewer */
+if(k=='s'&&q<.85){const ld=SL*Math.min(1,q/.45+.04);flat(ld,1.5,TR,-18+ld/2,4.6,.03);for(const z of[3.4,5.85]){const m=rb(g,ld,.55,.8,.25,M.dirt,-18+ld/2,.3,z);m.castShadow=true}
+const np=Math.max(0,Math.min(9,Math.floor((q-.18)/.5*9)));for(let i=0;i<np;i++){const c=cy(g,.36,.36,3.5,PIPE,-16+i*4,.2,4.6,14);c.rotation.z=Math.PI/2}
+const st=grp(g,13.5,0,1.5);let c=0;for(let r=0;r<3&&c<9-np;r++)for(let i=0;i<3-r&&c<9-np;i++,c++){const pp=cy(st,.36,.36,3.5,PIPE,0,.37+r*.66,(i-(2-r)/2)*.74,14);pp.rotation.z=Math.PI/2}
+if(q>.6)[-12,0,12].slice(0,Math.floor((q-.6)/.25*3)+1).forEach(x=>cy(g,.62,.62,.9,mat('#9a968e',{roughness:.95}),x,.45,4.6,16));
+if(q<.6&&eq.indexOf('dz')>=0)mkDz(g,Math.min(15,-18+ld+2.6),4.4,Math.PI);if(q<.25&&eq.indexOf('tk')>=0)mkTk(g,13,4.6,Math.PI)}
+if(dn.s||(k=='s'&&q>=.85)){if(!rq)flat(SL,1.4,PAT,0,4.6,.02);[-12,0,12].forEach(x=>{const m=cy(g,.42,.42,.05,IRON,x,.07,4.6,18);m.castShadow=false})}
+/* sidewalks + kerbs */
+const wq=k=='w'?q:dn.w?1:0;if(k=='w'){for(const z of[2.1,9.9]){flat(SL,.8,M.dirt,0,z,.16);for(let i=0;i<6;i++){const r=mesh(g,new T.DodecahedronGeometry(.25,0),M.rub,-15+i*6.2,.28,z+(i%2?.2:-.2));r.castShadow=false}}}
+if(wq>0){const ln=SL*wq;for(const [z,kz] of[[2.05,2.47],[9.95,9.53]]){flat(ln,.72,M.tile,-18+ln/2,z,.18);for(let x=0;x<ln-.5;x+=1){bx(g,.98,.24,.16,(Math.floor(x)%2?KY:KB),-18+x+.5,.2,kz).castShadow=false}}
+if(k=='w'&&q<1){const st=grp(g,Math.min(16,-18+ln+2),0,3.4);for(let r=0;r<3;r++)for(let i=0;i<3;i++)bx(st,.98,.24,.16,(i+r)%2?KY:KB,0,.12+r*.25,(i-1)*.2);if(eq.indexOf('mx')>=0){const mx=grp(g,Math.min(14,-18+ln+4.5),0,3.7);const dr=cy(mx,.55,.4,1.1,OR,0,1.05,0,14);dr.rotation.z=.7;cy(mx,.05,.05,.9,M.st,-.3,.45,0,6);[-.45,.45].forEach(z2=>{const w=cy(mx,.28,.28,.12,KB,.2,.28,z2,12);w.rotation.x=Math.PI/2})}}}
+if(rq<1&&k=='r'&&q<.95){if(eq.indexOf('rl')>=0)mkRl(g,Math.min(16,-18+SL*q+1.8),4.4,0);if(eq.indexOf('tk')>=0&&q<.7)mkTk(g,13,4.6,Math.PI)}
+/* barriers + cones + sign while a job runs */
+if(act){for(const x of[-18.6,18.6]){const b=grp(g,x,0,6);for(const z of[-2.6,0]){bx(b,.12,.32,2.3,OR,0,.85,z);bx(b,.13,.12,2.3,WH,0,.85,z);[-1,1].forEach(s2=>bx(b,.08,.85,.08,M.st,0,.42,z+s2*1.05))}}
+for(let x=-16;x<=16;x+=4){cy(g,.02,.17,.55,OR,x,.31,2.95,10);cy(g,.115,.135,.1,WH,x,.36,2.95,10)}
+const sg=grp(g,-20.4,0,1.6);cy(sg,.05,.05,2,M.st,0,1,0,6);const tri=new T.Mesh(new T.CircleGeometry(.55,3),mat('#e0a21a',{roughness:.5,side:T.DoubleSide}));tri.position.set(0,2.1,0);tri.rotation.z=Math.PI/2;sg.add(tri);
+const lab=p.ph===0?`📐 ${p.nm}: ينتظر معاينة المدير`:p.ph===1?`🚐 ${p.nm}: العمال بالطريق`:`🚧 ${S.name||'شركتنا'} · البلدية: ${p.nm} · ${Math.floor(q*100)}%`;const s=spr(lab,{h:.7});s.position.set(0,4.6,6);g.add(s);setPick(g,{t:'out',id:p.id})}
+else if(dn.s&&dn.w&&dn.r){const s=spr(`✨ شارع جديد — ${S.name||'شركتنا'}`,{h:.5,bg:'rgba(20,90,60,.85)'});s.position.set(0,3,2.1);g.add(s)}}
 const lw=(L,lx,lz)=>[L.x+lx*L.f,L.z+lz*L.f];
 function ladder(p,x,z,ht){const M=lm(),l=grp(p,x,0,z);l.rotation.x=-.28;[-.25,.25].forEach(a=>bx(l,.06,ht,.06,M.wood,a,ht/2,0));for(let y=.3;y<ht;y+=.4)bx(l,.5,.04,.05,M.wood,0,y,0);return l}
 /* one lot: a normal house, or the job in progress (b ترميم بيت مهدوم / e تأسيس كهرباء / p صبغ / t تبليط) */
-function lotDraw(n,p,S){const L=OUTL[n],q=p?Math.min(1,p.d/p.w):1,k=p?p.k:'',key=p?[p.id,k,Math.floor(q*10),S.name,p.ph].join('|'):'h';if(L.key===key)return;L.key=key;const g=L.g,M=lm(),h=3.3;clear(g);rmPick(g);
+function lotDraw(n,p,S){if(OUTL[n].st)return segDraw(n,p,S);const L=OUTL[n],q=p?Math.min(1,p.d/p.w):1,k=p?p.k:'',key=p?[p.id,k,Math.floor(q*10),S.name,p.ph].join('|'):'h';if(L.key===key)return;L.key=key;const g=L.g,M=lm(),h=3.3;clear(g);rmPick(g);
 if(L.ar!=null){if(!p||p.k!=='h'){const pl=bx(g,13,.05,11,mat('#9c8460',{roughness:1}),0,.025,0);pl.castShadow=false;[[-6.5,-5.5],[6.5,-5.5],[-6.5,5.5],[6.5,5.5]].forEach(([a,b])=>cy(g,.06,.06,1,'#c94c2a',a,.5,b,6));const s0=spr(p?`📍 ${p.nm}`:'📍 أرض فارغة للبناء',{h:.6});s0.position.set(0,2.4,4);g.add(s0);if(p)setPick(g,{t:'out',id:p.id});return}
 const pl=bx(g,13,.05,11,mat('#9c8460',{roughness:1}),0,.025,0);pl.castShadow=false;const fin=q>=.85;bx(g,10.6,.35,8.6,M.raw,0,.17,0);if(q>=.08){const rh=Math.max(.3,h*2*Math.min(1,(q-.08)/.62));bx(g,10,rh,8,fin?M.fac('#efe3cc'):M.raw,0,.35+rh/2,0);if(q>=.7)bx(g,10.3,.45,8.3,'#d8cfbd',0,.35+rh+.22,0);if(fin){bx(g,1.2,2.1,.1,mat('#6b4a2e'),0,1.4,4.05);[-3,3].forEach(a=>bx(g,1.3,1,.1,mat('#9ec3d6',{roughness:.2,metalness:.3}),a,2,4.05))}}
 const rent=(p.eqR||[]).concat(p.eqO||[]);if(q<.45&&rent.indexOf('dz')>=0)mkDz(g,-5,7.5,.4);if(q<.3&&rent.indexOf('rl')>=0)mkRl(g,4.5,7.2,0);
@@ -739,7 +767,7 @@ const dirt=mat('#a58b62',{roughness:1});N.forEach((n,i)=>{const x=AX[i];const tr
 const sg=grp(areaG,x-7.5,0,32.4);sg.rotation.y=Math.PI;[-1.6,1.6].forEach(q=>cy(sg,.07,.07,3.4,'#6d747a',q,1.7,0,8));bx(sg,3.9,1.2,.08,mat('#245a8a',{roughness:.5}),0,3.2,0);const st=spr('📍 '+n,{h:.62,bg:'rgba(0,0,0,0)'});st.position.set(0,3.2,.1);sg.add(st);
 [[-15,0,'#e8dcc4'],[15,0,'#efe3cf'],[0,16,'#e3d3b8']].forEach(([dx,dz,c],j)=>{const h=grp(areaG,x+dx,0,AZ+dz);h.rotation.y=Math.PI;houseBody(h,10,3.3,lm().fac(c));houseX(h,3.3,i+j);yardWall(h)});
 {const b0=scene.children.length;palms([[x-24,AZ-4,6],[x+24,AZ+6,7],[x+8,AZ+12,6]]);scene.children.splice(b0).forEach(o=>areaG.add(o))}const lab=spr('🏘️ '+n,{h:.9});lab.position.set(x,7,AZ+8);areaG.add(lab);
-const g=grp(areaG,x,0,AZ);g.rotation.y=Math.PI;OUTL.push({x,z:AZ,f:-1,g,key:'',ar:i});PLACES.push({n,i:'📍',x,z:AZ-9,ar:i})});
+const g=grp(areaG,x,0,AZ);g.rotation.y=Math.PI;OUTL.push({x,z:AZ,f:-1,g,key:'',ar:i});PLACES.push({n,i:'📍',x,z:AZ-9,ar:i})});SEGS.forEach(s=>{s.key='';OUTL.push(s)});
 areaG.traverse(o=>{if(o.isMesh)o.receiveShadow=true});SOL=null;GRD=null}
 function site(S){eqYard(S);const MS=S.projects.filter(q=>!q.out),p=MS[0],key=p?[p.id,Math.floor(p.d/p.w*40),MS.length].join('|'):'none';
 const stg=q=>q<.06?'حفر الأساس':q<.35?'صبّ الهيكل':q<.85?'البناء':'التشطيب والصبغ';if(p)setSpr(siteS,`${p.nm} · ${stg(p.d/p.w)} · ${Math.floor(p.d/p.w*100)}%`+(S.projects.length>1?` · و${S.projects.length-1} غيره`:''),{});
