@@ -996,7 +996,7 @@ else{pose(j,[-.5,-.5],[.7,.7],[-1.3,-1.3],[-.3,-.3]);g.position.y+=-.08;j.head.r
 /* ---- day / sunset / night cycle ---- */
 const HQM={},CITYM=[],NF=[],LXN=[],LXA=[];let HQD={Wd:12,D:4.2,ry:4,F:1,tr:0},SKYM=null,stars,clouds=[],hqL,tod=.12,wet=0,NFv=0;
 const sst=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-const CC={nTop:new T.Color('#0a1424'),nHor:new T.Color('#1a2232'),dusk:new T.Color('#eea46a'),sunD:new T.Color('#fff0d8'),sunS:new T.Color('#ff9a52'),moon:new T.Color('#9fb4d8'),hD:new T.Color('#dfe9f2'),hN:new T.Color('#2a3a5a'),cW:new T.Color('#ffffff'),cN:new T.Color('#2b3346'),cS:new T.Color('#ffc59a')};
+const CC={nTop:new T.Color('#122140'),nHor:new T.Color('#2a3a5a'),dusk:new T.Color('#eea46a'),sunD:new T.Color('#fff0d8'),sunS:new T.Color('#ff9a52'),moon:new T.Color('#9fb4d8'),hD:new T.Color('#dfe9f2'),hN:new T.Color('#465a82'),cW:new T.Color('#ffffff'),cN:new T.Color('#2b3346'),cS:new T.Color('#ffc59a')};
 const _c=new T.Color(),_v=new T.Vector3(),MOONP=new T.Vector3(-40,95,45);
 function glowTex(r,g,b){return ctex(128,128,(x,w,h)=>{const gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,`rgba(${r},${g},${b},1)`);gr.addColorStop(.4,`rgba(${r},${g},${b},.45)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);x.fillStyle=gr;x.fillRect(0,0,w,h)})}
 function nightInit(){
@@ -1017,9 +1017,9 @@ function env(dt,rainy){tod=api.T!=null?api.T:(tod+dt/360)%1;let el,az;if(tod<.5)
 wet+=((rainy?1:0)-wet)*Math.min(1,dt*1.5);const day=sst(-.06,.22,el),nf=1-day,dusk=tod<.5?Math.max(0,1-Math.abs(el-.05)/.2):0;NFv=nf;
 const u=sky.material.uniforms;u.top.value.copy(CC.nTop).lerp(SKY.top,day).lerp(SKY.rtop,wet*day);u.hor.value.copy(CC.nHor).lerp(SKY.hor,day).lerp(CC.dusk,dusk*.7*(1-wet)).lerp(SKY.rhor,wet*day*.9);
 _v.set(az*.85,Math.max(el,.03),.5).normalize();u.sun.value.copy(_v);u.sk.value=day*(1-wet);scene.fog.color.copy(u.hor.value);scene.fog.near=140+C.r*.6;scene.fog.far=scene.fog.near+780;
-const sunI=1.9*sst(0,.18,el)*(1-.7*wet),moonI=.22*nf*(1-.5*wet);_v.multiplyScalar(110);sun.position.copy(_v).lerp(MOONP,nf);{const fx=Math.abs(C.t.x)>60||C.t.z<-70||C.t.z>80?Math.round(C.t.x/8)*8:0,fz=fx?Math.round(C.t.z/8)*8:0;sun.position.x+=fx;sun.position.z+=fz;sun.target.position.set(fx,0,fz);sun.target.updateMatrixWorld()}
+const sunI=1.9*sst(0,.18,el)*(1-.7*wet),moonI=.42*nf*(1-.5*wet);_v.multiplyScalar(110);sun.position.copy(_v).lerp(MOONP,nf);{const fx=Math.abs(C.t.x)>60||C.t.z<-70||C.t.z>80?Math.round(C.t.x/8)*8:0,fz=fx?Math.round(C.t.z/8)*8:0;sun.position.x+=fx;sun.position.z+=fz;sun.target.position.set(fx,0,fz);sun.target.updateMatrixWorld()}
 sun.color.copy(CC.sunD).lerp(CC.sunS,dusk).lerp(CC.moon,nf);sun.intensity=sunI+moonI;
-hemi.intensity=.17+.26*day-wet*.15*day;hemi.color.copy(CC.hN).lerp(CC.hD,day);R.toneMappingExposure=.74+nf*.05;
+hemi.intensity=.17+.26*day+.17*nf-wet*.15*day;hemi.color.copy(CC.hN).lerp(CC.hD,day);R.toneMappingExposure=.74+nf*.13;
 _c.copy(CC.cN).lerp(CC.cW,day).lerp(CC.cS,dusk*.8);clouds.forEach(s=>{s.material.color.copy(_c);s.material.opacity=.85*(1-.4*nf)+wet*.15;s.position.x+=s.userData.v*dt;if(s.position.x>700)s.position.x=-700});
 NF.forEach(f=>f(nf));LXN.forEach(f=>f(nf))}
 
