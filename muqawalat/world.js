@@ -981,16 +981,16 @@ const lh=mat('#d8d8d0',{emissive:'#fff2c8',emissiveIntensity:.25}),hl=mat('#fff8
 const beam=glowTex(255,240,200),bm=new T.SpriteMaterial({map:beam,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});
 cars.forEach(c=>{const s=new T.Sprite(bm);s.scale.set(3,3,1);s.position.set(2.8,.75,0);c.g.add(s)});
 hqL=new T.PointLight('#ffd9a0',0,45,1.5);scene.add(hqL);
-NF.push(f=>{lh.emissiveIntensity=.15+f*3;pm.opacity=f*.75;hl.emissiveIntensity=.4+f*3;tl.emissiveIntensity=.4+f*1.5;bm.opacity=f*.8;
-if(HQM.lamp)HQM.lamp.emissiveIntensity=.8+f*2.2;if(HQM.inn){HQM.inn.emissive.set('#ffe2b0');HQM.inn.emissiveIntensity=f*.33}if(HQM.floor){HQM.floor.emissive.set('#ffd9a0');HQM.floor.emissiveIntensity=f*.18}
-CITYM.forEach(m=>m.emissiveIntensity=f*1.1);if(SKYM)SKYM.emissiveIntensity=f*1.1;hqL.intensity=f*1.5;hqL.position.set(HQ.x,HQD.ry*.5+2,HQ.z+HQD.D/2+9);stars.material.opacity=f})}
+NF.push(f=>{lh.emissiveIntensity=.15+f*1.4;pm.opacity=f*.75;hl.emissiveIntensity=.4+f*1.6;tl.emissiveIntensity=.4+f*1.5;bm.opacity=f*.8;
+if(HQM.lamp)HQM.lamp.emissiveIntensity=.6+f*.8;if(HQM.inn){HQM.inn.emissive.set('#ffe2b0');HQM.inn.emissiveIntensity=f*.1}if(HQM.floor){HQM.floor.emissive.set('#ffd9a0');HQM.floor.emissiveIntensity=f*.07}
+CITYM.forEach(m=>m.emissiveIntensity=f*.75);if(SKYM)SKYM.emissiveIntensity=f*.75;hqL.intensity=f*.55;hqL.position.set(HQ.x,HQD.ry*.5+2,HQ.z+HQD.D/2+9);stars.material.opacity=f})}
 function env(dt,rainy){tod=api.T!=null?api.T:(tod+dt/360)%1;let el,az;if(tod<.5){const a=tod/.5*Math.PI;el=Math.sin(a);az=Math.cos(a)}else{const a=(tod-.5)/.5*Math.PI;el=-Math.sin(a)*.5;az=-Math.cos(a)}
 wet+=((rainy?1:0)-wet)*Math.min(1,dt*1.5);const day=sst(-.06,.22,el),nf=1-day,dusk=tod<.5?Math.max(0,1-Math.abs(el-.05)/.2):0;NFv=nf;
 const u=sky.material.uniforms;u.top.value.copy(CC.nTop).lerp(SKY.top,day).lerp(SKY.rtop,wet*day);u.hor.value.copy(CC.nHor).lerp(SKY.hor,day).lerp(CC.dusk,dusk*.7*(1-wet)).lerp(SKY.rhor,wet*day*.9);
 _v.set(az*.85,Math.max(el,.03),.5).normalize();u.sun.value.copy(_v);u.sk.value=day*(1-wet);scene.fog.color.copy(u.hor.value);scene.fog.near=140+C.r*.6;scene.fog.far=scene.fog.near+780;
 const sunI=1.9*sst(0,.18,el)*(1-.7*wet),moonI=.22*nf*(1-.5*wet);_v.multiplyScalar(110);sun.position.copy(_v).lerp(MOONP,nf);{const fx=Math.abs(C.t.x)>60||C.t.z<-70||C.t.z>80?Math.round(C.t.x/8)*8:0,fz=fx?Math.round(C.t.z/8)*8:0;sun.position.x+=fx;sun.position.z+=fz;sun.target.position.set(fx,0,fz);sun.target.updateMatrixWorld()}
 sun.color.copy(CC.sunD).lerp(CC.sunS,dusk).lerp(CC.moon,nf);sun.intensity=sunI+moonI;
-hemi.intensity=.07+.36*day-wet*.15*day;hemi.color.copy(CC.hN).lerp(CC.hD,day);R.toneMappingExposure=.74+nf*.2;
+hemi.intensity=.07+.36*day-wet*.15*day;hemi.color.copy(CC.hN).lerp(CC.hD,day);R.toneMappingExposure=.74+nf*.05;
 _c.copy(CC.cN).lerp(CC.cW,day).lerp(CC.cS,dusk*.8);clouds.forEach(s=>{s.material.color.copy(_c);s.material.opacity=.85*(1-.4*nf)+wet*.15;s.position.x+=s.userData.v*dt;if(s.position.x>700)s.position.x=-700});
 NF.forEach(f=>f(nf));LXN.forEach(f=>f(nf))}
 
@@ -1051,10 +1051,10 @@ if(L>=12||U.eq>=3){const c2=crane.clone();c2.position.set(SITE.x-10,0,SITE.z+1);
 if(L>=14){const g=grp(lxG,-2,0,17.4);for(const x of[-3.6,3.6])cy(g,.14,.18,6.6,dk,x,3.3,-.2,12);bx(g,10.4,3.6,.25,dk,0,6.3,-.25);
 const bt=ctex(1024,360,(x,w,h)=>{const gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#1b2a3a');gr.addColorStop(1,'#0e1720');x.fillStyle=gr;x.fillRect(0,0,w,h);x.fillStyle='#e3c475';x.fillRect(0,h-26,w,26);x.direction='rtl';x.textAlign='center';x.fillStyle='#fff';
 let s=110;x.font=`800 ${s}px Cairo, Tahoma`;const nm=S.name||'شركة المقاولات';while(x.measureText(nm).width>w-60&&s>40){s-=6;x.font=`800 ${s}px Cairo, Tahoma`}x.fillText(nm,w/2,135);x.font='600 54px Cairo, Tahoma';x.fillStyle='#e3c475';x.fillText('مقاولات عامة · بناء · طرق · جسور',w/2,250)});
-const bm=new T.MeshStandardMaterial({map:bt,emissive:'#ffffff',emissiveMap:bt,emissiveIntensity:.2,roughness:.5});const p=new T.Mesh(new T.PlaneGeometry(10,3.4),bm);p.position.set(0,6.3,-.1);g.add(p);LXN.push(f=>bm.emissiveIntensity=.2+f*.9)}
+const bm=new T.MeshStandardMaterial({map:bt,emissive:'#ffffff',emissiveMap:bt,emissiveIntensity:.2,roughness:.5});const p=new T.Mesh(new T.PlaneGeometry(10,3.4),bm);p.position.set(0,6.3,-.1);g.add(p);LXN.push(f=>bm.emissiveIntensity=.2+f*.45)}
 if(L>=16){const pm=mat('#1f3354',{roughness:.2,metalness:.6});for(const sgn of[-1,1])for(let z=-6;z<=4;z+=1.4)for(let i=0;i<2;i++){const x=sgn*(1.6+i*2.3),yy=6.66+(3.55-Math.abs(x))*Math.tan(.18);const pn=bx(lxG,2,.06,1.2,pm,WH.x+x,yy+.06,WH.z+z);pn.rotation.z=-sgn*.18}
 const led=mat('#9fe8ff',{emissive:'#9fe8ff',emissiveIntensity:.2});const {Wd,D,ry}=HQD,bH=ry+1.3;CS=false;for(const sx of[-1,1])for(const sz of[-1,1])bx(lxG,.12,bH,.12,led,HQ.x+sx*(Wd/2+.22),bH/2,HQ.z+sz*(D/2+.22));
-for(const sz of[-1,1])bx(lxG,Wd+.5,.12,.12,led,HQ.x,bH,HQ.z+sz*(D/2+.22));for(const sx of[-1,1])bx(lxG,.12,.12,D+.5,led,HQ.x+sx*(Wd/2+.22),bH,HQ.z);CS=true;LXN.push(f=>led.emissiveIntensity=.2+f*3)}
+for(const sz of[-1,1])bx(lxG,Wd+.5,.12,.12,led,HQ.x,bH,HQ.z+sz*(D/2+.22));for(const sx of[-1,1])bx(lxG,.12,.12,D+.5,led,HQ.x+sx*(Wd/2+.22),bH,HQ.z);CS=true;LXN.push(f=>led.emissiveIntensity=.2+f*1.2)}
 if(L>=18){const h=grp(lxG),bd=mat('#1e2328',{roughness:.3,metalness:.45});rb(h,3.3,1.6,1.6,.55,bd,0,0,0);rb(h,1.2,1.1,1.45,.4,gls,1.3,.15,0);bx(h,4.2,.28,.28,bd,-3.5,.25,0);bx(h,.8,1.1,.1,bd,-5.4,.7,0);
 for(const z of[-.7,.7]){bx(h,3.4,.07,.07,dk,0,-1.05,z);for(const x of[-.8,.8])bx(h,.06,.5,.06,dk,x,-.8,z)}const ro=grp(h,0,1,0);cy(h,.12,.12,.25,dk,0,.88,0,8);bx(ro,10,.04,.32,dk,0,0,0);bx(ro,.32,.04,10,dk,0,0,0);
 const tr=grp(h,-5.4,.9,.12);bx(tr,.05,1.6,.12,dk,0,0,0);let a=0;LXA.push(dt=>{a+=dt*.22;const r=30,yy=HQD.ry+20+Math.sin(t*.5)*1.5;h.position.set(HQ.x+Math.cos(a)*r,yy,HQ.z+Math.sin(a)*r);h.rotation.y=-(a+Math.PI/2);h.rotation.x=.08;ro.rotation.y+=dt*28;tr.rotation.z+=dt*40})}
@@ -1087,7 +1087,7 @@ c=(c-.5)*1.1+.5;vec2 d=vUv-.5;c*=1.-vig*dot(d,d)*1.6;gl_FragColor=vec4(clamp(c,0
 if(false){FXA=new T.ShaderPass(T.FXAAShader);FXC.addPass(FXA)}
 }catch(e){console.warn('fx off',e);FXC=null}}
 function fxSize(w,h){if(!FXC)return;FXC.setSize(w,h);const pr=R.getPixelRatio();if(FXA)FXA.material.uniforms.resolution.value.set(1/(w*pr),1/(h*pr))}
-function fxRender(){if(!FXC){R.render(scene,cam);return}const nf=NFv||0;FXO.uniforms.exp.value=R.toneMappingExposure*.84;if(FXB){FXB.strength=.12+nf*.75;FXB.threshold=nf>.3?.55:.95}FXC.render()}
+function fxRender(){if(!FXC){R.render(scene,cam);return}const nf=NFv||0;FXO.uniforms.exp.value=R.toneMappingExposure*.84;if(FXB){FXB.strength=.1+nf*.28;FXB.threshold=nf>.3?.8:.95}FXC.render()}
 /* relief: a normal map made from each texture's own brightness, shared per image */
 const NMC=new Map();
 function nmapOf(tx,k){const img=tx.image;if(!img||!img.getContext)return null;let n=NMC.get(img);if(!n){const w=img.width,h=img.height,s=img.getContext('2d').getImageData(0,0,w,h).data,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),o=g.createImageData(w,h),d=o.data,L=(x,y)=>{x=(x+w)%w;y=(y+h)%h;const i=(y*w+x)*4;return(s[i]*.3+s[i+1]*.59+s[i+2]*.11)/255};
