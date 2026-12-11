@@ -435,6 +435,20 @@ tr.void td{text-decoration:line-through;opacity:.6}
  .btn.ghost:hover,.back:hover,.tab:not(.on):hover{background:linear-gradient(180deg,#3fd3a3,#1fa47a);color:#fff;border-color:#1b9670;--e:#147a5a}
  .slot.add:hover{background:#c8f1e2}
 }
+/* v109 (owner: buttons a bit smaller on the computer) */
+@media(min-width:800px){
+ .nav{gap:9px;margin:10px 0}
+ .navb{padding:9px 12px;font-size:15px;gap:9px;border-radius:13px}
+ .navb .ic{width:34px;height:34px;font-size:18px;border-radius:10px}
+ .navb small{font-size:12px;line-height:1.4}
+ .kpis{gap:9px;margin:12px 0 4px}
+ .kpi{padding:7px 10px;gap:8px;border-radius:13px}
+ .kpi .ki{flex-basis:32px;height:32px;font-size:17px;border-radius:10px}
+ .kpi .v{font-size:17px}.kpi.big .v{font-size:20px}
+ .kpi .l{font-size:12px}.kpi .s{font-size:11px}
+ .qb{padding:9px 10px;font-size:15.5px;border-radius:13px}
+ .qrow{gap:9px}
+}
 @media (prefers-reduced-motion:reduce){.hero::before,.ring circle{animation:none!important}}
 </style>
 </head><body>
@@ -791,7 +805,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="108";
+const APP_VER="109";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
