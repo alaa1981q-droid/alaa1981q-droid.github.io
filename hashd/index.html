@@ -532,6 +532,19 @@ html.intro .kpis>*:nth-child(n+9),html.intro .nav>*:nth-child(n+9){animation-del
  .grade .gh{padding:7px 12px}.grade .gh b{font-size:17px}
  .gbox{padding:6px 12px}.secb{padding:9px 12px}
 }
+/* v113 phone life (hover:none): tiles pop in while scrolling, a light wave passes over them, ripple from the finger */
+@media (hover:none){
+ .navb,button.kpi,.qb,.grade,.btn,.stu{overflow:hidden}
+ .mvH{opacity:0;transform:translateY(18px) scale(.95)}
+ .mvS{animation:mvs .5s cubic-bezier(.3,1.4,.5,1) both}
+ @keyframes mvs{from{opacity:0;transform:translateY(18px) scale(.95)}60%{filter:brightness(1.12)}to{opacity:1;transform:none}}
+ .wv::after{content:"";position:absolute;top:0;bottom:0;width:55%;left:-70%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:wvs .9s ease-out}
+ @keyframes wvs{to{left:130%}}
+ .rip{position:absolute;border-radius:50%;pointer-events:none;z-index:3;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .55s ease-out forwards}
+ .navb .rip,.stu .rip,.qb .rip,.kpi .rip{background:rgba(31,164,122,.35)}
+ @keyframes rip{to{transform:scale(1);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){.mvH{opacity:1;transform:none}.mvS,.wv::after,.rip{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.hero::before,.ring circle{animation:none!important}}
 </style>
 </head><body><script>(()=>{const h=document.documentElement;h.classList.add("intro");const t=setInterval(()=>{if(document.querySelector(".kpis")){clearInterval(t);setTimeout(()=>h.classList.remove("intro"),2600)}},200);setTimeout(()=>{clearInterval(t);h.classList.remove("intro")},60000)})()</script>
@@ -888,7 +901,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="112";
+const APP_VER="113";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
@@ -2949,4 +2962,18 @@ boot();
 lockScreen();
 })();
 </script>
+<script>/* v113 phone life */(()=>{
+if(!matchMedia("(hover:none)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+const SEL=".navb,.kpi,.qb,.grade",seen=new WeakSet();
+const io=new IntersectionObserver(es=>{for(const e of es){const t=e.target;
+ if(!seen.has(t)){seen.add(t);if(!e.isIntersecting&&e.boundingClientRect.top>0)t.classList.add("mvH");else io.unobserve(t);continue}
+ if(e.isIntersecting&&t.classList.contains("mvH")){t.classList.remove("mvH");t.classList.add("mvS");io.unobserve(t);setTimeout(()=>t.classList.remove("mvS"),700)}}},{threshold:.15});
+const scan=()=>document.querySelectorAll(SEL).forEach(el=>{if(!seen.has(el)&&!el.dataset.mv){el.dataset.mv=1;io.observe(el)}});
+new MutationObserver(()=>{clearTimeout(scan.t);scan.t=setTimeout(scan,60)}).observe(document.body,{childList:true,subtree:true});scan();
+setInterval(()=>{if(document.hidden||document.querySelector(".ov"))return;const L=[...document.querySelectorAll(".navb,button.kpi")].filter(e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
+ L.slice(0,16).forEach((e,i)=>setTimeout(()=>{e.classList.add("wv");setTimeout(()=>e.classList.remove("wv"),950)},i*90))},7000);
+document.addEventListener("pointerdown",ev=>{const b=ev.target.closest(".navb,.kpi,.qb,.btn,.stu");if(!b||getComputedStyle(b).position==="static")return;
+ const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,x=document.createElement("span");x.className="rip";
+ x.style.cssText=`width:${d}px;height:${d}px;left:${ev.clientX-r.left-d/2}px;top:${ev.clientY-r.top-d/2}px`;b.appendChild(x);setTimeout(()=>x.remove(),600)},{passive:true});
+})()</script>
 </body></html>
