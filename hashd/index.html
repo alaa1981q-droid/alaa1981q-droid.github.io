@@ -449,9 +449,59 @@ tr.void td{text-decoration:line-through;opacity:.6}
  .qb{padding:9px 10px;font-size:15.5px;border-radius:13px}
  .qrow{gap:9px}
 }
+/* v110 (owner: smaller again + more 3D, and something nice on the PHONE where there is no mouse) */
+.navb{background:linear-gradient(180deg,#fff 0%,#f4f8f6 100%);border-bottom-color:#c9d6cf}
+.navb .ic,.kpi .ki{background:linear-gradient(180deg,#ffffff,#e4f3ea);box-shadow:inset 0 2px 0 #fff,0 3px 0 #b9cfc3,0 5px 8px rgba(24,48,42,.12)}
+.btn,.back,.tab,.navb,button.kpi,.stu,.slot.add{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 0 var(--e),0 9px 16px rgba(24,48,42,.15)}
+@media(min-width:800px){
+ .nav{gap:8px}
+ .navb{padding:7px 10px;font-size:14.5px;gap:8px}
+ .navb .ic{width:30px;height:30px;font-size:16px;border-radius:9px}
+ .navb small{font-size:11.5px}
+ .kpis{gap:8px}
+ .kpi{padding:6px 9px;gap:7px}
+ .kpi .ki{flex-basis:28px;height:28px;font-size:15px;border-radius:9px}
+ .kpi .v{font-size:16px}.kpi.big .v{font-size:19px}
+ .kpi .l{font-size:11.5px}.kpi .s{font-size:10.5px}
+ .qb{padding:7px 10px;font-size:15px}
+}
+@media(max-width:799px){
+ .nav{gap:9px}
+ .navb{padding:9px 10px;font-size:15px;gap:8px}
+ .navb .ic{width:34px;height:34px;font-size:18px;border-radius:10px}
+ .navb small{font-size:11.5px;line-height:1.35}
+ .qb{padding:9px 8px;font-size:15.5px}
+}
+/* phone / touch: the tap itself is the show — the button turns green and sinks, icon jumps */
+@media (hover:none){
+ .navb,button.kpi,.qb,.stu,.secb,.lcC,.qpr,.btn,.back,.tab,.slot.add{transition:transform .12s,box-shadow .12s,background .15s,color .15s;-webkit-tap-highlight-color:transparent}
+ .navb:active,.lcC:active,.secb:active{background:linear-gradient(180deg,#3fd3a3,#1fa47a)!important;color:#fff;--e:#147a5a;border-color:#1b9670}
+ .navb:active small,.secb:active .m,.secb:active .cash{color:#fff}
+ button.kpi:active,.qb:active{background:linear-gradient(180deg,var(--c),var(--d))!important}
+ .stu:active,.qpr:active,.slot.add:active{background:#c8f1e2!important}
+ .btn.ghost:active,.back:active,.tab:not(.on):active{background:linear-gradient(180deg,#3fd3a3,#1fa47a);color:#fff;--e:#147a5a}
+ .navb:active .ic,button.kpi:active .ki{animation:icj .35s cubic-bezier(.3,1.6,.5,1)}
+}
+@keyframes icj{40%{transform:scale(1.25) rotate(-8deg)}}
+/* tiles rise in one after the other when the app opens (once, html.intro for 2.5 s) */
+html.intro .kpi,html.intro .navb,html.intro .qb,html.intro .grade{animation:tin .5s cubic-bezier(.3,1.4,.5,1) backwards}
+html.intro .kpis>*:nth-child(2),html.intro .nav>*:nth-child(2){animation-delay:.04s}
+html.intro .kpis>*:nth-child(3),html.intro .nav>*:nth-child(3){animation-delay:.08s}
+html.intro .kpis>*:nth-child(4),html.intro .nav>*:nth-child(4){animation-delay:.12s}
+html.intro .kpis>*:nth-child(5),html.intro .nav>*:nth-child(5){animation-delay:.16s}
+html.intro .kpis>*:nth-child(6),html.intro .nav>*:nth-child(6){animation-delay:.2s}
+html.intro .kpis>*:nth-child(7),html.intro .nav>*:nth-child(7){animation-delay:.24s}
+html.intro .kpis>*:nth-child(8),html.intro .nav>*:nth-child(8){animation-delay:.28s}
+html.intro .kpis>*:nth-child(n+9),html.intro .nav>*:nth-child(n+9){animation-delay:.32s}
+@keyframes tin{from{opacity:0;transform:translateY(16px) scale(.94)}}
+/* gentle shine passes over «دفعة جديدة» every few seconds */
+.qb{position:relative;overflow:hidden}
+.qb:first-child::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:qsh 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes qsh{0%{left:-80px}45%,100%{left:110%}}
+@media (prefers-reduced-motion:reduce){html.intro *,.qb::after{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.hero::before,.ring circle{animation:none!important}}
 </style>
-</head><body>
+</head><body><script>(()=>{const h=document.documentElement;h.classList.add("intro");const t=setInterval(()=>{if(document.querySelector(".kpis")){clearInterval(t);setTimeout(()=>h.classList.remove("intro"),2600)}},200);setTimeout(()=>{clearInterval(t);h.classList.remove("intro")},60000)})()</script>
 
 <div class="wrap" id="app"></div>
 <div id="layer"></div>
@@ -805,7 +855,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="109";
+const APP_VER="110";
 const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
