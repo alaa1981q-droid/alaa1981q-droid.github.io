@@ -206,7 +206,7 @@ o=`<h2>البناية والمخزن</h2><div class="grid">
 if(tab=='up'){const l=S.lvl,b=XPT[l];o=upView()+`<h2>المستوى ${l}: ${LT[l-1]}</h2><p class="note">${l<20?`عندك ${S.xp} نقطة، والمستوى ${l+1} يحتاج ${b}. النقاط تجي من: تخليص المشاريع، تدريب الموظفين، توظيف الأقوياء، شراء البنايات، وتكريم البلدية.`:'وصلت لآخر مستوى! إنت إمبراطور المقاولات.'}</p>${lvlList()}`}
 if(tab=='log'){o=`<h2>الفلوس بآخر ${S.hist.length} يوم</h2><div class="fig"><svg id="chart"></svg></div><p class="note">مشاريع خلصناها: ${S.done} · قيمة الشركة: ${fm(worth())}</p>
 <h2>شصار بالشركة</h2><ul class="log">${S.log.map(l=>`<li class="${l.k}"><span>يوم ${l.d}</span>${esc(l.t)}</li>`).join('')}</ul>`}
-if(tab=='dist')o=window.ON?ON.view():'';else if(S.job)o=jobView();if(pm.__h!==o){pm.innerHTML=o;pm.__h=o}document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==tab));chart()}
+if(tab=='dist')o=window.ON?ON.view():'';else if(tab=='adm')o=window.ON?ON.adm():'';else if(S.job)o=jobView();if(pm.__h!==o){pm.innerHTML=o;pm.__h=o}document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==tab));chart()}
 
 function render(){hud();if(W.ok)W.sync(VIS||S);panel()}let VIS=null;
 function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.ON&&window.ON.saved&&window.ON.saved(S)}
@@ -273,7 +273,7 @@ const st=(d&&d.staff)?d:saved;if(st&&st.staff){S=st;migrate();const sp=S.speed;S
 const boot=()=>{const el=$('#world');{const l=$('#ld');l&&l.remove()}if(!W.init||!W.init(el))el.innerHTML='<p class="nogl">جهازك ما يدعم الرسم المجسّم، بس تكدر تلعب من القوائم تحت.</p>';
 ((window.claude&&window.claude.hot)||{}).ready?window.claude.hot.ready(start):start(((window.claude&&window.claude.hot)||{}).data||{})};
 Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]).then(boot);
-window.__G={get S(){return S},xp,day,show,render,panel,esc,fm,LT,BLD,save,get modal(){return modal},
+window.__G={get S(){return S},toast,xp,day,show,render,panel,esc,fm,LT,BLD,save,get modal(){return modal},
 setTab(t){tab=t;panel()},visit(v){VIS=v;if(W.ok)W.focus('all');render()},
 load(st){S=st;['staff','projects','offers','cands','recv','log','built','hist'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=S[k]?Object.values(S[k]):[]});migrate();const sp=S.speed;S.speed=0;catchUp();save();render();if(sp)setSpeed(sp)}};
 }

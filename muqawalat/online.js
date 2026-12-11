@@ -26,6 +26,8 @@ const IQ=[
 const CT=[['IQ','العراق'],['KW','الكويت'],['SA','السعودية'],['IR','إيران'],['SY','سوريا'],['JO','الأردن'],['LB','لبنان'],['BH','البحرين'],['QA','قطر'],['AE','الإمارات'],['OM','عُمان'],['EG','مصر'],['TR','تركيا'],['XX','دولة ثانية']];
 const G=()=>window.__G,$=s=>document.querySelector(s),E=s=>G().esc(String(s!=null?s:''));
 const okHost=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+let ADM=false,bans={},gRef=null,bRef=null,AL=null,aq='',abusy=0,blocked=null;
+const AH='dfaf6d591acaadaed8941e972076eff1fc60e32b2290805e9b69cba94f8dc489';
 let auth=null,db=null,user=null,ready=false,fbErr='',list=null,msgs=[],room=null,roomRef=null,lastP=0,lastPub=0,pend=0,busy=0,asked=0;
 const h=t=>{let x=2166136261;for(const c of t.replace(/\s+/g,' ').trim())x=Math.imul(x^c.codePointAt(0),16777619)>>>0;return x.toString(36)};
 const S=()=>G()&&G().S;
@@ -38,7 +40,7 @@ const V='https://www.gstatic.com/firebasejs/10.12.2/';
 if(okHost)js(V+'firebase-app-compat.js').then(()=>Promise.all([js(V+'firebase-auth-compat.js'),js(V+'firebase-database-compat.js')])).then(()=>{
 firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.database();
 auth.getRedirectResult().catch(e=>{fbErr=e.code||'';});
-auth.onAuthStateChanged(u=>{user=u;ready=false;list=null;if(u)down();else{room=null;roomRef&&roomRef.off();roomRef=null}acct();re()})}).catch(()=>{fbErr='load';acct();re()});
+auth.onAuthStateChanged(u=>{user=u;ready=false;list=null;ADM=false;blocked=null;AL=null;gRef&&gRef.off();bRef&&bRef.off();gRef=bRef=null;admTab();if(u){down();isAdm(u)}else{room=null;roomRef&&roomRef.off();roomRef=null}acct();re()})}).catch(()=>{fbErr='load';acct();re()});
 
 function login(){if(window.INAPP){G().show({t:'افتح اللعبة بالمتصفح',b:'الدخول بحساب Google ممنوع من داخل واتساب وفيسبوك وإنستغرام. اضغط الزر حتى تنفتح اللعبة بالمتصفح، وادخل بحسابك من هناك.',o:[['افتح بالمتصفح',()=>window.openOut(),'y'],['بعدين',null,'']]});return}if(!auth){G().show({t:'ما اشتغل الإنترنت',b:okHost?'تأكد من الإنترنت وارجع افتح اللعبة.':'اللعب ويا الناس يشتغل من رابط اللعبة الرسمي: '+LINK,o:[['تمام',null,'y']]});return}
 const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
@@ -47,18 +49,18 @@ function logout(){G().show({t:'تطلع من الحساب؟',b:'شركتك تب�
 
 /* ===== حفظ الشركة بالسيرفر ===== */
 function down(){const uid=user.uid;db.ref('players/'+uid).once('value').then(r=>{const v=r.val();let rs=null;try{rs=v&&JSON.parse(v.j)}catch(e){}const s=S();
-const done=()=>{ready=true;S().uid=uid;G().save();push(1);joinRoom();fetchList();re()};
+const done=()=>{ready=true;S().uid=uid;G().save();push(1);joinRoom();fetchList();watch(uid);re()};
 if(!rs||!rs.staff){done();return}
 if(s.uid===uid){if((rs.at||0)>(s.at||0))G().load(rs);done();return}
 const fresh=s.lvl<=1&&s.day<=5&&!s.done;
 if(fresh){G().load(rs);done();return}
 G().show({t:'عندك شركتين!',b:`بحسابك محفوظة «${rs.name}» (المستوى ${rs.lvl})، وبهذا الجهاز «${s.name}» (المستوى ${s.lvl}). يا هي تكمل بيها؟ الثانية تنمسح.`,
 o:[[`اللي بالحساب: ${rs.name}`,()=>{G().load(rs);done()},'y'],[`اللي بالجهاز: ${s.name}`,done,'']]})}).catch(e=>{fbErr=e.code||'db';acct();re()})}
-function push(force){const s=S();if(!ready||!user||!s||s.uid!==user.uid)return;const now=Date.now();
+function push(force){const s=S();if(blocked||!ready||!user||!s||s.uid!==user.uid)return;const now=Date.now();
 if(!force&&now-lastP<30000){clearTimeout(pend);pend=setTimeout(()=>push(1),30000-(now-lastP));return}lastP=now;
 db.ref('players/'+user.uid).set({j:JSON.stringify(s),at:s.at||now}).catch(()=>{});
 if(s.loc&&(force||now-lastPub>60000)){lastPub=now;const sn={};['name','boss','lvl','bld','staff','projects','built','up','pc','mats','whLv','safety','job','day'].forEach(k=>sn[k]=s[k]);
-db.ref('pub/'+user.uid).set({n:s.name,b:s.boss,l:s.lvl,bl:s.bld,d:s.loc.k,dn:place(s.loc),j:!!s.job,t:firebase.database.ServerValue.TIMESTAMP,s:JSON.stringify(sn)}).catch(()=>{})}}
+db.ref('pub/'+user.uid).set({n:s.name,b:s.boss,l:s.lvl,m:Math.round(s.money||0),dy:s.day||0,bl:s.bld,d:s.loc.k,dn:place(s.loc),j:!!s.job,t:firebase.database.ServerValue.TIMESTAMP,s:JSON.stringify(sn)}).catch(()=>{})}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)push(1)});
 
 /* ===== مكان الشركة ===== */
@@ -81,9 +83,9 @@ const cs=$('#pc_c');if(cs){cs.onchange=fill;fill()}},0)}
 setInterval(()=>{const g=G(),s=S();if(!g||!s||g.modal||!s.boss)return;if(!s.loc&&!asked)placeModal(false)},1500);
 
 /* ===== الشركات بالقضاء + الديوان ===== */
-function fetchList(){if(!db||!user||!loc())return;busy=1;re();db.ref('pub').orderByChild('d').equalTo(loc().k).once('value').then(r=>{const v=r.val()||{};list=Object.entries(v).map(([u,x])=>({u,...x})).sort((a,b)=>(b.l-a.l)||((b.t||0)-(a.t||0)));busy=0;re()}).catch(e=>{busy=0;fbErr=e.code||'list';re()})}
+function fetchList(){if(!db||!user||!loc())return;busy=1;re();db.ref('pub').orderByChild('d').equalTo(loc().k).once('value').then(r=>{const v=r.val()||{};list=Object.entries(v).map(([u,x])=>({u,...x})).filter(x=>!bans[x.u]||x.u==user.uid).sort((a,b)=>(b.l-a.l)||((b.t||0)-(a.t||0)));busy=0;re()}).catch(e=>{busy=0;fbErr=e.code||'list';re()})}
 function joinRoom(){const l=loc();if(!db||!user||!l||room==l.k)return;roomRef&&roomRef.off();room=l.k;msgs=[];
-roomRef=db.ref('msg/'+l.k).limitToLast(40);roomRef.on('child_added',r=>{msgs.push(r.val());if(msgs.length>40)msgs.shift();re()})}
+roomRef=db.ref('msg/'+l.k).limitToLast(40);roomRef.on('child_added',r=>{const m=r.val();m.k=r.key;msgs.push(m);if(msgs.length>40)msgs.shift();re()});roomRef.on('child_removed',r=>{msgs=msgs.filter(m=>m.k!=r.key);re()})}
 function send(){const i=$('#on_msg');if(!i)return;const t=i.value.trim().slice(0,200);if(!t||!room)return;i.value='';i.blur();
 db.ref('msg/'+room).push({u:user.uid,b:S().boss,n:S().name,x:t,t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>G().show({t:'ما انرسلت',b:e.code||'',o:[['تمام',null,'y']]}))}
 function visit(x){let sn=null;try{sn=JSON.parse(x.s)}catch(e){}if(!sn||!sn.staff)return;sn.staff=sn.staff||[];['projects','built'].forEach(k=>{if(!Array.isArray(sn[k]))sn[k]=[]});sn.up=sn.up||{};
@@ -96,11 +98,12 @@ function view(){const s=S(),l=loc();let o=`<h2>🏙️ ${l?'قضاء '+E(place(l
 if(!okHost)return o+`<p class="note">اللعب ويا الناس (القضاء، الزيارات، الديوان) يشتغل من رابط اللعبة الرسمي:</p><p dir="ltr" style="text-align:right"><a href="${LINK}" target="_blank" rel="noopener">${LINK}</a></p>`;
 if(!l)return o+`<p class="note">بعدك ما اخترت وين شركتك.</p><div class="acts"><button class="btn y" data-on="place">اختار المكان</button></div>`;
 if(!user)return o+`<p class="note">حتى تشوف الشركات اللي بقضائك وتزورهم وتحچي وياهم، ادخل بحساب Google (الجيميل). شركتك هم تنحفظ بحسابك، وإذا بدّلت موبايلك ترجعلك.</p><div class="acts"><button class="btn y" data-on="login">ادخل بحساب Google</button><button class="btn" data-on="place">غيّر المكان</button></div>${fbErr?`<p class="note neg">${E(fbErr)}</p>`:''}`;
+if(blocked)return o+`<p class="note neg">⛔ حسابك موقوف من إدارة اللعبة${blocked.why?': '+E(blocked.why):''}.</p>`;
 if(!ready)return o+'<p class="note">دنجيب شركتك من السيرفر…</p>';
 o+=`<div class="acts" style="margin-bottom:8px"><button class="btn" data-on="refresh">${busy?'دنحدّث…':'حدّث القائمة'}</button><button class="btn" data-on="place">انقل الشركة</button><button class="btn" data-on="logout">الحساب: ${E(user.displayName||user.email||'')}</button></div>`;
 const L=list||[];o+=`<h2>الشركات بالقضاء (${L.length})</h2><div class="grid">`+(L.map(x=>{const me=x.u==user.uid,B=G().BLD[x.bl]||G().BLD[0];
 return `<div class="card"${me?' style="outline:2px solid var(--y)"':''}><h3>${E(x.n)}${me?' (شركتك)':''}</h3><div class="row">المدير<b>${E(x.b)}</b></div><div class="row">المستوى<b>${x.l} · ${E(G().LT[x.l-1]||'')}</b></div><div class="row">البناية<b>${E(B.n)}</b></div>${x.j?'<div class="row">الحالة<b class="neg">مفلس، يشتغل عامل</b></div>':''}<div class="row">آخر مرة<span>${ago(x.t)}</span></div>${me?'':`<div class="acts"><button class="btn y" data-on="visit" data-u="${E(x.u)}">زور شركته</button></div>`}</div>`}).join('')||`<p class="note">${list?'بعدك أول شركة بهذا القضاء! انطي الرابط لربعك حتى يفتحون شركاتهم يمك.':'دنجيب الشركات…'}</p>`)+'</div>';
-o+=`<h2>💬 ديوان القضاء</h2><div class="card"><ul class="log" id="on_log" style="max-height:260px;overflow:auto">${msgs.map(m=>`<li${m.u==user.uid?' class="g"':''}><span>${tm(m.t)}</span><b>${E(m.b)}</b> (${E(m.n)}): ${E(m.x)}</li>`).join('')||'<li>ماكو رسائل بعد. سلّم على جيرانك!</li>'}</ul>
+o+=`<h2>💬 ديوان القضاء</h2><div class="card"><ul class="log" id="on_log" style="max-height:260px;overflow:auto">${msgs.filter(m=>!bans[m.u]||ADM).map(m=>`<li${m.u==user.uid?' class="g"':''}><span>${tm(m.t)}</span><b>${E(m.b)}</b> (${E(m.n)}): ${E(m.x)}${ADM?` <button class="adx" data-on="mdel" data-k="${E(m.k)}" title="امسح الرسالة">🗑</button>`:''}</li>`).join('')||'<li>ماكو رسائل بعد. سلّم على جيرانك!</li>'}</ul>
 <div class="acts"><input type="text" id="on_msg" maxlength="200" placeholder="اكتب رسالة لأهل القضاء…" style="flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn y" data-on="send">إرسال</button></div></div>`;
 return o}
 function re(){const g=G();if(g&&S()){const ae=document.activeElement;if(ae&&ae.id=='on_msg')return;g.panel();const lg=$('#on_log');if(lg)lg.scrollTop=lg.scrollHeight}}
@@ -110,8 +113,42 @@ setTimeout(acct,0);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-on],#visback');if(!b)return;const a=b.dataset.on;
 if(b.id=='visback'){G().visit(null);ban(null);return}
 if(a=='login')login();else if(a=='logout')logout();else if(a=='place')placeModal(!!loc());else if(a=='refresh')fetchList();else if(a=='send')send();
-else if(a=='visit'){const x=(list||[]).find(q=>q.u==b.dataset.u);if(x)visit(x)}});
+else if(a=='visit'){const x=(list||[]).find(q=>q.u==b.dataset.u)||(AL||[]).find(q=>q.u==b.dataset.u);if(x)visit(x)}
+else if(a=='mdel'&&ADM)mDel(b.dataset.k);else if(a=='arf'&&ADM)aLoad();else if(a=='agift'&&ADM)aGift(b.dataset.u);else if(a=='aall'&&ADM)aGift('*');else if(a=='aban'&&ADM)aBan(b.dataset.u);else if(a=='aunb'&&ADM)aUnban(b.dataset.u)});
+document.addEventListener('input',e=>{if(e.target.id=='adq'){aq=e.target.value;const c=$('#adL');if(c)c.innerHTML=aRows()}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='on_msg'){e.preventDefault();send()}});
 setInterval(()=>{if(G()&&($('#tabs [aria-selected=true]')||{dataset:{}}).dataset.t=='dist'&&user&&ready&&!document.hidden)fetchList()},60000);
-window.ON={view,saved:()=>push(0),login,_t(u,l,m){user=u;ready=1;list=l;msgs=m||[];re()}};
+/* ===== v22: إدارة اللعبة (حساب صاحب اللعبة فقط) + المكافآت والإيقاف لكل لاعب ===== */
+function isAdm(u){const em=(u&&u.email||'').trim().toLowerCase();if(!em||!u.emailVerified||!window.crypto||!crypto.subtle)return;
+crypto.subtle.digest('SHA-256',new TextEncoder().encode(em)).then(b=>{const x=Array.from(new Uint8Array(b)).map(v=>('0'+v.toString(16)).slice(-2)).join('');if(user===u&&x===AH){ADM=true;admTab();re()}}).catch(()=>{})}
+function admTab(){const t=$('#tabs');if(!t)return;let b=$('#tabs [data-t=adm]');if(ADM&&!b){b=document.createElement('button');b.dataset.t='adm';b.textContent='🛡️ الإدارة';t.appendChild(b)}if(!ADM&&b){if(b.getAttribute('aria-selected')=='true')G().setTab('dist');b.remove()}}
+function watch(uid){db.ref('bans').once('value').then(r=>{bans=r.val()||{};re()}).catch(()=>{});
+bRef=db.ref('bans/'+uid);bRef.on('value',r=>{const v=r.val();if(v&&!ADM){blocked=v;G().show({t:'⛔ حسابك موقوف',b:'إدارة اللعبة أوقفت حسابك'+(v.why?': «'+v.why+'»':'')+'. تكدر تلعب بشركتك بهذا الجهاز، بس ما تشوف القضاء ولا تحچي بالديوان. للمراجعة كلّم صاحب اللعبة.',o:[['تمام',null,'y']]})}else if(!v&&blocked){blocked=null;push(1);G().show({t:'✅ رجع حسابك',b:'إدارة اللعبة رجّعت حسابك. أهلًا بيك من جديد.',o:[['يلا',null,'y']]})}re()},()=>{});
+gRef=db.ref('gift/'+uid);gRef.on('child_added',r=>{const g=r.val()||{},a=Math.round(+g.a||0);r.ref.remove().catch(()=>{});if(!a||a<0||a>1e6)return;const s=S();if(s.job){s.job.sv=(s.job.sv||0)+a}else s.money+=a;
+(s.log=s.log||[]).unshift({d:s.day,t:`🎁 مكافأة من إدارة اللعبة: ${G().fm(a)}${g.x?' — '+g.x:''}`,k:'g'});G().save();push(1);G().render();
+const o={t:'🎁 وصلتك مكافأة!',b:`إدارة اللعبة انطتك ${G().fm(a)}${g.x?'.\n«'+g.x+'»':'.'}`,o:[['شكرًا',null,'y']]};G().show(o)},()=>{})}
+function aLoad(){if(!ADM||!db)return;abusy=1;re();Promise.all([db.ref('pub').once('value'),db.ref('bans').once('value')]).then(([p,b])=>{bans=b.val()||{};const v=p.val()||{};AL=Object.entries(v).map(([u,x])=>({u,...x})).sort((a,b)=>(b.t||0)-(a.t||0));abusy=0;re()}).catch(e=>{abusy=0;AL=AL||[];fbErr='الإدارة: '+(e.code||e.message);re()})}
+const aMatch=x=>{if(!aq.trim())return true;const t=(x.n+' '+x.b+' '+(x.dn||'')).toLowerCase();return aq.trim().toLowerCase().split(/\s+/).every(w=>t.indexOf(w)>=0)};
+function aRows(){const L=(AL||[]).filter(aMatch);if(!L.length)return `<p class="note">${AL?'ماكو لاعب بهذا الاسم.':'دنجيب اللاعبين…'}</p>`;
+return L.map(x=>{const me=x.u==user.uid,bn=bans[x.u],B=G().BLD[x.bl]||G().BLD[0];return `<div class="card adc${bn?' adb':''}"><h3>${E(x.n)}${me?' (شركتك)':''}${bn?' <span class="neg">⛔ موقوف</span>':''}</h3>
+<div class="row">المدير<b>${E(x.b)}</b></div><div class="row">المستوى<b>${x.l} · ${E(G().LT[x.l-1]||'')}</b></div><div class="row">الفلوس<b class="${(x.m||0)<0?'neg':''}">${x.m!=null?G().fm(x.m):'—'}</b></div><div class="row">المكان<span>${E(x.dn||'—')}</span></div><div class="row">البناية<span>${E(B.n)}${x.j?' · <b class="neg">مفلس</b>':''}</span></div><div class="row">آخر مرة<span>${ago(x.t)}</span></div>${bn&&bn.why?`<div class="row">سبب الإيقاف<span>${E(bn.why)}</span></div>`:''}
+<div class="acts"><button class="btn g" data-on="agift" data-u="${E(x.u)}">🎁 مكافأة</button>${me?'':`<button class="btn" data-on="visit" data-u="${E(x.u)}">👁️ زور</button>`+(bn?`<button class="btn y" data-on="aunb" data-u="${E(x.u)}">✅ رجّع حسابه</button>`:`<button class="btn r" data-on="aban" data-u="${E(x.u)}">⛔ أوقفه</button>`)}</div></div>`}).join('')}
+function aView(){if(!ADM)return '<p class="note">هذا القسم لصاحب اللعبة فقط.</p>';if(!AL&&!abusy)setTimeout(aLoad,0);const L=AL||[],now=Date.now();
+const on=L.filter(x=>now-(x.t||0)<3*60000).length,dy=L.filter(x=>now-(x.t||0)<864e5).length,nb=L.filter(x=>bans[x.u]).length;
+return `<h2>🛡️ إدارة اللعبة</h2><p class="note">هذا القسم يطلع لحسابك بس. شركتك تبقى شركة عادية مثل باقي اللاعبين.</p>
+<div class="adk"><div><b>${L.length}</b><span>كل اللاعبين</span></div><div><b class="pos">${on}</b><span>فاتحين هسه</span></div><div><b>${dy}</b><span>دخلوا اليوم</span></div><div><b class="neg">${nb}</b><span>موقوفين</span></div></div>
+<div class="acts" style="margin:8px 0"><input type="text" id="adq" value="${E(aq)}" placeholder="🔍 دوّر باسم الشركة أو المدير أو المكان…" style="flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><button class="btn" data-on="arf">${abusy?'دنحدّث…':'🔄 حدّث'}</button><button class="btn g" data-on="aall">🎁 مكافأة للكل</button></div>
+${fbErr&&/الإدارة/.test(fbErr)?`<p class="note neg">${E(fbErr)}</p>`:''}<div class="grid" id="adL">${aRows()}</div>`}
+const AMT=[[100,'100 ألف'],[500,'500 ألف'],[1000,'مليون'],[5000,'5 مليون'],[10000,'10 مليون'],[50000,'50 مليون']];
+function aGift(u){const all=u=='*',x=all?null:(AL||[]).find(q=>q.u==u);if(!all&&!x)return;const L=all?(AL||[]).filter(q=>!bans[q.u]):[x];if(!L.length)return;
+G().show({t:all?`🎁 مكافأة لكل اللاعبين (${L.length})`:`🎁 مكافأة لـ«${x.n}»`,b:all?'كل لاعب غير موقوف تنضاف المكافأة لفلوس شركته لمن يفتح اللعبة.':`المدير ${x.b}. تنضاف لفلوس شركته لمن يفتح اللعبة.`,
+html:`<label class="fl">المبلغ<select id="ag_a">${AMT.map((m,i)=>`<option value="${m[0]}"${i==2?' selected':''}>${m[1]}</option>`).join('')}</select></label><label class="fl">رسالة ويا المكافأة (اختياري)<input type="text" id="ag_x" maxlength="80" placeholder="مثلًا: شكرًا على نشاطك"></label>`,
+o:[['🎁 انطيه',()=>{const a=+$('#ag_a').value,t=($('#ag_x').value||'').trim().slice(0,80);Promise.all(L.map(q=>db.ref('gift/'+q.u).push({a,x:t,t:firebase.database.ServerValue.TIMESTAMP}))).then(()=>G().show({t:'✅ انرسلت',b:`المكافأة (${G().fm(a)}) وصلت لـ${L.length==1?'«'+L[0].n+'»':L.length+' لاعب'}. توصله لمن يفتح اللعبة.`,o:[['تمام',null,'y']]})).catch(e=>aErr(e))},'g'],['رجوع',null,'']]})}
+function aBan(u){const x=(AL||[]).find(q=>q.u==u);if(!x||u==user.uid)return;G().show({t:`⛔ توقف «${x.n}»؟`,b:`المدير ${x.b}. الموقوف ما يطلع بالقضاء ولا بالديوان، وما تنحفظ شركته بالسيرفر. تكدر ترجّعه بأي وقت.`,
+html:`<label class="fl">السبب (يطلعله)<input type="text" id="ab_w" maxlength="80" placeholder="مثلًا: كلام مو زين بالديوان"></label>`,
+o:[['⛔ أوقفه',()=>{const w=($('#ab_w').value||'').trim().slice(0,80);db.ref('bans/'+u).set({why:w,n:x.n,b:x.b,t:firebase.database.ServerValue.TIMESTAMP}).then(()=>{bans[u]={why:w};re();fetchList()}).catch(e=>aErr(e))},'r'],['رجوع',null,'']]})}
+function aUnban(u){const x=(AL||[]).find(q=>q.u==u)||{n:''};db.ref('bans/'+u).remove().then(()=>{delete bans[u];re();fetchList();G().toast&&G().toast('رجع حساب '+x.n)}).catch(e=>aErr(e))}
+function mDel(k){if(!k||!room)return;G().show({t:'تمسح الرسالة؟',b:'تنمسح من الديوان عند الكل.',o:[['امسحها',()=>{db.ref('msg/'+room+'/'+k).remove().catch(e=>aErr(e))},'r'],['رجوع',null,'']]})}
+function aErr(e){G().show({t:'ما صار',b:'السيرفر رفض ('+(e&&e.code||'')+'). لازم تنشر قواعد Firebase الجديدة للعبة أول مرة.',o:[['تمام',null,'y']]})}
+window.ON={adm:aView,view,saved:()=>push(0),login,_t(u,l,m){user=u;ready=1;list=l;msgs=m||[];re()},_x(o){if(o.db)db=o.db;if('adm'in o){ADM=o.adm;admTab()}if(o.al)AL=o.al;if(o.bans)bans=o.bans;if(o.room)room=o.room;if(o.w)watch(o.w);re()}};
 })();
