@@ -10,7 +10,7 @@ const MN=['علي','حسين','محمد','حيدر','عباس','كرار','مص�
 const FN=['زينب','فاطمة','مريم','نور','رقية','زهراء','هدى','سارة','بنين','آيات','دعاء','ضحى'];
 const HAIR=['#2b1d14','#4a2e1a','#111','#6b4226','#1d1d2b'],HIJ=['#1d2a44','#6b2f4a','#2e5e4e','#3a3a3a','#7a5230','#4a3a6b'];
 const JOBS=[{n:'ترميم بيت',w:40,v:5000},{n:'بيت جديد',w:70,v:9000},{n:'محل تجاري',w:95,v:12500},{n:'مدرسة',w:160,v:24000},{n:'عمارة سكنية',w:260,v:42000},{n:'مستشفى',w:400,v:70000},{n:'جسر',w:600,v:110000},{n:'مجمع سكني',w:900,v:175000}];
-const LT=['مقاول مبتدئ','مقاول صغير','مقاول نشيط','مقاول معروف','صاحب ورشة','شركة صغيرة','شركة صاعدة','شركة موثوقة','شركة نشيطة','شركة كبيرة','شركة مشهورة','شركة قوية','مجموعة شركات','شركة وطنية','شركة عملاقة','عملاق البناء','أسطورة البناء','سلطان المقاولات','ملك المقاولات','إمبراطور المقاولات'];
+const LT=['مقاول مبتدئ','مقاول صغير','مقاول نشيط','مقاول معروف','صاحب ورشة','شركة صغيرة','شركة صاعدة','شركة موثوقة','شركة نشيطة','شركة كبيرة','شركة مشهورة','شركة قوية','مجموعة شركات','شركة وطنية','شركة عملاقة','عملاق البناء','أسطورة البناء','سلطان المقاولات','شيخ المقاولين','إمبراطور المقاولات'];
 const XPT=[0,40,100,180,280,400,550,730,950,1200,1500,1850,2250,2700,3200,3800,4500,5300,6200,7200];
 const BLD=[{n:'كرفان',lv:1,p:0,dk:3,wc:4,rent:600},{n:'مكتب صغير',lv:3,p:15000,dk:6,wc:8,rent:1500},{n:'بناية الشركة',lv:6,p:45000,dk:10,wc:12,rent:3000},{n:'عمارة زجاجية',lv:10,p:120000,dk:18,wc:18,rent:6000},{n:'برج الشركة',lv:15,p:300000,dk:26,wc:26,rent:12000},{n:'المقر العملاق',lv:20,p:700000,dk:34,wc:36,rent:20000}];
 const JMX=[1,1,2,2,3,3,3,4,4,4,5,5,5,6,6,6,7,7,7,7];
@@ -29,7 +29,7 @@ const fm=k=>{const a=Math.abs(k),s=k<0?'-':'';return a>=1000?s+(a/1000).toFixed(
 let S,tab='staff',timer=null,modal=false;const Q=[];
 let AC=null,SND=(()=>{try{return localStorage.getItem('muqawalat-snd')!=='0'}catch(e){return true}})();
 function tone(f,t0,d,type='sine',v=.18){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+.02)}
-function snd(k){if(!SND||!AC)return;try{if(k=='g'){tone(880,0,.12);tone(1320,.1,.25)}else if(k=='r'){tone(180,0,.3,'square',.08)}else if(k=='lv'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.16))}else tone(660,0,.1)}catch(e){}}
+function snd(k){if(!SND||!AC)return;try{if(k=='g'){tone(880,0,.12);tone(1320,.1,.25)}else if(k=='r'){tone(180,0,.3,'square',.08)}else if(k=='cel'){[392,523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.11,.28,'triangle',.15))}else if(k=='h'){tone(1900+Math.random()*500,0,.05,'square',.03);tone(900,.005,.08,'triangle',.04)}else if(k=='horn'){tone(392,0,.18,'sawtooth',.03);tone(392,.25,.3,'sawtooth',.03)}else if(k=='lv'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.16))}else tone(660,0,.1)}catch(e){}}
 document.addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(AC.state=='suspended')AC.resume()},{capture:true});
 function sndBtn(){const b=$('#snd');if(b){b.textContent=SND?'🔊':'🔇';b.setAttribute('aria-pressed',SND)}}
 const sal=p=>Math.round(ROLES[p.role].b*SM[p.lv]*(1+(p.bump||0)));
@@ -58,14 +58,14 @@ S.staff.push(mk('eng',1),mk('wrk',1),mk('wrk',1));S.offers=[genOffer(),genOffer(
 log('بدت الشركة بكرفان صغير: مهندس ضعيف وعاملين ضعاف و15 مليون','n');save();render();nameModal(true)}
 
 function nameModal(first){show({t:first?'أهلاً بيك بشركة المقاولات!':'اسمك واسم شركتك',b:first?'إنت المدير. اكتب اسمك واسم شركتك حتى ينكتب على البناية:':'تكدر تغيّرهم بأي وقت:',
-html:`<label class="fl">اسم المدير (اسمك)<input type="text" id="bn" maxlength="20" value="${esc(S.boss||'')}" placeholder="مثلاً: علي"></label><label class="fl">اسم الشركة<input type="text" id="cn" maxlength="26" value="${esc(S.name)}"></label>`,
-o:[[first?'ابدي الشغل':'تمام',()=>{const b=$('#bn').value.trim(),c=$('#cn').value.trim();S.boss=b||'المدير';if(c)S.name=c;save();render();
+html:`<label class="fl">اسم المدير (اسمك)<input type="text" id="bn" maxlength="20" value="${esc(S.boss||'')}" placeholder="مثلاً: علي"></label><label class="fl">اسم الشركة<input type="text" id="cn" maxlength="26" value="${esc(S.name)}"></label><label class="fl">لبس المدير<select id="lk">${[['s','قاط ورباط'],['d','دشداشة'],['y','دشداشة ويشماغ']].map(([k,n])=>`<option value="${k}" ${(S.look||'s')==k?'selected':''}>${n}</option>`).join('')}</select></label>`,
+o:[[first?'ابدي الشغل':'تمام',()=>{const b=$('#bn').value.trim(),c=$('#cn').value.trim();S.boss=b||'المدير';if(c)S.name=c;S.look=$('#lk').value||'s';save();render();
 if(first)show({t:`أهلاً يا مدير ${S.boss}!`,b:'تبدي بكرفان صغير وموظفين ضعاف. اقبل عقود من «المشاريع» واشتري مواد للمخزن. كل مشروع تخلصه وكل موظف تدرّبه يصعّدك مستوى، وعندك 20 مستوى. بالمستويات تفتحلك بنايات أكبر: من الكرفان لحد المقر العملاق. انتبه للحرامية والأغلاط والمطر، طوّر شركتك من «التطوير». وانتبه: الشركة تشتغل حتى لو سدّيت اللعبة (كل 6 ساعات يوم)، وإذا بقت الفلوس بالسالب يومين كاملين (48 ساعة حقيقية) تفلس وتصير عامل عند شركة ثانية لحد ما تجمع وترجع.',o:[['يلا نبدي',()=>setSpeed(1),'y']]})},'y']]})}
 
 function complete(p){S.projects=S.projects.filter(x=>x!==p);S.done++;S.built.push(p.ji??Math.max(0,JOBS.findIndex(j=>j.n==p.nm)));const acc=best('acc'),early=S.day<=p.dl;S.rep=Math.min(100,S.rep+(early?6:2));
 if(R()<.3-.07*acc){const now=Math.round(p.v*.6);S.money+=now;S.recv.push({nm:p.nm,a:p.v-now,day:S.day+ri(8,15)});log(`خلصنا ${p.nm}! الزبون دفع ${fm(now)} والباقي بعدين`,'g');toast(`خلصنا ${p.nm} +${fm(now)}`,'g')}
 else{S.money+=p.v;log(`خلصنا ${p.nm}${early?' قبل الموعد':''}! استلمنا ${fm(p.v)}`,'g');toast(`خلصنا ${p.nm} +${fm(p.v)}`,'g')}
-xp(Math.max(8,Math.round(p.w/4))+(early?5:0))}
+xp(Math.max(8,Math.round(p.w/4))+(early?5:0));if(!QUIET){if(window.W&&W.fx)W.fx('done');snd('cel')}}
 
 function day(){
 if(S.over||modal||!S.speed)return;tick();S.ts=Date.now();save();render()}
@@ -81,7 +81,7 @@ const pw=of('eng').reduce((a,p)=>a+SK[p.lv]*2*pcb*mf(p),0);let site=of('wrk').re
 const rain=S.rain>0;if(rain){S.rain--;site*=.2}
 const act=S.projects;
 act.forEach(p=>{if(p.flee===S.day&&p.crew>0){p.crew=0;S.money-=600;log('عمال من برة هربوا ويّا السلفة! خسرنا 600 ألف','r');toast('العمال هربوا!','r')}});
-if(act.length){const share=(pw*(rain?.5:1)+site)/act.length;act.forEach(p=>{let g=share+(p.crew>0?(rain?2:7):0);if(p.crew>0)p.crew--;
+if(act.length){const share=(pw*(rain?.5:1)+site)/act.length;act.forEach(p=>{if(p.stop>S.day)return;let g=share+(p.crew>0?(rain?2:7):0);if(p.crew>0)p.crew--;
 if(S.mats<g*.5){g=S.mats/.5;if(S.day-S.warn>4){log('المخزن فارغ! الشغل واكف، اشتري مواد','r');toast('المخزن فارغ!','r');S.warn=S.day}}
 S.mats=Math.max(0,S.mats-g*.5);p.d=Math.min(p.w,p.d+g)})}
 st.forEach(p=>{if(p.sick||R()>ERR[p.lv]*(1-.12*ul('tr')))return;p.fl=S.day+2;const who=`${p.nm} (${ROLES[p.role].n} ${LVN[p.lv]})`;
@@ -138,6 +138,12 @@ const EV=[
 {c:()=>S.rep>45,f:()=>({t:'تكريم من البلدية',b:`البلدية كرّمت شركة ${S.name} ومديرها ${S.boss} على الشغل النظيف: مليون جائزة!`,o:[['الحمد لله',()=>{S.money+=1000;S.rep=Math.min(100,S.rep+3);xp(15);log('جائزة البلدية مليون','g')},'g']]})},
 {c:()=>of('wrk').length>=2,f:()=>({t:'العمال جوعانين',b:'العمال يطلبون غدا للكل اليوم بـ300 ألف.',o:[['أطعمهم',()=>{S.money-=300;of('wrk').forEach(p=>p.mood=Math.min(100,p.mood+15));log('غدّينا العمال وفرحوا','g')},'g'],['لا',()=>of('wrk').forEach(p=>p.mood=Math.max(0,p.mood-15)),'']]})},
 {c:()=>of('eng').some(p=>p.lv>=3),f:()=>{const p=of('eng').sort((a,b)=>b.lv-a.lv)[0];return{t:'شركة ثانية تريد مهندسك',b:`شركة منافسة عرضت على ${p.nm} (مهندس ${LVN[p.lv]}) راتب أعلى. تزيد الراتب 30% حتى يبقى؟`,o:[['أزيده ويبقى',()=>{p.bump+=.3;p.mood=95;log(`${p.nm} بقى ويّانا`,'g')},'g'],['خليه يروح',()=>{S.staff=S.staff.filter(x=>x!==p);log(`${p.nm} راح للشركة المنافسة`,'r')},'r']]}}}];
+EV.push(
+{c:()=>S.projects.length,f:()=>{const p=pick(S.projects);return{t:'الزبون يريد يغيّر التصميم',b:`زبون «${p.nm}» يريد يغيّر شكل الواجهة. التغيير يأخر الشغل يومين، بس يدفع 10% زيادة.`,o:[['نغيّر',()=>{p.w=Math.round(p.w*1.06);p.v=Math.round(p.v*1.1);p.dl+=2;S.rep=Math.min(100,S.rep+1);log(`غيّرنا تصميم ${p.nm} حسب طلب الزبون`,'g')},'g'],['نعتذر',()=>{S.rep=Math.max(0,S.rep-1)},'']]}}},
+{c:()=>of('wrk').length&&S.projects.length&&!S.safety,f:()=>{const p=pick(of('wrk'));return{t:'عامل تأذّى بالموقع',b:`${p.nm} وگع من السقالة وتأذّى. علاجه بالمستشفى 400 ألف.`,o:[['نعالجه',()=>{S.money-=400;p.mood=100;S.rep=Math.min(100,S.rep+2);of('wrk').forEach(x=>x.mood=Math.min(100,x.mood+5));log(`عالجنا ${p.nm} والعمال فرحوا بموقف الشركة`,'g')},'g'],['يتعالج على حسابه',()=>{S.rep=Math.max(0,S.rep-6);of('wrk').forEach(x=>x.mood=Math.max(0,x.mood-15));log(`ما عالجنا ${p.nm} والعمال زعلوا`,'r')},'r']]}}},
+{c:()=>S.projects.length,f:()=>{const p=pick(S.projects);return{t:'مفتش البلدية جاي',b:`مفتش البلدية يريد يشوف إجازة بناء «${p.nm}». رسم الإجازة 300 ألف، وبدونها يوقّف الشغل 3 أيام.`,o:[['ندفع الرسم',()=>{S.money-=300;S.rep=Math.min(100,S.rep+1);log('دفعنا رسم إجازة البناء','g')},'g'],['نوقف الشغل',()=>{p.stop=S.day+3;S.rep=Math.max(0,S.rep-2);log(`البلدية وقّفت ${p.nm} 3 أيام`,'r')},'r']]}}},
+{c:()=>S.projects.length&&S.lvl>=2,f:()=>({t:'حديد مغشوش رخيص',b:'تاجر يعرض حديد أرخص بالنص، بس مو مطابق للمواصفات. يوفّر عليك 800 ألف.',o:[['ما أغش الناس',()=>{S.rep=Math.min(100,S.rep+3);xp(5);log('رفضنا الحديد المغشوش، سمعتنا زادت','g')},'g'],['آخذه',()=>{S.money+=800;S.cheat=(S.cheat||0)+1;log('أخذنا حديد مغشوش…','r')},'r']]})},
+{c:()=>(S.cheat||0)>0&&S.done>0,f:()=>({t:'⚖️ شكوى بالمحكمة',b:'بناية سوّيناها بيها تشقّقات بسبب الحديد المغشوش. الزبون رفع دعوى: تعويض 3 مليون والسمعة تنزل هواي.',o:[['ندفع ونتوب',()=>{S.money-=3000;S.rep=Math.max(0,S.rep-15);S.cheat=Math.max(0,(S.cheat||1)-1);log('دفعنا تعويض 3 مليون بسبب الغش','r')},'r']]})});
 function ev(){const ok=EV.filter(e=>e.c());if(ok.length)show(pick(ok).f())}
 
 function show(m){if(modal){Q.push(m);return}modal=true;$('#mbox').innerHTML=`<h2>${esc(m.t)}</h2><p>${esc(m.b)}</p>${m.html||''}<div class="acts">${m.o.map((o,i)=>`<button class="btn ${o[2]||''}" data-o="${i}">${esc(o[0])}</button>`).join('')}</div>`;
@@ -148,7 +154,7 @@ const fi=$('#mbox input')||$('#mbox button');fi&&fi.focus()}
 const MUL=[0,1,2,4],DLEN=()=>OFFL/(MUL[S.speed]||1);
 function setSpeed(s){const now=Date.now();if(S.speed&&s&&s!==S.speed){const f=(now-S.ts)/DLEN();S.speed=s;S.ts=now-f*DLEN()}else{if(!S.speed&&s&&S.pz){S.ts+=now-S.pz;S.pz=0}if(S.speed&&!s)S.pz=now;S.speed=s}
 clk();render()}
-function clk(){if(!S)return;if(S.speed&&!S.over&&!modal&&Date.now()-S.ts>=DLEN())day();const f=S.speed?(Date.now()-S.ts)/DLEN():S.pz?(S.pz-S.ts)/DLEN():.15;if(window.W&&W.setT)W.setT(Math.max(0,Math.min(.9999,f)))}
+function clk(){if(!S)return;if(S.speed&&!S.over&&!modal&&Date.now()-S.ts>=DLEN())day();const f=S.speed?(Date.now()-S.ts)/DLEN():S.pz?(S.pz-S.ts)/DLEN():.15;if(window.W&&W.setT)W.setT(Math.max(0,Math.min(.9999,f)));const tf=Math.max(0,Math.min(1,f));if(SND&&S.speed&&!S.job&&S.projects.length&&tf<.5&&!(tf>.22&&tf<.27)&&!document.hidden){if(Math.random()<.7)setTimeout(()=>snd('h'),Math.random()*500);if(Math.random()<.45)setTimeout(()=>snd('h'),500+Math.random()*400)}if(SND&&S.speed&&!document.hidden&&Math.random()<.03)snd('horn')}
 setInterval(clk,1000);
 
 function fire(p){const c=Math.round(sal(p)*.5);show({t:`تفصل ${p.nm}؟`,b:`${ROLES[p.role].n} ${LVN[p.lv]}. تدفع تعويض ${fm(c)}، وباقي الموظفين يزعلون شوية.`,o:[['افصل',()=>{S.money-=c;S.staff=S.staff.filter(x=>x!==p);S.staff.forEach(x=>x.mood=Math.max(0,x.mood-3));log(`فصلنا ${p.nm} (${ROLES[p.role].n} ${LVN[p.lv]})`,'r');toast(`فصلنا ${p.nm}`)},'r'],['لا، خلّي',null,'']]})}
