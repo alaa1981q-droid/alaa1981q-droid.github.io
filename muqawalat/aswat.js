@@ -18,7 +18,7 @@ function blip(f0,f1,d,v,type,t0){const o=ac.createOscillator(),g=ac.createGain()
 function whoosh(v){const s=ac.createBufferSource();s.buffer=noise();const bp=filt('bandpass',300,.7),g=gain(0),t=ac.currentTime;s.connect(bp).connect(g).connect(M);g.gain.linearRampToValueAtTime(v,t+1.1);g.gain.linearRampToValueAtTime(0,t+2.6);bp.frequency.setValueAtTime(260,t);bp.frequency.linearRampToValueAtTime(520,t+1.2);bp.frequency.linearRampToValueAtTime(220,t+2.6);s.start(t,Math.random());s.stop(t+2.7)}
 function set(g,v){g.gain.setTargetAtTime(v,ac.currentTime,.35)}
 function upd(){const G=window.__G,W=window.W;if(!G||!W||!W.camT||!W.mapInfo)return;const a=G.AC;if(!a)return;if(a!==ac){ac=a;buf=null;build()}
- const on=G.SND&&!document.hidden&&a.state==='running';set(M,on?.55:0);if(!on)return;const st=G.S;if(!st)return;
+ const on=G.SND&&!document.hidden&&a.state==='running';set(M,on?0.55:0);if(!on)return;const st=G.S;if(!st)return;
  const c=W.camT(),mi=W.mapInfo(),zf=cl(1.35-c.r/120,.15,1),day=1-c.n,now=a.currentTime,P=mi.P||{x:c.x,z:c.z},lx=P.x,lz=P.z;
  const act=st.projects&&st.projects.some(p=>!p.out),dS=Math.hypot(lx-mi.SITE.x,lz-mi.SITE.z),site=act&&day>.4&&!(st.rain>0&&c.wk!='h')?fall(dS,70)*zf:0;
  set(S.eng,.16*site);set(S.mix,.22*site);if(site>.15&&now-lastBeep>14+Math.random()*12){lastBeep=now;for(let i=0;i<4;i++)blip(1050,1040,.22,.05*site,'square',i*.55)}
