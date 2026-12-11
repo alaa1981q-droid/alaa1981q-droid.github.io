@@ -198,6 +198,7 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 #spd{display:none!important}
 .trban{position:absolute;left:50%;top:22%;transform:translate(-50%,-20px) scale(.9);opacity:0;transition:.6s;z-index:30;pointer-events:none;background:linear-gradient(#1e6b3d,#14512d);color:#fff;border:3px solid #f1d27a;border-radius:16px;padding:12px 22px;font-size:22px;box-shadow:0 6px 0 #0c3a1f,0 10px 22px rgba(0,0,0,.35);white-space:nowrap}.trban.on{opacity:1;transform:translate(-50%,0) scale(1)}.trsk{position:absolute;bottom:12px;left:12px;z-index:31;background:rgba(17,22,27,.8);color:#fff;border:0;border-radius:12px;padding:8px 14px;font:inherit;font-size:14px}.trfade{position:fixed;inset:0;z-index:900;background:rgba(10,14,20,.88);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;animation:trf 1.6s forwards;pointer-events:none}@keyframes trf{0%{opacity:0}25%{opacity:1}75%{opacity:1}100%{opacity:0}}
 .twm{position:fixed;inset:0;z-index:950;background:rgba(10,14,20,.55);display:flex;align-items:flex-end;justify-content:center}.twb{background:#fbfaf6;color:#1d2430;width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px 0;box-shadow:0 -6px 24px rgba(0,0,0,.3)}.twh{display:flex;justify-content:space-between;align-items:center}.twh h2{margin:0}.twx{border:0;background:#e9e5dc;border-radius:10px;font-size:18px;padding:6px 12px}.twq{background:#fff6dc;border:1px solid #f0d58a;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:14px}.twt{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.twt button{flex:none;border:1px solid #d9d3c4;background:#fff;border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;box-shadow:0 3px 0 #d9d3c4}.twt button.on{background:#1f7a46;color:#fff;border-color:#155c33;box-shadow:0 3px 0 #0e3f23}.twl{display:grid;gap:8px;padding:8px 0}.twi{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e3ddcf;border-radius:14px;padding:8px 10px;box-shadow:0 3px 0 #e3ddcf}.twi.on{border-color:#2e9b5d;background:#f0faf3}.twe{font-size:28px}.twn{flex:1;display:flex;flex-direction:column}.twn small{color:#5d6672;font-size:12.5px}.tws{display:flex;align-items:center;gap:8px}.tws button{width:40px;height:40px;border-radius:12px;border:0;font-size:22px;font-weight:700;background:#e8f3ec;color:#1f7a46;box-shadow:0 3px 0 #b9d9c5}.tws b{min-width:26px;text-align:center;font-size:18px}.twf{position:sticky;bottom:0;background:#fbfaf6;border-top:1px solid #e3ddcf;padding:10px 0 14px;display:grid;gap:5px}.twf div{display:flex;justify-content:space-between;font-size:14px}.twf .btn{margin-top:4px}.twc{display:grid;gap:10px;margin:6px 0 4px}.twg{background:#eef4fb;border:1px solid #cfdcec;border-radius:14px 14px 14px 4px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;max-width:92%}.twg.a{background:#eaf7ee;border-color:#bfe3cb;border-radius:14px 14px 4px 14px;margin-inline-start:auto}.twg b{font-size:13px;color:#33506e}.twg.a b{color:#1f6a3e}.twg span{white-space:pre-line;font-size:15px;color:#1d2430}.twin{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.twin span{background:#f3f0e8;border-radius:10px;padding:4px 8px;font-size:13px}
+.twch{position:fixed;left:0;right:0;bottom:0;z-index:940;display:flex;justify-content:center;pointer-events:none}.twcb{pointer-events:auto;background:#fbfaf6;color:#1d2430;width:min(560px,100%);max-height:72vh;overflow:auto;border-radius:20px 20px 0 0;padding:10px 12px 12px;box-shadow:0 -6px 24px rgba(0,0,0,.35);border-top:4px solid #1f7a46}.twch-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;margin-bottom:4px}.twch-h button{border:0;background:#e9e5dc;border-radius:10px;padding:4px 10px;font-size:15px}.twca{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.twca .btn{flex:1 1 45%}.twg{animation:twin .35s ease}.twg.k{background:#fff4e3;border-color:#f1d3a1;border-radius:14px 14px 14px 4px}.twg.k b{color:#8a5a12}@keyframes twin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.dots{display:flex;gap:4px;padding:4px 0}.dots i{width:7px;height:7px;border-radius:50%;background:#8a96a6;animation:twd 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes twd{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 </style>
 </head>
 <body>
@@ -215,7 +216,7 @@ input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px
 </nav>
 <main id="panel"></main>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
-<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 66</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
+<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 67</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -240,16 +241,16 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=66"></script>
-<script src="nawahi.js?v=66"></script>
-<script src="world.js?v=66"></script>
-<script src="game.js?v=66"></script>
-<script src="online.js?v=66"></script>
-<script src="munaqasa.js?v=66"></script>
-<script src="tawrid.js?v=66"></script>
-<script src="ziyadat.js?v=66"></script>
-<script src="souq.js?v=66"></script>
-<script src="taalim.js?v=66"></script>
+<script src="iqmap.js?v=67"></script>
+<script src="nawahi.js?v=67"></script>
+<script src="world.js?v=67"></script>
+<script src="game.js?v=67"></script>
+<script src="online.js?v=67"></script>
+<script src="munaqasa.js?v=67"></script>
+<script src="tawrid.js?v=67"></script>
+<script src="ziyadat.js?v=67"></script>
+<script src="souq.js?v=67"></script>
+<script src="taalim.js?v=67"></script>
 <script>
 /* v24 (owner: «زر يم الإصدار تحديث، منزّل تطبيق ويطوّل حتى يوصلي التحديث»): check the live page (no cache) on open, when the app comes back, every 10 min, and on the button */
 (function(){var VER=+((/(\d+)/.exec(document.getElementById('verT').textContent)||[0,0])[1]),busy=0;
