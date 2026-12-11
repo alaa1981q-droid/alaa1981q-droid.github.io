@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.alaa1981qdroid.muqawalat'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.alaa1981qdroid.muqawalat'
+        minSdk 21
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName '1.0'
+    }
+    signingConfigs {
+        release { storeFile file('muqawalat.keystore'); storePassword 'muqawalat2026'; keyAlias 'muqawalat'; keyPassword 'muqawalat2026' }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
