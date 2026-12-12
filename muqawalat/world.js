@@ -1238,6 +1238,10 @@ function hitS(x,z,r,ign){if(blocked(x,z,r))return true;if(!SOL||t-SOLt>3)solids(
 const CPT=[];[-2.25,-1.1,0,1.1,2.25].forEach(a=>[-.82,.82].forEach(b=>CPT.push([a,b])));CPT.push([2.4,0],[-2.4,0]);
 function carIn(x,z,m){if(!BCG)return false;const dx=x-BCG.position.x,dz=z-BCG.position.z,ry=BCG.rotation.y,c=Math.cos(ry),s=Math.sin(ry),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<2.45+m&&Math.abs(lz)<1.02+m}
 function pedAt(x,z,r){for(const q of PEDS)if(Math.abs(q.x-x)<r+.3&&Math.abs(q.z-z)<r+.3)return true;return false}
+/* v143 (owner screenshot: car went under the entrance canopy and the boss could not move): a stuck car/boss was allowed to move only if FEWER outline points touched — a small step back keeps the same count, so it stayed stuck both ways. Now the PENETRATION DEPTH is measured: any move that brings it out (less depth) is allowed, any move deeper is refused */
+function bxD(x,z,r,a,b,c,d){if(x>a-r&&x<b+r&&z>c-r&&z<d+r)return Math.min(x-(a-r),b+r-x,z-(c-r),d+r-z);return 0}
+function hitD(x,z,r,ign){if(x<-775||x>795||z<-185||z>112)return 9;let m=0;for(const w of WATER)m=Math.max(m,bxD(x,z,r,w[0],w[1],w[2],w[3]));for(const [a,b,c,d] of obst())m=Math.max(m,bxD(x,z,r,a,b,c,d));if(!SOL||t-SOLt>3)solids();for(let i=Math.floor((x-r)/4);i<=Math.floor((x+r)/4);i++)for(let k=Math.floor((z-r)/4);k<=Math.floor((z+r)/4);k++){const c=SG.get(i*1000+k);if(c)for(const e of c)if(e[4]!==ign)m=Math.max(m,bxD(x,z,r,e[0],e[1],e[2],e[3]))}return m}
+function fpD(x,z,ry){const c=Math.cos(ry),s=Math.sin(ry);let n=0;for(const p of CPT){const px=x+p[0]*c+p[1]*s,pz=z-p[0]*s+p[1]*c;n+=hitD(px,pz,.2,BCG);if(pedAt(px,pz,.2))n+=.5}return n}
 function fpN(x,z,ry){const c=Math.cos(ry),s=Math.sin(ry);let n=0;for(const p of CPT){const px=x+p[0]*c+p[1]*s,pz=z-p[0]*s+p[1]*c;if(hitS(px,pz,.2,BCG)||pedAt(px,pz,.2))n++}return n}
 const inWH=(x,z)=>x>WH.x-6.8&&x<WH.x+6.8&&z>WH.z-6.8&&z<WH.z+4.9;
 const angW=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -1269,7 +1273,7 @@ scene.add(g);MECH={g,x:st.x,z:st.z,ry:0,tx:tg.x,tz:tg.z,ox:st.x,oz:st.z,ph:0,t:0
 api.mechOn=()=>!!MECH&&MECH.ph<2;api._mstep=mechStep;api._mech=()=>MECH&&{ph:MECH.ph,t:+MECH.t.toFixed(1),x:+MECH.x.toFixed(1),z:+MECH.z.toFixed(1),tx:+MECH.tx.toFixed(1),tz:+MECH.tz.toFixed(1)};
 function drvStep(dt){smoke(dt);mechStep(dt);if(!DRV)return;const D=DRV;if(D.an){anStep(D,dt);return}if(D.cf){cafeStep(D,dt);return}
 if(D.m=='walk'){const fx=-Math.sin(C.th),fz=-Math.cos(C.th),rx=Math.cos(C.th),rz=-Math.sin(C.th);let vx=fx*JY+rx*JX,vz=fz*JY+rz*JX;const m=Math.hypot(vx,vz);D.sp=0;
-if(m>.08){const k=Math.min(1,m)*(m>.85?4.2:2.6)/m;vx*=k;vz*=k;D.sp=Math.hypot(vx,vz);const nx=D.x+vx*dt,nz=D.z+vz*dt,bh=(x,z)=>hitS(x,z,.3,null)||carIn(x,z,.25)||pedAt(x,z,.3),stuck=bh(D.x,D.z),okM=(x,z)=>!bh(x,z)||(stuck&&!hitS(x,z,.12,null)&&!carIn(x,z,0)&&!pedAt(x,z,.05));if(okM(nx,D.z))D.x=nx;if(okM(D.x,nz))D.z=nz;D.ry+=angW(Math.atan2(vx,vz)-D.ry)*Math.min(1,dt*10)}
+if(m>.08){const k=Math.min(1,m)*(m>.85?4.2:2.6)/m;vx*=k;vz*=k;D.sp=Math.hypot(vx,vz);const nx=D.x+vx*dt,nz=D.z+vz*dt,bh=(x,z)=>hitS(x,z,.3,null)||carIn(x,z,.25)||pedAt(x,z,.3),stuck=bh(D.x,D.z),d0=stuck?hitD(D.x,D.z,.3,null):0,okM=(x,z)=>!bh(x,z)||(stuck&&(!hitS(x,z,.12,null)||hitD(x,z,.3,null)<d0-1e-4)&&!carIn(x,z,0)&&!pedAt(x,z,.05));if(okM(nx,D.z))D.x=nx;if(okM(D.x,nz))D.z=nz;D.ry+=angW(Math.atan2(vx,vz)-D.ry)*Math.min(1,dt*10)}
 const k=1-Math.pow(.003,dt),iw=inWH(D.x,D.z);C.t.x+=(D.x-C.t.x)*k;C.t.z+=(D.z-C.t.z)*k;C.t.y+=(1.1-C.t.y)*k;C.r+=((iw?Math.min(5.2,D.cr):D.cr)-C.r)*k*(iw?1.4:.6);if(iw&&C.ph>1.25)C.ph+=(1.25-C.ph)*k}
 else if(BCG){/* v28 (owner: «بانزين تبقى تمشي… بريك تخفّف، الضغط المطوّل يوقف، لمسة خفيفة تخفيف») */
 /* v29 (owner: «ما بيها رجوع للخلف»): holding the brake while stopped (or already going back) = reverse; gas while going back brakes then goes forward */
@@ -1286,8 +1290,8 @@ const tc=(x,z)=>{for(const c of cars){if(Math.abs(x-c.x)<2.55&&Math.abs(z-c.g.po
 {const c=tcAt(D.x,D.z);if(c){const sp=Math.abs(c.cv)+Math.abs(D.v);if(sp>2.5)crash(sp,c);else c.hold=Math.max(c.hold,1);D.x-=Math.cos(D.ry)*Math.sign(D.v||1)*.15;D.z+=Math.sin(D.ry)*Math.sign(D.v||1)*.15;D.v=0}}
 const dmg=(G&&G.carD)||0,vmax=MECH&&MECH.ph<2?0:dmg>=100?4:D.fast*(1-Math.min(.6,dmg/170));D.v=Math.max(MECH&&MECH.ph<2?0:-4,Math.min(vmax,D.v));
 const nx=D.x+Math.cos(D.ry)*D.v*dt,nz=D.z-Math.sin(D.ry)*D.v*dt,hx=Math.cos(D.ry)*1.9*Math.sign(D.v||1),hz=-Math.sin(D.ry)*1.9*Math.sign(D.v||1);
-let hitT=0;{const c=tcAt(nx,nz);if(c){const sp=Math.abs(c.cv)+Math.abs(D.v);if(sp>2.5)crash(sp,c);else c.hold=Math.max(c.hold,1);D.v=-D.v*.25;hitT=1}}if(hitT||Math.abs(D.v)<1e-3){}else{const n0=fpN(D.x,D.z,D.ry),n1=fpN(nx,nz,D.ry);if(n1>0&&n1>=n0){if(Math.abs(D.v)>3)SND_HIT=1;D.v*=-.15}else{D.x=nx;D.z=nz}}
-/* steering must not swing the car's side or back into a pole either */if(D.ry0!=null&&D.ry0!==D.ry&&fpN(D.x,D.z,D.ry)>fpN(D.x,D.z,D.ry0))D.ry=D.ry0;D.ry0=D.ry;
+let hitT=0;{const c=tcAt(nx,nz);if(c){const sp=Math.abs(c.cv)+Math.abs(D.v);if(sp>2.5)crash(sp,c);else c.hold=Math.max(c.hold,1);D.v=-D.v*.25;hitT=1}}if(hitT||Math.abs(D.v)<1e-3){}else{const n0=fpD(D.x,D.z,D.ry),n1=fpD(nx,nz,D.ry);if(n1>0&&n1>=n0-1e-4){if(Math.abs(D.v)>3)SND_HIT=1;D.v*=-.15}else{D.x=nx;D.z=nz}}
+/* steering must not swing the car's side or back into a pole either */if(D.ry0!=null&&D.ry0!==D.ry&&fpD(D.x,D.z,D.ry)>fpD(D.x,D.z,D.ry0)+1e-4)D.ry=D.ry0;D.ry0=D.ry;
 D.gy=D.gy==null?gY(D.x,D.z):D.gy+(gY(D.x,D.z)-D.gy)*Math.min(1,dt*8);BCG.position.set(D.x,D.gy,D.z);BCG.rotation.y=D.ry;BCG.traverse(o=>{if(o.userData.wh)o.rotation.z-=D.v*dt/.4});
 const k=1-Math.pow(.004,dt),th=Math.atan2(-Math.cos(D.ry),Math.sin(D.ry));C.t.x+=(D.x-C.t.x)*k;C.t.z+=(D.z-C.t.z)*k;C.t.y+=(1.3-C.t.y)*k;const fr=t-LOOKT>2.5;if(fr&&Math.abs(D.v)>.5)C.th+=angW(th-C.th)*k*.5;C.r+=((D.ccr||12)-C.r)*k*.6;if(fr)C.ph+=(1.02-C.ph)*k*.4}
 goal.on=false}
