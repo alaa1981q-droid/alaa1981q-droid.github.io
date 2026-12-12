@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>…</title>
-<script>(function(){var u='https://muqawalat-game.web.app/',o={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(muqawalat-|mq-|muq-)/.test(k)){o[k]=localStorage.getItem(k);n++}}}catch(e){}
-if(n){try{u+='#mqimport='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))}catch(e){}}location.replace(u)})();</script>
-</head><body style="background:#1b1f22;color:#eee;font-family:sans-serif;text-align:center;padding:40px"><a style="color:#f2c21b" href="https://muqawalat-game.web.app/">↩️</a></body></html>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>شركة المقاولات</title>
+<style>body{background:#1b1f22;color:#eee;font-family:Tahoma,Arial,sans-serif;text-align:center;padding:40px 18px;line-height:1.9;font-size:17px}b{color:#f2c21b}a{color:#1b1f22;background:#f2c21b;display:inline-block;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:bold;margin-top:14px}</style>
+</head><body><div id="m">⏳</div>
+<script>(function(){var u='https://muqawalat-game.web.app/',o={},n=0,sv=null;
+try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(muqawalat-|mq-|muq-)/.test(k)){o[k]=localStorage.getItem(k);n++}}sv=localStorage.getItem('muqawalat-save-v1')}catch(e){}
+var go=u;if(n){try{go=u+'#mqimport='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))}catch(e){}}
+var S=null;try{S=JSON.parse(sv)}catch(e){}
+if(S&&S.staff){/* also save a backup file (same format as «💾 احفظ نسخة احتياطية») so it can be restored with «↩️ استرجع نسخة من ملف» */
+ var t=Date.now(),d=new Date(t),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),nm='muqawalat-backup-'+ds+'.json';
+ var done=false;try{done=localStorage.getItem('mq-movebak')==ds}catch(e){}
+ document.getElementById('m').innerHTML='اللعبة انتقلت لرابط جديد.<br>حفظنا شركتك <b>«'+String(S.name||'').replace(/[<>&]/g,'')+'»</b> بملف بمجلد التنزيلات (Download):<br><b>'+nm+'</b><br>إذا ما طلعت شركتك باللعبة الجديدة: ادخل بحساب Google، بعدين «إدارة الشركة» ← «القضاء» ← «↩️ استرجع نسخة من ملف» واختر هذا الملف.<br><a href="'+u+'">🎮 روح للعبة</a>';
+ if(!done){try{var b=new Blob([JSON.stringify({app:'muqawalat',v:1,t:t,S:S})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();localStorage.setItem('mq-movebak',ds)}catch(e){}}
+ document.querySelector('#m a').href=go;setTimeout(function(){location.replace(go)},done?2500:6000);
+}else location.replace(go)})();</script>
+</body></html>
