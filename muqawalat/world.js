@@ -4,6 +4,10 @@
 window.W=(()=>{
 let VMODE='a';const api={ok:false,onPick:null,T:null,setT(f){api.T=f},vm(m){VMODE=m||'a'},sync(){},focus(){},fx(){}};
 const T=window.THREE;if(!T)return api;
+/* i18n: T is THREE here, so the language helper is TL(arabic,english); EN = English mode; PNM = display name of a place (Arabic names stay the keys) */
+const EN=window.LANG=='en',TL=(a,e)=>EN&&e!=null?e:a,DIR=EN?'ltr':'rtl';
+const PNE={'البصرة':'Basra','بغداد':'Baghdad','نينوى':'Nineveh','صلاح الدين':'Salah al-Din','واسط':'Wasit','ميسان':'Maysan','الأنبار':'Anbar','بابل':'Babylon','كربلاء':'Karbala','النجف':'Najaf','الديوانية':'Diwaniyah','المثنى':'Muthanna','ذي قار':'Dhi Qar','ديالى':'Diyala','كركوك':'Kirkuk','أربيل':'Erbil','السليمانية':'Sulaymaniyah','دهوك':'Duhok','حلبجة':'Halabja','القرنة':'Qurna','المدائن':'Al-Mada\'in','مركز البصرة':'Basra city','مركز بغداد':'Baghdad city','شط العرب':'Shatt al-Arab','نهر دجلة':'Tigris River','نهر الفرات':'Euphrates River','شط الحلة':'Hilla River','نهر الحسينية':'Husseiniya River','نهر الكوفة':'Kufa River','شط الديوانية':'Diwaniyah River','نهر ديالى':'Diyala River','نهر الخاصة':'Khasa River','نهر الزاب':'Zab River','نهر تانجرو':'Tanjaro River','نهر دهوك':'Duhok River','نهر سيروان':'Sirwan River','سوق العشار':'Ashar Market','تمثال بدر شاكر السيّاب':'Badr Shakir al-Sayyab Statue','شجرة آدم':'Adam\'s Tree','شارع المتنبي':'Mutanabbi Street','نصب الحرية':'Liberty Monument','طاق كسرى':'Taq Kasra','السوق الكبير':'Grand Market','بيتك':'Your home','الحي الشمالي':'North Quarter','الحي الجديد':'New Quarter','الحي الزراعي':'Farm Quarter','الشرش':'Al-Sharsh','بني منصور':'Bani Mansour','النصير':'Al-Naseer'};
+const PNM=n=>{if(!EN||!n)return n;if(PNE[n])return PNE[n];let m=/^مركز (.+)$/.exec(n);if(m)return (PNE[m[1]]||m[1])+' city';m=/^ساحة (.+)$/.exec(n);if(m)return (PNE[m[1]]||m[1])+' Square';m=/^حديقة (.+)$/.exec(n);if(m)return (PNE[m[1]]||m[1])+' Park';return n};
 
 const FL=[1,2,3,5,7,9],BW=[12,13,15,17,19,21],DP=[4.2,11,11,12,12,12],FH=3.6;
 const TRIM=['#e8e8e4','#d9c7a0','#cbbd9f','#8f9aa3','#2b2f33','#e9e4d8'];
@@ -38,7 +42,7 @@ const place=(geo,x,y,z,rx=0,ry=0,rz=0,s=[1,1,1])=>{const m=new T.Matrix4().compo
 
 /* ---- text labels ---- */
 function tTex(text,bg,fg,sz){const k=text+bg+fg+sz;if(TX[k])return TX[k];const c=document.createElement('canvas'),g=c.getContext('2d'),f=`700 ${sz}px Cairo, Tahoma, sans-serif`;g.font=f;
-const w=Math.ceil(g.measureText(text).width)+sz*1.1,h=Math.ceil(sz*1.65);c.width=w;c.height=h;g.font=f;g.direction='rtl';g.fillStyle=bg;rr(g,0,0,w,h,h*.22);g.fill();
+const w=Math.ceil(g.measureText(text).width)+sz*1.1,h=Math.ceil(sz*1.65);c.width=w;c.height=h;g.font=f;g.direction=DIR;g.fillStyle=bg;rr(g,0,0,w,h,h*.22);g.fill();
 g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+sz*.06);const x=new T.CanvasTexture(c);x.encoding=T.sRGBEncoding;return TX[k]={x,a:w/h}}
 function spr(text,o={}){const s=new T.Sprite(new T.SpriteMaterial({depthWrite:false,fog:false}));s.renderOrder=5;s.userData.h=o.h||1;setSpr(s,text,o);return s}
 function setSpr(s,text,o={}){const k=text+'|'+(o.bg||'')+(o.fg||'');if(s.userData.k===k)return;s.userData.k=k;const q=tTex(text,o.bg||'rgba(17,22,27,.8)',o.fg||'#ffffff',o.sz||46);s.material.map=q.x;s.material.needsUpdate=true;s.scale.set(s.userData.h*q.a,s.userData.h,1);s.visible=!!text}
@@ -466,10 +470,10 @@ return g}
 let DB=null;
 function mapCanvas(l){const M=window.IQMAP,W=1024,H=640,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
 g.fillStyle='#f7f3e8';g.fillRect(0,0,W,H);g.fillStyle='#1f6b45';g.fillRect(0,0,W,92);g.fillStyle='#f2c21b';g.fillRect(0,92,W,8);
-g.direction='rtl';g.textAlign='right';g.fillStyle='#fff';g.font='800 50px Cairo, Tahoma, sans-serif';
+g.direction=DIR;g.textAlign='right';g.fillStyle='#fff';g.font='800 50px Cairo, Tahoma, sans-serif';
 const iq=l&&l.c=='IQ',pn=iq?(l.p||''):'',an=l?(l.a||''):'';
-g.fillText(an?('📍 قضاء '+an):'📍 موقع شركتك',W-30,64);g.font='600 30px Cairo, Tahoma, sans-serif';g.textAlign='left';g.fillText(pn?('محافظة '+pn):'',30,62);
-if(!M||!iq){g.textAlign='center';g.fillStyle='#4a4f55';g.font='700 40px Cairo, Tahoma, sans-serif';g.fillText(l?'شركتك في '+an:'اختر مكان شركتك من «القضاء»',W/2,H/2+20);return c}
+g.fillText(an?TL('📍 قضاء '+an,'📍 '+an+' District'):TL('📍 موقع شركتك','📍 Your company location'),W-30,64);g.font='600 30px Cairo, Tahoma, sans-serif';g.textAlign='left';g.fillText(pn?TL('محافظة '+pn,PNM(pn)+' Province'):'',30,62);
+if(!M||!iq){g.textAlign='center';g.fillStyle='#4a4f55';g.font='700 40px Cairo, Tahoma, sans-serif';g.fillText(l?TL('شركتك في '+an,'Your company is in '+an):TL('اختر مكان شركتك من «القضاء»','Choose your company location in "District"'),W/2,H/2+20);return c}
 const gov=M.g[pn]||M.g[pn=='حلبجة'?'السليمانية':''],dc=(M.d[pn]||{})[an];
 /* zoom box = the governorate (+ margin), main map on the right 680px, Iraq inset on the left */
 const box=(rings,pad)=>{let a=1e9,b=1e9,cc=-1e9,d=-1e9;rings.forEach(r=>r.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);cc=Math.max(cc,x);d=Math.max(d,y)}));const w=cc-a,h=d-b;return[a-w*pad,b-h*pad,cc+w*pad,d+h*pad]};
@@ -483,16 +487,16 @@ if(gov&&!thin)gov.forEach(r=>{ring(r);g.strokeStyle='#1f6b45';g.lineWidth=4;g.st
 g.strokeStyle='#3d8fd1';g.lineWidth=thin?1.5:4;g.lineCap='round';g.lineJoin='round';M.r.forEach(r=>{g.beginPath();r.forEach(([x,y],i)=>{const q=P(x,y);i?g.lineTo(...q):g.moveTo(...q)});g.stroke()});
 g.restore();g.strokeStyle='#5b5f63';g.lineWidth=3;g.strokeRect(X0,Y0,Wd,Hd);return P};
 const P=draw(gov?box(gov,.18):box(all,.02),330,118,672,500,null,false);
-g.textAlign='center';g.direction='rtl';
+g.textAlign='center';g.direction=DIR;
 {const used=dc?[P(...dc)]:[];Object.entries(M.d[pn]||{}).forEach(([n,[x,y]])=>{if(n==an)return;const [a,b]=P(x,y);g.fillStyle='#6b6f73';g.beginPath();g.arc(a,b,6,0,7);g.fill();if(used.some(([u,v])=>Math.hypot(u-a,v-b)<70))return;used.push([a,b]);g.font='600 21px Cairo, Tahoma, sans-serif';g.fillStyle='#3b3f44';g.fillText(n,a,b-12)})}
 if(dc){const [a,b]=P(...dc);g.fillStyle='rgba(200,55,45,.18)';g.beginPath();g.arc(a,b,34,0,7);g.fill();g.fillStyle='#c8372d';g.beginPath();g.moveTo(a,b);g.arc(a,b-34,17,Math.PI*.8,Math.PI*.2);g.closePath();g.fill();g.fillStyle='#fff';g.beginPath();g.arc(a,b-34,7,0,7);g.fill();
 g.font='800 34px Cairo, Tahoma, sans-serif';const tw=g.measureText(an).width+28;g.fillStyle='rgba(255,255,255,.92)';g.fillRect(a-tw/2,b-104,tw,46);g.strokeStyle='#c8372d';g.lineWidth=3;g.strokeRect(a-tw/2,b-104,tw,46);g.fillStyle='#c8372d';g.fillText(an,a,b-69)}
 /* inset: all Iraq, governorate in red */
-draw(box(all,.03),24,118,280,330,'#e0605a',true);g.fillStyle='#2b2f33';g.font='700 26px Cairo, Tahoma, sans-serif';g.fillText('العراق',164,486);
-g.font='500 19px Cairo, Tahoma, sans-serif';g.fillStyle='#5b6268';g.textAlign='right';['— الأنهار: دجلة والفرات','— الأخضر: محافظتك','— الأحمر: قضاؤك'].forEach((t,i)=>g.fillText(t,300,530+i*28));
+draw(box(all,.03),24,118,280,330,'#e0605a',true);g.fillStyle='#2b2f33';g.font='700 26px Cairo, Tahoma, sans-serif';g.fillText(TL('العراق','Iraq'),164,486);
+g.font='500 19px Cairo, Tahoma, sans-serif';g.fillStyle='#5b6268';g.textAlign='right';(EN?['— Rivers: Tigris & Euphrates','— Green: your province','— Red: your district']:['— الأنهار: دجلة والفرات','— الأخضر: محافظتك','— الأحمر: قضاؤك']).forEach((t,i)=>g.fillText(t,300,530+i*28));
 return c}
 function signCanvas(t,s2){const c=document.createElement('canvas');c.width=1024;c.height=420;const g=c.getContext('2d');g.fillStyle='#16784a';rr(g,0,0,1024,420,46);g.fill();g.strokeStyle='#fff';g.lineWidth=14;rr(g,22,22,980,376,34);g.stroke();
-g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';g.font='800 150px Cairo, Tahoma, sans-serif';let f=150;while(g.measureText(t).width>900&&f>60){f-=8;g.font=`800 ${f}px Cairo, Tahoma, sans-serif`}g.fillText(t,512,215);
+g.fillStyle='#fff';g.textAlign='center';g.direction=DIR;g.font='800 150px Cairo, Tahoma, sans-serif';let f=150;while(g.measureText(t).width>900&&f>60){f-=8;g.font=`800 ${f}px Cairo, Tahoma, sans-serif`}g.fillText(t,512,215);
 g.font='600 64px Cairo, Tahoma, sans-serif';g.fillText(s2,512,330);return c}
 function distBoard(l){if(DB){scene.remove(DB);DB.traverse(o=>{if(o.material&&o.material.map&&o.userData.own){o.material.map.dispose();o.material.dispose()}})}
 DB=grp(scene);const an=l&&l.a,pn=l&&l.c=='IQ'?l.p:'';
@@ -502,7 +506,7 @@ const post='#6b7278';
 /* map board inside the wall, facing the street */
 const b=grp(DB,2,0,17.9);[-3,3].forEach(x=>cy(b,.09,.11,4.4,post,x,2.2,-.06,10));rb(b,6.5,4.1,.16,.04,'#2b2f33',0,4.35,-.12);face(mapCanvas(l),6.2,3.875,0,4.35,-.03,0,b,1);
 /* green road sign on the sidewalk */
-if(an){const s=grp(DB,HQ.x+12.5,0,20.3);[-1.7,1.7].forEach(x=>cy(s,.07,.08,4.4,post,x,2.2,0,10));rb(s,4.2,1.8,.14,.03,'#16784a',0,4.1,0);const cv=signCanvas(an,pn?('محافظة '+pn+' — أهلاً بكم'):'أهلاً بكم');face(cv,4.1,1.68,0,4.1,.09,0,s);face(cv,4.1,1.68,0,4.1,-.09,Math.PI,s)}
+if(an){const s=grp(DB,HQ.x+12.5,0,20.3);[-1.7,1.7].forEach(x=>cy(s,.07,.08,4.4,post,x,2.2,0,10));rb(s,4.2,1.8,.14,.03,'#16784a',0,4.1,0);const cv=signCanvas(an,pn?TL('محافظة '+pn+' — أهلاً بكم',PNM(pn)+' Province — Welcome'):TL('أهلاً بكم','Welcome'));face(cv,4.1,1.68,0,4.1,.09,0,s);face(cv,4.1,1.68,0,4.1,-.09,Math.PI,s)}
 DB.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 
 function taxi(x,z,ry){const g=car('#f2c21b',x,z,ry);const sg=grp(g,-.42,1.53,0);rb(sg,.5,.16,.22,.04,'#1d1f22',0,0,0);bx(g,2.9,.1,.02,'#f4f4f2',-.2,.66,.915);bx(g,2.9,.1,.02,'#f4f4f2',-.2,.66,-.915);return g}
@@ -549,10 +553,10 @@ const st=new T.Mesh(new T.PlaneGeometry(190,7),asp);st.rotation.x=-Math.PI/2;st.
 const cn=new T.Mesh(new T.PlaneGeometry(6,28.6),asp);cn.rotation.x=-Math.PI/2;cn.position.set(-2,.035,46.9);cn.receiveShadow=true;hoodG.add(cn);
 [60.1,67.9].forEach(z=>{const m=bx(hoodG,190,.14,.8,swm,0,.07,z);m.castShadow=false});
 for(let x=-86;x<=86;x+=24)[59.9,68.1].forEach((z,k)=>{const l=grp(hoodG,x+(k?12:0),0,z);cy(l,.07,.1,6,'#5b6167',0,3,0,10);rb(l,.3,.1,.6,.04,HLM||(HLM=(LAMPM.push(mat('#d8d8d0',{emissive:'#fff2c8',emissiveIntensity:.25})),LAMPM[LAMPM.length-1])),0,5.9,k?-.4:.4)});
-const lab=spr('🏘️ حيّ الجيران — أعمال خارج الشركة',{h:1});lab.position.set(-2,4,40);hoodG.add(lab);
+const lab=spr(TL('🏘️ حيّ الجيران — أعمال خارج الشركة','🏘️ Neighborhood — jobs outside the company'),{h:1});lab.position.set(-2,4,40);hoodG.add(lab);
 const jk=JOBL.map(([r,x])=>r+x);let i=0;HN.forEach(x=>{if(!jk.includes('n'+x))house(x,52,1,i++)});HS.forEach(x=>{if(!jk.includes('s'+x))house(x,76,-1,i++)});
 JOBL.forEach(([r,x])=>{const z=r=='n'?52:76,f=r=='n'?1:-1,g=grp(hoodG,x,0,z);g.rotation.y=f>0?0:Math.PI;OUTL.push({x,z,f,g,key:''})});
-SEGS=SEGX.map(x=>({x,z:58,f:1,g:grp(hoodG,x,0,58),key:'',st:1}));const sl=spr('🛣️ شارع حيّ الجيران',{h:.8});sl.position.set(-88,3.2,64);hoodG.add(sl)}
+SEGS=SEGX.map(x=>({x,z:58,f:1,g:grp(hoodG,x,0,58),key:'',st:1}));const sl=spr(TL('🛣️ شارع حيّ الجيران','🛣️ Neighborhood Street'),{h:.8});sl.position.set(-88,3.2,64);hoodG.add(sl)}
 /* v53 أشغال البلدية: 4 segments of the neighbourhood street (OUTL 11..14, pushed after the 3 area lots in areas()). Local frame: street centre z 6 (world 64), x −18..18 */
 const SEGX=[-63,-27,9,45];let SEGS=[];
 function segDraw(n,p,S){const L=OUTL[n],si=n-11,dn=(S.stw&&S.stw[si])||{},q=p?Math.min(1,p.d/p.w):1,k=p?p.k:'',key=['seg',p?p.id:'-',k,Math.floor(q*24),p?p.ph:'',dn.s?1:0,dn.w?1:0,dn.r?1:0,S.name,(p&&(p.eqR||[]).concat(p.eqO||[]).join(''))||''].join('|');if(L.key===key)return;L.key=key;const g=L.g,M=lm(),SL=36;clear(g);rmPick(g);
@@ -578,17 +582,17 @@ if(rq<1&&k=='r'&&q<.95){if(eq.indexOf('rl')>=0)mkRl(g,Math.min(16,-18+SL*q+1.8),
 if(act){for(const x of[-18.6,18.6]){const b=grp(g,x,0,6);for(const z of[-2.6,0]){bx(b,.12,.32,2.3,OR,0,.85,z);bx(b,.13,.12,2.3,WH,0,.85,z);[-1,1].forEach(s2=>bx(b,.08,.85,.08,M.st,0,.42,z+s2*1.05))}}
 for(let x=-16;x<=16;x+=4){cy(g,.02,.17,.55,OR,x,.31,2.95,10);cy(g,.115,.135,.1,WH,x,.36,2.95,10)}
 const sg=grp(g,-20.4,0,1.6);cy(sg,.05,.05,2,M.st,0,1,0,6);const tri=new T.Mesh(new T.CircleGeometry(.55,3),mat('#e0a21a',{roughness:.5,side:T.DoubleSide}));tri.position.set(0,2.1,0);tri.rotation.z=Math.PI/2;sg.add(tri);
-const lab=p.ph===0?`📐 ${p.nm}: ينتظر معاينة المدير`:p.ph===1?`🚐 ${p.nm}: العمال في الطريق`:`🚧 ${S.name||'شركتنا'} · البلدية: ${p.nm} · ${Math.floor(q*100)}%`;const s=spr(lab,{h:.7});s.position.set(0,4.6,6);g.add(s);setPick(g,{t:'out',id:p.id})}
-else if(dn.s&&dn.w&&dn.r){const s=spr(`✨ شارع جديد — ${S.name||'شركتنا'}`,{h:.5,bg:'rgba(20,90,60,.85)'});s.position.set(0,3,2.1);g.add(s)}}
+const lab=p.ph===0?TL(`📐 ${p.nm}: ينتظر معاينة المدير`,`📐 ${p.nm}: waiting for the boss to inspect`):p.ph===1?TL(`🚐 ${p.nm}: العمال في الطريق`,`🚐 ${p.nm}: workers on the way`):TL(`🚧 ${S.name||'شركتنا'} · البلدية: ${p.nm} · ${Math.floor(q*100)}%`,`🚧 ${S.name||'Our company'} · Municipality: ${p.nm} · ${Math.floor(q*100)}%`);const s=spr(lab,{h:.7});s.position.set(0,4.6,6);g.add(s);setPick(g,{t:'out',id:p.id})}
+else if(dn.s&&dn.w&&dn.r){const s=spr(TL(`✨ شارع جديد — ${S.name||'شركتنا'}`,`✨ New street — ${S.name||'Our company'}`),{h:.5,bg:'rgba(20,90,60,.85)'});s.position.set(0,3,2.1);g.add(s)}}
 const lw=(L,lx,lz)=>[L.x+lx*L.f,L.z+lz*L.f];
 function ladder(p,x,z,ht){const M=lm(),l=grp(p,x,0,z);l.rotation.x=-.28;[-.25,.25].forEach(a=>bx(l,.06,ht,.06,M.wood,a,ht/2,0));for(let y=.3;y<ht;y+=.4)bx(l,.5,.04,.05,M.wood,0,y,0);return l}
 /* one lot: a normal house, or the job in progress (b ترميم بيت مهدوم / e تأسيس كهرباء / p صبغ / t تبليط) */
 function lotDraw(n,p,S){if(OUTL[n].st)return segDraw(n,p,S);const L=OUTL[n],q=p?Math.min(1,p.d/p.w):1,k=p?p.k:'',key=p?[p.id,k,Math.floor(q*10),S.name,p.ph].join('|'):'h';if(L.key===key)return;L.key=key;const g=L.g,M=lm(),h=3.3;clear(g);rmPick(g);
-if(L.ar!=null){if(!p||p.k!=='h'){const pl=bx(g,13,.05,11,mat('#9c8460',{roughness:1}),0,.025,0);pl.castShadow=false;[[-6.5,-5.5],[6.5,-5.5],[-6.5,5.5],[6.5,5.5]].forEach(([a,b])=>cy(g,.06,.06,1,'#c94c2a',a,.5,b,6));const s0=spr(p?`📍 ${p.nm}`:'📍 أرض فارغة للبناء',{h:.6});s0.position.set(0,2.4,4);g.add(s0);if(p)setPick(g,{t:'out',id:p.id});return}
+if(L.ar!=null){if(!p||p.k!=='h'){const pl=bx(g,13,.05,11,mat('#9c8460',{roughness:1}),0,.025,0);pl.castShadow=false;[[-6.5,-5.5],[6.5,-5.5],[-6.5,5.5],[6.5,5.5]].forEach(([a,b])=>cy(g,.06,.06,1,'#c94c2a',a,.5,b,6));const s0=spr(p?`📍 ${p.nm}`:TL('📍 أرض فارغة للبناء','📍 Empty plot for building'),{h:.6});s0.position.set(0,2.4,4);g.add(s0);if(p)setPick(g,{t:'out',id:p.id});return}
 const pl=bx(g,13,.05,11,mat('#9c8460',{roughness:1}),0,.025,0);pl.castShadow=false;const fin=q>=.85;bx(g,10.6,.35,8.6,M.raw,0,.17,0);if(q>=.08){const rh=Math.max(.3,h*2*Math.min(1,(q-.08)/.62));bx(g,10,rh,8,fin?M.fac('#efe3cc'):M.raw,0,.35+rh/2,0);if(q>=.7)bx(g,10.3,.45,8.3,'#d8cfbd',0,.35+rh+.22,0);if(fin){bx(g,1.2,2.1,.1,mat('#6b4a2e'),0,1.4,4.05);[-3,3].forEach(a=>bx(g,1.3,1,.1,mat('#9ec3d6',{roughness:.2,metalness:.3}),a,2,4.05))}}
 const rent=(p.eqR||[]).concat(p.eqO||[]);if(q<.45&&rent.indexOf('dz')>=0)mkDz(g,-5,7.5,.4);if(q<.3&&rent.indexOf('rl')>=0)mkRl(g,4.5,7.2,0);
 const left=1-q,pile=grp(g,5.6,0,-4.8);for(let r=0;r<Math.max(1,Math.round(4*left+1));r++)bx(pile,1.1,.24,.9,M.br,0,.12+r*.25,0);
-const s1=spr(p.ph===0?`📐 ${p.nm}: ينتظر معاينة المدير`:p.ph===1?`🚐 ${p.nm}: العمال في الطريق`:`🏗️ ${S.name||'شركتنا'}: ${p.nm} · ${q<.08?'حفر الأساس':q<.7?'البناء':fin?'التشطيب':'السقف'} · ${Math.floor(q*100)}%`,{h:.7});s1.position.set(0,h*2+2.4,2);g.add(s1);setPick(g,{t:'out',id:p.id});return}
+const s1=spr(p.ph===0?TL(`📐 ${p.nm}: ينتظر معاينة المدير`,`📐 ${p.nm}: waiting for the boss to inspect`):p.ph===1?TL(`🚐 ${p.nm}: العمال في الطريق`,`🚐 ${p.nm}: workers on the way`):TL(`🏗️ ${S.name||'شركتنا'}: ${p.nm} · ${q<.08?'حفر الأساس':q<.7?'البناء':fin?'التشطيب':'السقف'} · ${Math.floor(q*100)}%`,`🏗️ ${S.name||'Our company'}: ${p.nm} · ${q<.08?'Digging foundations':q<.7?'Building':fin?'Finishing':'Roof'} · ${Math.floor(q*100)}%`),{h:.7});s1.position.set(0,h*2+2.4,2);g.add(s1);setPick(g,{t:'out',id:p.id});return}
 yardWall(g);if(!p){iqDecor(g,10,8,Math.max(1,Math.round(h/3.3)),'#efe6d6',n);bake(g);return}
 const left=1-q,pile=grp(g,4.6,0,4.7);if(k=='b'||k=='t')for(let r=0;r<Math.max(1,Math.round(4*left+1));r++)bx(pile,1.1,.24,.9,M.br,0,.12+r*.25,0);for(let r=0;r<Math.max(1,Math.round(3*left+1));r++)rb(pile,.62,.16,.42,.05,M.cem,-1.15,.09+r*.17,.15);
 if(k=='b'){houseBody(g,6,h,M.fac6,-2);const fin=q>=.85,rh=Math.max(.3,h*Math.min(1,q*1.25));bx(g,4,rh,8,fin?M.fac('#efe3cc'):M.raw,3,rh/2,0);
@@ -597,7 +601,7 @@ else if(k=='p'){const col=new T.Color('#8e8676').lerp(new T.Color('#f2e6cc'),q);
 else if(k=='e'){houseBody(g,10,h,M.fac('#efe6d6'));const wm=mat('#151515',{roughness:.6}),nw=Math.round(q*6);for(let w=0;w<nw;w++)bx(g,9-w*.6,.035,.035,wm,0,.8+w*.42,4.03);
 const dr=cy(g,.45,.45,.55,mat('#7a5a3a',{roughness:.9}),3.3,.45,5.4,16);dr.rotation.z=Math.PI/2;bx(g,.5,.7,.2,mat('#cfd3d6',{metalness:.3,roughness:.5}),-4,1.6,4.12);ladder(g,1.5,4.6,3)}
 else{houseBody(g,10,h,M.fac('#efe6d6'));const tw=Math.max(.2,9.4*q),tl=bx(g,tw,.06,2,M.tile,-4.7+tw/2,.03,5.2);tl.castShadow=false;if(q<1){const d=bx(g,9.4-tw,.04,2,M.dirt,-4.7+tw+(9.4-tw)/2,.02,5.2);d.castShadow=false}}
-const s=spr(p.ph===0?`📐 ${p.nm}: ينتظر معاينة المدير`:p.ph===1?`🚐 ${p.nm}: العمال في الطريق`:`🏗️ ${S.name||'شركتنا'}: ${p.nm} · ${Math.floor(q*100)}%`,{h:.7});s.position.set(0,h+2.2,2);g.add(s);setPick(g,{t:'out',id:p.id})}
+const s=spr(p.ph===0?TL(`📐 ${p.nm}: ينتظر معاينة المدير`,`📐 ${p.nm}: waiting for the boss to inspect`):p.ph===1?TL(`🚐 ${p.nm}: العمال في الطريق`,`🚐 ${p.nm}: workers on the way`):TL(`🏗️ ${S.name||'شركتنا'}: ${p.nm} · ${Math.floor(q*100)}%`,`🏗️ ${S.name||'Our company'}: ${p.nm} · ${Math.floor(q*100)}%`),{h:.7});s.position.set(0,h+2.2,2);g.add(s);setPick(g,{t:'out',id:p.id})}
 function lots(S){if(!hoodG)return;const ps=S.projects.filter(p=>p.out&&p.lot!=null);OUTL.forEach((L,n)=>lotDraw(n,ps.find(p=>p.lot==n),S))}
 /* v26 (owner: «خلّي المجال مفتوح للمدير يفتر… نزّل خارطة البصرة… كل واحد يختار مدينته… يطلعلي القرنة، سوق العشار»):
    the main road runs on: east = the governorate centre (town E), west = a second town (W). Basra gets its real landmarks; other governorates get their names + a generic town. */
@@ -617,7 +621,7 @@ function roadR(x0,x1,z0,z1,n){const a=Math.min(x0,x1),b=Math.max(x0,x1),c=Math.m
 function paveR(x0,x1,z0,z1,c){const w=Math.abs(x1-x0),d=Math.abs(z1-z0),m=new T.MeshStandardMaterial({map:rep(TX2.pave,w/3,d/3),color:c||'#ffffff',roughness:.85}),o=bx(townG,w,.12,d,m,(x0+x1)/2,.06,(z0+z1)/2);o.castShadow=false;return o}
 function sign(x,z,ry,t,c){const g=grp(townG,x,0,z);g.rotation.y=ry;[-1.6,1.6].forEach(s=>cy(g,.07,.07,3.4,'#6d747a',s,1.7,0,8));const b=bx(g,3.9,1.2,.08,mat(c||'#1d6b3a',{roughness:.5}),0,3.2,0);const s=spr(t,{h:.62,bg:'rgba(0,0,0,0)'});s.position.set(0,3.2,.1);g.add(s);return g}
 const BCL=[[10,8,2,'#efe5d2',0],[10,8,3,'#d9c79e',1],[12,9,4,'#e7dccb',0],[9,9,5,'#d6d2c8',0],[12,8,3,'#ecd6c8',0],[11,9,4,'#cfb88c',1]],TWLM=[];let TBT=null;
-function tbTex(){if(TBT)return TBT;const SN=['مواد إنشائية','صيدلية','مخبز','أدوات كهربائية','ملابس','موبايلات','حلويات','مطعم','قرطاسية','عطور','أحذية','خضروات','ساعات','صحيات','ذهب','كهربائيات'],CL=['#1d6b3a','#b8322a','#2f6fa5','#d9a521','#8a3a8a','#16697a','#c2541f','#3a3a3a'];
+function tbTex(){if(TBT)return TBT;const SN=EN?['Building Supplies','Pharmacy','Bakery','Electrical Tools','Clothes','Mobiles','Sweets','Restaurant','Stationery','Perfumes','Shoes','Vegetables','Watches','Plumbing','Gold','Electronics']:['مواد إنشائية','صيدلية','مخبز','أدوات كهربائية','ملابس','موبايلات','حلويات','مطعم','قرطاسية','عطور','أحذية','خضروات','ساعات','صحيات','ذهب','كهربائيات'],CL=['#1d6b3a','#b8322a','#2f6fa5','#d9a521','#8a3a8a','#16697a','#c2541f','#3a3a3a'];
 const AT=(f)=>{const x=ctex(128,64,f);x.wrapS=x.wrapT=T.RepeatWrapping;return x};TBT={rl:AT((g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#262626';g.fillRect(0,0,w,6);g.fillRect(0,h-4,w,4);for(let x=2;x<w;x+=11)g.fillRect(x,0,3,h);g.strokeStyle='#262626';g.lineWidth=2;for(let x=0;x<w;x+=22){g.beginPath();g.arc(x+11,h/2,7,0,Math.PI*2);g.stroke()}}),lt:AT((g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='#8a5a2e';g.lineWidth=3;for(let x=-h;x<w+h;x+=10){g.beginPath();g.moveTo(x,0);g.lineTo(x+h,h);g.stroke();g.beginPath();g.moveTo(x+h,0);g.lineTo(x,h);g.stroke()}}),gr:AT((g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#222';for(let x=4;x<w;x+=16)g.fillRect(x,0,3,h);g.fillRect(0,h/3,w,3);g.fillRect(0,2*h/3,w,3);g.fillRect(0,0,w,3);g.fillRect(0,h-3,w,3)}),sh:ctex(64,128,(g,w,h)=>{g.fillStyle='#9aa0a3';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6){g.fillStyle='#7d8386';g.fillRect(0,y,w,2);g.fillStyle='#b8bdbf';g.fillRect(0,y+2,w,1)}for(let i=0;i<60;i++){g.fillStyle=`rgba(90,70,50,${Math.random()*.15})`;g.fillRect(Math.random()*w,Math.random()*h,2,3)}}),sg:[]};
 for(let t=0;t<6;t++)TBT.sg.push(ctex(512,72,(g,w,h)=>{const n=BCL[t][0]>=11?3:BCL[t][0]>=10?3:2,bw=w/n;for(let i=0;i<n;i++){const c=CL[(t*3+i)%CL.length];g.fillStyle=c;g.fillRect(i*bw+3,4,bw-6,h-8);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=2;g.strokeRect(i*bw+6,7,bw-12,h-14);g.fillStyle='#fff';g.font='bold 30px Tahoma';g.textAlign='center';g.textBaseline='middle';g.fillText(SN[(t*5+i*3)%SN.length],i*bw+bw/2,h/2+2)}}));return TBT}
 function tBlock(t){const [W,D,fl,col,brk]=BCL[t],g=new T.Group();if(QL===0){const H0=3.8+(fl-1)*3.3,m=new T.MeshStandardMaterial({map:rep(TX2.res,W/3.2,H0/3.3),color:col,roughness:.9,emissive:'#ffcf8a',emissiveMap:rep(TX2.resL,W/3.2,H0/3.3),emissiveIntensity:(NFv||0)*1.5});TWLM.push(m);bx(g,W,H0,D,m,0,H0/2,0);return g}const X=tbTex(),gD=mat('#2b3640',{roughness:.12,metalness:.5}),gL=new T.MeshStandardMaterial({color:'#3a3428',roughness:.2,metalness:.3,emissive:'#ffcf8a',emissiveIntensity:(NFv||0)*1.5});TWLM.push(gL);
@@ -648,35 +652,35 @@ if(k=='s'){const br=mat('#6e5a3a',{metalness:.7,roughness:.42}),p=person({top:'#
 pose(j,[0,0],[0,0],[-.25,-.9],[-.2,-1.6]);j.head.rotation.x=.12;g.add(p);const bk=bx(g,.3,.4,.06,br,.32,4.85,.4);bk.rotation.x=-.6}
 else if(k=='m'){const rl=mat('#3f3d38',{metalness:.5,roughness:.5});bx(g,14,2.6,.6,mat('#e9e4d6',{roughness:.8}),0,4,0);for(let i=0;i<14;i++)bx(g,.6,.9+rnd()*1.2,.3,rl,-6.5+i,3.9+rnd()*.5,.4);[-6.8,6.8].forEach(s=>bx(g,.4,3.4,.7,'#d8d2c2',s,3.6,0))}
 else{cy(g,.06,.08,9,'#c9c9c9',0,6.2,0,8);const fl=new T.Mesh(new T.PlaneGeometry(1.8,1.2),new T.MeshStandardMaterial({map:FLAGT(),side:T.DoubleSide,roughness:.8}));fl.position.set(.95,9.9,0);g.add(fl)}
-const s=spr(n,{h:.8});s.position.set(0,k=='m'?7:k=='s'?8:11.5,0);g.add(s);return g}
+const s=spr(PNM(n),{h:.8});s.position.set(0,k=='m'?7:k=='s'?8:11.5,0);g.add(s);return g}
 let _flt=null;function FLAGT(){if(_flt)return _flt;_flt=ctex(192,128,(g,w,h)=>{g.fillStyle='#c8102e';g.fillRect(0,0,w,h/3);g.fillStyle='#fff';g.fillRect(0,h/3,w,h/3);g.fillStyle='#111';g.fillRect(0,2*h/3,w,h/3);g.fillStyle='#007a3d';g.font='bold 30px Tahoma';g.textAlign='center';g.textBaseline='middle';g.fillText('الله أكبر',w/2,h/2+2)},[1,1]);return _flt}
 function souq(x,z0,z1,n){roadR(x-5,x+5,30.5,z1,n);paveR(x-11,x-5,z0,z1);paveR(x+5,x+11,z0,z1);const cols=['#b8322a','#2f6fa5','#d9a521','#3a8a4a','#8a3a8a','#d0602a'],cl=cols.map(c=>mat(c,{roughness:.8,side:T.DoubleSide})),gd=[mat('#e8d9b0'),mat('#9c6a3a'),mat('#d9d0c0'),mat('#6a8a4a'),mat('#c94a3a')];
-const SN=['أقمشة','عطور وبخور','ذهب وفضة','تمور البصرة','بهارات','أحذية','ملابس','أدوات منزلية','مكسرات','ساعات'];let k=0;
+const SN=EN?['Fabrics','Perfume & Incense','Gold & Silver','Basra Dates','Spices','Shoes','Clothes','Housewares','Nuts','Watches']:['أقمشة','عطور وبخور','ذهب وفضة','تمور البصرة','بهارات','أحذية','ملابس','أدوات منزلية','مكسرات','ساعات'];let k=0;
 for(let z=z0+3;z<z1-3;z+=6.5)[-1,1].forEach(s=>{const g=grp(townG,x+s*9.2,0,z);g.rotation.y=s>0?-Math.PI/2:Math.PI/2;bx(g,5.6,3.6,4,mat('#e3d7c0',{roughness:.9}),0,1.8,-1.2);const aw=bx(g,6,.06,2.4,cl[(k+ (s>0?1:0))%cl.length],0,3,1.2);aw.rotation.x=-.25;bx(g,5,.9,1,'#7a5a3a',0,.45,1.3);for(let i=0;i<5;i++)rb(g,.7,.35,.6,.1,gd[(i+k)%gd.length],-2+i,1.08,1.3);
 const t=spr(SN[k%SN.length],{h:.5});t.position.set(0,3.6,1.2);g.add(t);k++});
-const ar=grp(townG,x,0,z0-1);[-5.4,5.4].forEach(s=>bx(ar,1,6.4,1,'#c7b48a',s,3.2,0));bx(ar,11.8,1.4,1.2,'#c7b48a',0,6.4,0);const s=spr('🛍️ '+n,{h:1.1});s.position.set(0,6.4,.8);ar.add(s);
+const ar=grp(townG,x,0,z0-1);[-5.4,5.4].forEach(s=>bx(ar,1,6.4,1,'#c7b48a',s,3.2,0));bx(ar,11.8,1.4,1.2,'#c7b48a',0,6.4,0);const s=spr('🛍️ '+PNM(n),{h:1.1});s.position.set(0,6.4,.8);ar.add(s);
 PLACES.push({n,i:'🛍️',x,z:(z0+z1)/2})}
 function adamTree(x,z,n,sub){const g=grp(townG,x,0,z);const bm=mat('#5d4b3a',{roughness:1});paveR(x-7,x+7,z-7,z+7,'#e9dfc8');for(let i=0;i<16;i++){const a=i/16*Math.PI*2;cy(g,.05,.05,1.1,'#2b3238',Math.cos(a)*4.5,.6,Math.sin(a)*4.5,6)}const rl=new T.Mesh(new T.TorusGeometry(4.5,.04,6,48),mat('#2b3238'));rl.rotation.x=Math.PI/2;rl.position.y=1.1;g.add(rl);
 const tr=cy(g,.35,.6,3.2,bm,0,1.6,0,9);tr.rotation.z=.12;const br=(px,py,pz,rx,rz,l,r)=>{const b=cy(g,r*.6,r,l,bm,px,py,pz,7);b.rotation.set(rx,0,rz);return b};br(.6,3.6,0,0,-.9,2.6,.22);br(-.5,3.7,.2,.3,.8,2.4,.2);br(.1,4,-.6,-.8,.1,2.2,.18);br(1.6,4.4,0,0,-1.4,1.6,.1);br(-1.4,4.5,.5,.4,1.3,1.5,.1);
-const s=spr('🌳 '+n,{h:.95});s.position.set(0,6.6,0);g.add(s);const s2=spr(sub,{h:.6});s2.position.set(0,5.8,0);g.add(s2);PLACES.push({n,i:'🌳',x,z})}
+const s=spr('🌳 '+PNM(n),{h:.95});s.position.set(0,6.6,0);g.add(s);const s2=spr(sub,{h:.6});s2.position.set(0,5.8,0);g.add(s2);PLACES.push({n,i:'🌳',x,z})}
 function archK(x,z,n){const g=grp(townG,x,0,z);const bm=new T.MeshStandardMaterial({map:rep(TX2.brickY,4,4),color:'#c8b48c',roughness:.95});const sh2=new T.Shape();sh2.moveTo(-12,0);sh2.lineTo(12,0);sh2.lineTo(12,26);sh2.lineTo(-12,26);sh2.lineTo(-12,0);const ho=new T.Path();ho.moveTo(-6,0);ho.lineTo(-6,10);ho.absellipse(0,10,6,13,Math.PI,0,true);ho.lineTo(6,0);ho.lineTo(-6,0);sh2.holes.push(ho);
-const ge=new T.ExtrudeGeometry(sh2,{depth:6,bevelEnabled:false});ge.translate(0,0,-3);mesh(g,ge,bm,0,0,0);bx(g,10,18,6,bm,-17,9,0);const s=spr('🏛️ '+n,{h:1.1});s.position.set(0,28,0);g.add(s);PLACES.push({n,i:'🏛️',x,z})}
+const ge=new T.ExtrudeGeometry(sh2,{depth:6,bevelEnabled:false});ge.translate(0,0,-3);mesh(g,ge,bm,0,0,0);bx(g,10,18,6,bm,-17,9,0);const s=spr('🏛️ '+PNM(n),{h:1.1});s.position.set(0,28,0);g.add(s);PLACES.push({n,i:'🏛️',x,z})}
 function town(l){const C2=cityCfg(l),key=[C2.p,C2.W].join('|');if(key===TOWNK)return;TOWNK=key;if(townG){scene.remove(townG);clear(townG)}townG=grp(scene);WATER.length=0;PLACES.length=0;MAPR.length=0;TWLM.length=0;
-MAPR.push({t:'r',r:[WX1,EX1+20,22,30],n:'الطريق العام'});
+MAPR.push({t:'r',r:[WX1,EX1+20,22,30],n:TL('الطريق العام','Main road')});
 /* ---- town E: governorate centre ---- */
-sign(EX0-30,19.3,0,`${C2.E} ←`,'#1d6b3a');sign(EX0-25,32.7,Math.PI,`أهلاً بكم في ${C2.p}`,'#1d6b3a');sign(WX0+30,32.7,Math.PI,`→ ${C2.W}`,'#1d6b3a');sign(-140,19.3,0,`${C2.E} ${EX0} م ←`,'#245a8a');sign(140,32.7,Math.PI,`→ ${C2.W} ${-WX0} م`,'#245a8a');
+sign(EX0-30,19.3,0,TL(`${C2.E} ←`,`← ${PNM(C2.E)}`),'#1d6b3a');sign(EX0-25,32.7,Math.PI,TL(`أهلاً بكم في ${C2.p}`,`Welcome to ${PNM(C2.p)}`),'#1d6b3a');sign(WX0+30,32.7,Math.PI,TL(`→ ${C2.W}`,`${PNM(C2.W)} →`),'#1d6b3a');sign(-140,19.3,0,TL(`${C2.E} ${EX0} م ←`,`← ${PNM(C2.E)} ${EX0} m`),'#245a8a');sign(140,32.7,Math.PI,TL(`→ ${C2.W} ${-WX0} م`,`${PNM(C2.W)} ${-WX0} m →`),'#245a8a');
 const sx=520;souq(sx,40,108,C2.sq);
-roadR(288,296,CZ-4,22,'');roadR(732,740,CZ-4,22,'');roadR(EX0+10,EX1,CZ-4,CZ+4,'الكورنيش');
+roadR(288,296,CZ-4,22,'');roadR(732,740,CZ-4,22,'');roadR(EX0+10,EX1,CZ-4,CZ+4,TL('الكورنيش','Corniche'));
 const skip=[[288,296],[732,740],[sx-11,sx+11]];blocks(rowB(EX0+12,EX1-6,38.5,Math.PI,skip).concat(rowB(EX0+12,EX1-6,13,0,skip)).concat(rowB(EX0+60,EX1-6,70,Math.PI,[[sx-14,sx+14]])).concat(rowB(EX0+60,EX1-6,92,0,[[sx-14,sx+14]])));
 const rv=C2.r;if(rv){paveR(EX0+10,EX1,CZ-11,CZ-4,'#e9e0cc');const rl=mat('#e2e2dc',{metalness:.5,roughness:.35});const rln=bx(townG,EX1-EX0-10,.06,.06,rl,(EX0+10+EX1)/2,1,CZ-10.8);rln.castShadow=false;for(let x=EX0+12;x<EX1;x+=2.5)cy(townG,.03,.03,1,rl,x,.5,CZ-10.8,5);
-waterR(EX0-10,EX1+20,CZ-11,CZ-170,rv);const ws=spr('🌊 '+rv,{h:1.4});ws.position.set(520,3,CZ-40);townG.add(ws);PLACES.push({n:rv,i:'🌊',x:520,z:CZ-60});
+waterR(EX0-10,EX1+20,CZ-11,CZ-170,rv);const ws=spr('🌊 '+PNM(rv),{h:1.4});ws.position.set(520,3,CZ-40);townG.add(ws);PLACES.push({n:rv,i:'🌊',x:520,z:CZ-60});
 ['#2f6fa5','#b8322a','#e6e2d6','#3a8a4a','#d9a521'].forEach((c,i)=>boat(330+i*90,CZ-28-(i%2)*30,i*1.3,c));lampsL(EX0+15,EX1,CZ-9,22);
 palms2([...Array(20)].map((_,i)=>[EX0+20+i*24,CZ-7,7+rnd()*2]))}
 statue(470,CZ-7.5,0,C2.st,C2.stN);PLACES.push({n:C2.stN,i:'🗿',x:470,z:CZ-7});lampsL(EX0+10,EX1,33.4,30);PLACES.push({n:C2.E,i:'🏙️',x:(EX0+EX1)/2,z:26,big:1});
 /* ---- town W ---- */
 if(C2.conf){waterR(-532,-508,-48,-220,'نهر دجلة');waterR(WX1-10,-532,-48,-72,'نهر الفرات');waterR(-508,WX0-10,-48,-72,'شط العرب');
-const l1=spr('نهر دجلة',{h:1});l1.position.set(-520,3,-120);townG.add(l1);const l2=spr('نهر الفرات',{h:1});l2.position.set(-650,3,-60);townG.add(l2);const l3=spr('شط العرب',{h:1});l3.position.set(-400,3,-60);townG.add(l3);
-roadR(-474,-466,-36,22,'');paveR(-520,-440,-47,-36,'#e9e0cc');adamTree(-500,-41,C2.wlN,'ملتقى دجلة والفرات');palms2([...Array(14)].map((_,i)=>[-700+i*30,-44,6+rnd()*3]).filter(p=>Math.abs(p[0]+500)>12))}
+const l1=spr(TL('نهر دجلة','Tigris River'),{h:1});l1.position.set(-520,3,-120);townG.add(l1);const l2=spr(TL('نهر الفرات','Euphrates River'),{h:1});l2.position.set(-650,3,-60);townG.add(l2);const l3=spr(TL('شط العرب','Shatt al-Arab'),{h:1});l3.position.set(-400,3,-60);townG.add(l3);
+roadR(-474,-466,-36,22,'');paveR(-520,-440,-47,-36,'#e9e0cc');adamTree(-500,-41,C2.wlN,TL('ملتقى دجلة والفرات','Where the Tigris meets the Euphrates'));palms2([...Array(14)].map((_,i)=>[-700+i*30,-44,6+rnd()*3]).filter(p=>Math.abs(p[0]+500)>12))}
 else if(C2.wl=='arch'){roadR(-474,-466,-10,22,'');paveR(-540,-460,-40,-10,'#e3d6b8');archK(-500,-28,C2.wlN)}
 else{roadR(-474,-466,-10,22,'');paveR(-520,-440,-30,-10,'#9bbf7a');palms2([...Array(10)].map((_,i)=>[-515+(i%5)*18,-14-Math.floor(i/5)*12,6+rnd()*2]));PLACES.push({n:C2.wlN,i:'🌴',x:-480,z:-20})}
 blocks(rowB(WX1+10,WX0-10,38.5,Math.PI,[[-474,-466]]).concat(rowB(WX1+10,WX0-10,13,0,[[-474,-466]])).concat(rowB(WX1+40,WX0-40,62,Math.PI,[])));lampsL(WX1+10,WX0,33.4,30);
@@ -688,7 +692,7 @@ townG.traverse(o=>{if(o.isMesh)o.receiveShadow=true});GRD=null;SOL=null}
 let homeG=null,HOMEK='';
 function homeB(l,S){const C2=cityCfg(l),a=(l&&l.a)||'',west=!!(a&&(a==C2.W||a.indexOf('مركز')<0)),k=[C2.p,C2.W,west,S.boss,S.sex].join('|');if(k===HOMEK&&homeG)return;HOMEK=k;if(homeG){scene.remove(homeG);clear(homeG)}
 const x=west?(C2.conf?-448:-428):330,z=west?(C2.conf?-20:-22):-4,ry=west?-Math.PI/2:Math.PI;homeG=grp(scene,x,0,z);const g=grp(homeG,0,0,0);g.rotation.y=ry;const M=lm();
-iqDecor(g,10,8,2,'#efe3cc',1);yardWall(g);bake(g);const s=spr(`🏠 بيت ${S.sex=='f'?'المديرة':'المدير'} ${S.boss||''}`,{h:.85});s.position.set(0,9.2,2);g.add(s);
+iqDecor(g,10,8,2,'#efe3cc',1);yardWall(g);bake(g);const s=spr(TL(`🏠 بيت ${S.sex=='f'?'المديرة':'المدير'} ${S.boss||''}`,`🏠 The boss's home ${S.boss||''}`),{h:.85});s.position.set(0,9.2,2);g.add(s);
 palms2([[x+(west?-3:6),z+(west?7:3),7],[x+(west?-3:-6),z+(west?-7:3),7]]);const pl=scene.children.slice(-0);
 const fx=west?-8.5:0,fz=west?0:-8.5;for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].home)PLACES.splice(i,1);PLACES.push({n:'بيتك',i:'🏠',x:x+fx,z:z+fz,home:1});homeG.traverse(o=>{if(o.isMesh)o.receiveShadow=true});SOL=null;GRD=null}
 function palms2(l){const before=scene.children.length;palms(l);const add=scene.children.splice(before);add.forEach(o=>townG.add(o))}
@@ -696,7 +700,7 @@ function palms2(l){const before=scene.children.length;palms(l);const add=scene.c
 const GAR={x:112,z:40};
 function garage(){const g=grp(scene,GAR.x,0,GAR.z);const wm=mat('#d9d2c2',{roughness:.9}),dk=mat('#3a3f44',{roughness:.6});bx(g,.4,5,10,wm,-6,2.5,0);bx(g,.4,5,10,wm,6,2.5,0);bx(g,12.4,5,.4,wm,0,2.5,5);bx(g,12.8,.4,10.8,mat('#8a8f94',{metalness:.4,roughness:.5}),0,5.2,0);
 paveR2(g);bx(g,2.6,.3,4.6,'#c9a11f',2.5,.15,0);[[-4.5,3],[-4.5,1.8]].forEach(([x,z])=>{for(let i=0;i<4;i++){const t=new T.Mesh(new T.TorusGeometry(.38,.16,8,16),mat('#161616',{roughness:.8}));t.rotation.x=Math.PI/2;t.position.set(x,.16+i*.3,z);g.add(t)}});
-bx(g,1.8,1.6,.6,'#b8322a',-4,.8,4.4);bx(g,3,.9,.6,dk,1,.45,4.4);const s=spr('🔧 كراج تصليح السيارات',{h:1});s.position.set(0,6.6,-5.6);g.add(s);const b=bx(g,7,1.3,.15,mat('#1d4f8a'),0,4.4,-5.2);b.castShadow=false}
+bx(g,1.8,1.6,.6,'#b8322a',-4,.8,4.4);bx(g,3,.9,.6,dk,1,.45,4.4);const s=spr(TL('🔧 كراج تصليح السيارات','🔧 Car Repair Garage'),{h:1});s.position.set(0,6.6,-5.6);g.add(s);const b=bx(g,7,1.3,.15,mat('#1d4f8a'),0,4.4,-5.2);b.castShadow=false}
 function paveR2(g){const m=new T.MeshStandardMaterial({map:rep(TX2.conc||TX2.pave,4,4),roughness:.8}),o=bx(g,12,.1,10,m,0,.05,0);o.castShadow=false;const ap=bx(scene,8,.1,6,m,GAR.x,.05,34.5);ap.castShadow=false}
 function world(){
 const ground=new T.Mesh(new T.PlaneGeometry(2600,2600),new T.MeshStandardMaterial({map:rep(TX2.ground,260,260),roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
@@ -752,8 +756,8 @@ for(const z of[-4,1.5]){const v=grp(W,0,7.4,z);cy(v,.2,.2,.3,fl,0,.15,0,10);cons
 for(let i=0;i<20;i++)bx(W,4.9,.03,.02,mat('#7f8589',{metalness:.5,roughness:.4}),0,3.25+i*.07,5.09);bx(W,5,.3,.3,mat('#7f8589',{metalness:.5,roughness:.4}),0,4.7,5.15);for(const x of[-2.5,2.5])bx(W,.16,4.4,.2,mat('#3a3f44',{metalness:.4,roughness:.5}),x,2.2,5.12);
 for(const x of[-2.9,2.9]){cy(W,.1,.1,1.0,bl,x,.5,5.7,10);for(const y of[.3,.7])cy(W,.105,.105,.08,bk,x,y,5.7,10)}
 for(const x of[-3.2,3.2]){const lp=grp(W,x,5.4,5.2);bx(lp,.08,.08,.5,bk,0,0,.2);const hd=rb(lp,.4,.1,.25,.03,bk,0,-.03,.45);const ln=bx(lp,.34,.02,.2,mat('#fff8e0',{emissive:'#fff1c0',emissiveIntensity:.7}),0,-.09,.45);ln.castShadow=false}
-const sgt=signTex('المخزن','#2b3f57','#ffffff');const sg=new T.Mesh(new T.PlaneGeometry(4.2,.74),new T.MeshStandardMaterial({map:sgt,roughness:.5}));sg.position.set(0,5.55,5.2);W.add(sg)}
-crG=grp(whG);whS=spr('',{h:.9});whS.position.set(0,9,0);whG.add(whS);noSto=spr('المخزن بلا أمين مخزن',{h:.8,bg:'rgba(160,30,30,.9)'});noSto.position.set(0,3.2,13);whG.add(noSto);setPick(whG,{t:'wh'});
+const sgt=signTex(TL('المخزن','WAREHOUSE'),'#2b3f57','#ffffff');const sg=new T.Mesh(new T.PlaneGeometry(4.2,.74),new T.MeshStandardMaterial({map:sgt,roughness:.5}));sg.position.set(0,5.55,5.2);W.add(sg)}
+crG=grp(whG);whS=spr('',{h:.9});whS.position.set(0,9,0);whG.add(whS);noSto=spr(TL('المخزن بلا أمين مخزن','Warehouse has no storekeeper'),{h:.8,bg:'rgba(160,30,30,.9)'});noSto.position.set(0,3.2,13);whG.add(noSto);setPick(whG,{t:'wh'});
 /* construction site */
 const dirtM=new T.MeshStandardMaterial({map:rep(TX2.ground,6,6),color:'#c7b089',roughness:1});const dirt=new T.Mesh(new T.PlaneGeometry(26,28),dirtM);dirt.rotation.x=-Math.PI/2;dirt.position.set(SITE.x,.03,SITE.z);dirt.receiveShadow=true;dirt.userData.pick={t:'site'};scene.add(dirt);PICK.push(dirt);
 const fm=new T.MeshStandardMaterial({map:rep(TX2.fence,13,1),transparent:true,alphaTest:.3,side:T.DoubleSide,roughness:.6,metalness:.4}),fpm=mat('#6b7278',{metalness:.6,roughness:.4});
@@ -809,11 +813,11 @@ WXO.puff=new T.Points(g4,new T.PointsMaterial({color:'#c79b62',size:16,map:dt2,t
 const pm=new T.MeshStandardMaterial({color:'#3c4146',roughness:.04,metalness:.85,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});WXO.pm=pm;const pg=new T.CircleGeometry(1,20);
 WXO.pud=grp(scene);for(let i=0;i<46;i++){const m=new T.Mesh(pg,pm);m.rotation.x=-Math.PI/2;const s=.6+rnd()*1.6;m.scale.set(s,s*(.5+rnd()*.5),1);if(rnd()<.55)m.position.set(rnd()*150-75,.045,23+rnd()*6);else m.position.set(HQ.x+rnd()*40-20,.17,HQ.z+rnd()*20-6);m.userData.nosol=1;WXO.pud.add(m)}WXO.pud.visible=false}
 for(let i=0;i<4;i++){const p=person({top:'#c8641f',low:'#c8641f',sleeve:1,helm:'#f2c21b',skin:SKIN[i%5]});p.visible=false;scene.add(p);crew.push(p)}
-const lab=(t,x,z)=>{const s=spr(t,{h:1.1});s.position.set(x,3.2,z);scene.add(s)};lab('موقع العمل',SITE.x-6,SITE.z+15.5);lab('المخزن',WH.x,16)}
+const lab=(t,x,z)=>{const s=spr(t,{h:1.1});s.position.set(x,3.2,z);scene.add(s)};lab(TL('موقع العمل','Work site'),SITE.x-6,SITE.z+15.5);lab(TL('المخزن','Warehouse'),WH.x,16)}
 
 /* ---- the company building ---- */
 function signTex(name,bg,fg){return ctex(1024,180,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=4;g.strokeRect(10,10,w-20,h-20);
-let s=100;g.font=`800 ${s}px Cairo, Tahoma`;while(g.measureText(name).width>w-80&&s>36){s-=6;g.font=`800 ${s}px Cairo, Tahoma`}g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(name,w/2,h/2+6)})}
+let s=100;g.font=`800 ${s}px Cairo, Tahoma`;while(g.measureText(name).width>w-80&&s>36){s-=6;g.font=`800 ${s}px Cairo, Tahoma`}g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.direction=DIR;g.fillText(name,w/2,h/2+6)})}
 
 /* v17: the manager's office, more real (owner: «مكتبي أريد تجسيم») */
 const BRT={};
@@ -872,7 +876,7 @@ const rug=new T.Mesh(new T.PlaneGeometry(2.8,2),mat('#6b2f34',{roughness:1}));ru
 const ry=base+F*FH;bx(hqG,Wd+.4,.45,D+.4,trim,0,ry+.22,0);for(const [w,d,x,z] of[[Wd+.4,.25,0,D/2+.08],[Wd+.4,.25,0,-D/2-.08],[.25,D+.4,Wd/2+.08,0],[.25,D+.4,-Wd/2-.08,0]])bx(hqG,w,.9,d,trim,x,ry+.9,z);
 if(tr){for(let i=0;i<Math.min(4,1+tr);i++){const tg=grp(hqG,-Wd/2+1.5+i*1.5,ry+.45,-D/2+1.4);bx(tg,1.1,.5,1.1,'#7d8288',0,.25,0);cy(tg,.5,.5,1.1,mat('#eeeeea',{roughness:.5}),0,1.05,0,18)}
 for(let i=0;i<3;i++)rb(hqG,.9,.6,.4,.03,'#d9dbdc',Wd/2-1.2-i*1.2,ry+.75,-D/2+1);const dish=mesh(hqG,new T.SphereGeometry(.45,16,8,0,Math.PI*2,0,Math.PI/3),mat('#e6e6e2',{side:T.DoubleSide}),Wd/2-1.5,ry+1.2,0);dish.rotation.x=-1.1}
-const sw=tr?Wd*.8:7,sgT=signTex((S.ttl&&S.ttl===Math.floor((Date.now()/864e5+5)/7)-1?'👑 ':'')+(S.name||'شركة المقاولات'),tr>=4?'#1b1f23':'#243c55',tr>=4?'#e3c475':'#ffffff');
+const sw=tr?Wd*.8:7,sgT=signTex((S.ttl&&S.ttl===Math.floor((Date.now()/864e5+5)/7)-1?'👑 ':'')+(S.name||TL('شركة المقاولات','Contracting Company')),tr>=4?'#1b1f23':'#243c55',tr>=4?'#e3c475':'#ffffff');
 const sg=new T.Mesh(new T.PlaneGeometry(sw,sw*.176),new T.MeshStandardMaterial({map:sgT,emissive:'#ffffff',emissiveMap:sgT,emissiveIntensity:.25,roughness:.5}));sg.position.set(0,ry+1.5+sw*.088,D/2-.1);hqG.add(sg);bx(hqG,sw,sw*.176,.12,'#1c1f22',0,ry+1.5+sw*.088,D/2-.18);for(const x of[-sw/3,sw/3])bx(hqG,.08,1.2,.08,'#4a4f55',x,ry+1,D/2-.25);
 if(tr>=1){const cw=Math.min(6,Wd*.4),cz=D/2+1.2,ent=grp(hqG,0,base,0);bx(ent,cw,.22,2.4,trim,0,3.1,cz);for(const x of[-cw/2+.25,cw/2-.25])cy(ent,.14,.16,3.0,mat('#e8e4da',{roughness:.6}),x,1.55,cz+.9,14);
 bx(ent,cw-.4,.06,2.2,mat('#fffdf4',{emissive:'#fff6dc',emissiveIntensity:.5}),0,2.97,cz);bx(ent,cw+.6,.15,1.6,mat('#cfcac0',{roughness:.9}),0,-.08,D/2+.8);bx(ent,cw+1.2,.15,1.2,mat('#cfcac0',{roughness:.9}),0,-.22,D/2+1.9);
@@ -891,14 +895,14 @@ pts.forEach(([x,z])=>{const c=new T.Mesh(new T.CylinderGeometry(.05,.05,h,6),pm)
 for(let y=2;y<h;y+=2){[[Wt,.07,.07,0,Dt/2],[Wt,.07,.07,0,-Dt/2],[.07,.07,Dt,Wt/2,0],[.07,.07,Dt,-Wt/2,0]].forEach(([w,hh,d,x,z])=>{const m=new T.Mesh(new T.BoxGeometry(w,hh,d),lm);m.position.set(x,y,z);G.add(m)});
 const pl=new T.Mesh(new T.BoxGeometry(Wt,.06,.7),pk);pl.position.set(0,y-.05,Dt/2-.38);G.add(pl)}
 [[Wt,0,-Dt/2,0],[Dt,Wt/2,0,Math.PI/2],[Dt,-Wt/2,0,Math.PI/2]].forEach(([w,x,z,r])=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),nm);m.position.set(x,h/2,z);m.rotation.y=r;G.add(m)});
-const lb=spr(`🏗️ قيد البناء: ${['','مكتب صغير','بناية الشركة','عمارة زجاجية','برج الشركة','المقر العملاق'][n]} · ${Math.round(pr*100)}%`,{h:.7});lb.position.set(0,h+1.4,Dt/2);G.add(lb);
+const lb=spr(TL(`🏗️ قيد البناء: ${['','مكتب صغير','بناية الشركة','عمارة زجاجية','برج الشركة','المقر العملاق'][n]} · ${Math.round(pr*100)}%`,`🏗️ Under construction: ${['','Small office','Company building','Glass building','Company tower','Giant HQ'][n]} · ${Math.round(pr*100)}%`),{h:.7});lb.position.set(0,h+1.4,Dt/2);G.add(lb);
 for(let i=0;i<3;i++){const b=new T.Mesh(new T.BoxGeometry(.9,.35,.6),mat(i%2?'#b5532e':'#9e9a92',{roughness:.95}));b.position.set(-Wt/2+1+i*1.1,.3,Dt/2+1.6);G.add(b)}}
 /* ---- people sync ---- */
 const PP=new Map();
 const LOOK={eng:p=>({top:['#e9eef2','#cfdbe6','#f2efe8'][p.id%3],low:'#33373d',tie:['#1f3550','#4a2228','#2d3a2f'][p.id%3]}),acc:()=>({top:'#4b5058',low:'#4b5058',shirt:'#f1f1ef',tie:'#2a2d33',sleeve:1,suit:1}),sto:()=>({top:'#6a5b45',low:'#3a352e',sleeve:1,cap:'#3d4a3a'}),tea:()=>({top:'#f2efe8',low:'#3a2e24',sleeve:1}),wrk:p=>({top:'#2b3f57',low:'#2b3f57',sleeve:p.id%2,vest:p.id%2?'#d8e23a':'#f07a1a',helm:p.id%3?'#f1f1ee':'#f2c21b'})};
 function look(p){const L=LOOK[p.role](p);L.skin=SKIN[p.id%5];L.hair=p.h;const q=(p.id*7919)%97;L.must=q%3!=0;L.beard=q%4==1;L.eye=q%4;L.gl=(p.role=='eng'||p.role=='acc')&&q%3==2;if(p.f){L.fem=1;L.suit=0;L.hij=p.h;L.low=['#1f2430','#3a2f2a','#24302c'][p.id%3];L.tie=0;L.shirt=0;L.sleeve=1}return L}
 function mkP(p){const g=person(look(p));{const id=+p.id||0,sy=.95+((id*37)%11)/100,sw=.95+((id*53)%10)/100;g.scale.set(sw,sy,sw*.98+.02)}if(p.role=='tea'){const tr=new T.Group(),sm=mat('#c9cdd2',{metalness:.85,roughness:.25});const pl=new T.Mesh(new T.CylinderGeometry(.2,.2,.02,20),sm);tr.add(pl);const gm=mat('#b5571f',{roughness:.2,transparent:true,opacity:.85});for(let i=0;i<4;i++){const c=new T.Mesh(new T.CylinderGeometry(.028,.022,.07,10),gm);c.position.set(Math.cos(i*1.57+.5)*.1,.045,Math.sin(i*1.57+.5)*.1);tr.add(c)}const tp=new T.Mesh(new T.SphereGeometry(.06,12,8),mat('#e8e2d4',{roughness:.3}));tp.scale.y=.9;tp.position.set(0,.06,0);tr.add(tp);tr.position.set(0,1.1,.36);g.add(tr)}g.traverse(o=>{if(o.isMesh)o.userData.pick={t:'p',id:p.id}});people.add(g);PICK.push(g);return {g,j:g.userData.j,ph:(p.id*1.7)%7,k:p.role+p.lv+p.h+p.f}}
-function bubble(o,p,S){const b=p.sick?['مريض','rgba(30,70,120,.9)']:p.fl>=S.day?['خطأ في العمل','rgba(160,30,30,.9)']:p.mood<30?['حزين','rgba(160,30,30,.9)']:null;setSpr(o.j.bub,b?b[0]:'',b?{bg:b[1]}:{});o.sad=!!(p.sick||p.mood<30)}
+function bubble(o,p,S){const b=p.sick?[TL('مريض','Sick'),'rgba(30,70,120,.9)']:p.fl>=S.day?[TL('خطأ في العمل','Mistake at work'),'rgba(160,30,30,.9)']:p.mood<30?[TL('حزين','Sad'),'rgba(160,30,30,.9)']:null;setSpr(o.j.bub,b?b[0]:'',b?{bg:b[1]}:{});o.sad=!!(p.sick||p.mood<30)}
 
 /* ---- construction site (concrete frame, brick infill) ---- */
 let topY=2;
@@ -906,7 +910,7 @@ let topY=2;
 let eqG=null;
 function eqYard(S){const MS=S.projects.filter(q=>!q.out),own=S.eq||{},use={};MS.forEach(q=>(q.eqR||[]).forEach(k=>use[k]=1));const show=k=>(own[k]||0)>0?'o':use[k]?'r':'';const key=['dz','rl','tk','mx','cr','pm'].map(show).join(',');if(eqG&&eqG.userData.k===key)return;
 if(!eqG){eqG=grp(scene,SITE.x,0,SITE.z);eqG.userData.nosol=0}clear(eqG);eqG.userData.k=key;const Y=mat('#e0a419',{roughness:.45}),BK=mat('#2b2b2b',{roughness:.8}),GL=mat('#1d262d',{roughness:.1,metalness:.8}),ST=mat('#8a8f94',{metalness:.7,roughness:.35});
-const tag=(g,y,r)=>{if(r=='r'){const t=spr('🔑 مستأجرة',{h:.45});t.position.set(0,y,0);g.add(t)}};
+const tag=(g,y,r)=>{if(r=='r'){const t=spr(TL('🔑 مستأجرة','🔑 Rented'),{h:.45});t.position.set(0,y,0);g.add(t)}};
 if(show('dz'))tag(mkDz(eqG,8,6.2,-.7),3.2,show('dz'));if(show('rl'))tag(mkRl(eqG,8.8,-2.4,Math.PI/2),3.3,show('rl'));if(show('tk'))tag(mkTk(eqG,1.2,8.6,Math.PI),3.4,show('tk'));if(show('mx'))tag(mkMx(eqG,-10.4,4.2,.5),2.6,show('mx'));if(show('cr'))tag(mkCr(eqG,-10.6,-3.2,Math.PI/2),4.4,show('cr'));if(show('pm'))tag(mkPm(eqG,1.5,-11.2,0),4.4,show('pm'))}
 /* v91 معدات العمل الواقعية (owner: «ننتقل للسيارات وأدوات العمل»): grimy paint, real tyres with tread, tracks with shoes, hydraulic cylinders, cabs with glass */
 let EQMC=null;function eqM(){if(EQMC)return EQMC;
@@ -1002,16 +1006,16 @@ let areaG=null,AREAK='';const AX=[-125,-185,-245],AZ=45;
 const areaNames=l=>window.NWH?NWH.three(l):['الحي الشمالي','الحي الجديد','الحي الزراعي'];
 function areas(l){const N=areaNames(l),k=N.join('|');if(k===AREAK&&areaG){if(!PLACES.some(q=>q.ar!=null))N.forEach((n,i)=>PLACES.push({n,i:'📍',x:AX[i],z:AZ-9,ar:i}));return}AREAK=k;if(areaG){scene.remove(areaG);clear(areaG)}areaG=grp(scene);OUTL.length=Math.min(OUTL.length,8);for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].ar!=null)PLACES.splice(i,1);
 const dirt=mat('#a58b62',{roughness:1});N.forEach((n,i)=>{const x=AX[i];const tr=new T.Mesh(new T.PlaneGeometry(5,12),dirt);tr.rotation.x=-Math.PI/2;tr.position.set(x-3.5,.03,AZ-13);tr.receiveShadow=true;areaG.add(tr);
-const sg=grp(areaG,x-7.5,0,32.4);sg.rotation.y=Math.PI;[-1.6,1.6].forEach(q=>cy(sg,.07,.07,3.4,'#6d747a',q,1.7,0,8));bx(sg,3.9,1.2,.08,mat('#245a8a',{roughness:.5}),0,3.2,0);const st=spr('📍 '+n,{h:.62,bg:'rgba(0,0,0,0)'});st.position.set(0,3.2,.1);sg.add(st);
+const sg=grp(areaG,x-7.5,0,32.4);sg.rotation.y=Math.PI;[-1.6,1.6].forEach(q=>cy(sg,.07,.07,3.4,'#6d747a',q,1.7,0,8));bx(sg,3.9,1.2,.08,mat('#245a8a',{roughness:.5}),0,3.2,0);const st=spr('📍 '+PNM(n),{h:.62,bg:'rgba(0,0,0,0)'});st.position.set(0,3.2,.1);sg.add(st);
 [[-15,0,'#e8dcc4'],[15,0,'#efe3cf'],[0,16,'#e3d3b8']].forEach(([dx,dz,c],j)=>{const h=grp(areaG,x+dx,0,AZ+dz);h.rotation.y=Math.PI;iqDecor(h,10,8,(i+j)%3==1?2:1,c,i+j);yardWall(h);bake(h)});
-{const b0=scene.children.length;palms([[x-24,AZ-4,6],[x+24,AZ+6,7],[x+8,AZ+12,6]]);scene.children.splice(b0).forEach(o=>areaG.add(o))}const lab=spr('🏘️ '+n,{h:.9});lab.position.set(x,7,AZ+8);areaG.add(lab);
+{const b0=scene.children.length;palms([[x-24,AZ-4,6],[x+24,AZ+6,7],[x+8,AZ+12,6]]);scene.children.splice(b0).forEach(o=>areaG.add(o))}const lab=spr('🏘️ '+PNM(n),{h:.9});lab.position.set(x,7,AZ+8);areaG.add(lab);
 const g=grp(areaG,x,0,AZ);g.rotation.y=Math.PI;OUTL.push({x,z:AZ,f:-1,g,key:'',ar:i});PLACES.push({n,i:'📍',x,z:AZ-9,ar:i})});SEGS.forEach(s=>{s.key='';OUTL.push(s)});
 areaG.traverse(o=>{if(o.isMesh)o.receiveShadow=true});SOL=null;GRD=null}
 function site(S){eqYard(S);const MS=S.projects.filter(q=>!q.out),p=MS[0],key=p?[p.id,Math.floor(p.d/p.w*40),MS.length].join('|'):'none';
-const stg=q=>q<.06?'حفر الأساس':q<.35?'صبّ الهيكل':q<.85?'البناء':'التشطيب والطلاء';if(p)setSpr(siteS,`${p.nm} · ${stg(p.d/p.w)} · ${Math.floor(p.d/p.w*100)}%`+(S.projects.length>1?` · و${S.projects.length-1} غيره`:''),{});
+const stg=q=>EN?(q<.06?'Digging foundations':q<.35?'Casting the frame':q<.85?'Building':'Finishing & painting'):(q<.06?'حفر الأساس':q<.35?'صبّ الهيكل':q<.85?'البناء':'التشطيب والطلاء');if(p)setSpr(siteS,`${p.nm} · ${stg(p.d/p.w)} · ${Math.floor(p.d/p.w*100)}%`+(S.projects.length>1?TL(` · و${S.projects.length-1} غيره`,` · +${S.projects.length-1} more`):''),{});
 if(K.site===key)return;K.site=key;clear(siteG);
 const cM=new T.MeshStandardMaterial({map:TX2.conc,roughness:.95}),slabM=new T.MeshStandardMaterial({map:rep(TX2.conc,3,2),roughness:.95});
-if(!p){topY=2;setSpr(siteS,'لا يوجد مشروع — اقبل عقدًا من «المشاريع»',{});siteS.position.set(SITE.x,3.5,SITE.z);bx(siteG,12,.25,9,slabM,0,.12,0);return}
+if(!p){topY=2;setSpr(siteS,TL('لا يوجد مشروع — اقبل عقدًا من «المشاريع»','No project — accept a contract in "Projects"'),{});siteS.position.set(SITE.x,3.5,SITE.z);bx(siteG,12,.25,9,slabM,0,.12,0);return}
 if(p.d/p.w<.06){const dm=mat('#6e5232',{roughness:1});bx(siteG,12,.06,9,dm,0,.03,0);for(let i=0;i<6;i++)bx(siteG,1.6,.5+i%2*.3,1.4,mat('#8a6a45',{roughness:1}),-7.5+(i%3)*.9,.3,-5.5+Math.floor(i/3)*1.6);mkDz(siteG,1.5,1.5,-.7);siteS.position.set(SITE.x,4,SITE.z);return}
 const fl=Math.min(10,Math.max(3,Math.ceil(p.w/50))),pr=p.d/p.w*fl,bf=Math.floor(pr+1e-9),part=pr-bf,H=3.2,W2=12,D2=9;
 const fin=p.d/p.w>=.85,wallM=fin?mat('#e9dcc3',{roughness:.85}):new T.MeshStandardMaterial({map:rep(TX2.siteB,4,1),roughness:.9}),wallS=fin?mat('#e2d2b6',{roughness:.85}):new T.MeshStandardMaterial({map:rep(TX2.siteB,3,1),roughness:.9});
@@ -1027,7 +1031,7 @@ for(let y=2;y<sh2;y+=2){bx(siteG,W2+2.2,.05,.05,sm,0,y,D2/2+.8);bx(siteG,W2+2.2,
 siteS.position.set(SITE.x,.5+fl*H+2,SITE.z)}
 
 /* ---- warehouse yard stock ---- */
-function crates(S){const cap=S.whLv*100,n=Math.round(Math.min(1,S.mats/cap)*36);setSpr(whS,`المخزن: ${Math.floor(S.mats)} من ${cap} وحدة`,{});
+function crates(S){const cap=S.whLv*100,n=Math.round(Math.min(1,S.mats/cap)*36);setSpr(whS,TL(`المخزن: ${Math.floor(S.mats)} من ${cap} وحدة`,`Warehouse: ${Math.floor(S.mats)} / ${cap} units`),{});
 noSto.visible=!S.staff.some(p=>p.role=='sto');if(K.cr===n)return;K.cr=n;clear(crG);CS=false;
 const bm=new T.MeshStandardMaterial({map:rep(TX2.brickY,1,.6),roughness:.9}),cem=mat('#b9b6ae',{roughness:1}),pal=mat('#8a6a45');
 for(let i=0;i<n;i++){const pl=Math.floor(i/12),k=i%12,l=Math.floor(k/4),c=k%4,x=-4.5+pl*4.5+(c%2?.6:-.6),z=8+(c>1?.65:-.65),y=.12+l*.78;
@@ -1183,8 +1187,8 @@ SOL=null;for(let i=0;i<8&&hitS(DRV.x,DRV.z,.35,null);i++)DRV.z+=.6;goal.on=false
 else if(!on&&DRV){vDoor(0);if(BCG&&BCG.userData.home){const [x,z]=BCG.userData.home;BCG.position.set(x,gY(x,z),z);BCG.rotation.y=0}DRV=null;JX=JY=0;focus('hq')}};
 /* v69 (owner: «الكاميرا تدخل داخل مكتب المدير ويشوف موظفينه»): views from inside the company, cycled by the 🎥 button */
 api.inCam=()=>{if(!api.ok||DRV||TRIP||!HQD)return null;BIN=null;const Wd=HQD.Wd,D=HQD.D,dz=Math.max(0,D/2-3.4),V=[],fy=new Map();DESKS.forEach(d=>{if(!fy.has(d.y))fy.set(d.y,0);fy.set(d.y,fy.get(d.y)+1)});
-const floors=[...fy.keys()].sort((a,b)=>a-b);if(BOSSP){const y=BOSSP.y;V.push({n:G&&G.sex=='f'?'مكتب المديرة':'مكتب المدير',E:D<6?[BOSSP.x+.55,y+2.35,Math.max(HQ.z-D/2+.55,BOSSP.z-1.15)]:[HQ.x+Wd/2-.55,y+2.35,HQ.z+Math.max(-D/2+.55,dz-1.6)],L:[HQ.x-Wd/2*.3,y+.75,HQ.z+dz+.6]})}
-floors.forEach((y,i)=>{if(BOSSP&&Math.abs(y-BOSSP.y)<.1)return;V.push({n:i?`الطابق ${i+1}`:'الطابق الأرضي',E:[HQ.x-Wd/2+.55,y+2.45,HQ.z+D/2-.45],L:[HQ.x+Wd*.12,y+.7,HQ.z+dz-.3]})});
+const floors=[...fy.keys()].sort((a,b)=>a-b);if(BOSSP){const y=BOSSP.y;V.push({n:TL(G&&G.sex=='f'?'مكتب المديرة':'مكتب المدير',"Boss's office"),E:D<6?[BOSSP.x+.55,y+2.35,Math.max(HQ.z-D/2+.55,BOSSP.z-1.15)]:[HQ.x+Wd/2-.55,y+2.35,HQ.z+Math.max(-D/2+.55,dz-1.6)],L:[HQ.x-Wd/2*.3,y+.75,HQ.z+dz+.6]})}
+floors.forEach((y,i)=>{if(BOSSP&&Math.abs(y-BOSSP.y)<.1)return;V.push({n:i?TL(`الطابق ${i+1}`,`Floor ${i+1}`):TL('الطابق الأرضي','Ground floor'),E:[HQ.x-Wd/2+.55,y+2.45,HQ.z+D/2-.45],L:[HQ.x+Wd*.12,y+.7,HQ.z+dz-.3]})});
 if(!V.length)return null;const i=INC?(INC.i+1)%V.length:0;INC={v:V,i,y:0,p:0,f:R.domElement.clientWidth<R.domElement.clientHeight?72:56};goal.on=false;return {n:V[i].n,i,c:V.length}};
 api.inOn=()=>!!INC;api.bin=on=>binOn(on);api.binOn=()=>!!BIN;api.binX=()=>BIN?Math.round(35/BIN.f*10)/10:1;
 api.joy=(x,y)=>{JX=x;JY=y};
@@ -1201,13 +1205,13 @@ if(car){DRV.v=0;DRV.x=px;DRV.z=pz;DRV.ry=ry;DRV.gy=gY(px,pz);BCG.position.set(px
 C.t.set(px,1.2,pz);goal.on=false;return true};
 api.carIn=()=>{if(!DRV||!BCG||DRV.an)return;GEAR=1;if(BCG.userData.veh){if(DRV.m=='walk'){DRV.an={k:'in',t:0,ph:0};DRV.gy=BCG.position.y;DRV.bs={x:DRV.x,z:DRV.z,y:gY(DRV.x,DRV.z),ry:DRV.ry,mode:'stand'};DRV.sp=0}else{if(Math.abs(DRV.v)>1.2)return;DRV.v=0;DRV.an={k:'out',t:0,ph:0}}return}if(DRV.m=='walk'){DRV.m='car';DRV.x=BCG.position.x;DRV.z=BCG.position.z;DRV.ry=BCG.rotation.y;DRV.v=0;C.th=Math.atan2(-Math.cos(DRV.ry),Math.sin(DRV.ry));C.r=12;C.ph=1.02}
 else{DRV.v=0;const ox=Math.sin(DRV.ry)*-1.7,oz=Math.cos(DRV.ry)*-1.7;let x=DRV.x+ox,z=DRV.z+oz;if(blocked(x,z,.35)){x=DRV.x-ox;z=DRV.z-oz}DRV.m='walk';DRV.x=x;DRV.z=z;DRV.cr=8}};
-api.mapInfo=()=>{const P=DRV?(DRV.m=='car'&&BCG?{x:BCG.position.x,z:BCG.position.z,ry:BCG.rotation.y}:{x:DRV.x,z:DRV.z,ry:DRV.ry-Math.PI/2}):null;return {P,MAPR,PLACES,HQ,SITE,WH,GAR,OUTL:OUTL.map(l=>({x:l.x,z:l.z,f:l.f}))}};
+api.mapInfo=()=>{PLACES.forEach(p=>{if(p.ne==null)p.ne=PNM(p.n)});const P=DRV?(DRV.m=='car'&&BCG?{x:BCG.position.x,z:BCG.position.z,ry:BCG.rotation.y}:{x:DRV.x,z:DRV.z,ry:DRV.ry-Math.PI/2}):null;return {P,MAPR,PLACES,HQ,SITE,WH,GAR,OUTL:OUTL.map(l=>({x:l.x,z:l.z,f:l.f}))}};
 api.camT=()=>({x:C.t.x,z:C.t.z,r:C.r,n:NFv,wk:WXK,wet,dust,drv:!!DRV});api.dState=()=>DRV?Object.assign({m:DRV.an?'busy':DRV.m,v:Math.abs(DRV.v||0),rv:(DRV.v||0)<-.3},DRV.an?{}:drvNear()):null;
 /* v65 رحلة الفريق للمعاينة (owner: «يطلعون بالسيارة بس ما يتحكم بهم اللاعب، ينزلون، يشوفون المشروع، يسولفون قدام الناس، ويرجعون») */
 let TRIP=null;
 function tripPath(L){const sx=HQ.x+3,sz=HQ.z+HQD.D/2+5,P=[[sx,sz],[sx,24]];if(L.ar!=null){const x=L.x-3.5;P.push([x,24],[x,36])}else if(L.z>=50&&L.z<=80&&!L.st){P.push([-2,24],[-2,64],[L.x,64],[L.x,L.f>0?60:68])}else{P.push([-2,24],[-2,64],[L.x+4,64])}return P}
 api.trip=o=>{if(!api.ok||DRV||TRIP||!OUTL[o.lot]){o.done&&o.done();return false}INC=null;BIN=null;const L=OUTL[o.lot],P=tripPath(L),g=new T.Group();const v=vehicle('#f2f3f1','u');g.add(v);scene.add(g);g.position.set(P[0][0],gY(P[0][0],P[0][1]),P[0][1]);
-const sv={t:C.t.clone(),r:C.r,th:C.th,ph:C.ph};const ban=document.createElement('div');ban.className='trban';ban.innerHTML=`<b>${esc(o.ban||'')}</b>`;const sk=document.createElement('button');sk.className='trsk';sk.textContent='⏭ تخطَّ';const st=document.querySelector('.stage')||document.body;st.append(ban,sk);
+const sv={t:C.t.clone(),r:C.r,th:C.th,ph:C.ph};const ban=document.createElement('div');ban.className='trban';ban.innerHTML=`<b>${esc(o.ban||'')}</b>`;const sk=document.createElement('button');sk.className='trsk';sk.textContent=TL('⏭ تخطَّ','⏭ Skip');const st=document.querySelector('.stage')||document.body;st.append(ban,sk);
 TRIP={o,L,P,i:1,g,sv,ban,sk,ph:'drive',t:0,ppl:[],li:0,lt:0,bs:false};sk.onclick=()=>tripEnd();goal.on=false;return true};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function tripPeople(){const T0=TRIP,g=T0.g,o=T0.o,c=g.position,ry=g.rotation.y,fx=Math.cos(ry),fz=-Math.sin(ry);const lx=-fz,lz=fx;const LK=[o.boss||{top:'#1f2229',low:'#1f2229',shirt:'#f4f4f2',tie:'#6e1f2a',sleeve:1,suit:1,must:1,beard:1,skin:'#c99a74'},{top:'#e9e6df',low:'#2e3238',vest:1,helm:1,must:1,skin:'#b98a66'},{top:'#cfd8e6',low:'#2b2f36',shirt:'#cfd8e6',sleeve:1,gl:1,must:1,skin:'#c49b78'},{top:'#f3f1ea',low:'#f3f1ea',sleeve:1,dish:1,shem:1,beard:1,skin:'#b38563'},{top:'#e8e2d4',low:'#e8e2d4',sleeve:1,dish:1,skin:'#a87a58'},{top:'#2d3a52',low:'#24262b',skin:'#c99a74'}];
@@ -1228,7 +1232,7 @@ function tripMove(dt){const T0=TRIP,C0=T0.cen;let all=true;T0.ppl.forEach((p,k)=
 if(d>.08){all=false;const m=Math.min(d,u.sp*dt);p.position.x+=dx/d*m;p.position.z+=dz/d*m;p.position.y=gY(p.position.x,p.position.z);let ty=Math.atan2(dx,dz),dr=ty-p.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));p.rotation.y+=dr*Math.min(1,dt*8);u.ph+=dt*u.sp*5.5;const w=Math.sin(u.ph);if(j)pose(j,[w*.5,-w*.5],[Math.max(0,-w)*.6,Math.max(0,w)*.6],[-w*.4,w*.4],[-.25,-.25]);u.w=1}
 else{let ty=Math.atan2(C0.x-p.position.x,C0.z-p.position.z),dr=ty-p.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));p.rotation.y+=dr*Math.min(1,dt*4);u.w=0}});return all}
 function tripSay(k,t){const T0=TRIP;if(T0.bub){T0.bub.parent&&T0.bub.parent.remove(T0.bub)}const p=T0.ppl[k];if(!p)return;const b=spr(t,{h:.46,bg:'rgba(255,255,255,.95)',fg:'#16222b'});b.position.y=2.62;p.add(b);T0.bub=b;T0.spk=k}
-function tripEnd(){const T0=TRIP;if(!T0)return;TRIP=null;scene.remove(T0.g);T0.ppl.forEach(p=>scene.remove(p));T0.ban.remove();T0.sk.remove();C.t.copy(T0.sv.t);C.r=T0.sv.r;C.th=T0.sv.th;C.ph=T0.sv.ph;SOL=null;const f=document.createElement('div');f.className='trfade';f.textContent='🚙 عادوا إلى الشركة';document.body.append(f);setTimeout(()=>f.remove(),1600);setTimeout(()=>{T0.o.done&&T0.o.done()},700)}
+function tripEnd(){const T0=TRIP;if(!T0)return;TRIP=null;scene.remove(T0.g);T0.ppl.forEach(p=>scene.remove(p));T0.ban.remove();T0.sk.remove();C.t.copy(T0.sv.t);C.r=T0.sv.r;C.th=T0.sv.th;C.ph=T0.sv.ph;SOL=null;const f=document.createElement('div');f.className='trfade';f.textContent=TL('🚙 عادوا إلى الشركة','🚙 Back at the company');document.body.append(f);setTimeout(()=>f.remove(),1600);setTimeout(()=>{T0.o.done&&T0.o.done()},700)}
 function tripStep(dt){const T0=TRIP;if(!T0)return;T0.t+=dt;const g=T0.g;
 if(T0.ph=='drive'){const [tx,tz]=T0.P[T0.i],dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz),sp=(T0.i==1||T0.i==T0.P.length-1)?7:20,m=Math.min(d,sp*dt);const ty=Math.atan2(-dz,dx);let dr=ty-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*Math.min(1,dt*6);if(d>.05){g.position.x+=dx/d*m;g.position.z+=dz/d*m;g.position.y=gY(g.position.x,g.position.z)}if(d<.4){T0.i++;if(T0.i>=T0.P.length){T0.ph='talk';T0.t=0;tripPeople();T0.ban.classList.remove('on')}}
 if(!T0.bs&&T0.i>=T0.P.length-2&&T0.i>1&&T0.o.ban){T0.bs=true;T0.ban.classList.add('on');setTimeout(()=>T0.ban&&T0.ban.classList.remove('on'),3600)}
@@ -1362,7 +1366,7 @@ const fuel=grp(gn,-3.6,0,1);for(let i=0;i<3;i++)cy(fuel,.3,.3,.9,mat(['#2c5a8a',
 setPick(gn,{t:'gen'});scene.userData.gen=gn}
 function hqAC(Wd,D,F,base,tr){const am=mat('#ecece8',{roughness:.6}),dm=mat('#55595e');for(let f=0;f<F;f++){const y=base+f*FH+1.4;for(const s of[-1,1]){const g=grp(hqG,s*(Wd/2+.32),y,-D/2+1.6+((f%2)?1.2:0));rb(g,.36,.6,.85,.04,am,0,0,0);cy(g,.24,.24,.04,dm,s*.18,.02,0,16).rotation.z=Math.PI/2;bx(g,.3,.05,.5,dm,-s*.2,-.34,0)}}}
 /* ---- the manager's car at the company door: grows with the level ---- */
-const BCAR=[{l:1,n:'سيارة صالون قديمة'},{l:3,n:'سيارة صالون حديثة'},{l:6,n:'سيارة دفع رباعي'},{l:10,n:'سيارة صالون فخمة سوداء'},{l:15,n:'جيب كبير فخم'},{l:20,n:'موكب المدير: سيارتا جيب سوداوان'}];
+const BCAR=[{l:1,n:TL('سيارة صالون قديمة','Old sedan')},{l:3,n:TL('سيارة صالون حديثة','Modern sedan')},{l:6,n:TL('سيارة دفع رباعي','4x4 SUV')},{l:10,n:TL('سيارة صالون فخمة سوداء','Black luxury sedan')},{l:15,n:TL('جيب كبير فخم','Big luxury jeep')},{l:20,n:TL('موكب المدير: سيارتا جيب سوداوان',"Boss's convoy: two black jeeps")}];
 const bcTier=L=>BCAR.reduce((a,c,i)=>L>=c.l?i:a,0);
 function suv(p,c,x,z,ry,o={}){const g=vehicle(c,'u',o);g.position.set(x,0,z);g.rotation.y=ry;g.scale.setScalar(o.s||1);p.add(g);return g}
 function bossCar(S){if(S.job)return;const i=bcTier(S.lvl||1),x=HQ.x-HQD.Wd/4,z=HQ.z+HQD.D/2+3.4;let g;
@@ -1374,7 +1378,7 @@ else if(i==4)g=suv(scene,'#eeeee9',x,z,0,{s:1.08,chr:1,rail:1});
 else{g=suv(scene,'#0c0d0f',x,z,0,{s:1.1,chr:1,rail:1});const e=suv(scene,'#0c0d0f',x-6.2,z,0,{s:1.1,chr:1});lxG.add(e);e.position.y=gY(x-6.2,z);setPick(e,{t:'car'})}
 lxG.add(g);setPick(g,{t:'car'});BCG=g;BCG.userData.home=[x,z,0];GRD=null;g.position.y=gY(x,z);if(DRV&&DRV.m=='car'){g.position.set(DRV.x,0,DRV.z);g.rotation.y=DRV.ry}}
 /* ---- scenery that grows with the company level ---- */
-const SCN={2:'ساحة سيارات الشركة (تكبر كل مستوى)',4:'حفّارة تعمل في الموقع',6:'قلّابة تنقل التراب',8:'كشك حراسة وبوابة',10:'نافورة أمام الشركة',12:'رافعة ثانية في الموقع',14:'لوحة إعلانات باسم شركتك',16:'ألواح شمسية وإضاءة ليلية للبناية',18:'طائرة مروحية للشركة',20:'أضواء كاشفة في الليل'};
+const SCN=EN?{2:'Company car park (grows every level)',4:'An excavator working at the site',6:'A dump truck moving soil',8:'Guard booth and gate',10:'A fountain in front of the company',12:'A second crane at the site',14:'A billboard with your company name',16:'Solar panels and night lights on the building',18:'A company helicopter',20:'Searchlights at night'}:{2:'ساحة سيارات الشركة (تكبر كل مستوى)',4:'حفّارة تعمل في الموقع',6:'قلّابة تنقل التراب',8:'كشك حراسة وبوابة',10:'نافورة أمام الشركة',12:'رافعة ثانية في الموقع',14:'لوحة إعلانات باسم شركتك',16:'ألواح شمسية وإضاءة ليلية للبناية',18:'طائرة مروحية للشركة',20:'أضواء كاشفة في الليل'};
 let lxG=null;
 function animCrane(c,ph,topY_){const j=c.getObjectByName('jib'),tr=c.getObjectByName('trol'),ca=c.getObjectByName('cable'),hk=c.getObjectByName('hook'),ld=c.getObjectByName('load');
 const hy=Math.max(2,36.6-topY_-3+Math.sin(t*.35+ph)*1.5);j.rotation.y=Math.sin(t*.1+ph)*1.1+.6+ph;tr.position.x=-6-((Math.sin(t*.22+ph)+1)*6);ca.scale.y=hy;ca.position.y=-hy/2;hk.position.y=-hy;ld.position.y=-hy+1}
@@ -1399,8 +1403,8 @@ const n=220,P=new Float32Array(n*3),ph=[];for(let i=0;i<n;i++)ph.push([rnd(),rnd
 g.add(new T.Points(pg,new T.PointsMaterial({color:'#e8f4ff',size:.11,transparent:true,opacity:.85})));LXA.push(()=>{for(let i=0;i<n;i++){const u=(t*.7+ph[i][0])%1,r=.25+u*2.2;P[i*3]=Math.cos(ph[i][1])*r;P[i*3+1]=1.85+u*2.6-u*u*3.9;P[i*3+2]=Math.sin(ph[i][1])*r}pg.attributes.position.needsUpdate=true})}
 if(L>=12||U.eq>=3){const c2=crane.clone();c2.position.set(SITE.x-10,0,SITE.z+1);c2.traverse(o=>o.userData={...o.userData});lxG.add(c2);LXA.push(()=>{animCrane(c2,2.1,topY);const ld=c2.getObjectByName('load');ld.visible=G&&G.projects.length>0})}
 if(L>=14){const g=grp(lxG,-2,0,17.4);for(const x of[-3.6,3.6])cy(g,.14,.18,6.6,dk,x,3.3,-.2,12);bx(g,10.4,3.6,.25,dk,0,6.3,-.25);
-const bt=ctex(1024,360,(x,w,h)=>{const gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#1b2a3a');gr.addColorStop(1,'#0e1720');x.fillStyle=gr;x.fillRect(0,0,w,h);x.fillStyle='#e3c475';x.fillRect(0,h-26,w,26);x.direction='rtl';x.textAlign='center';x.fillStyle='#fff';
-let s=110;x.font=`800 ${s}px Cairo, Tahoma`;const nm=S.name||'شركة المقاولات';while(x.measureText(nm).width>w-60&&s>40){s-=6;x.font=`800 ${s}px Cairo, Tahoma`}x.fillText(nm,w/2,135);x.font='600 54px Cairo, Tahoma';x.fillStyle='#e3c475';x.fillText('مقاولات عامة · بناء · طرق · جسور',w/2,250)});
+const bt=ctex(1024,360,(x,w,h)=>{const gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#1b2a3a');gr.addColorStop(1,'#0e1720');x.fillStyle=gr;x.fillRect(0,0,w,h);x.fillStyle='#e3c475';x.fillRect(0,h-26,w,26);x.direction=DIR;x.textAlign='center';x.fillStyle='#fff';
+let s=110;x.font=`800 ${s}px Cairo, Tahoma`;const nm=S.name||TL('شركة المقاولات','Contracting Company');while(x.measureText(nm).width>w-60&&s>40){s-=6;x.font=`800 ${s}px Cairo, Tahoma`}x.fillText(nm,w/2,135);x.font='600 54px Cairo, Tahoma';x.fillStyle='#e3c475';x.fillText(TL('مقاولات عامة · بناء · طرق · جسور','General Contracting · Building · Roads · Bridges'),w/2,250)});
 const bm=new T.MeshStandardMaterial({map:bt,emissive:'#ffffff',emissiveMap:bt,emissiveIntensity:.2,roughness:.5});const p=new T.Mesh(new T.PlaneGeometry(10,3.4),bm);p.position.set(0,6.3,-.1);g.add(p);LXN.push(f=>bm.emissiveIntensity=.2+f*.45)}
 if(L>=16){const pm=mat('#1f3354',{roughness:.2,metalness:.6});for(const sgn of[-1,1])for(let z=-6;z<=4;z+=1.4)for(let i=0;i<2;i++){const x=sgn*(1.6+i*2.3),yy=6.66+(3.55-Math.abs(x))*Math.tan(.18);const pn=bx(lxG,2,.06,1.2,pm,WH.x+x,yy+.06,WH.z+z);pn.rotation.z=-sgn*.18}
 const led=mat('#9fe8ff',{emissive:'#9fe8ff',emissiveIntensity:.2});const {Wd,D,ry}=HQD,bH=ry+1.3;CS=false;for(const sx of[-1,1])for(const sz of[-1,1])bx(lxG,.12,bH,.12,led,HQ.x+sx*(Wd/2+.22),bH/2,HQ.z+sz*(D/2+.22));
@@ -1495,7 +1499,7 @@ else for(let q=-Wd/2+1.4;q<Wd/2-1;q+=2.4){if(f==0&&Math.abs(q)<1.6)continue;cons
 bx(g,2,2.4,.08,j?mat('#3a3d40'):mat(glassy?'#2d3e48':'#6b4a2e',{roughness:.5,metalness:glassy?.6:0}),0,base+1.2,bz+D/2+.05);
 bx(g,3.4,.15,1.4,trim,0,base+2.75,bz+D/2+.7);bx(g,3,.15,.9,mat('#bfb6a6',{roughness:.9}),0,.38,bz+D/2+.45);
 /* name sign on the front + rooftop */
-const nm=((()=>{try{return JSON.parse(x.s||'{}').ttl===Math.floor((Date.now()/864e5+5)/7)-1}catch(e){return false}})()?'👑 ':'')+String(x.n||'شركة').slice(0,40),[sb,sf]=RSG[i%RSG.length],sm=new T.MeshStandardMaterial({map:signTex(nm,j?'#3a3d40':sb,j?'#d0d0d0':sf),roughness:.5,emissive:'#ffffff',emissiveIntensity:.08});
+const nm=((()=>{try{return JSON.parse(x.s||'{}').ttl===Math.floor((Date.now()/864e5+5)/7)-1}catch(e){return false}})()?'👑 ':'')+String(x.n||TL('شركة','Company')).slice(0,40),[sb,sf]=RSG[i%RSG.length],sm=new T.MeshStandardMaterial({map:signTex(nm,j?'#3a3d40':sb,j?'#d0d0d0':sf),roughness:.5,emissive:'#ffffff',emissiveIntensity:.08});
 const sgn=new T.Mesh(new T.PlaneGeometry(Math.min(Wd-1,9),Math.min(Wd-1,9)*180/1024),sm);sgn.position.set(0,base+(F>1?FH2+.1:FH2-.25),bz+D/2+.14);g.add(sgn);
 const rs=grp(g,0,H+.6,bz-D/2+1.2);[-2.6,2.6].forEach(q=>cy(rs,.06,.06,1.6,'#5b6167',q,.8,0,6));const rb2=new T.Mesh(new T.PlaneGeometry(6,6*180/1024),sm);rb2.position.set(0,1.9,0);rs.add(rb2);
 /* Iraqi roof: water tanks + AC units */
@@ -1506,7 +1510,7 @@ if(!j){const cc=['#f2f2f0','#1b1d22','#8a8f94','#6e1f2a'][i%4];const v=car(cc,0,
 palms2r(g,[[-PW/2+1.4,pz+PD/2-1.4,5.5],[PW/2-1.4,pz-PD/2+1.4,6]]);
 /* floating labels: seen from far while driving */
 const s1=spr(`🏢 ${nm}`,{h:1.1});s1.position.set(0,H+3.4,bz);g.add(s1);
-const s2=spr(j?'⛔ مغلقة — أفلست':`${x.sx=='f'?'المديرة':'المدير'} ${x.b||''} · مستوى ${x.l||1}`,{h:.7});s2.position.set(0,H+2.3,bz);g.add(s2);
+const s2=spr(j?TL('⛔ مغلقة — أفلست','⛔ Closed — bankrupt'):TL(`${x.sx=='f'?'المديرة':'المدير'} ${x.b||''} · مستوى ${x.l||1}`,`Boss ${x.b||''} · Level ${x.l||1}`),{h:.7});s2.position.set(0,H+2.3,bz);g.add(s2);
 g.traverse(o=>{if(o.isMesh)o.receiveShadow=true})}
 function palms2r(g,l){g.updateMatrixWorld(true);const before=scene.children.length;palms(l.map(([x,z,h])=>{const v=new T.Vector3(x,0,z).applyMatrix4(g.matrixWorld);return [v.x,v.z,h]}));scene.children.splice(before).forEach(o=>rivG.add(o))}
 function rivals(){const L=(window.ON&&ON.dist?ON.dist():[]).slice().sort((a,b)=>String(a.u)<String(b.u)?-1:1).slice(0,RVS.length),k=L.map(x=>[x.u,x.n,x.b,x.l,x.bl,x.sx,x.j?1:0].join(':')).join('|');window.RIVS=L;
@@ -1521,7 +1525,7 @@ S.staff.forEach(p=>{let o=PP.get(p.id);const k=p.role+p.lv+p.h+p.f;if(o&&o.k!==k
 let i=0;S.staff.forEach(p=>{if(p.role=='eng'||p.role=='acc'){const d=DESKS[i++];if(d)d.seat.material=mat(SEAT[p.lv],{roughness:.85})}});for(;i<DESKS.length;i++)DESKS[i].seat.material=mat(SEAT[1],{roughness:.85});
 const bl=S.look||'s';if(bossP&&bossP.lk!==bl){people.remove(bossP.g);rmPick(bossP.g);bossP=null}
 if(!bossP){const BL={s:{top:'#1f2229',low:'#1f2229',shirt:'#f4f4f2',tie:'#6e1f2a',sleeve:1,suit:1},d:{top:'#f3f1ea',low:'#f3f1ea',sleeve:1,dish:1},y:{top:'#f3f1ea',low:'#f3f1ea',sleeve:1,dish:1,shem:1},h:{fem:1,top:'#2a3242',low:'#2a3242',hij:'#5a3d6b',sleeve:1},a:{fem:1,top:'#17161b',low:'#17161b',hij:'#17161b',sleeve:1}}[bl]||{};const g=person(Object.assign(BL.fem?{eye:1,skin:'#d4a988'}:{must:1,beard:1,eye:1,hair:'#1a1410',skin:'#c99a74'},BL));g.traverse(o=>{if(o.isMesh)o.userData.pick={t:'boss'}});people.add(g);PICK.push(g);bossP={g,j:g.userData.j,lk:bl,tag:spr('',{h:.42})};bossP.tag.position.y=2.15;g.add(bossP.tag)}
-setSpr(bossP.tag,(S.sex=='f'?'المديرة':'المدير')+(S.boss?' '+S.boss:''),{bg:'rgba(120,92,30,.9)'});
+setSpr(bossP.tag,TL(S.sex=='f'?'المديرة':'المدير','Boss')+(S.boss?' '+S.boss:''),{bg:'rgba(120,92,30,.9)'});
 site(S);crates(S);city(S);lvlX(S);lots(S);SOL=null};
 api._dbg=()=>({mkDz,mkRl,mkTk,mkMx,mkCr,mkPm,cars:()=>cars,WATER,PLACES,town,gY,OUTL,lots,hitS,solids,SG,BCG:()=>BCG,DRV:()=>DRV,car,suv,vehicle,vGeo,pose,person,look,scanify,T,HEAD,goal,lookFace,bossP:()=>bossP,FXC,FXS,FXB,R,people,cam,scene,PP,C,tod:()=>tod,setTod:v=>tod=v,wxf:(a,b,c,w)=>{dust=a;heat=b;frost=c;wet=w}});api.SCN=SCN;api.BCAR=BCAR;api.bcTier=bcTier;api.focus=focus;api._step=n=>{for(let i=0;i<n;i++)step(1/30)};
 api.fx=n=>{if(n=='done'&&api.ok){fireworks(SITE.x,22,SITE.z);return}if(n=='truck'&&api.ok){const u=truck.userData;if(!u.st){u.st=1;u.x=-90;u.bed.visible=true}}};
