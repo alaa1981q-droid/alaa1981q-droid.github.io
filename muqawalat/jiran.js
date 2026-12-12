@@ -81,6 +81,9 @@ prev.filter(u=>cur.indexOf(u)<0).forEach(u=>{if(!(s.rlB||[]).includes(u))send(u,
 
 /* deal messages */
 function onMsg(v){const s=S();if(!s||!v||!v.f)return false;let d={};try{d=JSON.parse(v.d||'{}')}catch(e){}const k=v.k,j=s.job,nm=v.fn||T('شركة','A company');
+/* v160: «فلان زار شركتك» — another player came into my company; offer to visit back */
+if(k=='vis'){const bn=String(d.b||v.fb||'').slice(0,20),cn=String(d.n||nm).slice(0,40),f=d.sx=='f';log(T(`🚶 ${f?'المديرة':'المدير'} ${bn} من «${cn}» ${f?'زارت':'زار'} شركتك وسلّمتَ ${f?'عليها':'عليه'}`,`🚶 Boss ${bn} from «${cn}» visited your company`),'g');
+ const g=G();if(g&&g.show)g.show({t:T('🚶 زيارة لشركتك','🚶 A visit to your company'),b:T(`${f?'المديرة':'المدير'} ${bn} صاحب${f?'ة':''} «${cn}» ${f?'جاءت':'جاء'} إلى شركتك، وخرجتَ واستقبلته عند الباب. هل تردّ الزيارة؟`,`Boss ${bn}, owner of «${cn}», came to your company and you welcomed them at the door. Visit back?`),o:[[T('🔁 ردّ الزيارة','🔁 Visit back'),()=>{const x=others().find(q=>q.u==v.f);if(x&&ON.visit)ON.visit(x);else toast(T('شركته غير ظاهرة الآن، حاول لاحقًا','Their company is not listed now, try later'),'r')},'y'],[T('لاحقًا','Later'),null,'']]});return true}
 if(k==='rqGive'){const r=(s.req||[]).find(o=>o.id==d.rid&&o.q==d.q);if(!r){send(v.f,'rqBack',{rid:d.rid});return true}
 s.req=(s.req||[]).filter(o=>o!==r);s.mats+=r.q;const amt=Math.round(r.q*r.p);s.money-=amt;send(v.f,'rqPay',{rid:r.id,amt});
 log(T(`📦 وصلتنا ${r.q} وحدة مواد من «${nm}» ودفعنا لهم ${fm(amt)}`,`📦 ${r.q} material units arrived from "${nm}" and we paid them ${fm(amt)}`),'g');toast(T(`📦 وصلتك ${r.q} وحدة من «${nm}»`,`📦 ${r.q} units arrived from "${nm}"`),'g');save();return true}
