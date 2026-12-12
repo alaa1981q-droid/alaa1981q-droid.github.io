@@ -2,7 +2,7 @@
    مقاسات حقيقية بالمتر · ناس بتناسب حقيقي · طابوق وحجر وزجاج · نخيل · سماء وأفق
    W.init(el) · W.sync(S) · W.focus(name) · W.fx(name) · W.onPick(k) · W._step(n) للفحص */
 window.W=(()=>{
-const api={ok:false,onPick:null,T:null,setT(f){api.T=f},sync(){},focus(){},fx(){}};
+let VMODE='a';const api={ok:false,onPick:null,T:null,setT(f){api.T=f},vm(m){VMODE=m||'a'},sync(){},focus(){},fx(){}};
 const T=window.THREE;if(!T)return api;
 
 const FL=[1,2,3,5,7,9],BW=[12,13,15,17,19,21],DP=[4.2,11,11,12,12,12],FH=3.6;
@@ -1091,6 +1091,11 @@ while(p){if(!p.visible||(p.userData&&(p.userData.j||p.userData.nosol)))return;if
 const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(o.isInstancedMesh){if(o.count>400)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,_sm);_sm.premultiply(o.matrixWorld);_sb.copy(g.boundingBox).applyMatrix4(_sm);solAdd(_sb,v)}return}
 _sb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);solAdd(_sb,v)});SOL=1}
 function hitS(x,z,r,ign){if(blocked(x,z,r))return true;if(!SOL||t-SOLt>3)solids();for(let i=Math.floor((x-r)/4);i<=Math.floor((x+r)/4);i++)for(let k=Math.floor((z-r)/4);k<=Math.floor((z+r)/4);k++){const c=SG.get(i*1000+k);if(c)for(const e of c)if(e[4]!==ign&&x>e[0]-r&&x<e[1]+r&&z>e[2]-r&&z<e[3]+r)return true}return false}
+/* v119 (owner: «يخترق العمود، الناس يدخلون بسيارته، وهو يخترق سيارته… ما أريد أي اختراقات»): the whole car outline is checked (12 points), a car already touching something may only move OUT of it, pedestrians block the car and the walking boss, and pedestrians wait for the boss car */
+const CPT=[];[-2.25,-1.1,0,1.1,2.25].forEach(a=>[-.82,.82].forEach(b=>CPT.push([a,b])));CPT.push([2.4,0],[-2.4,0]);
+function carIn(x,z,m){if(!BCG)return false;const dx=x-BCG.position.x,dz=z-BCG.position.z,ry=BCG.rotation.y,c=Math.cos(ry),s=Math.sin(ry),lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<2.45+m&&Math.abs(lz)<1.02+m}
+function pedAt(x,z,r){for(const q of PEDS)if(Math.abs(q.x-x)<r+.3&&Math.abs(q.z-z)<r+.3)return true;return false}
+function fpN(x,z,ry){const c=Math.cos(ry),s=Math.sin(ry);let n=0;for(const p of CPT){const px=x+p[0]*c+p[1]*s,pz=z-p[0]*s+p[1]*c;if(hitS(px,pz,.2,BCG)||pedAt(px,pz,.2))n++}return n}
 const inWH=(x,z)=>x>WH.x-6.8&&x<WH.x+6.8&&z>WH.z-6.8&&z<WH.z+4.9;
 const angW=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function drvNear(){if(!DRV)return null;const d=(x,z)=>Math.hypot(DRV.x-x,DRV.z-z);const n={};
@@ -1121,7 +1126,7 @@ scene.add(g);MECH={g,x:st.x,z:st.z,ry:0,tx:tg.x,tz:tg.z,ox:st.x,oz:st.z,ph:0,t:0
 api.mechOn=()=>!!MECH&&MECH.ph<2;api._mstep=mechStep;api._mech=()=>MECH&&{ph:MECH.ph,t:+MECH.t.toFixed(1),x:+MECH.x.toFixed(1),z:+MECH.z.toFixed(1),tx:+MECH.tx.toFixed(1),tz:+MECH.tz.toFixed(1)};
 function drvStep(dt){smoke(dt);mechStep(dt);if(!DRV)return;const D=DRV;if(D.an){anStep(D,dt);return}
 if(D.m=='walk'){const fx=-Math.sin(C.th),fz=-Math.cos(C.th),rx=Math.cos(C.th),rz=-Math.sin(C.th);let vx=fx*JY+rx*JX,vz=fz*JY+rz*JX;const m=Math.hypot(vx,vz);D.sp=0;
-if(m>.08){const k=Math.min(1,m)*(m>.85?4.2:2.6)/m;vx*=k;vz*=k;D.sp=Math.hypot(vx,vz);const nx=D.x+vx*dt,nz=D.z+vz*dt,stuck=hitS(D.x,D.z,.3,null);if(stuck||!hitS(nx,D.z,.3,null))D.x=nx;if(stuck||!hitS(D.x,nz,.3,null))D.z=nz;D.ry+=angW(Math.atan2(vx,vz)-D.ry)*Math.min(1,dt*10)}
+if(m>.08){const k=Math.min(1,m)*(m>.85?4.2:2.6)/m;vx*=k;vz*=k;D.sp=Math.hypot(vx,vz);const nx=D.x+vx*dt,nz=D.z+vz*dt,bh=(x,z)=>hitS(x,z,.3,null)||carIn(x,z,.25)||pedAt(x,z,.3),stuck=bh(D.x,D.z),okM=(x,z)=>!bh(x,z)||(stuck&&!hitS(x,z,.12,null)&&!carIn(x,z,0)&&!pedAt(x,z,.05));if(okM(nx,D.z))D.x=nx;if(okM(D.x,nz))D.z=nz;D.ry+=angW(Math.atan2(vx,vz)-D.ry)*Math.min(1,dt*10)}
 const k=1-Math.pow(.003,dt),iw=inWH(D.x,D.z);C.t.x+=(D.x-C.t.x)*k;C.t.z+=(D.z-C.t.z)*k;C.t.y+=(1.1-C.t.y)*k;C.r+=((iw?Math.min(5.2,D.cr):D.cr)-C.r)*k*(iw?1.4:.6);if(iw&&C.ph>1.25)C.ph+=(1.25-C.ph)*k}
 else if(BCG){/* v28 (owner: «بانزين تبقى تمشي… بريك تخفّف، الضغط المطوّل يوقف، لمسة خفيفة تخفيف») */
 /* v29 (owner: «ما بيها رجوع للخلف»): holding the brake while stopped (or already going back) = reverse; gas while going back brakes then goes forward */
@@ -1138,7 +1143,8 @@ const tc=(x,z)=>{for(const c of cars){if(Math.abs(x-c.x)<2.55&&Math.abs(z-c.g.po
 {const c=tcAt(D.x,D.z);if(c){const sp=Math.abs(c.cv)+Math.abs(D.v);if(sp>2.5)crash(sp,c);else c.hold=Math.max(c.hold,1);D.x-=Math.cos(D.ry)*Math.sign(D.v||1)*.15;D.z+=Math.sin(D.ry)*Math.sign(D.v||1)*.15;D.v=0}}
 const dmg=(G&&G.carD)||0,vmax=MECH&&MECH.ph<2?0:dmg>=100?4:D.fast*(1-Math.min(.6,dmg/170));D.v=Math.max(MECH&&MECH.ph<2?0:-4,Math.min(vmax,D.v));
 const nx=D.x+Math.cos(D.ry)*D.v*dt,nz=D.z-Math.sin(D.ry)*D.v*dt,hx=Math.cos(D.ry)*1.9*Math.sign(D.v||1),hz=-Math.sin(D.ry)*1.9*Math.sign(D.v||1);
-const sx_=Math.sin(D.ry)*.55,sz_=Math.cos(D.ry)*.55,stk=hitS(D.x,D.z,.7,BCG);let hitT=0;{const c=tcAt(nx,nz);if(c){const sp=Math.abs(c.cv)+Math.abs(D.v);if(sp>2.5)crash(sp,c);else c.hold=Math.max(c.hold,1);D.v=-D.v*.25;hitT=1}}if(hitT||Math.abs(D.v)<1e-3){}else if(!stk&&(hitS(nx+hx,nz+hz,.7,BCG)||hitS(nx+hx*.7+sx_,nz+hz*.7+sz_,.45,BCG)||hitS(nx+hx*.7-sx_,nz+hz*.7-sz_,.45,BCG)||hitS(nx,nz,.8,BCG))){if(Math.abs(D.v)>3)SND_HIT=1;D.v*=-.2}else{D.x=nx;D.z=nz}
+let hitT=0;{const c=tcAt(nx,nz);if(c){const sp=Math.abs(c.cv)+Math.abs(D.v);if(sp>2.5)crash(sp,c);else c.hold=Math.max(c.hold,1);D.v=-D.v*.25;hitT=1}}if(hitT||Math.abs(D.v)<1e-3){}else{const n0=fpN(D.x,D.z,D.ry),n1=fpN(nx,nz,D.ry);if(n1>0&&n1>=n0){if(Math.abs(D.v)>3)SND_HIT=1;D.v*=-.15}else{D.x=nx;D.z=nz}}
+/* steering must not swing the car's side or back into a pole either */if(D.ry0!=null&&D.ry0!==D.ry&&fpN(D.x,D.z,D.ry)>fpN(D.x,D.z,D.ry0))D.ry=D.ry0;D.ry0=D.ry;
 D.gy=D.gy==null?gY(D.x,D.z):D.gy+(gY(D.x,D.z)-D.gy)*Math.min(1,dt*8);BCG.position.set(D.x,D.gy,D.z);BCG.rotation.y=D.ry;BCG.traverse(o=>{if(o.userData.wh)o.rotation.z-=D.v*dt/.4});
 const k=1-Math.pow(.004,dt),th=Math.atan2(-Math.cos(D.ry),Math.sin(D.ry));C.t.x+=(D.x-C.t.x)*k;C.t.z+=(D.z-C.t.z)*k;C.t.y+=(1.3-C.t.y)*k;const fr=t-LOOKT>2.5;if(fr&&Math.abs(D.v)>.5)C.th+=angW(th-C.th)*k*.5;C.r+=((D.ccr||12)-C.r)*k*.6;if(fr)C.ph+=(1.02-C.ph)*k*.4}
 goal.on=false}
@@ -1264,7 +1270,7 @@ WXO.pud.visible=wet>.08;WXO.pm.opacity=Math.min(.75,wet*.8);
 }
 env(dt,WXK);LXA.forEach(f=>f(dt));
 const fa=flag.geometry.attributes.position,fb=flag.userData.b;for(let i=0;i<fa.count;i++){const x=fb[i*3];fa.setZ(i,Math.sin(x*2.6-t*5)*.12*(x+1.2)/2.4)}fa.needsUpdate=true;flag.geometry.computeVertexNormals();
-PEDS.forEach(q=>{q.x+=q.v*dt;if(q.x>75)q.x=-75;if(q.x<-75)q.x=75;q.g.position.set(q.x,.2,q.z);q.g.rotation.y=q.v>0?Math.PI/2:-Math.PI/2;const s1=Math.sin(t*6+q.ph),c1=Math.cos(t*6+q.ph);pose(q.j,[s1*.4,-s1*.4],[Math.max(0,-c1)*.6,Math.max(0,c1)*.6],[-s1*.3,s1*.3],[-.2,-.2])});
+PEDS.forEach(q=>{const nx=q.x+q.v*dt*3;if(carIn(nx,q.z,.35)||(DRV&&DRV.m=='walk'&&Math.hypot(DRV.x-nx,DRV.z-q.z)<.9)){q.wt=(q.wt||0)+dt;if(q.wt>5){q.v=-q.v;q.wt=0}q.g.position.set(q.x,.2,q.z);return}q.wt=0;q.x+=q.v*dt;if(q.x>75)q.x=-75;if(q.x<-75)q.x=75;q.g.position.set(q.x,.2,q.z);q.g.rotation.y=q.v>0?Math.PI/2:-Math.PI/2;const s1=Math.sin(t*6+q.ph),c1=Math.cos(t*6+q.ph);pose(q.j,[s1*.4,-s1*.4],[Math.max(0,-c1)*.6,Math.max(0,c1)*.6],[-s1*.3,s1*.3],[-.2,-.2])});
 fwStep(dt);
 cars.forEach(c=>{const s=Math.sign(c.v),cz=c.g.position.z,ob=(x,z,len)=>{const d=(x-c.x)*s;return Math.abs(z-cz)<2.3&&d>0&&d<len};let tg=c.v,by=0;
 if(c.hold>0){c.hold-=dt;tg=0}else{if(DRV&&BCG&&ob(BCG.position.x,BCG.position.z,8.5)){tg=0;by=1}else if(DRV&&DRV.m=='walk'&&ob(DRV.x,DRV.z,7)){tg=0;by=1}else for(const o of cars)if(o!==c&&Math.sign(o.v)==s&&ob(o.x,o.g.position.z,7.5)){tg=0;break}}
@@ -1323,8 +1329,8 @@ hqL=new T.PointLight('#ffd9a0',0,45,1.5);scene.add(hqL);
 NF.push(f=>{LAMPM.forEach(m=>m.emissiveIntensity=.25+f*2);lh.emissiveIntensity=.15+f*2;pm.opacity=f*.9;hl.emissiveIntensity=.4+f*1.6;tl.emissiveIntensity=.4+f*1.5;bm.opacity=f*.8;
 if(HQM.lamp)HQM.lamp.emissiveIntensity=.6+f*.8;if(HQM.inn){HQM.inn.emissive.set('#ffe2b0');HQM.inn.emissiveIntensity=f*.1}if(HQM.floor){HQM.floor.emissive.set('#ffd9a0');HQM.floor.emissiveIntensity=f*.07}
 CITYM.forEach(m=>m.emissiveIntensity=f*1.5);TWLM.forEach(m=>m.emissiveIntensity=f*(m.userData.k||1.5));if(SKYM)SKYM.emissiveIntensity=f*1.4;hqL.intensity=f*.55;hqL.position.set(HQ.x,HQD.ry*.5+2,HQ.z+HQD.D/2+9);stars.material.opacity=f})}
-function env(dt,wk){const rainy=wk=='r';tod=api.T!=null?api.T:(tod+dt/360)%1;let el,az;if(tod<.5){const a=tod/.5*Math.PI;el=Math.sin(a);az=Math.cos(a)}else{const a=(tod-.5)/.5*Math.PI;el=-Math.sin(a)*.5;az=-Math.cos(a)}
-wet+=((rainy?1:0)-wet)*Math.min(1,dt*1.5);const day=sst(-.06,.22,el),nf=1-day,dusk=tod<.5?Math.max(0,1-Math.abs(el-.05)/.2):0;NFv=nf;
+function env(dt,wk){const rainy=wk=='r';tod=api.T!=null?api.T:(tod+dt/360)%1;const tv=VMODE=='d'?.2:VMODE=='n'?.75:tod;let el,az;if(tv<.5){const a=tv/.5*Math.PI;el=Math.sin(a);az=Math.cos(a)}else{const a=(tv-.5)/.5*Math.PI;el=-Math.sin(a)*.5;az=-Math.cos(a)}
+wet+=((rainy?1:0)-wet)*Math.min(1,dt*1.5);const day=sst(-.06,.22,el),nf=1-day,dusk=tv<.5?Math.max(0,1-Math.abs(el-.05)/.2):0;NFv=nf;
 const u=sky.material.uniforms;u.top.value.copy(CC.nTop).lerp(SKY.top,day).lerp(SKY.rtop,wet*day);u.hor.value.copy(CC.nHor).lerp(SKY.hor,day).lerp(CC.dusk,dusk*.7*(1-wet)).lerp(SKY.rhor,wet*day*.9);
 _v.set(az*.85,Math.max(el,.03),.5).normalize();u.sun.value.copy(_v);u.sk.value=day*(1-wet);scene.fog.color.copy(u.hor.value);scene.fog.near=140+C.r*.6;scene.fog.far=scene.fog.near+780;
 const sunI=1.9*sst(0,.18,el)*(1-.7*wet),moonI=.42*nf*(1-.5*wet);_v.multiplyScalar(110);sun.position.copy(_v).lerp(MOONP,nf);{const fx=Math.abs(C.t.x)>60||C.t.z<-70||C.t.z>80?Math.round(C.t.x/8)*8:0,fz=fx?Math.round(C.t.z/8)*8:0;sun.position.x+=fx;sun.position.z+=fz;sun.target.position.set(fx,0,fz);sun.target.updateMatrixWorld()}
