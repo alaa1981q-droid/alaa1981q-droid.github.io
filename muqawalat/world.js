@@ -1652,7 +1652,7 @@ function env(dt,wk){const rainy=wk=='r';tod=api.T!=null?api.T:(tod+dt/360)%1;con
 wet+=((rainy?1:0)-wet)*Math.min(1,dt*1.5);const day=sst(-.06,.22,el),nf=1-day,dusk=tv<.5?Math.max(0,1-Math.abs(el-.05)/.2):0;NFv=nf;
 const u=sky.material.uniforms;u.top.value.copy(CC.nTop).lerp(SKY.top,day).lerp(SKY.rtop,wet*day);u.hor.value.copy(CC.nHor).lerp(SKY.hor,day).lerp(CC.dusk,dusk*.7*(1-wet)).lerp(SKY.rhor,wet*day*.9);
 _v.set(az*.85,Math.max(el,.03),.5).normalize();u.sun.value.copy(_v);u.sk.value=day*(1-wet);scene.fog.color.copy(u.hor.value);scene.fog.near=140+C.r*.6;scene.fog.far=scene.fog.near+780;
-const sunI=1.9*sst(0,.18,el)*(1-.7*wet),moonI=.42*nf*(1-.5*wet);_v.multiplyScalar(110);sun.position.copy(_v).lerp(MOONP,nf);{const fx=Math.abs(C.t.x)>60||C.t.z<-70||C.t.z>80?Math.round(C.t.x/8)*8:0,fz=fx?Math.round(C.t.z/8)*8:0;sun.position.x+=fx;sun.position.z+=fz;sun.target.position.set(fx,0,fz);sun.target.updateMatrixWorld()}
+const sunI=1.9*sst(0,.18,el)*(1-.7*wet),moonI=.42*nf*(1-.5*wet);_v.multiplyScalar(110);sun.position.copy(_v).lerp(MOONP,nf);{/* v159: the shadow box shrinks with the camera distance (sharper shadows close up) and follows the view */const hs=Math.max(26,Math.min(75,Math.ceil(C.r/8)*8)),fx=hs<75||Math.abs(C.t.x)>60||C.t.z<-70||C.t.z>80?Math.round(C.t.x/4)*4:0,fz=fx||hs<75?Math.round(C.t.z/4)*4:0;sun.position.x+=fx;sun.position.z+=fz;sun.target.position.set(fx,0,fz);sun.target.updateMatrixWorld();const sc=sun.shadow.camera;if(sc.right!==hs){sc.left=-hs;sc.right=hs;sc.top=hs*.94;sc.bottom=-hs*.94;sc.updateProjectionMatrix()}}
 sun.color.copy(CC.sunD).lerp(CC.sunS,dusk).lerp(CC.moon,nf);sun.intensity=sunI+moonI;
 hemi.intensity=.17+.26*day+.17*nf-wet*.15*day;hemi.color.copy(CC.hN).lerp(CC.hD,day);R.toneMappingExposure=.74+nf*.13;
 _c.copy(CC.cN).lerp(CC.cW,day).lerp(CC.cS,dusk*.8);clouds.forEach(s=>{s.material.color.copy(_c);s.material.opacity=.85*(1-.4*nf)+wet*.15;s.position.x+=s.userData.v*dt;if(s.position.x>700)s.position.x=-700});
@@ -1748,17 +1748,17 @@ FXC=new T.EffectComposer(R,rt);const mob=small||matchMedia('(pointer:coarse)').m
 if(useAO){FXS=new T.SSAOPass(scene,cam,sz.x,sz.y);FXS.beautyRenderTarget.dispose();FXS.beautyRenderTarget=new T.WebGLRenderTarget(sz.x,sz.y,{type:T.HalfFloatType,samples:4});FXS.kernelRadius=2.6;FXS.minDistance=.00005;FXS.maxDistance=.004;FXS.output=0;{const m=FXS.ssaoMaterial;m.fragmentShader=m.fragmentShader.replace('vec3( 1.0 - occlusion )','vec3( pow( 1.0 - occlusion, 3.0 ) )');m.needsUpdate=true}
 FXS.overrideVisibility=function(){const s=this.scene,c=this._visibilityCache;s.traverse(o=>{c.set(o,o.visible);if(o.isPoints||o.isLine||o.isSprite||(o.material&&(o.material.transparent||o.material.isShaderMaterial)))o.visible=false})};FXC.addPass(FXS)}
 FXB=new T.UnrealBloomPass(new T.Vector2(sz.x/2,sz.y/2),.32,.55,.9);FXC.addPass(FXB);
-FXO=new T.ShaderPass({uniforms:{tDiffuse:{value:null},exp:{value:1},vig:{value:.34},sat:{value:.9}},
+FXO=new T.ShaderPass({uniforms:{tDiffuse:{value:null},exp:{value:1},vig:{value:.34},sat:{value:.9},px:{value:new T.Vector2(1/sz.x,1/sz.y)},shp:{value:.45}},
 vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-fragmentShader:`uniform sampler2D tDiffuse;uniform float exp,vig,sat;varying vec2 vUv;
+fragmentShader:`uniform sampler2D tDiffuse;uniform float exp,vig,sat,shp;uniform vec2 px;varying vec2 vUv;
 vec3 fit(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
 vec3 aces(vec3 c){const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));const mat3 O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));c*=exp/.6;return clamp(O*fit(I*c),0.,1.);}
 vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(vec3(.0031308),c));}
-void main(){vec3 c=aces(texture2D(tDiffuse,vUv).rgb);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=srgb(c);
-/* v154 (owner: «ألوان اللعبة مو واقعية أبد»): natural Iraqi daylight — less saturation and contrast, a warm dusty air tint and lifted shadows (dust haze), instead of the punchy game look */c=(c-.5)*1.02+.5;c=mix(c,c*vec3(1.03,1.0,.94)+vec3(.035,.03,.02),.55);vec2 d=vUv-.5;c*=1.-vig*dot(d,d)*1.6;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});FXC.addPass(FXO);
+void main(){/* v159 (owner: «الدقة معاجبتني»): light unsharp mask — edges and textures read crisper at the same resolution */vec3 c0=texture2D(tDiffuse,vUv).rgb;vec3 nb=texture2D(tDiffuse,vUv+vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv-vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv+vec2(0.,px.y)).rgb+texture2D(tDiffuse,vUv-vec2(0.,px.y)).rgb;vec3 c=aces(max(c0+shp*(c0*4.-nb)*.25*2.,vec3(0.)));float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sat);c=srgb(c);
+/* v154 (owner: «ألوان اللعبة مو واقعية أبد»): natural Iraqi daylight — less saturation and contrast, a warm dusty air tint and lifted shadows (dust haze), instead of the punchy game look */c=(c-.5)*1.02+.5;c=mix(c,c*vec3(1.03,1.0,.94)+vec3(.035,.03,.02),.38);c=(c-.5)*1.04+.5;vec2 d=vUv-.5;c*=1.-vig*dot(d,d)*1.6;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});FXC.addPass(FXO);
 if(false){FXA=new T.ShaderPass(T.FXAAShader);FXC.addPass(FXA)}
 }catch(e){console.warn('fx off',e);FXC=null}}
-function fxSize(w,h){if(!FXC)return;FXC.setSize(w,h);const pr=R.getPixelRatio();if(FXA)FXA.material.uniforms.resolution.value.set(1/(w*pr),1/(h*pr))}
+function fxSize(w,h){if(!FXC)return;const pr=R.getPixelRatio();if(FXC.setPixelRatio)FXC.setPixelRatio(pr);FXC.setSize(w,h);if(FXO)FXO.uniforms.px.value.set(1/(w*pr),1/(h*pr));if(FXA)FXA.material.uniforms.resolution.value.set(1/(w*pr),1/(h*pr))}
 /* v158 (owner: «بيها تعليقة والدقة محلوى»): every person carried the 16k-triangle scanned head (+hair) even 300 m away, and the shadow map was redrawn every frame (≈16k draw calls, 4.9M triangles a frame). Far heads switch to a clustered low version (same texture/UVs, ~10× fewer triangles; invisible at that distance) and the shadow map is redrawn every 2nd frame. Sharpness is untouched. */
 function lowGeo(g,cell){const p=g.attributes.position,uv=g.attributes.uv,n=g.attributes.normal,ix=g.index?g.index.array:null;const key=new Map(),rep=new Int32Array(p.count),keep=[];for(let v=0;v<p.count;v++){const k=Math.round(p.getX(v)/cell)+'_'+Math.round(p.getY(v)/cell)+'_'+Math.round(p.getZ(v)/cell);let r=key.get(k);if(r===undefined){r=keep.length;key.set(k,r);keep.push(v)}rep[v]=r}
 const P=new Float32Array(keep.length*3),U=new Float32Array(keep.length*2),Nn=new Float32Array(keep.length*3);keep.forEach((v,i)=>{P[i*3]=p.getX(v);P[i*3+1]=p.getY(v);P[i*3+2]=p.getZ(v);if(uv){U[i*2]=uv.getX(v);U[i*2+1]=uv.getY(v)}if(n){Nn[i*3]=n.getX(v);Nn[i*3+1]=n.getY(v);Nn[i*3+2]=n.getZ(v)}});
@@ -1793,7 +1793,7 @@ const NMK=new Map();function relief(root){root.traverse(o=>{if(!o.isMesh)return;
 let QL=2,QSET='a',QAUTO=2;
 function qAuto(R){let sc=0;const hc=navigator.hardwareConcurrency||4,dm=navigator.deviceMemory||4,mob=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 sc+=hc>=8?2:hc>=6?1:0;sc+=dm>=6?2:dm>=4?1:0;let g='';try{const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');g=x?String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)):''}catch(e){}
-if(/Mali-(4|T[67])|Mali-G(31|51|52|57|68)|Adreno \(TM\) ?[3-5]\d\d|Adreno[^0-9]*[3-5]\d\d|PowerVR|SGX|Vivante|SwiftShader|llvmpipe/i.test(g))sc-=2;
+if(/Mali-(4|T[67])|Mali-G(31|51|52)|Adreno \(TM\) ?[3-5]\d\d|Adreno[^0-9]*[3-5]\d\d|PowerVR|SGX|Vivante|SwiftShader|llvmpipe/i.test(g))sc-=2;
 if(/Adreno[^0-9]*(6[4-9]|7)\d\d|Apple|Mali-G(7[6-9]|7\d\d|9\d\d)|Immortalis|Xclipse|NVIDIA|GeForce|Radeon/i.test(g))sc+=1;
 if(!mob)sc+=1;let t=sc>=4?2:sc>=2?1:0;return t}
 api.qInfo=()=>({set:QSET,auto:QAUTO,cur:QL});
@@ -1804,7 +1804,7 @@ const small=(el.clientWidth||400)<700;/* v154 (owner: «الدقة ضعيفة ح
 el.appendChild(R.domElement);R.domElement.style.touchAction='none';
 scene=new T.Scene();cam=new T.PerspectiveCamera(35,1,.3,2000);scene.fog=new T.Fog(SKY.hor.clone(),90,520);
 hemi=new T.HemisphereLight('#dfe9f2','#8a7a5c',.6);scene.add(hemi);
-sun=new T.DirectionalLight('#fff0d8',2.4);sun.position.set(45,70,55);scene.add(sun.target);sun.castShadow=true;sun.castShadow=QL>0;const ms=QL==2?(small?2048:4096):1024;sun.shadow.mapSize.set(ms,ms);const sc=sun.shadow.camera;sc.left=-75;sc.right=75;sc.top=70;sc.bottom=-70;sc.near=10;sc.far=220;sun.shadow.bias=-.0003;sun.shadow.normalBias=.02;scene.add(sun);
+sun=new T.DirectionalLight('#fff0d8',2.4);sun.position.set(45,70,55);scene.add(sun.target);sun.castShadow=true;sun.castShadow=QL>0;const ms=QL==2?4096:QL==1?2048:1024;sun.shadow.mapSize.set(ms,ms);const sc=sun.shadow.camera;sc.left=-75;sc.right=75;sc.top=70;sc.bottom=-70;sc.near=10;sc.far=220;sun.shadow.bias=-.0003;sun.shadow.normalBias=.02;scene.add(sun);
 textures();sky=mkSky();scene.add(sky);try{scene.environment=envMap()}catch(e){}pGeo();world();nightInit();iraqX();hood();garage();town(null);headLoad();[TX2.ground,TX2.pave,TX2.conc,TX2.brickY,TX2.road,TX2.lawn].forEach((x,i)=>x&&NMK.set(x.image,[2.2,3,2.5,4.5,1.6,1.5][i]));Object.keys(TX2).forEach(k=>/^f\d/.test(k)&&NMK.set(TX2[k].image,2.6));relief(scene);if(QL>0)fxInit(small);controls(R.domElement);
 const fit=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);R.domElement.style.width='100%';R.domElement.style.height='100%';cam.aspect=w/h;cam.fov=w<h?48:35;cam.updateProjectionMatrix();fxSize(w,h)};
 new ResizeObserver(fit).observe(el);fit();
