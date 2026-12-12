@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script>try{if(localStorage.getItem('mq-th')=='d')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لعبة شركة المقاولات — لعبة إدارة شركة بناء عراقية مجسّمة</title>
@@ -29,9 +29,9 @@
    COLOUR safety yellow #ffc61a, asphalt #1e2428, blueprint blue, brick, role colours
    TYPE Lalezar display + Cairo text
    LAYOUT yellow bar with money, then the drawn company, then tabs; phone stacks the same */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14181b);--ink:light-dark(#1b1f22,#eef0f0);--pan:light-dark(#f2f2ee,#1f2529);--line:light-dark(#d9d9d2,#333b40);--mute:light-dark(#5b6268,#a4adb3);--y:#ffc61a;--as:#1e2428;--g:#1f8a5b;--r:#c8372d;--b:#1d5fa8}
+:root{color-scheme:light;--bg:#ffffff;--ink:#1b1f22;--pan:#f2f2ee;--line:#d9d9d2;--mute:#5b6268;--y:#ffc61a;--as:#1e2428;--g:#1f8a5b;--r:#c8372d;--b:#1d5fa8}
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14181b;--ink:#eef0f0;--pan:#1f2529;--line:#333b40;--mute:#a4adb3}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,Tahoma,sans-serif;overflow-x:clip}
@@ -368,6 +368,54 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 @media(max-width:820px){.sum{grid-template-columns:repeat(2,1fr)}.sum .sta{grid-column:1/-1}.sum .sta .btn{min-height:44px}.sum .st{min-height:46px;padding:6px 9px}.lr{grid-template-columns:34px 1fr auto!important;grid-template-areas:"av nm ac" "av c1 c2"}.lr .av{grid-area:av}.lr .nm{grid-area:nm}.lr .ac{grid-area:ac}.lr .cl:nth-of-type(3){grid-area:c1}.lr .cl:nth-of-type(4){grid-area:c2}.lr .cl.ds{display:none}.lr{row-gap:2px!important}.lr .cl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.lr .cl span{display:inline!important;margin-left:5px}.lr .cl .mb{display:inline-block;width:60px;vertical-align:middle;margin:0}.lr .chs .lv{font-size:11px!important}.lr .nm b{font-size:14px!important}}
 
 .acct.dnb{margin-inline-end:6px}.acct.dnb.on{background:#1b1f22;color:#ffc61a}
+
+/* v121 (owner: «وضع ليلي للأزرار بس، مو ليل ونهار للقرية»): button #dnB switches the page colours only; html[data-theme=dark] */
+:root[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+:root[data-theme=dark] .chip,:root[data-theme=dark] .mapgo,:root[data-theme=dark] .fl select{background:#262d32;color:var(--ink)}
+:root[data-theme=dark] .top,:root[data-theme=dark] .hubh{background:#2a2f33;color:#ffd54a}
+:root[data-theme=dark] .top .spd button,:root[data-theme=dark] .acct{border-color:#ffd54a;color:#ffd54a}
+:root[data-theme=dark] .acct.dnb.on{background:#ffd54a;color:#1b1f22}
+:root[data-theme=dark] .wkr.top{background:#3a3320}
+:root[data-theme=dark] .lv.l4{background:#4a4020;color:#fff3c4}
+:root[data-theme=dark] .twb,:root[data-theme=dark] .twcb,:root[data-theme=dark] .twf{background:#1c2226;color:var(--ink);border-color:#333b40}
+:root[data-theme=dark] .twx,:root[data-theme=dark] .twch-h button{background:#2c3439;color:var(--ink)}
+:root[data-theme=dark] .twt button,:root[data-theme=dark] .twi{background:#262d32;color:var(--ink);border-color:#3a434a;box-shadow:0 3px 0 #0e1114}
+:root[data-theme=dark] .twq{background:#3a3320;border-color:#6d5a24}
+:root[data-theme=dark] .twg.k{background:#3b2f1f;border-color:#6d5330}
+:root[data-theme=dark] input,:root[data-theme=dark] textarea,:root[data-theme=dark] select{background:#262d32;color:var(--ink);border-color:#3a434a}
+:root[data-theme=dark] [style*="background:#fff"]{background:#262d32!important;color:var(--ink)!important}
+
+/* v121 auto: pastel boxes in the dark mode */
+:root[data-theme=dark] .chip{background:#303538;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .dmap{background:#2e3233;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .mapgo{background:#303538;color:var(--ink);}
+:root[data-theme=dark] .lv.l2{background:#2e3436;color:var(--ink);}
+:root[data-theme=dark] .lv.l3{background:#2d3438;color:var(--ink);}
+:root[data-theme=dark] .lv.l4{background:#303433;color:var(--ink);}
+:root[data-theme=dark] /* v11 online */
+.fl select{background:#303538;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .qki{background:#2f3438;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .wkr.top{background:#303436;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .rpi.r{background:#303437;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .rpi.y{background:#303436;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twb{background:#303538;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twx{background:#2e3335;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twq{background:#303435;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twt button{background:#303538;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twi{background:#303538;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twi.on{background:#2f3537;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .tws button{background:#2e3437;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twf{background:#303538;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twg{background:#2e3438;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twg.a{background:#2e3437;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twin span{background:#2f3436;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twcb{background:#303538;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twch-h button{background:#2e3335;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .twg.k{background:#303436;color:var(--ink);border-color:#3a434a;}
+:root[data-theme=dark] .lv.sk{background:#303236;color:var(--ink);}
+:root[data-theme=dark] .lv.ns{background:#2e3238;color:var(--ink);}
+:root[data-theme=dark] .qki span{color:var(--mute)}:root[data-theme=dark] .qki small{color:#7fb3f0}
+:root[data-theme=dark] .rpi.r{background:#3a2624;border-inline-start-color:#e0564a}:root[data-theme=dark] .rpi.y{background:#3a3320;border-inline-start-color:#d4a017}:root[data-theme=dark] .lv.l2{background:#23402b}:root[data-theme=dark] .lv.l3{background:#22354d}:root[data-theme=dark] .lv.l4{background:#4a4020}
 </style>
 </head>
 <body>
@@ -375,7 +423,7 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 <div class="ttl"><h1 id="cname">شركة المقاولات</h1><span id="boss"></span></div>
 <div class="chips" id="hud"></div>
 <button type="button" class="hubb" id="hubB" aria-label="إدارة الشركة">🗂️ إدارة الشركة<span id="hubN"></span></button>
-<div class="spd" id="spd" aria-label="سرعة الوقت"><button type="button" id="dnB" class="acct dnb" aria-label="نهار أو ليل">🌗 نهار/ليل</button>
+<div class="spd" id="spd" aria-label="سرعة الوقت"><button type="button" id="dnB" class="acct dnb" aria-label="الوضع الليلي أو النهاري للأزرار">🌙 وضع ليلي</button>
 <button data-s="0" title="إيقاف">⏸</button><button data-s="1">×1</button><button data-s="2">×2</button><button data-s="3">×4</button>
 </div>
 </header>
@@ -399,7 +447,7 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 <button data-t="dist"><i>🏙️</i><b>القضاء</b><small>جيرانك والسوق</small></button>
 </nav>
 <div class="hubm" id="hubM"><main id="panel"></main>
-<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 120</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
+<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 121</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a></div></div>
 </div></div></div>
 <div class="rot" id="rot"><div><i>📱</i><b>لفّ موبايلك بالعرض</b><small id="rotT">اللعبة تنلعب والشاشة عرضية، مثل كل الألعاب</small><button type="button" id="rotL" class="rota">🔄 اقلب الشاشة بالعرض</button><button type="button" id="rotK" class="rotk">▶️ كمّل بالطول هالمرة</button></div></div>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
@@ -427,18 +475,18 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=120"></script>
-<script src="nawahi.js?v=120"></script>
-<script src="world.js?v=120"></script>
-<script src="game.js?v=120"></script>
-<script src="online.js?v=120"></script>
-<script src="munaqasa.js?v=120"></script>
-<script src="tawrid.js?v=120"></script>
-<script src="ziyadat.js?v=120"></script>
-<script src="souq.js?v=120"></script>
-<script src="jiran.js?v=120"></script>
-<script src="taalim.js?v=120"></script>
-<script src="aswat.js?v=120"></script>
+<script src="iqmap.js?v=121"></script>
+<script src="nawahi.js?v=121"></script>
+<script src="world.js?v=121"></script>
+<script src="game.js?v=121"></script>
+<script src="online.js?v=121"></script>
+<script src="munaqasa.js?v=121"></script>
+<script src="tawrid.js?v=121"></script>
+<script src="ziyadat.js?v=121"></script>
+<script src="souq.js?v=121"></script>
+<script src="jiran.js?v=121"></script>
+<script src="taalim.js?v=121"></script>
+<script src="aswat.js?v=121"></script>
 <script>
 /* v74 «🗂️ إدارة الشركة»: كل القوائم بشاشة وحدة فوق اللعبة + «🎮 ارجع للعبة»؛ ورجوع الموبايل يسدّها. واللعبة بالعرض */
 (function(){var hub=document.getElementById('hub'),hm=document.getElementById('hubM');

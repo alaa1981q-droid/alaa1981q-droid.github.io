@@ -43,8 +43,8 @@ function snd(k){if(!SND||!AC)return;try{if(k=='g'){tone(880,0,.12);tone(1320,.1,
 document.addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(AC.state=='suspended')AC.resume()},{capture:true});
 function vbL(b,ic,t){if(b)b.innerHTML='<i>'+ic+'</i><span>'+t+'</span>'}
 /* v119 (owner: «زر تحديد ليل ونهار باللعبة، ما لها علاقة بالتلفون»): look only — a=game clock, d=always day, n=always night; the game clock (work hours, staff going home) is unchanged */
-function VM(){try{return localStorage.getItem('mq-vm')||'a'}catch(e){return 'a'}}
-function dnBtn(){const m=VM(),b=$('#dnB');if(b){b.textContent=m=='d'?'☀️ نهار دائم':m=='n'?'🌙 ليل دائم':'🌗 نهار/ليل';b.title='غيّر شكل اللعبة: حسب الساعة / نهار دائم / ليل دائم';b.classList.toggle('on',m!='a')}if(window.W&&W.vm)W.vm(m)}
+function VM(){try{return localStorage.getItem('mq-th')=='d'?'d':'l'}catch(e){return 'l'}}
+function dnBtn(){const m=VM(),b=$('#dnB');document.documentElement.setAttribute('data-theme',m=='d'?'dark':'light');if(b){b.textContent=m=='d'?'☀️ وضع نهاري':'🌙 وضع ليلي';b.title='غيّر ألوان الأزرار والقوائم: فاتحة أو غامقة (القرية ما تتغيّر)'}if(window.W&&W.vm)W.vm('a')}
 setTimeout(dnBtn,0);setTimeout(dnBtn,1500);
 function sndBtn(){const b=$('#snd');if(b){vbL(b,SND?'🔊':'🔇','الصوت');b.setAttribute('aria-pressed',SND)}}
 const sal=p=>Math.round(ROLES[p.role].b*SM[p.lv]*(1+(p.bump||0))*(p.ns?1.5:1));
@@ -527,7 +527,7 @@ else if(t.id=='names')nameModal(false)
 else if(t.id=='reset')show({t:'شركة جديدة؟',b:'راح تنمسح الشركة الحالية كلها وتبدي من الصفر.',o:[['نعم، من جديد',()=>{clearInterval(timer);newGame()},'r'],['لا',null,'']]})});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;panel()}});
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){tab=b.dataset.go;panel();const m=$('#hubM');if(m)m.scrollTop=0}});
-document.addEventListener('click',e=>{const b=e.target.closest('#dnB');if(!b)return;{const n={a:'d',d:'n',n:'a'}[VM()]||'a';try{localStorage.setItem('mq-vm',n)}catch(x){}dnBtn();toast(n=='d'?'☀️ اللعبة صارت نهار دائمًا':n=='n'?'🌙 اللعبة صارت ليل دائمًا':'🌗 النهار والليل يمشون حسب ساعة اللعبة','g')}});
+document.addEventListener('click',e=>{const b=e.target.closest('#dnB');if(!b)return;const n=VM()=='d'?'l':'d';try{localStorage.setItem('mq-th',n);localStorage.removeItem('mq-vm')}catch(x){}dnBtn();toast(n=='d'?'🌙 الأزرار صارت بالوضع الليلي':'☀️ الأزرار صارت بالوضع النهاري','g')});
 $('#vb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id=='goOut')return;if(b.id=='snd'){SND=!SND;try{localStorage.setItem('muqawalat-snd',SND?'1':'0')}catch(x){}sndBtn();snd('n');return}if(b.id=='binB'){const on=!(W.binOn&&W.binOn());if(!W.bin)return;W.bin(on);binUI();if(on)toast('🔭 حرّك إصبعك حتى تباوع، وقرّب بإصبعين أو بزر ＋');return}const ib=$('#inB');if(b.dataset.f=='in'){const r=W.inCam&&W.inCam();if(!r){toast('ما أكو موظفين بالمكتب هسه');return}ib.classList.add('on');vbL(ib,'🎥',r.n+(r.c>1?' ▸':''));toast(`🎥 ${r.n}${r.c>1?' — اضغط مرة ثانية للمكان الجاي':''}`);return}if(ib){ib.classList.remove('on');vbL(ib,'🎥','جوّه المكتب')}W.focus(b.dataset.f)});sndBtn();
 /* v17: player controls the manager (walk / drive / visit the site) */
 const stg=document.querySelector('.stage'),joy=$('#joy'),knob=joy.querySelector('b');let jp=null,dK='';
