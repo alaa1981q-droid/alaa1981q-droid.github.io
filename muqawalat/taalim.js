@@ -74,7 +74,7 @@ if(g.modal||!s.boss||!s.name||!s.age||placeNeeded||!$('#world canvas'))return;cl
 /* زر إعادة التعليم بالأسفل */
 setTimeout(()=>{const f=$('.foot');if(!f||$('#tutB'))return;const b=document.createElement('button');b.type='button';b.id='tutB';b.className='tutb';b.textContent=T('🎓 تعليم اللعبة','🎓 Game tutorial');b.onclick=()=>{if(!timer){window.scrollTo(0,0);start()}};const u=$('#updB');u?u.parentNode.insertBefore(b,u):f.appendChild(b)},500);
 /* v47 زر الرسوم: تلقائي / عالي / متوسط / خفيف */
-const QN={a:T('تلقائي','Auto'),2:T('عالي','High'),1:T('متوسط','Medium'),0:T('خفيف','Light')};
+const QN={a:T('تلقائي','Auto'),2:T('عالي (أعلى دقة)','High (sharpest)'),1:T('متوسط','Medium'),0:T('خفيف','Light')};
 setTimeout(()=>{const f=$('.foot');if(!f||$('#qB'))return;const b=document.createElement('button');b.type='button';b.id='qB';b.className='tutb';
 const lab=()=>{const q=W.qInfo?W.qInfo():{set:'a',cur:2};b.textContent=T('⚙️ الرسوم: ','⚙️ Graphics: ')+QN[q.set]+(q.set=='a'?' ('+QN[q.cur]+')':'')};lab();
 b.onclick=()=>{const q=W.qInfo?W.qInfo():{set:'a'},g=G();g.show({t:T('⚙️ الرسوم','⚙️ Graphics'),b:T('إذا كانت اللعبة بطيئة على هاتفك فاختر «خفيف». للهواتف القوية «عالي». و«تلقائي» يقيس قوة هاتفك ويختار المناسب.','If the game is slow on your phone, choose "Light". For strong phones choose "High". "Auto" measures your phone and picks the right one.'),o:[['a',QN.a],['2',QN[2]],['1',QN[1]],['0',QN[0]]].map(([k,n])=>[(q.set==k?'✔ ':'')+n,()=>{try{localStorage.setItem('muq-q',k);localStorage.removeItem('muq-qa')}catch(e){}try{g.save()}catch(e){}location.reload()},q.set==k?'y':'']).concat([[T('رجوع','Back'),null,'']])})};
