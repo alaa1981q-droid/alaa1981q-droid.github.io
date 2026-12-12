@@ -26,23 +26,23 @@ const BAD_EN=['fuck','fuk','fck','shit','bitch','btch','pussy','dick','cock','cu
 const BAD_EN_W=['ass','rape','fag','hoe','hell','tit','tits','piss','cum','anal','butt','suck','sucks','kys','gay'];
 const leet=s=>s.replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/8/g,'b').replace(/@/g,'a').replace(/\$/g,'s');
 /* يرجّع نص الخطأ، أو '' إذا الاسم زين */
-function bad(t,what){t=String(t||'').trim().replace(/\s+/g,' ');const W=what||'الاسم';
-if(t.replace(/\s/g,'').length<3)return `✍️ ${W} قصير، اكتب 3 حروف على الأقل`;
-if(!/^[ء-يً-ْ٠-٩A-Za-z0-9 ]+$/.test(t))return `${W}: استعمل حروفًا عربية أو إنجليزية فقط، بلا رموز ولا وجوه تعبيرية`;
-if(!/[ء-يA-Za-z]/.test(t))return `${W} يجب أن يحتوي على حروف`;
+function bad(t,what){t=String(t||'').trim().replace(/\s+/g,' ');const W=what||T('الاسم','The name');
+if(t.replace(/\s/g,'').length<3)return T(`✍️ ${W} قصير، اكتب 3 حروف على الأقل`,`✍️ ${W} is too short. Write at least 3 letters`);
+if(!/^[ء-يً-ْ٠-٩A-Za-z0-9 ]+$/.test(t))return T(`${W}: استعمل حروفًا عربية أو إنجليزية فقط، بلا رموز ولا وجوه تعبيرية`,`${W}: use Arabic or English letters only, no symbols or emoji`);
+if(!/[ء-يA-Za-z]/.test(t))return T(`${W} يجب أن يحتوي على حروف`,`${W} must contain letters`);
 const p=norm(t),en=leet(p),ew=en.split(' ').map(w=>w.replace(/[^a-z]/g,'')),ej=en.replace(/[^a-z]/g,''),ejs=ej.replace(/(.)\1+/g,'$1');
-const B=`🚫 ${W} غير لائق. اختر اسمًا جميلًا ومحترمًا`;
+const B=T(`🚫 ${W} غير لائق. اختر اسمًا جميلًا ومحترمًا`,`🚫 ${W} is not allowed. Choose a nice, polite name`);
 if(BAD_EN.some(w=>ej.indexOf(w)>=0||ejs.indexOf(w)>=0)||BAD_EN_W.some(w=>ew.indexOf(w)>=0||ew.indexOf(w+'s')>=0||ej===w))return B;
 const ar=p.replace(/[^ء-ي ]/g,' ').replace(/\s+/g,' ').trim(),words=ar.split(' ').map(w=>w.replace(/(.)\1+/g,'$1'));
 /* الحروف المفصولة بمسافات تنجمع: «ق ح ب» = «قحب» */
 const glued=ar.split(' ').reduce((a,w)=>{const L=a.length-1;if(w.length<=2&&L>=0&&a[L].sh)a[L].s+=w;else a.push({s:w,sh:w.length<=2});return a},[]).map(x=>x.s.replace(/(.)\1+/g,'$1'));
 const joined=ar.replace(/ /g,'').replace(/(.)\1+/g,'$1');
 if(BAD.some(w=>joined.indexOf(w)>=0)||BAD_W.some(w=>words.indexOf(w)>=0||words.indexOf('ال'+w)>=0||glued.indexOf(w)>=0))return B;
-if(words.concat(glued).some(w=>ANIM.indexOf(stripP(w))>=0||ANIM.indexOf(w)>=0))return `🚫 لا نقبل أسماء حيوانات فيها إساءة. أسماء القوة مثل الأسد والنمر والذئب والفهد والصقر مقبولة 🦁`;
+if(words.concat(glued).some(w=>ANIM.indexOf(stripP(w))>=0||ANIM.indexOf(w)>=0))return T(`🚫 لا نقبل أسماء حيوانات فيها إساءة. أسماء القوة مثل الأسد والنمر والذئب والفهد والصقر مقبولة 🦁`,`🚫 Insulting animal names are not allowed. Strong ones like Lion, Tiger, Wolf, Leopard and Falcon are fine 🦁`);
 return ''}
 const hasNum=t=>/[0-9٠-٩]/.test(String(t||''));
 /* v111 (owner: «رسائل القضاء تمنع السب والشتم والكلمات القبيحة والجنسية»): message check = the same bad-word lists as names, on the letters only (emoji/punctuation allowed) */
 function badMsg(t){const s=String(t||'').replace(/[^ء-يً-ْ٠-٩A-Za-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();if(!/[ء-يA-Za-z]/.test(s))return '';const ws=s.split(' '),parts=[];let sh='';ws.forEach(w=>{if(w.length<=2&&/[ء-يA-Za-z]/.test(w)){sh+=w}else{if(sh)parts.push(sh);sh='';parts.push(w)}});if(sh)parts.push(sh);const jn=s.replace(/[ً-ْ ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه'),PH=['كسام','كساخت','كسخال','كسعم','ابنالقحب','بنتالقحب','ابنالكلب','ابنالحرام','نعلابوك','نعلاب','كسختك','عيرب','عيري'];if(PH.some(w=>jn.indexOf(w)>=0))return MSGB;const r=parts.map(w=>bad(w+' مرحبا','الرسالة')).find(x=>x&&x.indexOf('🚫')===0);return r?MSGB:''}
-const MSGB='🚫 في رسالتك كلام غير لائق. الديوان للسلام والطلبات والكلام الطيب فقط، ولا نقبل السب أو الشتم أو الكلام القبيح';
+const MSGB=T('🚫 في رسالتك كلام غير لائق. الديوان للسلام والطلبات والكلام الطيب فقط، ولا نقبل السب أو الشتم أو الكلام القبيح','🚫 Your message has rude words. The chat is for greetings, requests and kind words only — no insults or bad language');
 window.NWH={NW,list,all,three,bad,badMsg,key,hasNum};
 })();
