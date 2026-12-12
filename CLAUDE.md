@@ -240,6 +240,7 @@ Spec = 15 points the owner dictated + 10 approved safety suggestions, saved in C
 - aqsat v46.3 (owner): phone bottom bar icons bigger (36px, buttons 76px wide); on the computer (≥960px) the 5 number tiles (.kc) are smaller: icon moved to the left corner (absolute, no own line), value 15/16px.
 
 ## لعبة «شركة المقاولات» (`muqawalat/`)
+- 🛑 WORKING RULE (owner 2026-12-12: «ليش تسويها وبعدين تسويها أحسن؟»): before building, tell him in ONE line the weakness of the quick way and ask «تريدها لو الأحسن؟»; when unsure about his device/setup, check or ask FIRST (e.g. which browser); never say «صلّحت» unless it is verified on his kind of setup.
 WHEN THE OWNER SAYS «لعبة المقاولات» / «شركة المقاولات» / «لعبة الشركة» / «المقاولات» he means THIS 3D game (folder `muqawalat/` in repo `alaa1981q-droid/alaa1981q-droid.github.io`, Android app `android-muqawalat/`). It is NOT the kids app «جنّتي الصغيرة», NOT «ميادين النصر», NOT the school or installment apps. If a name he says is unclear (e.g. a word that sounds like «شركة»), ask which app before working.
 - NAMES (owner 2026-12-11, «اخزن اسمه»): the game's official name is **«لعبة شركة المقاولات»**. «إدارة شركة» is a DIFFERENT app of the owner (a company-management app, not this game; where it lives is not recorded yet — ask him). Never mix the two: «لعبة شركة المقاولات» = this game, «إدارة شركة» = that app.
 3D company game (three.js r149 from jsdelivr, world.js / game.js / online.js). Live: https://alaa1981q-droid.github.io/muqawalat/ . Bump `?v=` on all script tags on every change.
