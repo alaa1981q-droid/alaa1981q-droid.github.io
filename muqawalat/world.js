@@ -1442,7 +1442,7 @@ const g=person({top:'#1d4f8f',low:'#1d4f8f',sleeve:1,cap:'#1d4f8f',vest:0,skin:S
 const j=g.userData.j,bx=new T.Mesh(new T.BoxGeometry(.42,.22,.2),mat('#c0392b',{roughness:.5}));bx.position.set(0,-.62,.06);(j.e&&j.e[1]?j.e[1]:g).add(bx);const wr=new T.Mesh(new T.CylinderGeometry(.018,.018,.34,6),mat('#b9c0c6',{metalness:.8,roughness:.3}));wr.position.set(0,-.55,.06);wr.rotation.x=1.2;if(j.e&&j.e[0])j.e[0].add(wr);
 scene.add(g);MECH={g,x:st.x,z:st.z,ry:0,tx:tg.x,tz:tg.z,ox:st.x,oz:st.z,ph:0,t:0,st:0};SOL=null;return true};
 api.mechOn=()=>!!MECH&&MECH.ph<2;api._mstep=mechStep;api._mech=()=>MECH&&{ph:MECH.ph,t:+MECH.t.toFixed(1),x:+MECH.x.toFixed(1),z:+MECH.z.toFixed(1),tx:+MECH.tx.toFixed(1),tz:+MECH.tz.toFixed(1)};
-function drvStep(dt){smoke(dt);mechStep(dt);if(!DRV)return;const D=DRV;if(D.an){anStep(D,dt);return}if(D.cf){cafeStep(D,dt);return}
+function drvStep(dt){smoke(dt);rivTick(dt);mechStep(dt);if(!DRV)return;const D=DRV;if(D.an){anStep(D,dt);return}if(D.cf){cafeStep(D,dt);return}
 if(D.m=='walk'){const fx=-Math.sin(C.th),fz=-Math.cos(C.th),rx=Math.cos(C.th),rz=-Math.sin(C.th);let vx=fx*JY+rx*JX,vz=fz*JY+rz*JX;const m=Math.hypot(vx,vz);D.sp=0;
 if(m>.08){const k=Math.min(1,m)*(m>.85?4.2:2.6)/m;vx*=k;vz*=k;D.sp=Math.hypot(vx,vz);const nx=D.x+vx*dt,nz=D.z+vz*dt,bh=(x,z)=>hitS(x,z,.3,null)||carIn(x,z,.25)||pedAt(x,z,.3)||tcW(x,z,.3),stuck=bh(D.x,D.z),d0=stuck?hitD(D.x,D.z,.3,null):0,okM=(x,z)=>!bh(x,z)||(stuck&&(!hitS(x,z,.12,null)||hitD(x,z,.3,null)<d0-1e-4)&&!carIn(x,z,0)&&!pedAt(x,z,.05)&&!tcW(x,z,0));if(okM(nx,D.z))D.x=nx;if(okM(D.x,nz))D.z=nz;D.ry+=angW(Math.atan2(vx,vz)-D.ry)*Math.min(1,dt*10)}
 const k=1-Math.pow(.003,dt),iw=inWH(D.x,D.z);C.t.x+=(D.x-C.t.x)*k;C.t.z+=(D.z-C.t.z)*k;C.t.y+=(1.1-C.t.y)*k;C.r+=((iw?Math.min(5.2,D.cr):D.cr)-C.r)*k*(iw?1.4:.6);if(iw&&C.ph>1.25)C.ph+=(1.25-C.ph)*k}
@@ -1605,7 +1605,7 @@ else{/* v151 audit: a staff member with no desk stood INSIDE the parked boss car
 else if(p.role=='sto'){const x=WH.x-2.4+si++*4.8;g.position.set(x,.12,WH.z+13);g.rotation.y=Math.sin(t*.4+o.ph)*.9;if(TALK&&si==1&&!off0(p)&&!TALK.g2){TALK.seen=1;talkPose(j,g,1);return}pose(j,[0,0],[0,0],[-.2,.05],[-1.2,-.1]);j.head.rotation.x=o.sad?.35:.1}
 else{const k=wi++;g.visible=!night||act;const oj=OJ[Math.floor(k/2)];if(oj&&!sick){const L=OUTL[oj.lot],sl=slk(S,oj),[px,pz]=lw(L,4.4,5.1),[bx2,bz2]=lw(L,k%2?-1.6:.4,4.55),[ix,iz]=lw(L,2.6+(k%2)*.9,5.6),dx=lotDx(L,[px,bx2,ix],[pz,bz2,iz]);walker(o,k,!sl||k%2==0,rainy,px+dx,pz,bx2+dx,bz2,sick,ix+dx,iz,L.f>0?Math.PI:0);return}
 const mk=k-OJ.length*2;if(MSL&&mk%2==1&&!sick){walker(o,mk,false,rainy,0,0,0,0,false);return}if(lunch&&act&&!sick){toolShow(j,'');g.rotation.x=0;g.position.set(SITE.x+6+(k%4)*.9,0,SITE.z+11.3-Math.floor(k/4)*1.1);g.rotation.y=Math.PI;pose(j,[-1.5,-1.5],[1.5,1.5],[-.6,-.5],[-1.6+Math.sin(t*2+o.ph)*.3,-.4]);g.position.y=-.45;j.head.rotation.x=.1;j.load.visible=false}else if(act&&!sick&&k%4==1)siteJob(o,k,'b',rainy);else if(act&&!sick&&k%4==3)siteJob(o,k,(k>>2)%2?'h':'s',rainy);else{if(act&&!night)siteProps();walker(o,k,act&&!sick,rainy,SITE.x+[9,6.4,7.7][k%3],SITE.z+7.6,SITE.x-4+(k%6)*1.6,SITE.z+5.85,sick)}}});
-if(bossP&&GREET){greetStep(dt)}else if(bossP&&DRV){drvBoss(dt);cmpStep(dt)}else if(bossP&&BOSSP&&G.bin===0){const hg=homeG&&homeG.userData.g;if(hg){const p=hg.localToWorld(new T.Vector3(3.4,0,5.1));bossP.g.visible=true;bossP.g.position.set(p.x,gY(p.x,p.z),p.z);bossP.g.rotation.y=homeG.userData.ry+Math.sin(t*.2)*.4;pose(bossP.j,[0,0],[0,0],[0,0],[0,0]);bossP.j.head.rotation.y=Math.sin(t*.35)*.6}else bossP.g.visible=false}else if(bossP&&BOSSP){bossP.g.visible=true;bossP.g.position.set(BOSSP.x,BOSSP.y+SITO,BOSSP.z);bossP.g.rotation.y=0;sitPose(bossP.j,false,0,false);bossP.j.s[1].rotation.x=-.6+Math.sin(t*1.1)*.25;bossP.j.e[1].rotation.x=-1.2;bossP.j.head.rotation.y=Math.sin(t*.3)*.5}
+if(bossP&&GREET){greetStep(dt)}else if(bossP&&DRV){drvBoss(dt);cmpStep(dt);hsMine(dt)}else if(bossP&&BOSSP&&G.bin===0){const hg=homeG&&homeG.userData.g;if(hg){const p=hg.localToWorld(new T.Vector3(3.4,0,5.1));bossP.g.visible=true;bossP.g.position.set(p.x,gY(p.x,p.z),p.z);bossP.g.rotation.y=homeG.userData.ry+Math.sin(t*.2)*.4;pose(bossP.j,[0,0],[0,0],[0,0],[0,0]);bossP.j.head.rotation.y=Math.sin(t*.35)*.6}else bossP.g.visible=false}else if(bossP&&BOSSP){bossP.g.visible=true;bossP.g.position.set(BOSSP.x,BOSSP.y+SITO,BOSSP.z);bossP.g.rotation.y=0;sitPose(bossP.j,false,0,false);bossP.j.s[1].rotation.x=-.6+Math.sin(t*1.1)*.25;bossP.j.e[1].rotation.x=-1.2;bossP.j.head.rotation.y=Math.sin(t*.3)*.5}
 carsTick(dt);const cr=S.projects.some(p=>p.crew>0);crew.forEach((g,i)=>{g.visible=cr;if(cr)walker({g,j:g.userData.j,ph:i*1.9},i,true,rainy,SITE.x-10,SITE.z+6,SITE.x-6.5,SITE.z-1+i*1.3)});
 const cu=crane.userData;cu.jib.rotation.y=Math.sin(t*.1)*1.1+.6;cu.trol.position.x=-6-((Math.sin(t*.22)+1)*6);const hy=Math.max(2,36.6-topY-3+Math.sin(t*.35)*1.5);cu.cable.scale.y=hy;cu.cable.position.y=-hy/2;cu.hook.position.y=-hy;cu.load.position.y=-hy+1;cu.load.visible=act;
 mixer.userData.d.rotation.x=t*1.2;
@@ -1862,7 +1862,7 @@ api.ok=true;requestAnimationFrame(animate);return true};
    nearest first (south side by the compound, then both sides further out, then the north row by the garage). Slot = [x, z, front: 1 faces +z (south side) / -1 faces -z (north side)] */
 let rivG=null,RIVK='',RWM=null;const RVOB=[];const RVS=[[74,8,1],[-80,8,1],[102,8,1],[-108,8,1],[130,8,1],[-136,8,1],[160,8,1],[-166,8,1],[192,8,1],[-198,8,1],[226,8,1],[-232,8,1],[142,48,-1],[168,48,-1],[194,48,-1],[220,48,-1],[246,48,-1]],
 RVC=['#c9b79c','#9fb3c8','#d4c6a8','#b8c9b0','#d8b4a0','#a9a9b8','#cfc19a','#b0c4c4'],RSG=[['#1d4f8a','#fff'],['#1d6b3a','#fff'],['#8a1d1d','#fff'],['#f1c40f','#1b1f22'],['#2b2f33','#f1d27a'],['#5a3d6b','#fff']];
-function rivB(x,i){const [sx,sz,fr]=RVS[i],g=grp(rivG,sx,0,sz);g.rotation.y=fr>0?0:Math.PI;const tr=Math.max(0,Math.min(5,x.bl|0)),j=!!x.j;
+function rivB(x,i){const [sx,sz,fr]=RVS[i],g=grp(rivG,sx,0,sz);g.userData.rvi=i;g.rotation.y=fr>0?0:Math.PI;const tr=Math.max(0,Math.min(5,x.bl|0)),j=!!x.j;
 const F=Math.max(1,Math.min(FL[tr],1+Math.floor((x.l||1)/3))),Wd=Math.min(BW[tr],15),D=tr?8:5,FH2=3.4,base=.3,H=base+F*FH2;
 const PW=Wd+7,PD=D+9,pz=-1;
 /* yard + wall with a gate toward the road */
@@ -1906,8 +1906,68 @@ function aiRiv(L){const g=G||{},lv=g.lvl||1,dk=g.loc?[g.loc.p,g.loc.a].join('|')
 for(let i=0;i<AIN.length&&L.length+out.length<9;i++){const a=AIN[(h+i)%AIN.length],nm=TL(a[0],a[1]);if(used.has(nm))continue;const l=Math.max(1,Math.min(50,lv+AIO[(h+i)%AIO.length]));out.push({u:'ai'+((h+i)%AIN.length),n:nm,b:a[2],l,bl:Math.min(5,Math.floor(l/3)),sx:'m',ai:1})}return out}
 function rivals(){let L=(window.ON&&ON.dist?ON.dist():[]).slice().sort((a,b)=>String(a.u)<String(b.u)?-1:1).slice(0,RVS.length);if(L.length<9)L=L.concat(aiRiv(L));L=L.slice(0,RVS.length);const k=L.map(x=>[x.u,x.n,x.b,x.l,x.bl,x.sx,x.j?1:0].join(':')).join('|');window.RIVS=L;
 const need=()=>{for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].co)PLACES.splice(i,1);L.forEach((x,i)=>{const [sx,sz,fr]=RVS[i];PLACES.push({n:x.n,i:'🏢',x:sx,z:sz+fr*9,co:1,u:x.u})})};
-if(k===RIVK){if(L.length&&!PLACES.some(q=>q.co))need();return}RIVK=k;RVOB.length=0;if(rivG){scene.remove(rivG);clear(rivG)}rivG=grp(scene);need();
+if(k===RIVK){if(L.length&&!PLACES.some(q=>q.co))need();return}RIVK=k;RVOB.length=0;rivDrop();if(rivG){scene.remove(rivG);clear(rivG)}rivG=grp(scene);need();
 L.forEach((x,i)=>{try{rivG.updateMatrixWorld(true);rivB(x,i)}catch(e){console.warn('rivB',e)}});SOL=null;GRD=null}
+
+/* v166 (owner: «هاي مو شركة أخوي… شكل شركتي يختلف، هاي كأنها مكتب»): when my boss (walking or driving) comes within 75 m of a district company, its simple far box is replaced by the REAL company built with the same hq() as mine from its published snapshot (building tier, floors, glass, entrance, sign, tea room, desks), its staff sit at their desks in their clothes, its boss sits at his desk in the clothes he chose, his car is parked in the yard and a wall with a gate surrounds it. Only the nearest company is detailed (no lag); it goes back to the box beyond 110 m. */
+const RVF={u:null,g:null,box:null,i:-1,ppl:[],boss:null,snap:null,BP:null,DK:[],chk:0};
+function rivSnap(x){let sn=null;const g=window.__G;try{if(x.s)sn=JSON.parse(x.s)}catch(e){}if(!sn&&g&&g.aiSnap)sn=g.aiSnap(x);if(sn&&g&&g.vClean)sn=g.vClean(sn);return sn}
+function rivDrop(){if(!RVF.g)return;scene.remove(RVF.g);clear(RVF.g);RVF.ppl.forEach(p=>{const k=ALLJ.indexOf(p.userData.j);if(k>=0)ALLJ.splice(k,1)});if(RVF.box)RVF.box.visible=true;Object.assign(RVF,{u:null,g:null,box:null,i:-1,ppl:[],boss:null,snap:null,BP:null,DK:[]});SOL=null;GRD=null}
+function rivFull(x,i){const sn=rivSnap(x);if(!sn)return;const [sx,sz,fr]=RVS[i],g=grp(scene,sx,0,sz);g.rotation.y=fr>0?0:Math.PI;
+/* build with hq() into this group without touching my own company */
+const sv={hqG,DESKS,BOSSP,HQD,TEAR,hx:HQ.x,hz:HQ.z,lx:K.lx,cs:CS,inn:HQM.inn,lamp:HQM.lamp,floor:HQM.floor};let DK=[],BP=null,hd=null;
+try{hqG=grp(g,0,0,0);HQ.x=0;HQ.z=0;hq(Object.assign({},sn,{bb:null,pcBroken:0}));DK=DESKS;BP=BOSSP;hd=HQD}catch(e){console.warn('rivFull',e)}
+finally{hqG=sv.hqG;DESKS=sv.DESKS;BOSSP=sv.BOSSP;HQD=sv.HQD;TEAR=sv.TEAR;HQ.x=sv.hx;HQ.z=sv.hz;K.lx=sv.lx;CS=sv.cs;HQM.inn=sv.inn;HQM.lamp=sv.lamp;HQM.floor=sv.floor}
+if(!hd){scene.remove(g);return}
+/* wall + gate around the yard (the paving of hq() is Wd+8 × D+9 centred at z 2.4) */
+const PW=hd.Wd+8,PD=hd.D+9,pz=2.4,wl=new T.MeshStandardMaterial({map:rep(TX2.conc,2,1),color:'#e6dccb',roughness:.95}),wh=1.7,W2=grp(g,0,0,0);
+const seg=(w,x0,z0,rot)=>{for(let k=0;k<Math.ceil(w/10);k++){const ww=Math.min(10,w-k*10),c=-w/2+k*10+ww/2;rot?bx(W2,.25,wh,ww,wl,x0,wh/2,z0+c):bx(W2,ww,wh,.25,wl,x0+c,wh/2,z0)}};
+const gw=6,sideW=(PW-gw)/2;seg(PW,0,pz-PD/2,0);seg(PD,-PW/2,pz,1);seg(PD,PW/2,pz,1);seg(sideW,-PW/2+sideW/2,pz+PD/2,0);seg(sideW,PW/2-sideW/2,pz+PD/2,0);[-gw/2,gw/2].forEach(q=>bx(W2,.5,2.3,.5,mat('#cbbd9f',{roughness:.8}),q,1.15,pz+PD/2));
+/* the boss's car in the yard */
+try{const v=vehicle(['#1d1f24','#f1f1ee','#7a7f86','#2b3f63'][(x.l||1)%4],(x.l||1)>=10?'u':'s');v.rotation.y=Math.PI/2;v.position.set(hd.Wd/2+.5,.16,pz+PD/2-3.2);g.add(v)}catch(e){}
+/* staff at their desks (engineers + accountants), in their own clothes */
+const st=(sn.staff||[]).filter(p=>p.role=='eng'||p.role=='acc'),hr=tod*24+6;let di=0;const ppl=[];
+st.forEach(p=>{const d=DK[di++];if(!d)return;const P=person(look(p));P.position.set(d.x,d.y+SITO,d.z);P.rotation.y=d.ry;sitPose(P.userData.j,true,(p.id*1.7)%7,false);P.userData.f=!!p.f;g.add(P);ppl.push(P)});
+/* their boss at his desk, in his chosen clothes */
+let boss=null;if(BP){const bo=window.bossOpt?bossOpt(sn.look||'s',sn.lk):{};boss=person(Object.assign(bo.fem||sn.sex=='f'?{eye:1,skin:'#d4a988'}:{must:1,beard:1,eye:1,hair:'#1a1410',skin:'#c99a74'},bo,sn.sex=='f'&&!bo.fem?{fem:1,hij:'#2a3242'}:{}));boss.position.set(BP.x,BP.y+SITO,BP.z);sitPose(boss.userData.j,false,0,false);const tg=spr(TL((sn.sex=='f'?'المديرة ':'المدير ')+(sn.boss||x.b||''),'Boss '+(sn.boss||x.b||'')),{h:.42,bg:'rgba(120,92,30,.9)'});tg.position.y=2.15;boss.add(tg);g.add(boss)}
+const box=rivG&&rivG.children.find(c=>c.userData&&c.userData.rvi===i);if(box)box.visible=false;
+Object.assign(RVF,{u:x.u,g,box,i,ppl,boss,snap:sn,BP,DK,hd,x});rivHours();SOL=null;GRD=null}
+function rivHours(){const off=f=>f?(tod>.4167||tod<.0833):(tod>.75||tod<.0833);RVF.ppl.forEach(P=>P.visible=!off(P.userData.f));if(RVF.boss)RVF.boss.visible=!RVF.away&&!(tod>.708||tod<.0417)}
+function rivNear(){if(!rivG)return;const L=window.RIVS||[];let px=null,pz=null;if(DRV){if(DRV.m=='car'&&BCG){px=BCG.position.x;pz=BCG.position.z}else{px=DRV.x;pz=DRV.z}}
+if(px==null){if(RVF.g)rivDrop();return}
+let bi=-1,bd=1e9;L.forEach((x,i)=>{if(x.j||!RVS[i])return;const d=Math.hypot(RVS[i][0]-px,RVS[i][1]-pz);if(d<bd){bd=d;bi=i}});
+if(RVF.g&&(bd>110||RVF.i!==bi&&bd<75)){if(RVF.i!==bi||bd>110)rivDrop()}
+if(!RVF.g&&bi>=0&&bd<75)rivFull(L[bi],bi);else if(RVF.g)rivHours()}
+
+/* v166 «الحضور الحي» (owner: «أزور صاحبي وهو يزورني صدق… يشوفني وأشوفه»): players of the same district who are out of their office are shown live in each other's world. Positions inside a company area are sent relative to that company (co + local cx,cz,cr) because every player sees the companies at different street slots; my own compound region is never shown for others (it is THEIR compound there). When two bosses stand still face to face (< 1.7 m) both games play a handshake. */
+const LIVE={},MYP={st:0};let LHS=null;
+function slotOf(u){const L=window.RIVS||[];const i=L.findIndex(x=>x.u===u);return i>=0&&RVS[i]?{x:RVS[i][0],z:RVS[i][1],r:RVS[i][2]>0?0:Math.PI}:null}
+const toLoc=(o,x,z)=>{const c=Math.cos(o.r),s2=Math.sin(o.r),dx=x-o.x,dz=z-o.z;return [dx*c-dz*s2,dx*s2+dz*c]},toW=(o,lx,lz)=>{const c=Math.cos(o.r),s2=Math.sin(o.r);return [o.x+lx*c+lz*s2,o.z-lx*s2+lz*c]};
+const inCo=(lx,lz)=>Math.abs(lx)<19&&lz>-13&&lz<17,homeReg=(x,z)=>x>-66&&x<52&&z>-66&&z<24;
+api.livePos=()=>{if(!DRV||TRIP)return null;let x,z,r,m;if(DRV.m=='car'&&BCG){x=BCG.position.x;z=BCG.position.z;r=BCG.rotation.y;m='c'}else{x=DRV.x;z=DRV.z;r=bossP?bossP.g.rotation.y:0;m='w'}
+const o={x:+x.toFixed(2),z:+z.toFixed(2),r:+r.toFixed(2),m};const H={x:HQ.x,z:HQ.z,r:0};let [lx,lz]=toLoc(H,x,z);if(inCo(lx,lz)){o.co='me';o.cx=+lx.toFixed(2);o.cz=+lz.toFixed(2);o.cr=+r.toFixed(2);return o}
+for(const R of (window.RIVS||[])){const q=slotOf(R.u);if(!q)continue;[lx,lz]=toLoc(q,x,z);if(inCo(lx,lz)){o.co=R.u;o.cx=+lx.toFixed(2);o.cz=+lz.toFixed(2);o.cr=+(r-q.r).toFixed(2);return o}}return o};
+api.live=(map,me)=>{const seen={};for(const u in map){const e=map[u];if(!e||e.m=='o')continue;let x=e.x,z=e.z,r=e.r||0;if(e.co){const q=e.co===me?{x:HQ.x,z:HQ.z,r:0}:slotOf(e.co);if(!q)continue;[x,z]=toW(q,e.cx||0,e.cz||0);r=(e.cr||0)+q.r}else if(homeReg(x,z))continue;if(!isFinite(x)||!isFinite(z))continue;seen[u]=1;
+ let L=LIVE[u];const lk=(e.look||'s')+JSON.stringify(e.lk||{})+(e.sx||'');if(L&&L.lk!==lk){liveRm(u);L=null}
+ if(!L){const bo=window.bossOpt?bossOpt(e.look||'s',e.lk):{},fem=e.sx=='f';const P=person(Object.assign(fem?{eye:1,skin:'#d4a988'}:{must:1,beard:1,eye:1,hair:'#1a1410',skin:'#c99a74'},bo,fem&&!bo.fem?{fem:1,hij:'#2a3242'}:{}));P.userData.nosol=1;const tg=spr('🟢 '+TL(fem?'المديرة ':'المدير ','Boss ')+String(e.b||'').slice(0,20)+(e.n?' · '+String(e.n).slice(0,24):''),{h:.36,bg:'rgba(20,110,60,.92)'});tg.position.y=2.2;P.add(tg);scene.add(P);
+  let Cr=null;try{Cr=vehicle('#3a3f46',(e.l||1)>=10?'u':'s',{drv:0});Cr.userData.nosol=1;const t2=spr('🟢 '+String(e.b||'').slice(0,20),{h:.5,bg:'rgba(20,110,60,.92)'});t2.position.y=2.6;Cr.add(t2);scene.add(Cr)}catch(err){}
+  L=LIVE[u]={u,P,j:P.userData.j,C:Cr,lk,x,z,r,ph:Math.random()*6,v:0,st:0};P.position.set(x,gY(x,z),z);if(Cr)Cr.position.set(x,gY(x,z),z)}
+ L.tx=x;L.tz=z;L.tr=r;L.m=e.m;L.seen=t}
+for(const u in LIVE)if(!seen[u]&&t-(LIVE[u].seen||0)>6)liveRm(u);
+if(RVF.g){RVF.away=!!(LIVE[RVF.u]);rivHours()}};
+function liveRm(u){const L=LIVE[u];if(!L)return;scene.remove(L.P);if(L.C)scene.remove(L.C);const k=ALLJ.indexOf(L.j);if(k>=0)ALLJ.splice(k,1);delete LIVE[u];if(LHS&&LHS.u===u)LHS=null}
+function liveStep(dt){for(const u in LIVE){const L=LIVE[u],car=L.m=='c';L.P.visible=!car;if(L.C)L.C.visible=car;const O=car&&L.C?L.C:L.P,dx=L.tx-O.position.x,dz=L.tz-O.position.z,d=Math.hypot(dx,dz);
+ if(d>25){O.position.set(L.tx,gY(L.tx,L.tz),L.tz)}else if(d>.02){const k=Math.min(1,dt*3.2);O.position.x+=dx*k;O.position.z+=dz*k;O.position.y=gY(O.position.x,O.position.z)}
+ L.v=L.v*.8+(d/Math.max(dt,.001))*.2*.05;let dr=L.tr-O.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));O.rotation.y+=dr*Math.min(1,dt*6);
+ if(!car){const mv=d>.06;if(mv){L.ph+=dt*7;const sn=Math.sin(L.ph),c=Math.cos(L.ph);pose(L.j,[sn*.45,-sn*.45],[Math.max(0,-c)*.7,Math.max(0,c)*.7],[-sn*.3,sn*.3],[-.25,-.25]);L.st=0}else{L.st+=dt;if(!(LHS&&LHS.u===u))pose(L.j,[0,0],[0,0],[0,0],[-.15,-.15])}}}
+/* handshake when my walking boss and a live boss stand still face to face */
+if(DRV){const mv=Math.hypot(DRV.x-(MYP.x||0),DRV.z-(MYP.z||0));MYP.st=mv<.01?MYP.st+dt:0;MYP.x=DRV.x;MYP.z=DRV.z}
+if(!LHS&&DRV&&DRV.m=='walk'&&bossP&&MYP.st>.5){for(const u in LIVE){const L=LIVE[u];if(L.m!='w'||L.st<.6)continue;const d=Math.hypot(L.P.position.x-DRV.x,L.P.position.z-DRV.z);if(d<1.7&&(!L.hsT||t-L.hsT>20)){LHS={u,t:0};L.hsT=t;break}}}
+if(LHS){LHS.t+=dt;const L=LIVE[LHS.u];if(!L||LHS.t>3.4){LHS=null}else{const u2=LHS.t,sh=Math.sin(u2*9)*.12*(u2<2.4?1:0);pose(L.j,[0,0],[0,0],[0,-.95-sh],[0,-.35]);let r=Math.atan2(DRV.x-L.P.position.x,DRV.z-L.P.position.z)-L.P.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));L.P.rotation.y+=r*Math.min(1,dt*6)}}}
+function hsMine(dt){if(!LHS||!bossP||!DRV)return;const L=LIVE[LHS.u];if(!L)return;const u2=LHS.t,sh=Math.sin(u2*9)*.12*(u2<2.4?1:0);pose(bossP.j,[0,0],[0,0],[0,-.95+sh],[0,-.35]);const g=bossP.g;let r=Math.atan2(L.P.position.x-g.position.x,L.P.position.z-g.position.z)-g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));g.rotation.y+=r*Math.min(1,dt*6)}
+api.liveN=()=>Object.keys(LIVE).length;api.hsOn=()=>!!LHS;
+function rivTick(dt){try{liveStep(dt)}catch(e){}RVF.chk-=dt;if(RVF.chk<=0){RVF.chk=1;try{rivNear()}catch(e){console.warn(e)}}}
+api.rivFull=()=>RVF;api._rivNear=()=>rivNear();
 api.sync=S=>{if(!api.ok)return;G=S;try{rivals()}catch(e){}
 {const l=S.loc,lk=l?[l.c,l.p,l.a,l.n||''].join('|'):'';if(K.loc!==lk){K.loc=lk;distBoard(l);town(l&&l.c=='IQ'?l:null);HOMEK='';areas(l&&l.c=='IQ'?l:null)}homeB(l&&l.c=='IQ'?l:null,S)}
 const hk=[S.bld||0,S.pc,S.pcBroken>0,S.name,S.bb?S.bb.n+':'+(S.day-S.bb.d0):''].join('|');if(K.hq!==hk){K.hq=hk;hq(S)}
