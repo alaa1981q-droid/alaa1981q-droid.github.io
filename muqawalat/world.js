@@ -809,7 +809,7 @@ const skip=[[288,296],[732,740],[sx-11,sx+11]];blocks(rowB(EX0+12,EX1-6,38.5,Mat
 const rv=C2.r;if(rv){paveR(EX0+10,EX1,CZ-11,CZ-4,'#e9e0cc');const rl=mat('#e2e2dc',{metalness:.5,roughness:.35});const rln=bx(townG,EX1-EX0-10,.06,.06,rl,(EX0+10+EX1)/2,1,CZ-10.8);rln.castShadow=false;for(let x=EX0+12;x<EX1;x+=2.5)cy(townG,.03,.03,1,rl,x,.5,CZ-10.8,5);
 waterR(EX0-10,EX1+20,CZ-11,CZ-170,rv);const ws=spr('🌊 '+PNM(rv),{h:1.4});ws.position.set(520,3,CZ-40);townG.add(ws);PLACES.push({n:rv,i:'🌊',x:520,z:CZ-60});
 ['#2f6fa5','#b8322a','#e6e2d6','#3a8a4a','#d9a521'].forEach((c,i)=>boat(330+i*90,CZ-28-(i%2)*30,i*1.3,c));lampsL(EX0+15,EX1,CZ-9,22);cafe(410,CZ-15.6,Math.PI,C2.conf?'مقهى شط العرب':'مقهى الكورنيش',C2.conf?'Shatt al-Arab Café':'Corniche Café',.45);
-palms2([...Array(20)].map((_,i)=>[EX0+20+i*24,CZ-7,7+rnd()*2]))}
+/* v155 (owner: «النخل بالعراق بالبساتين مو بالشارع»): no palm rows along the roads */}
 statue(470,CZ-7.5,0,C2.st,C2.stN);parkT(299,327,50,96,'منتزه '+C2.E,PNM(C2.E)+' Park');PLACES.push({n:C2.stN,i:'🗿',x:470,z:CZ-7});lampsL(EX0+10,EX1,33.4,30);PLACES.push({n:C2.E,i:'🏙️',x:(EX0+EX1)/2,z:26,big:1});
 /* ---- town W ---- */
 if(C2.conf){waterR(-532,-508,-48,-220,'نهر دجلة');waterR(WX1-10,-532,-48,-72,'نهر الفرات');waterR(-508,WX0-10,-48,-72,'شط العرب');
@@ -820,7 +820,7 @@ else{roadR(-474,-466,-10,22,'');paveR(-520,-440,-30,-10,'#9bbf7a');palms2([...Ar
 blocks(rowB(WX1+10,WX0-10,38.5,Math.PI,[[-474,-466]]).concat(rowB(WX1+10,WX0-10,13,0,[[-474,-466]])).concat(rowB(WX1+40,WX0-40,62,Math.PI,[])));lampsL(WX1+10,WX0,33.4,30);
 PLACES.push({n:C2.W,i:'🏘️',x:(WX0+WX1)/2,z:26,big:1});
 /* roadside palms on the open road */
-palms2([...Array(14)].map((_,i)=>[150+i*8.5,34,6+rnd()*2]).concat([...Array(14)].map((_,i)=>[-150-i*8.5,18,6+rnd()*2])));
+
 townG.traverse(o=>{if(o.isMesh)o.receiveShadow=true});GRD=null;SOL=null}
 /* v137 (owner: «بيت المدير شي حلو فاخر، وكل ما يزداد المستوى يتحدث ويصير كبير»): 5 tiers by level. Local frame: front +z, house front at z=4, front yard wall z 6.5 with the gate gap x 1.9…5.1 (boss stands at 3.4,5.1; car parks outside at -2.6,9.7 — keep). Window glass glows at night (HWM). Long walls are cut in ≤5 m pieces so they stay solid. */
 const HWM=[],HTN=[['بيت جميل','A nice house'],['بيت كبير','A big house'],['فيلا فاخرة','A luxury villa'],['قصر صغير','A small palace'],['قصر المدير','The boss palace']];
@@ -879,6 +879,11 @@ const x=west?(C2.conf?-448:-428):330,z=west?(C2.conf?-20:-22):-4,ry=west?-Math.P
 const LH=luxHome(g,HT);bake(g);const s=spr(TL(`🏠 ${HTN[HT][0]} — ${S.sex=='f'?'المديرة':'المدير'} ${S.boss||''}`,`🏠 ${HTN[HT][1]} — ${S.boss||''}`),{h:.85});s.position.set(0,LH.H+2.2,0);g.add(s);
 {const c=Math.cos(ry),sn=Math.sin(ry),P=[[LH.XR+1.6,7.6],[LH.XL-1.6,7.6]].concat(HT>=2?[[LH.XL+1,LH.ZB+1.2],[LH.XR-1,LH.ZB+1.2]]:[]).map(([a,b],i)=>[a*c+b*sn,-a*sn+b*c,7+i%2]);const n0=scene.children.length;palms(P);scene.children.splice(n0).forEach(o=>homeG.add(o))}const pl=scene.children.slice(-0);
 const fx=west?-8.5:0,fz=west?0:-8.5;for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].home)PLACES.splice(i,1);PLACES.push({n:'بيتك',i:'🏠',x:x+fx,z:z+fz,home:1});homeG.traverse(o=>{if(o.isMesh)o.receiveShadow=true});SOL=null;GRD=null}
+function orchards(){const B=[[-120,-62,-52,-92],[-50,-8,-58,-96],[8,58,-52,-88],[70,128,-56,-100],[-104,-44,-108,-146],[-30,30,-106,-140],[48,112,-112,-150]],mud=mat('#a38a66',{roughness:1}),wt=waterM(),list=[];
+for(const [x0,x1,z0,z1] of B){const zA=Math.min(z0,z1),zB=Math.max(z0,z1),sp=8;for(let x=x0+3;x<=x1-3;x+=sp)for(let z=zA+3;z<=zB-3;z+=sp){if(rnd()<.16)continue;list.push([x+(rnd()-.5)*1.6,z+(rnd()-.5)*1.6,6+rnd()*5.5])}
+const cx=(x0+x1)/2,cz=(zA+zB)/2,W=x1-x0,Dd=zB-zA;bx(scene,W,.9,.5,mud,cx,.45,zA);bx(scene,.5,.9,Dd,mud,x0,.45,cz);bx(scene,.5,.9,Dd,mud,x1,.45,cz);bx(scene,W/2-2,.9,.5,mud,x0+(W/2-2)/2,.45,zB);bx(scene,W/2-2,.9,.5,mud,x1-(W/2-2)/2,.45,zB);
+const ch=new T.Mesh(new T.PlaneGeometry(W-1.4,.7),wt);ch.rotation.x=-Math.PI/2;ch.position.set(cx,.06,zB-1.2);ch.userData.nosol=1;scene.add(ch)}
+palms(list)}
 function palms2(l){const before=scene.children.length;palms(l);const add=scene.children.splice(before);add.forEach(o=>townG.add(o))}
 /* v26 garage by the road (repairs after an accident) */
 const GAR={x:112,z:40};
@@ -963,10 +968,9 @@ bx(jib,9,.5,1,cm,6,1.3,0);for(let i=0;i<3;i++)bx(jib,1.1,1.2,1.1,new T.MeshStand
 const trol=grp(jib,-12,1.1,0);bx(trol,1,.3,1,dk,0,0,0);const cable=bx(trol,.03,1,.03,dk,0,-.5,0);const hook=bx(trol,.4,.5,.3,'#c8372d',0,-1,0);const load=grp(trol);bx(load,1.6,.6,1,new T.MeshStandardMaterial({map:rep(TX2.brickY,1,.5)}),0,-1.7,0);
 jib.name='jib';trol.name='trol';cable.name='cable';hook.name='hook';load.name='load';crane.userData={jib,trol,cable,hook,load};setPick(crane,{t:'site'});
 /* trees, palms */
-seed=11;const pl=[];for(let x=-44;x<=40;x+=7){const px=x+rnd()*2,pz=17.5+rnd(),ps=6+rnd()*3;if(px<-2.5||px>7.5)pl.push([px,pz,ps])}for(let z=-26;z<=12;z+=7){pl.push([-47+rnd(),z,6+rnd()*3]);pl.push([43+rnd(),z,6+rnd()*3])}
-for(let i=0;i<70;i++){const a=rnd()*Math.PI*2,r=70+rnd()*80,z=Math.sin(a)*r*.7-20;if(z>15&&z<36)continue;pl.push([Math.cos(a)*r,z,7+rnd()*5])}
-for(let x=-54;x<=54;x+=16)[20.1,31.9].forEach(z=>{if(!(z<26&&PGATE(x+8)))pl.push([x+8,z,5.5+rnd()*1.5])});
-for(let i=0;i<24;i++)pl.push([-120+i*10+rnd()*4,36+rnd()*6,7+rnd()*4]);
+seed=11;const pl=[[-46.5,-26,7.5],[43.5,-26,8]];
+/* v155 (owner: «قلل النخيل… خلي خلف الشركة بالصحراء يصير بساتين»): no palms on the street or scattered in the sand — date-palm ORCHARDS (بساتين) behind the company, each block in rows with a low mud wall (طوف), a gate gap and an irrigation channel (ساقية) */
+orchards();
 pl.push([HQ.x-9,HQ.z+9,6.5],[HQ.x+9,HQ.z+9,7]);palms(pl);
 const bs=[];for(let x=HQ.x-12;x<=HQ.x+12;x+=3)if(Math.abs(x-HQ.x)>5)bs.push([x,HQ.z+12.2,.9]);for(let i=0;i<40;i++)bs.push([rnd()*90-45,-28+rnd()*2,.8+rnd()*.5]);bushes(bs);
 /* distant city skyline */
@@ -1829,7 +1833,7 @@ for(let k=0;k<Math.min(3,1+(tr>>1));k++)cy(g,.55,.55,1.1,mat(k%2?'#e8e8e4':'#2f6
 for(let q=-Wd/2+1.5;q<Wd/2-1;q+=3.5)bx(g,.9,.6,.35,mat('#e9e9e5',{roughness:.6}),q,base+FH2*.6,bz-D/2-.2);
 /* manager's car in the yard (none if bankrupt) */
 if(!j){const cc=['#f2f2f0','#1b1d22','#8a8f94','#6e1f2a'][i%4];const v=car(cc,0,0,0,tr>=2?'car':'pick');scene.remove(v);v.position.set(PW/2-3,0,pz+PD/2-3.2);v.rotation.y=Math.PI;g.add(v)}
-palms2r(g,[[-PW/2+1.4,pz+PD/2-1.4,5.5],[PW/2-1.4,pz-PD/2+1.4,6]]);
+palms2r(g,[[PW/2-1.4,pz-PD/2+1.4,6]]);
 /* floating labels: seen from far while driving */
 const s1=spr(`🏢 ${nm}`,{h:1.1});s1.position.set(0,H+3.4,bz);g.add(s1);
 const s2=spr(j?TL('⛔ مغلقة — أفلست','⛔ Closed — bankrupt'):TL(`${x.sx=='f'?'المديرة':'المدير'} ${x.b||''} · مستوى ${x.l||1}`,`Boss ${x.b||''} · Level ${x.l||1}`),{h:.7});s2.position.set(0,H+2.3,bz);g.add(s2);

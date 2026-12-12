@@ -715,3 +715,6 @@ Owner screenshot: boss standing in the Qurna park fountain («وين ما أرو
 
 ## muqawalat v155 — the cabin no longer spins out of the car while driving
 Owner video/screenshots: while the boss drove (most visible reversing) a big grey lump rose out of the roof. Cause (since v147): drvStep spins every child with a truthy `userData.wh` (the wheels, wh=1), and the cockpit group kept its steering wheel in `ck.userData.wh` → the whole inner cabin (lining shell, dashboard) rotated with the wheels around the car's origin. Now `ck.userData.swh` and the wheel spin checks `userData.wh===1`. RULE: never store an object under `userData.wh` — that key means «spinning wheel».
+
+## muqawalat v156 — palms in orchards, not on streets
+Owner: «نخل العراق بالبساتين مو بالشارع، هو مو مصابيح… خلي خلف الشركة بالصحراء بساتين». Removed: roadside rows (open road EX0, roads at z 34/18), the compound front row and side rows, the 70 scattered desert palms, the street-side palm of each rival lot. Added `orchards()`: 7 date-palm orchard blocks behind the company (z −52…−150), rows every 8 m with gaps, a low mud wall (طوف) with a gate gap facing the company and an irrigation channel. Kept: two in the HQ yard, two at the back corners, parks, the boss house garden, river bank.
