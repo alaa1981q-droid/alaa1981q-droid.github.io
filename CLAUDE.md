@@ -749,3 +749,6 @@ The v159 unsharp mask ran on HDR light BEFORE ACES → bright glossy halos on sa
 3. api.drive walk start = x of the door (HQ.x), was the boss-desk x (Wd/2−2.4) → he came out in front of the braces.
 Tested by walking (W.joy with C.th=0: joy(0,−1) = +z): door walkway out 1.5→9.9 and back in to the door; braces stop at 3.8 (front 4.23) from inside and 4.64 from outside; side nets stop at 8.4/23.6.
 The scaffold exists because a new building is being built (S.bb); it disappears when the building is done.
+
+## muqawalat v164 — stripes on phones («كل فترة ترجع الشاشة هيج»)
+Owner phone screenshots: regular screen-aligned horizontal stripes over ground, walls and even palm leaves, coming and going. Cause: v160 SSAO on phones — phone GPUs compute it with low precision → banding; it "came and went" because adapt() turns AO off when the phone is slow. SSAO is desktop-only again (`useAO=!mob`); the MOBAO code stays but is never active. Not reproducible on the desktop GPU (highp) — trust the owner's phone screenshots for GPU-precision artefacts. Shadow acne at low sun checked: none.
