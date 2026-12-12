@@ -36,8 +36,8 @@ function wkAward(){const s=S(),lid=wk()-1;if(!s||s.job||!on()||!ON.listT||!ON.li
 const me=s.wkP&&s.wkP.id===lid?s.wkP:null;const L=others();s.wkW=lid;if(!me||!(me.e>0)||!L.length)return;
 const best=L.reduce((a,x)=>Math.max(a,lastOf(x,lid).e),0);if(me.e<=best)return;
 const r=r50(3000+s.lvl*700);s.money+=r;s.ttl=lid;G().xp(60);s.rep=Math.min(100,s.rep+3);
-log(`👑 أصبحنا بطل القضاء للأسبوع الماضي! جائزة ${fm(r)}، ويظهر التاج على بنايتنا هذا الأسبوع`,'g');
-G().show({t:'👑 أنت بطل القضاء!',b:`شركتك ربحت من مشاريعها في الأسبوع الماضي أكثر من كل شركات القضاء (${fm(me.e)}).\nجائزتك ${fm(r)}، ويظهر لقب «مقاول القضاء» 👑 على اسم بنايتك في الشارع طوال هذا الأسبوع ليراه الجميع.`,o:[['🎉 الحمد لله',null,'g']]});save()}
+log(T(`👑 أصبحنا بطل القضاء للأسبوع الماضي! جائزة ${fm(r)}، ويظهر التاج على بنايتنا هذا الأسبوع`,`👑 We are last week's district champion! Prize ${fm(r)}, and the crown shows on our building this week`),'g');
+G().show({t:T('👑 أنت بطل القضاء!','👑 You are the district champion!'),b:T(`شركتك ربحت من مشاريعها في الأسبوع الماضي أكثر من كل شركات القضاء (${fm(me.e)}).\nجائزتك ${fm(r)}، ويظهر لقب «مقاول القضاء» 👑 على اسم بنايتك في الشارع طوال هذا الأسبوع ليراه الجميع.`,`Last week your company earned more from projects than every company in the district (${fm(me.e)}).\nYour prize is ${fm(r)}, and the 👑 crown shows on your building's name all this week for everyone to see.`),o:[[T('🎉 الحمد لله','🎉 Great!'),null,'g']]});save()}
 function champ(){const lid=wk()-1,s=S();let b=null;others().forEach(x=>{const n=snap(x);if(n.ttl===lid)b={n:x.n,b:x.b}});if(s&&s.ttl===lid)b={n:s.name,b:s.boss,me:1};return b}
 
 /* ☀️ morning news */
