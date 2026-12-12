@@ -735,3 +735,6 @@ Measured (preview, Intel UHD 620): ≈16k draw calls and 4.9M triangles per fram
 
 ## muqawalat v160 — SSAO on phones too (owner: «الصور تعرضهن اجمل من الحقيقة» → «إي، جرّبها»)
 My screenshots came from the desktop path (with SSAO); phones had none. Now `useAO = !mob || QL==2`; on phones (`MOBAO`) SSAO uses 16 samples and its normal/ssao/blur targets at half resolution (FXS.setSize wrapped), beauty stays full. A RenderPass `FXRP` is always in the chain (disabled while SSAO is on); `aoOff()` switches SSAO off and the RenderPass on. `adapt()`: on a phone with AO, a slow median (>36 ms) turns AO off FIRST (any quality setting), before any sharpness drop. Phone-mode test: resize_window 760×360 (mobile UA, landscape — portrait shows the «أدِر هاتفك» screen); Intel UHD 620: 43 ms → 75 ms with AO. RULE: screenshots shown to the owner must come from phone mode, not the desktop path.
+
+## muqawalat v161 — «حلوة دقة بس… بيها لمعة» (owner phone screenshot)
+The v159 unsharp mask ran on HDR light BEFORE ACES → bright glossy halos on sand/roofs/walls, plus contrast 1.04 and less haze. Now FXO sharpens luma only, AFTER tone mapping (neighbours tone-mapped too), change per pixel capped (−.035…+.025, shp .9); haze back to .5, no extra contrast. Crisp without shine. RULE: never sharpen before tone mapping.
