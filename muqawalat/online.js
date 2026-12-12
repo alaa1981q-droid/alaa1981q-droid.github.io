@@ -55,10 +55,10 @@ auth.signInWithPopup(p).catch(e=>{if(/popup|operation-not-supported|web-storage/
 function logout(){G().show({t:T('هل تريد الخروج من الحساب؟','Sign out of your account?'),b:T('تبقى شركتك محفوظة في هذا الهاتف، ويبقى اسمها محجوزًا لك.','Your company stays saved on this phone, and its name stays reserved for you.'),o:[[T('اخرج','Sign out'),()=>{push(1);auth.signOut()},'r'],[T('رجوع','Back'),null,'y']]})}
 
 /* ===== حفظ الشركة بالسيرفر ===== */
-function down(){const uid=user.uid;db.ref('players/'+uid).once('value').then(r=>{const v=r.val();let rs=null;try{rs=v&&JSON.parse(v.j)}catch(e){}const s=S();
+function down(){const uid=user.uid,pre=S()&&S().uid;db.ref('players/'+uid).once('value').then(r=>{const v=r.val();let rs=null;try{rs=v&&JSON.parse(v.j)}catch(e){}const s=S();
 /* v44: اللعبة تنحفظ بالموبايل بس. النسخة القديمة اللي كانت بالسحابة تنعرض مرة وحدة للاسترجاع، وبعدها تنمسح من السحابة */
 const drop=()=>db.ref('players/'+uid).remove().catch(()=>{});
-const done=()=>{ready=true;S().uid=uid;bkGet(uid);G().save();push(1);joinRoom();fetchList();watch(uid);claimMine();re()};
+const done=()=>pcGate(uid,pre,()=>{ready=true;S().uid=uid;bkGet(uid);G().save();push(1);joinRoom();fetchList();watch(uid);claimMine();re()});
 if(!rs||!rs.staff){done();return}
 const fin=x=>{if(x)G().load(rs);drop();done()};
 if(s.uid===uid&&(rs.at||0)<=(s.at||0)){fin(0);return}
@@ -252,6 +252,19 @@ function claimMine(){const s=S();if(!s||!s.name||!user)return;claim(s.name,null,
 /* ===== v52: نسخة أسبوعية بالحساب (bk/uid) — نسخة وحدة لكل لاعب، تتبدّل كل أسبوع ===== */
 let bkI=null;
 /* v127 (owner: «الشركة تمشي ويّا الجيميل»): the account copy bk/<uid> {t,l,n,dy,j} is written every hour (10 min when the app goes to the background) instead of weekly. s.bkT = server time of the copy this device last wrote or loaded. On sign-in a NEWER copy (written by another device/browser) with the same or higher level is loaded automatically; a copy with a higher level is never overwritten by a smaller company. bkOk stays 0 until that check finished, so a fresh device never writes first. */
+
+/* v130: الرمز السري — إذا دخل أحد بحساب الشركة من هاتف جديد يُطلب منه الرمز */
+function pcHash(uid,c){const d=new TextEncoder().encode(uid+'|mq|'+c);return crypto.subtle.digest('SHA-256',d).then(b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join(''))}
+function pcGate(uid,pre,go){const LK='muq-pct-'+uid;let lc='';try{lc=localStorage.getItem(LK)||''}catch(e){}
+if(pre===uid){const s=S();try{if(s&&s.pcH)localStorage.setItem(LK,s.pcH)}catch(e){}go();return}
+db.ref('bk/'+uid+'/j').once('value').then(r=>{let h=null;try{const v=r.val();h=v&&JSON.parse(v).pcH}catch(e){}
+if(!h||lc===h){go();return}pcAsk(uid,h,LK,go)}).catch(()=>go())}
+function pcAsk(uid,h,LK,go){let n=0,wt=0;const o=document.createElement('div');o.className='pcov';
+o.innerHTML=`<div class="pcbx"><div class="pci">🔒</div><h2>${T('هذه الشركة محمية برمز سري','This company is protected by a passcode')}</h2><p>${T('دخلت بحساب الشركة من هاتف جديد. اكتب الرمز السري الذي وضعه صاحب الشركة في «ملفّي».','You signed in to this company from a new phone. Type the passcode the owner set in "My profile".')}</p><input id="pcIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off" dir="ltr"><p class="pcer" id="pcEr"></p><button class="btn y" id="pcOk">${T('🔓 ادخل','🔓 Enter')}</button><button class="btn" id="pcFg">${T('نسيت الرمز','I forgot the code')}</button></div>`;
+document.body.append(o);const I=o.querySelector('#pcIn'),er=o.querySelector('#pcEr');setTimeout(()=>I.focus(),50);
+const tryIt=()=>{if(Date.now()<wt){er.textContent=T('انتظر قليلًا ثم حاول','Wait a little, then try');return}const c=String(I.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();if(!c)return;pcHash(uid,c).then(x=>{if(x===h){try{localStorage.setItem(LK,h)}catch(e){}o.remove();go();return}n++;I.value='';if(n>=5){wt=Date.now()+6e4*Math.pow(2,n-5);er.textContent=T('رمز خاطئ. انتظر دقيقة ثم حاول.','Wrong code. Wait a minute, then try.')}else er.textContent=T('رمز خاطئ. بقيت '+(5-n)+' محاولات.','Wrong code. '+(5-n)+' tries left.')})};
+o.querySelector('#pcOk').onclick=tryIt;I.onkeydown=e=>{if(e.key=='Enter')tryIt()};
+o.querySelector('#pcFg').onclick=()=>{o.querySelector('.pcbx').innerHTML=`<div class="pci">🔑</div><h2>${T('نسيت الرمز؟','Forgot the code?')}</h2><p>${T('افتح اللعبة في هاتفك الأول (الذي وضعت فيه الرمز)، ثم ادخل «👤 ملفّي» واحذف الرمز أو غيّره. بعدها ادخل من هذا الهاتف.','Open the game on your first phone (where you set the code), go to "👤 My profile" and remove or change the code. Then sign in on this phone.')}</p><button class="btn r" id="pcOut">${T('🚪 اخرج من الحساب','🚪 Sign out')}</button>`;o.querySelector('#pcOut').onclick=()=>{o.remove();auth.signOut()}}}
 let bkOk=0;
 function bkWrite(s){const u=user&&user.uid;if(!u)return;const j=JSON.stringify(s);if(j.length>=900000)return;
 Promise.all(['t','l'].map(k=>db.ref('bk/'+u+'/'+k).once('value').then(r=>r.val()))).then(([rt,rl])=>{
@@ -288,5 +301,5 @@ function fbRead(k){db.ref('fb/'+k+'/r').set(1).then(()=>{const x=fbF(k);if(x)x.r
 function fbDel(k){G().show({t:'هل تحذف الرسالة؟',b:'تُحذف نهائيًا.',o:[['احذفها',()=>db.ref('fb/'+k).remove().then(()=>{FB=(FB||[]).filter(x=>(x.k0)!=k);re()}).catch(e=>aErr(e)),'r'],[T('رجوع','Back'),null,'']]})}
 function fbReply(k){const x=fbF(k);if(!x)return;G().show({t:'💬 ردّ على '+x.n,b:'يصله الرد في اللعبة عندما يفتحها.',html:`<label class="fl">ردّك<input type="text" id="fr_x" maxlength="200" placeholder="مثلًا: شكرًا، أصلحناها في الإصدار الجديد"></label>`,
 o:[['📨 أرسل الرد',()=>{const t=($('#fr_x').value||'').trim().slice(0,200);if(!t)return;Promise.all([db.ref('gift/'+x.u).push({a:0,r:1,x:t,t:firebase.database.ServerValue.TIMESTAMP}),db.ref('fb/'+k).update({r:1,rp:t})]).then(()=>{x.r=1;x.rp=t;re();G().toast&&G().toast('✅ أُرسل الرد')}).catch(e=>aErr(e))},'g'],[T('رجوع','Back'),null,'']]})}
-window.ON={isAdm:()=>ADM,dz:()=>DZ,_bk:{get:u=>bkGet(u),write:()=>bkWrite(S()),ok:()=>bkOk,push:()=>push(1)},nmAsk,dist:()=>(list||[]).filter(x=>!user||x.u!==user.uid),uid:()=>user&&user.uid,send:(to,k,d)=>{if(!db||!user||blocked)return Promise.resolve();const s=S();return db.ref('deal/'+to).push({f:user.uid,fn:s.name||'',fb:s.boss||'',k,d:JSON.stringify(d||{}),t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>G().toast(T('لم يُرسَل: ','Not sent: ')+(e.code||''),'r'))},pubNow:()=>push(1),ref:()=>fetchList(),listT:()=>listT,fb:fbOpen,adm:aView,view,claim,saved:()=>push(0),login,_t(u,l,m){user=u;ready=1;list=l;msgs=m||[];re()},_cap:n=>capCheck(n||0),_x(o){if(o.db)db=o.db;if(o.dz)DZ=o.dz;if('adm'in o){ADM=o.adm;admTab()}if(o.al)AL=o.al;if(o.bans)bans=o.bans;if(o.room)room=o.room;if(o.w)watch(o.w);re()}};
+window.ON={isAdm:()=>ADM,me:()=>user&&{e:user.email||'',n:user.displayName||'',u:user.uid},_pcg:(u,p,g)=>pcGate(u,p,g),pcSave:h=>{const s=S();if(!s)return;s.pcH=h||null;if(user&&s.uid===user.uid){try{h?localStorage.setItem('muq-pct-'+user.uid,h):localStorage.removeItem('muq-pct-'+user.uid)}catch(e){}if(bkOk){s.bkC=Date.now();bkWrite(s)}}},pcHash,dz:()=>DZ,_bk:{get:u=>bkGet(u),write:()=>bkWrite(S()),ok:()=>bkOk,push:()=>push(1)},nmAsk,dist:()=>(list||[]).filter(x=>!user||x.u!==user.uid),uid:()=>user&&user.uid,send:(to,k,d)=>{if(!db||!user||blocked)return Promise.resolve();const s=S();return db.ref('deal/'+to).push({f:user.uid,fn:s.name||'',fb:s.boss||'',k,d:JSON.stringify(d||{}),t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>G().toast(T('لم يُرسَل: ','Not sent: ')+(e.code||''),'r'))},pubNow:()=>push(1),ref:()=>fetchList(),listT:()=>listT,fb:fbOpen,adm:aView,view,claim,saved:()=>push(0),login,_t(u,l,m){user=u;ready=1;list=l;msgs=m||[];re()},_cap:n=>capCheck(n||0),_x(o){if(o.db)db=o.db;if(o.dz)DZ=o.dz;if('adm'in o){ADM=o.adm;admTab()}if(o.al)AL=o.al;if(o.bans)bans=o.bans;if(o.room)room=o.room;if(o.w)watch(o.w);re()}};
 })();
