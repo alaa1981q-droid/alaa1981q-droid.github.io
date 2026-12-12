@@ -701,3 +701,10 @@ RULE: every request the owner makes goes into this list the moment he says it; t
 
 ## muqawalat v150 — no more walking through buildings or street cars
 Owner screenshots: boss standing inside a street car, boss half inside a neighbourhood building wall («يخترق كلشي»). Causes: (1) `solAdd` skipped every mesh wider/deeper than 12 m (merged house rows, company buildings, long walls) → no collision; (2) the walking boss never checked traffic cars (they are nosol). Fix in world.js: big meshes are sliced at heights .5/1/1.5 m and the cut lines are marked in a .25 m grid `WG` (cached per mesh in `WGC`, rebuilt only when the matrix changes); `hitS`/`hitD` include `wgHit`; `tcW()` blocks the walking boss against traffic cars, and a traffic car stops when the walking boss is beside it. Checked: wall stop at 8.34 (wall z 8), car side stop 22.70 (car z 24.1), boss house yard wall blocks and its gate stays open, main road z 21–31 free, solids() ≈ 14 ms.
+
+## muqawalat v151 — full pass-through audit (owner: «افحص اللعبة كاملة… العب بنفسك»)
+Owner screenshot: boss legs through the café table. In-browser audit scripts (seated legs vs furniture, standing/walking people vs furniture and vehicles over 8 hours of the day, vehicles vs objects, random boss walking + random driving with fpD each frame) found and fixed:
+- `SIT` put café/park sitters' hips .47 m above the seat (knees over the table top); office sitters ~5 cm inside the cushion → `SITL` (café, park, boss at café) and `SITO` (office desks, boss desk).
+- Workers on outside jobs stood inside the bulldozer of the municipal street job → `lotDx()` measures the job's machines/piles (L.obw, per redraw) and slides the workers' pile/work/rest spots sideways together.
+- A staff member with no free desk stood inside the parked boss car (yard row) → takes the first free spot.
+After the fixes the audits report 0 hits; random driving/walking never entered anything. `_dbg()` now also returns ALLJ and SIT.
