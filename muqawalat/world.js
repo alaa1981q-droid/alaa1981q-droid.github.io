@@ -1339,13 +1339,14 @@ let SOL=null,SOLt=-99;const SG=new Map(),_sb=new T.Box3(),_sm=new T.Matrix4(),_s
 /* v150 (owner screenshot: boss walked INTO a neighbourhood building wall, «يخترق كلشي»): meshes bigger than 12 m (merged rows of houses, company buildings, long walls) used to be skipped. Now their real outline is traced: every triangle is cut at heights .5/1/1.5 m and the cut lines are marked in a .25 m grid (WG), cached per mesh */
 const WG=new Set(),WGC=new WeakMap(),WGs=.25,_wv=[new T.Vector3(),new T.Vector3(),new T.Vector3()];
 function wgKey(i,k){return i*20000+k}
-function wgMesh(o){const me=o.matrixWorld.elements.join(',');let c=WGC.get(o);if(c&&c.me===me)return c.k;const g=o.geometry,P=g.attributes.position,I=g.index,n=I?I.count:P.count,ks=new Set();
+function wgMesh(o,h2){const me=o.matrixWorld.elements.join(',')+'|'+(h2||0);let c=WGC.get(o);if(c&&c.me===me)return c.k;const g=o.geometry,P=g.attributes.position,I=g.index,n=I?I.count:P.count,ks=new Set();
 const seg=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),st=Math.max(1,Math.ceil(L/.12));for(let q=0;q<=st;q++){const f=q/st;ks.add(wgKey(Math.floor((ax+(bx-ax)*f)/WGs),Math.floor((az+(bz-az)*f)/WGs)))}};
-for(let i=0;i+2<n;i+=3){for(let q=0;q<3;q++){_wv[q].fromBufferAttribute(P,I?I.getX(i+q):i+q).applyMatrix4(o.matrixWorld)}const y0=Math.min(_wv[0].y,_wv[1].y,_wv[2].y),y1=Math.max(_wv[0].y,_wv[1].y,_wv[2].y);if(y1<.4||y0>1.6)continue;
-for(const h of [.5,1,1.5]){if(h<y0||h>y1)continue;const pts=[];for(let q=0;q<3;q++){const a=_wv[q],b=_wv[(q+1)%3];if((a.y-h)*(b.y-h)<0||(a.y==h&&b.y!=h)){const f=(h-a.y)/(b.y-a.y);pts.push(a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f)}}if(pts.length>=4)seg(pts[0],pts[1],pts[2],pts[3])}}
+for(let i=0;i+2<n;i+=3){for(let q=0;q<3;q++){_wv[q].fromBufferAttribute(P,I?I.getX(i+q):i+q).applyMatrix4(o.matrixWorld)}const y0=Math.min(_wv[0].y,_wv[1].y,_wv[2].y),y1=Math.max(_wv[0].y,_wv[1].y,_wv[2].y);if(y1<.4||y0>1.8)continue;
+for(const h of (h2?[.5,1,1.5,h2]:[.5,1,1.5])){if(h<y0||h>y1)continue;const pts=[];for(let q=0;q<3;q++){const a=_wv[q],b=_wv[(q+1)%3];if((a.y-h)*(b.y-h)<0||(a.y==h&&b.y!=h)){const f=(h-a.y)/(b.y-a.y);pts.push(a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f)}}if(pts.length>=4)seg(pts[0],pts[1],pts[2],pts[3])}}
 const k=[...ks];WGC.set(o,{me,k});return k}
 function wgHit(x,z,r){if(!WG.size)return 0;let m=0;for(let i=Math.floor((x-r)/WGs);i<=Math.floor((x+r)/WGs);i++)for(let k=Math.floor((z-r)/WGs);k<=Math.floor((z+r)/WGs);k++)if(WG.has(wgKey(i,k)))m=Math.max(m,bxD(x,z,r,i*WGs,i*WGs+WGs,k*WGs,k*WGs+WGs)||1e-3);return m}
-function solAdd(b,v,o){if(b.max.y<.35||b.min.y>.7||b.max.y-b.min.y<.2)return;const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(w<.04||d<.04)return;if(w>12||d>12){if(o&&!v&&w<2500&&d<2500)for(const k of wgMesh(o))WG.add(k);return}const e=[b.min.x,b.max.x,b.min.z,b.max.z,v];
+function solAdd(b,v,o){/* v157 (owner video: walked through the round iron railing of Adam's tree; car under a gate arm): things hanging at body height (rails, arms, bars 0.7–1.75 m) are traced by their real outline */if(b.min.y>.7&&b.min.y<1.75&&b.max.y>.75&&o&&!v&&!o.isInstancedMesh){const w0=b.max.x-b.min.x,d0=b.max.z-b.min.z;if(w0<2500&&d0<2500&&(w0>.04||d0>.04))for(const k of wgMesh(o,Math.min(1.7,(b.min.y+b.max.y)/2)))WG.add(k);return}
+if(b.max.y<.35||b.min.y>.7||b.max.y-b.min.y<.2)return;const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(w<.04||d<.04)return;if(w>12||d>12){if(o&&!v&&w<2500&&d<2500)for(const k of wgMesh(o))WG.add(k);return}const e=[b.min.x,b.max.x,b.min.z,b.max.z,v];
 for(let i=Math.floor(e[0]/4);i<=Math.floor(e[1]/4);i++)for(let k=Math.floor(e[2]/4);k<=Math.floor(e[3]/4);k++){const key=i*1000+k;let c=SG.get(key);if(!c)SG.set(key,c=[]);c.push(e)}}
 function solids(){SG.clear();WG.clear();SOLt=t;scene.updateMatrixWorld();scene.traverse(o=>{if(!o.isMesh||o.isSprite||!o.geometry||!o.material||o.material.visible===false||o===sky)return;let p=o,v=null;
 while(p){if(!p.visible||(p.userData&&(p.userData.j||p.userData.nosol)))return;if(p.userData&&(p.userData.veh||p.userData.veh0))v=p;p=p.parent}
@@ -1713,7 +1714,8 @@ if(L>=4||U.eq>=1){const g=mkDz(lxG,SITE.x+2,SITE.z+11.2,Math.PI/2);LXA.push(()=>
 if(L>=6||U.fl>=2){const g=mkTk(lxG,-30,15.6,0);const st={x:-30,v:5,w:0};LXA.push(dt=>{if(st.w>0){st.w-=dt;if(st.w<=0)st.v=-st.v;return}st.x+=st.v*dt;if(st.x>-3&&st.v>0){st.x=-3;st.w=2}if(st.x<-38&&st.v<0){st.x=-38;st.w=4}g.position.x=st.x;g.rotation.y=st.v>0?0:Math.PI})}
 if(L>=8||U.sc>=1){const b=grp(lxG,HQ.x+8,0,17.6);rb(b,2.3,2.7,2.3,.06,wh,0,1.35,0);bx(b,2.34,.8,2.34,gls,0,1.9,0);bx(b,2.8,.18,2.8,dk,0,2.8,0);
 const st=ctex(128,16,g=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#c9302c':'#f4f4f2';g.fillRect(i*16,0,16,16)}});const arm=grp(lxG,HQ.x+5.6,1,19.6);cy(lxG,.15,.18,1.1,dk,HQ.x+5.6,.55,19.6,12);bx(arm,10.8,.13,.13,new T.MeshStandardMaterial({map:st,roughness:.5}),-5.4,0,0);
-LXA.push(()=>{const k=(t%16);arm.rotation.z=-1.35*(k<3?0:k<4?k-3:k<8?1:k<9?9-k:0)})}
+arm.userData.nosol=1;arm.userData.o=0;/* v157 (owner: «العمود ما ينفتح للسيارة… والسيارة تخترق»): the arm opens when the boss (on foot or in his car) or the company pickup comes near, and closes only when nobody is near */
+LXA.push(()=>{let near=false;if(DRV){const bx2=DRV.m=='car'&&BCG?BCG.position.x:DRV.x,bz2=DRV.m=='car'&&BCG?BCG.position.z:DRV.z;near=Math.hypot(bx2-(HQ.x+5.6),bz2-19.6)<16}if(TRIP)near=true;const o2=arm.userData;o2.o+=((near?1:0)-o2.o)*Math.min(1,.06);arm.rotation.z=-1.35*o2.o})}
 if(L>=10){const g=grp(lxG,HQ.x,0,15),stn=mat('#d4cbb8',{roughness:.8});cy(g,3,3.1,.55,stn,0,.27,0,40);mesh(g,new T.CylinderGeometry(2.75,2.75,.05,40),mat('#4f88a3',{roughness:.05,metalness:.3}),0,.5,0);cy(g,.35,.45,1.5,stn,0,.9,0,20);cy(g,1.1,.55,.3,stn,0,1.7,0,24);
 const n=220,P=new Float32Array(n*3),ph=[];for(let i=0;i<n;i++)ph.push([rnd(),rnd()*Math.PI*2]);const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(P,3));
 g.add(new T.Points(pg,new T.PointsMaterial({color:'#e8f4ff',size:.11,transparent:true,opacity:.85})));LXA.push(()=>{for(let i=0;i<n;i++){const u=(t*.7+ph[i][0])%1,r=.25+u*2.2;P[i*3]=Math.cos(ph[i][1])*r;P[i*3+1]=1.85+u*2.6-u*u*3.9;P[i*3+2]=Math.sin(ph[i][1])*r}pg.attributes.position.needsUpdate=true})}
@@ -1823,7 +1825,7 @@ for(let f=0;f<F;f++){const y=base+f*FH2+FH2/2+.15;if(glassy){const gl=bx(g,Wd-.6
 else for(let q=-Wd/2+1.4;q<Wd/2-1;q+=2.4){if(f==0&&Math.abs(q)<1.6)continue;const w=bx(g,1.3,1.5,.06,j?dk:RWM,q,y,bz+D/2+.04);w.castShadow=false;bx(g,1.5,.1,.2,trim,q,y-.8,bz+D/2+.1)}}
 /* door, canopy, steps */
 bx(g,2,2.4,.08,j?mat('#3a3d40'):mat(glassy?'#2d3e48':'#6b4a2e',{roughness:.5,metalness:glassy?.6:0}),0,base+1.2,bz+D/2+.05);
-bx(g,3.4,.15,1.4,trim,0,base+2.75,bz+D/2+.7);bx(g,3,.15,.9,mat('#bfb6a6',{roughness:.9}),0,.38,bz+D/2+.45);
+bx(g,3.4,.15,1.4,trim,0,base+2.75,bz+D/2+.7);bx(g,3,.46,.9,mat('#bfb6a6',{roughness:.9}),0,.23,bz+D/2+.45);
 /* name sign on the front + rooftop */
 const nm=((()=>{try{return JSON.parse(x.s||'{}').ttl===Math.floor((Date.now()/864e5+5)/7)-1}catch(e){return false}})()?'👑 ':'')+String(x.n||TL('شركة','Company')).slice(0,40),[sb,sf]=RSG[i%RSG.length],sm=new T.MeshStandardMaterial({map:signTex(nm,j?'#3a3d40':sb,j?'#d0d0d0':sf),roughness:.5,emissive:'#ffffff',emissiveIntensity:.08});
 const sgn=new T.Mesh(new T.PlaneGeometry(Math.min(Wd-1,9),Math.min(Wd-1,9)*180/1024),sm);sgn.position.set(0,base+(F>1?FH2+.1:FH2-.25),bz+D/2+.14);g.add(sgn);
