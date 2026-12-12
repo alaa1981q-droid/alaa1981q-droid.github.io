@@ -468,37 +468,37 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 </head>
 <body>
 <header class="top">
-<div class="ttl"><h1 id="cname">شركة المقاولات</h1><span id="boss"></span></div>
+<div class="ttl"><h1 id="cname" data-en="Contracting Company">شركة المقاولات</h1><span id="boss"></span></div>
 <div class="chips" id="hud"></div>
-<button type="button" class="hubb" id="hubB" aria-label="إدارة الشركة">🗂️ إدارة الشركة<span id="hubN"></span></button>
-<div class="spd" id="spd" aria-label="سرعة الوقت"><button type="button" id="dnB" class="acct dnb" aria-label="الوضع الليلي أو النهاري للأزرار">🌙 وضع ليلي</button>
-<button data-s="0" title="إيقاف">⏸</button><button data-s="1">×1</button><button data-s="2">×2</button><button data-s="3">×4</button>
+<button type="button" class="hubb" id="hubB" aria-label="إدارة الشركة"><span data-en="🗂️ Company management">🗂️ إدارة الشركة</span><span id="hubN"></span></button>
+<div class="spd" id="spd" aria-label="سرعة الوقت"><button type="button" id="dnB" class="acct dnb" aria-label="الوضع الليلي أو النهاري للأزرار" data-en="🌙 Dark mode">🌙 وضع ليلي</button>
+<button data-s="0" title="إيقاف" data-en-t="Pause">⏸</button><button data-s="1">×1</button><button data-s="2">×2</button><button data-s="3">×4</button>
 </div>
 </header>
-<section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب لتدوير المنظر، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl">جارٍ تحميل عالم الشركة…</p>
-<div class="vb" id="vb"><button data-f="hq"><i>🏢</i><span>المكتب</span></button><button data-f="wh"><i>📦</i><span>المخزن</span></button><button data-f="site"><i>🏗️</i><span>الموقع</span></button><button data-f="in" id="inB"><i>🎥</i><span>داخل المكتب</span></button><button id="binB" aria-label="الناظور"><i>🔭</i><span>الناظور</span></button><button id="snd" aria-label="الصوت"><i>🔊</i><span>الصوت</span></button><button id="goOut" class="go"><i>🚶</i><span>اخرج من مكتبك</span></button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i>بانزين</button><button data-k="b" class="brk" aria-label="بريك"><i>🛑</i>بريك</button><button type="button" id="gear" class="gear" aria-label="رجوع">⬇️ رجوع</button></div><button type="button" class="camb" id="camB" style="display:none">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b>📍 اختار مكان وتوصل له:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
-<div class="hub" id="hub" hidden><div class="hubh"><b>🗂️ إدارة الشركة</b><button type="button" id="hubX" class="hubx">🎮 ارجع إلى اللعبة</button></div><div class="hubc">
+<section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب لتدوير المنظر، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl" data-en="Loading the company world…">جارٍ تحميل عالم الشركة…</p>
+<div class="vb" id="vb"><button data-f="hq"><i>🏢</i><span data-en="Office">المكتب</span></button><button data-f="wh"><i>📦</i><span data-en="Warehouse">المخزن</span></button><button data-f="site"><i>🏗️</i><span data-en="Site">الموقع</span></button><button data-f="in" id="inB"><i>🎥</i><span data-en="Inside office">داخل المكتب</span></button><button id="binB" aria-label="الناظور"><i>🔭</i><span data-en="Binoculars">الناظور</span></button><button id="snd" aria-label="الصوت"><i>🔊</i><span data-en="Sound">الصوت</span></button><button id="goOut" class="go"><i>🚶</i><span data-en="Leave your office">اخرج من مكتبك</span></button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i><span data-en="Gas">بانزين</span></button><button data-k="b" class="brk" aria-label="بريك"><i>🛑</i><span data-en="Brake">بريك</span></button><button type="button" id="gear" class="gear" aria-label="رجوع" data-en="⬇️ Reverse">⬇️ رجوع</button></div><button type="button" class="camb" id="camB" style="display:none" data-en="🎥 Inside view">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB" data-en="🗺️ Map">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT" data-en="Tap the map: near / full">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b data-en="📍 Pick a place to go to:">📍 اختار مكان وتوصل له:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
+<div class="hub" id="hub" hidden><div class="hubh"><b data-en="🗂️ Company management">🗂️ إدارة الشركة</b><button type="button" id="hubX" class="hubx" data-en="🎮 Back to the game">🎮 ارجع إلى اللعبة</button></div><div class="hubc">
 <nav class="tabs" id="tabs">
-<div class="tg">📌 يومك</div>
-<button data-t="home"><i>🏠</i><b>الرئيسية</b><small>شركتك بنظرة واحدة</small></button>
-<button data-t="rep"><i>📋</i><b>التقرير<span class="rpw"></span></b><small>ماذا تفعل الآن</small></button>
-<div class="tg">🏗️ العمل والمال</div>
-<button data-t="proj"><i>📑</i><b>المشاريع</b><small>اقبل العقود وتابع العمل</small></button>
-<button data-t="log"><i>💰</i><b>الحسابات</b><small>كم دخل وكم خرج</small></button>
-<div class="tg">👥 الناس</div>
-<button data-t="staff"><i>👥</i><b>موظّفو الشركة</b><small>درّبهم وكافئهم</small></button>
-<button data-t="hire"><i>🧑‍💼</i><b>التوظيف</b><small>وظّف أشخاصًا جددًا</small></button>
-<div class="tg">🏢 الشركة</div>
-<button data-t="up"><i>🚀</i><b>التطوير</b><small>قوّي شركتك</small></button>
-<button data-t="co"><i>🏢</i><b>البناية والمخزن</b><small>مكاتب، مواد، أدوات عمل</small></button>
-<div class="tg">🌍 خارج الشركة</div>
-<button data-t="dist"><i>🏙️</i><b>القضاء</b><small>جيرانك والمحلات</small></button>
+<div class="tg" data-en="📌 Your day">📌 يومك</div>
+<button data-t="home"><i>🏠</i><b data-en="Home">الرئيسية</b><small data-en="Your company at a glance">شركتك بنظرة واحدة</small></button>
+<button data-t="rep"><i>📋</i><b><span data-en="Report">التقرير</span><span class="rpw"></span></b><small data-en="What to do now">ماذا تفعل الآن</small></button>
+<div class="tg" data-en="🏗️ Work & money">🏗️ العمل والمال</div>
+<button data-t="proj"><i>📑</i><b data-en="Projects">المشاريع</b><small data-en="Take contracts, follow the work">اقبل العقود وتابع العمل</small></button>
+<button data-t="log"><i>💰</i><b data-en="Accounts">الحسابات</b><small data-en="Money in and out">كم دخل وكم خرج</small></button>
+<div class="tg" data-en="👥 People">👥 الناس</div>
+<button data-t="staff"><i>👥</i><b data-en="Staff">موظّفو الشركة</b><small data-en="Train and reward them">درّبهم وكافئهم</small></button>
+<button data-t="hire"><i>🧑‍💼</i><b data-en="Hiring">التوظيف</b><small data-en="Hire new people">وظّف أشخاصًا جددًا</small></button>
+<div class="tg" data-en="🏢 Company">🏢 الشركة</div>
+<button data-t="up"><i>🚀</i><b data-en="Upgrades">التطوير</b><small data-en="Make your company stronger">قوّي شركتك</small></button>
+<button data-t="co"><i>🏢</i><b data-en="Building & warehouse">البناية والمخزن</b><small data-en="Offices, materials, tools">مكاتب، مواد، أدوات عمل</small></button>
+<div class="tg" data-en="🌍 Outside the company">🌍 خارج الشركة</div>
+<button data-t="dist"><i>🏙️</i><b data-en="District">القضاء</b><small data-en="Neighbours and shops">جيرانك والمحلات</small></button>
 </nav>
 <div class="hubm" id="hubM"><main id="panel"></main>
-<div class="foot"><div class="fbtns"><button type="button" id="lgB" class="updb lgb" onclick="setLang(LANG=='en'?'ar':'en')">🌐 English</button><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 128</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
+<div class="foot"><div class="fbtns"><button type="button" id="lgB" class="updb lgb" onclick="setLang(LANG=='en'?'ar':'en')">🌐 English</button><button type="button" id="updB" class="updb" data-en="🔄 Update">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()" data-en="📬 Message the owner">📬 راسل صاحب اللعبة</button></div><div class="fln"><span data-en="Contracting Company">شركة المقاولات</span> · <span id="verT">الإصدار 128</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener" data-en="🔒 Privacy">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
 </div></div></div>
-<div class="rot" id="rot"><div><i>📱</i><b>أدِر هاتفك بالعرض</b><small id="rotT">تُلعب اللعبة والشاشة بالعرض، مثل كل الألعاب</small><button type="button" id="rotL" class="rota">🔄 اقلب الشاشة بالعرض</button><button type="button" id="rotK" class="rotk">▶️ أكمل بالطول هذه المرة</button></div></div>
-<div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث الآن</button><button type="button" id="updX" aria-label="إغلاق">✕</button></div>
+<div class="rot" id="rot"><div><i>📱</i><b data-en="Turn your phone sideways">أدِر هاتفك بالعرض</b><small id="rotT" data-en="The game is played in landscape, like all games">تُلعب اللعبة والشاشة بالعرض، مثل كل الألعاب</small><button type="button" id="rotL" class="rota" data-en="🔄 Rotate to landscape">🔄 اقلب الشاشة بالعرض</button><button type="button" id="rotK" class="rotk" data-en="▶️ Continue in portrait this time">▶️ أكمل بالطول هذه المرة</button></div></div>
+<div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo" data-en="🔄 Update now">🔄 حدّث الآن</button><button type="button" id="updX" aria-label="إغلاق">✕</button></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -506,9 +506,9 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 (function(){var ua=navigator.userAgent||'',and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 var app=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|WhatsApp|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\//i.test(ua)||(and&&/; wv\)/.test(ua))||(ios&&!/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua));
 window.INAPP=app;
-window.openOut=function(){var u=location.href.split('#')[0];if(and){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'}else{try{navigator.clipboard.writeText(u)}catch(e){}alert('نُسخ الرابط ✔️\nاضغط زر النقاط ⋯ أو زر المشاركة، واختر «فتح في Safari» أو «فتح في المتصفح».')}};
-window.addEventListener('error',function(e){var l=document.getElementById('ld');if(l)l.textContent='حدث خطأ في هذا المتصفح. جرّب فتح الرابط في Chrome أو Safari، أو حدّث المتصفح. ('+(e.message||'')+')'});
-document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=document.createElement('div');b.className='inapp';b.innerHTML='<span>📱 أنت داخل تطبيق آخر؛ الدخول بحساب Google يعمل في المتصفح فقط.</span><button type="button" class="y">افتح في المتصفح</button><button type="button" class="x" aria-label="إغلاق">✕</button>';document.body.appendChild(b);b.querySelector('.y').onclick=window.openOut;b.querySelector('.x').onclick=function(){b.parentNode.removeChild(b)}})})();
+window.openOut=function(){var u=location.href.split('#')[0];if(and){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'}else{try{navigator.clipboard.writeText(u)}catch(e){}alert(T('نُسخ الرابط ✔️\nاضغط زر النقاط ⋯ أو زر المشاركة، واختر «فتح في Safari» أو «فتح في المتصفح».','Link copied ✔️\nTap the ⋯ button or the share button, and choose "Open in Safari" or "Open in browser".'))}};
+window.addEventListener('error',function(e){var l=document.getElementById('ld');if(l)l.textContent=T('حدث خطأ في هذا المتصفح. جرّب فتح الرابط في Chrome أو Safari، أو حدّث المتصفح. (','Something went wrong in this browser. Try opening the link in Chrome or Safari, or update your browser. (')+(e.message||'')+')'});
+document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=document.createElement('div');b.className='inapp';b.innerHTML='<span>'+T('📱 أنت داخل تطبيق آخر؛ الدخول بحساب Google يعمل في المتصفح فقط.','📱 You are inside another app; Google sign-in only works in the browser.')+'</span><button type="button" class="y">'+T('افتح في المتصفح','Open in browser')+'</button><button type="button" class="x" aria-label="إغلاق">✕</button>';document.body.appendChild(b);b.querySelector('.y').onclick=window.openOut;b.querySelector('.x').onclick=function(){b.parentNode.removeChild(b)}})})();
 </script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/EffectComposer.js"></script>
@@ -550,8 +550,8 @@ document.getElementById('rotK').onclick=function(){document.documentElement.clas
 window.HUB={show:show,hide:hide,get on(){return !hub.hidden}};
 /* بالموبايل: أول لمسة تكبّر الشاشة كاملة وتقفلها بالعرض (إذا المتصفح يسمح) */
 var touch=matchMedia('(pointer:coarse)').matches,rT=document.getElementById('rotT');
-function lockL(say){var o=screen.orientation;if(!(o&&o.lock)){if(say)rT.textContent='متصفحك لا يسمح بتدوير الشاشة. شغّل «التدوير التلقائي» من أعلى الهاتف وأدِره، أو أكمل بالطول.';return}
-o.lock('landscape').then(function(){rT.textContent='تُلعب اللعبة والشاشة بالعرض، مثل كل الألعاب'},function(){if(say)rT.textContent='لم يسمح هاتفك بتدويرها تلقائيًا. شغّل «التدوير التلقائي» من أعلى الهاتف وأدِره، أو أكمل بالطول.'})}
+function lockL(say){var o=screen.orientation;if(!(o&&o.lock)){if(say)rT.textContent=T('متصفحك لا يسمح بتدوير الشاشة. شغّل «التدوير التلقائي» من أعلى الهاتف وأدِره، أو أكمل بالطول.','Your browser does not allow rotating the screen. Turn on "Auto-rotate" at the top of your phone and turn it, or continue in portrait.');return}
+o.lock('landscape').then(function(){rT.textContent=T('تُلعب اللعبة والشاشة بالعرض، مثل كل الألعاب','The game is played in landscape, like all games')},function(){if(say)rT.textContent=T('لم يسمح هاتفك بتدويرها تلقائيًا. شغّل «التدوير التلقائي» من أعلى الهاتف وأدِره، أو أكمل بالطول.','Your phone did not allow rotating it automatically. Turn on "Auto-rotate" at the top of your phone and turn it, or continue in portrait.')})}
 /* نكبّر الشاشة كاملة ونقفلها بالعرض (بالتطبيق وبالمتصفح) */
 function goL(say){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(document.fullscreenElement||!f){lockL(say);return}
 try{var p=f.call(d,{navigationUI:'hide'});p&&p.then?p.then(function(){lockL(say)},function(){lockL(say)}):lockL(say)}catch(e){lockL(say)}}
@@ -565,8 +565,8 @@ document.addEventListener('fullscreenchange',function(){if(document.fullscreenEl
 function remote(cb){var x=new XMLHttpRequest();x.open('GET','./?chk='+Date.now(),true);x.setRequestHeader('Cache-Control','no-cache');x.onload=function(){var m=/الإصدار (\d+)/.exec(x.responseText||'');cb(m?+m[1]:0)};x.onerror=function(){cb(-1)};x.send()}
 function go(){try{if(window.__G&&__G.save)__G.save()}catch(e){}location.replace(location.pathname+'?u='+Date.now())}
 function tst(t){try{if(window.__G&&__G.toast){__G.toast(t);return}}catch(e){}alert(t)}
-function auto(){if(busy||document.hidden)return;busy=1;remote(function(v){busy=0;if(v>VER){document.getElementById('updTx').textContent='🆕 وصل الإصدار '+v+' من اللعبة';document.getElementById('updBar').hidden=false}})}
-document.getElementById('updB').onclick=function(){var b=this;b.disabled=true;b.textContent='⏳ جارٍ الفحص…';remote(function(v){b.disabled=false;b.textContent='🔄 تحديث';if(v<0){tst('لا يوجد إنترنت، حاول لاحقًا');return}if(v>VER){tst('🆕 وصل الإصدار '+v+'، جارٍ التحديث…');setTimeout(go,700)}else{tst('✅ عندك آخر إصدار ('+VER+')')}})};
+function auto(){if(busy||document.hidden)return;busy=1;remote(function(v){busy=0;if(v>VER){document.getElementById('updTx').textContent=T('🆕 وصل الإصدار '+v+' من اللعبة','🆕 Game version '+v+' is available');document.getElementById('updBar').hidden=false}})}
+document.getElementById('updB').onclick=function(){var b=this;b.disabled=true;b.textContent=T('⏳ جارٍ الفحص…','⏳ Checking…');remote(function(v){b.disabled=false;b.textContent=T('🔄 تحديث','🔄 Update');if(v<0){tst(T('لا يوجد إنترنت، حاول لاحقًا','No internet, try again later'));return}if(v>VER){tst(T('🆕 وصل الإصدار '+v+'، جارٍ التحديث…','🆕 Version '+v+' is here, updating…'));setTimeout(go,700)}else{tst(T('✅ عندك آخر إصدار ('+VER+')','✅ You have the latest version ('+VER+')'))}})};
 document.getElementById('updGo').onclick=go;document.getElementById('updX').onclick=function(){document.getElementById('updBar').hidden=true};
 setTimeout(auto,4000);setInterval(auto,600000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(auto,1500)})})();
 </script>

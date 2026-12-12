@@ -18,15 +18,15 @@ const snap=x=>{if(x._s)return x._s;try{x._s=JSON.parse(x.s||'{}')}catch(e){x._s=
 const send=(u,k,d)=>ON.send(u,k,d);
 const save=()=>{G().save();if(window.ON&&ON.pubNow)ON.pubNow();G().render()};
 const r50=v=>Math.round(v/50)*50;
-const RIVN=['شركة الرافدين للمقاولات','شركة بابل الهندسية','مجموعة دجلة للإعمار','شركة الفرات الذهبي'];
-const BSN=['أبو حيدر','أبو علي','أبو مصطفى','أبو جاسم','أبو كرار'];
+const RIVN=[T('شركة الرافدين للمقاولات','Al-Rafidain Contracting'),T('شركة بابل الهندسية','Babylon Engineering'),T('مجموعة دجلة للإعمار','Tigris Building Group'),T('شركة الفرات الذهبي','Golden Euphrates Co.')];
+const BSN=[T('أبو حيدر','Abu Haider'),T('أبو علي','Abu Ali'),T('أبو مصطفى','Abu Mustafa'),T('أبو جاسم','Abu Jasim'),T('أبو كرار','Abu Karrar')];
 
 /* 🔥 streak */
 function allDone(){const s=S();if(!s)return;const st=s.msSt||{n:0,d:-9};if(st.d===s.day)return;st.n=st.d===s.day-1?st.n+1:1;st.d=s.day;s.msSt=st;
-if(st.n%7===0){const r=r50(1500+s.lvl*400);s.money+=r;G().xp(40);log(`🔥 أنهيت كل المهمات ${st.n} أيام متتالية! جائزة ${fm(r)}`,'g');
-G().show({t:'🔥 أسبوع كامل!',b:`أنهيت مهمات ${st.n} أيام متتالية، وهذه جائزة ${fm(r)} وخبرة إضافية.\nاستمر، فلك جائزة كل 7 أيام.`,o:[['شكرًا',null,'g']]})}}
+if(st.n%7===0){const r=r50(1500+s.lvl*400);s.money+=r;G().xp(40);log(T(`🔥 أنهيت كل المهمات ${st.n} أيام متتالية! جائزة ${fm(r)}`,`🔥 You finished all tasks ${st.n} days in a row! Prize ${fm(r)}`),'g');
+G().show({t:T('🔥 أسبوع كامل!','🔥 A full week!'),b:T(`أنهيت مهمات ${st.n} أيام متتالية، وهذه جائزة ${fm(r)} وخبرة إضافية.\nاستمر، فلك جائزة كل 7 أيام.`,`You finished your tasks ${st.n} days in a row. Here is a prize of ${fm(r)} and extra XP.\nKeep going: there is a prize every 7 days.`),o:[[T('شكرًا','Thanks'),null,'g']]})}}
 function stk(){const s=S();if(!s||!s.msSt)return '';const st=s.msSt,live=st.d===s.day||st.d===s.day-1;if(!live||!st.n)return '';const left=7-st.n%7;
-return `<p class="note">🔥 أنهيت كل المهمات ${st.n} ${st.n<=10&&st.n>2?'أيام':'يوم'} متتالية. ${left===7?'':`بقي ${left} ${left>2?'أيام':left==2?'يومان':'يوم'} على جائزة الأسبوع الكامل.`}</p>`}
+return `<p class="note">${T(`🔥 أنهيت كل المهمات ${st.n} ${st.n<=10&&st.n>2?'أيام':'يوم'} متتالية. ${left===7?'':`بقي ${left} ${left>2?'أيام':left==2?'يومان':'يوم'} على جائزة الأسبوع الكامل.`}`,`🔥 You finished all tasks ${st.n} ${st.n==1?'day':'days'} in a row. ${left===7?'':`${left} ${left==1?'day':'days'} left to the full-week prize.`}`)}</p>`}
 
 /* 👑 weekly champion */
 function wkKeep(){const s=S();if(!s||!s.wk)return;const id=wk();if(s.wk.id===id)s.wkH={id,e:Math.round(s.wk.e),n:s.wk.n};
