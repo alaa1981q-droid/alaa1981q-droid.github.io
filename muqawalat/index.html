@@ -418,6 +418,46 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 :root[data-theme=dark] .lv.ns{background:#2e3238;color:var(--ink);}
 :root[data-theme=dark] .qki span{color:var(--mute)}:root[data-theme=dark] .qki small{color:#7fb3f0}
 :root[data-theme=dark] .rpi.r{background:#3a2624;border-inline-start-color:#e0564a}:root[data-theme=dark] .rpi.y{background:#3a3320;border-inline-start-color:#d4a017}:root[data-theme=dark] .lv.l2{background:#23402b}:root[data-theme=dark] .lv.l3{background:#22354d}:root[data-theme=dark] .lv.l4{background:#4a4020}
+
+/* v125 «ديوان الإدارة» — grand look (owner: «أزرار مال أطفال، أريد ضخامة») */
+.admh{position:relative;overflow:hidden;gap:16px;padding:20px 22px;border-radius:6px;background:radial-gradient(120% 140% at 100% 0,#2b2210 0,#120f09 45%,#07070a 100%);border:1px solid #b8912e;box-shadow:inset 0 0 0 4px #07070a,inset 0 0 0 5px #6e5519,0 14px 30px rgba(0,0,0,.45)}
+.admh::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,220,140,.08) 50%,transparent 60%);pointer-events:none}
+.admh .acr{width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:50%;color:#f3d27a;border:1.5px solid #c9a44a;background:radial-gradient(circle,#2a210e,#0c0a06);box-shadow:0 0 0 4px #0c0a06,0 0 0 5px #6e5519,0 0 22px rgba(230,185,80,.25)}
+.admh .acr svg{width:36px;height:36px}
+.admh .atx{display:flex;flex-direction:column;gap:2px}
+.admh .atx small{color:#b9a77a;font-size:12.5px;letter-spacing:.3px}
+.admh .atx b{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:30px;line-height:1.15;background:linear-gradient(180deg,#fff1c2,#e2b54a 55%,#a8781c);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.5px}
+.admh .atx span{color:#e9dcb8;font-size:13.5px;border-top:1px solid #4a3c1a;padding-top:4px;margin-top:2px}
+.admk{gap:0;border:1px solid #5a4818;border-radius:6px;background:#0b0b0d;overflow:hidden;margin-bottom:12px}
+.admk div{border-radius:0;background:linear-gradient(180deg,#141416,#0b0b0d);border:0;border-inline-start:1px solid #2c2512;box-shadow:none;padding:12px 4px}
+.admk div:first-child{border-inline-start:0}
+.admk b{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:30px;line-height:1.1;color:#ecc96a}
+.admk b.gn{color:#6fd39a}.admk b.rd{color:#e2685d}
+.admk i{color:#a9a08a;font-size:12px;letter-spacing:.3px}
+.admg{gap:10px}
+.admt{flex-direction:row;justify-content:flex-start;gap:12px;padding:14px 16px;min-height:64px;border-radius:6px;border:1px solid #4a3c1a;background:linear-gradient(180deg,#17171a,#0d0d10);color:#efe6cc;box-shadow:inset 0 1px 0 rgba(255,230,160,.06),0 6px 16px rgba(0,0,0,.35);text-align:start;transition:border-color .2s,transform .15s}
+.admt:hover{border-color:#c9a44a;transform:translateY(-2px)}
+.admt:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.admt .ai{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;color:#e6c160;border:1px solid #7a6122;background:radial-gradient(circle,#221b0c,#0d0b07)}
+.admt .ai svg{width:22px;height:22px}
+.admt b{font-size:15.5px;font-weight:800;letter-spacing:.2px}
+.admt small{display:block;width:100%;opacity:.6;text-align:start}
+.admt.note0{display:flex;flex-wrap:wrap;align-content:center}.admt.note0 b{flex:1}
+.admt em{position:static;margin-inline-start:auto;font-size:13px;padding:1px 9px;border-radius:4px;background:#1b3a2b;color:#9fe0bb;border:1px solid #2f6a4b}
+.admt em.red{background:#3e1512;color:#ffb3aa;border-color:#7a2a22}
+.admt.on{border-color:#e2b54a;background:linear-gradient(180deg,#221c0e,#110e07);box-shadow:inset 0 0 0 1px #6e5519,0 6px 16px rgba(0,0,0,.35)}
+.admt.gold{background:linear-gradient(180deg,#e9c56a,#b88a26);color:#1a1205;border-color:#f4dc95;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px rgba(0,0,0,.35)}
+.admt.gold .ai{color:#1a1205;border-color:#6d4f0a;background:rgba(255,255,255,.25)}
+.adsec{border-radius:6px;border-color:#4a3c1a}
+.adsec>h3{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:22px;color:#e2b54a}
+:root:not([data-theme=dark]) .admt:not(.gold):not(.on){background:linear-gradient(180deg,#1b1b1f,#101013)}
+.admw .capc,.admw .card{border-radius:6px;border:1px solid #4a3c1a;background:linear-gradient(180deg,#141417,#0c0c0f);color:#ece3c8;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.admw .capc h3,.admw .card h3{color:#e2b54a}.admw .capc,.admw .capc .note,.admw .card .note,.admw .card .row{color:#cfc6ad}.admw .capc b{color:#f1e7c8}
+.admw .cpb{background:#24242a!important;border-color:#3a3220!important}.admw .card .bar{background:#24242a;border-color:#3a3220}
+.admw .adsec{background:#0f0f12;color:#ece3c8}.admw .adsec .note{color:#cfc6ad}
+.admw .adls .adn,.admw .adsub{background:#17171a;color:#efe6cc;border-color:#3a3220}
+.dzb{display:inline-block;margin-inline-start:6px;padding:0 8px;border-radius:4px;font-size:11.5px;font-weight:800;line-height:19px;vertical-align:2px;color:#1a1205;background:linear-gradient(180deg,#f6dc8a,#c99a2e);border:1px solid #8a6510;white-space:nowrap}
+@media (max-width:620px){.admg{grid-template-columns:1fr 1fr}.admh .atx b{font-size:24px}.admk b{font-size:24px}}
 </style>
 </head>
 <body>
@@ -449,7 +489,7 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 <button data-t="dist"><i>🏙️</i><b>القضاء</b><small>جيرانك والسوق</small></button>
 </nav>
 <div class="hubm" id="hubM"><main id="panel"></main>
-<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 124</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
+<div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 125</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
 </div></div></div>
 <div class="rot" id="rot"><div><i>📱</i><b>لفّ موبايلك بالعرض</b><small id="rotT">اللعبة تنلعب والشاشة عرضية، مثل كل الألعاب</small><button type="button" id="rotL" class="rota">🔄 اقلب الشاشة بالعرض</button><button type="button" id="rotK" class="rotk">▶️ كمّل بالطول هالمرة</button></div></div>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
@@ -477,18 +517,18 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=124"></script>
-<script src="nawahi.js?v=124"></script>
-<script src="world.js?v=124"></script>
-<script src="game.js?v=124"></script>
-<script src="online.js?v=124"></script>
-<script src="munaqasa.js?v=124"></script>
-<script src="tawrid.js?v=124"></script>
-<script src="ziyadat.js?v=124"></script>
-<script src="souq.js?v=124"></script>
-<script src="jiran.js?v=124"></script>
-<script src="taalim.js?v=124"></script>
-<script src="aswat.js?v=124"></script>
+<script src="iqmap.js?v=125"></script>
+<script src="nawahi.js?v=125"></script>
+<script src="world.js?v=125"></script>
+<script src="game.js?v=125"></script>
+<script src="online.js?v=125"></script>
+<script src="munaqasa.js?v=125"></script>
+<script src="tawrid.js?v=125"></script>
+<script src="ziyadat.js?v=125"></script>
+<script src="souq.js?v=125"></script>
+<script src="jiran.js?v=125"></script>
+<script src="taalim.js?v=125"></script>
+<script src="aswat.js?v=125"></script>
 <script>
 /* v74 «🗂️ إدارة الشركة»: كل القوائم بشاشة وحدة فوق اللعبة + «🎮 ارجع للعبة»؛ ورجوع الموبايل يسدّها. واللعبة بالعرض */
 (function(){var hub=document.getElementById('hub'),hm=document.getElementById('hubM');
