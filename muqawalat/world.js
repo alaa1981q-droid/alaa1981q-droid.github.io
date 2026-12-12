@@ -868,8 +868,7 @@ const fence=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),p=new T.Mesh(new T.P
 fence(-13,-14,13,-14);fence(-13,-14,-13,14);fence(13,-14,13,14);fence(-13,14,-4,14);fence(4,14,13,14);
 const pile=grp(scene,SITE.x+9,0,SITE.z+9);const bm=new T.MeshStandardMaterial({map:rep(TX2.brickY,1,.5),roughness:.9});for(let i=0;i<6;i++){bx(pile,1.1,.12,1.1,'#8a6a45',(i%3)*1.3-1.3,.06,Math.floor(i/3)*1.3);bx(pile,1,.8,1,bm,(i%3)*1.3-1.3,.52,Math.floor(i/3)*1.3)}
 for(let i=0;i<6;i++){const s=cy(pile,.025,.025,6,'#5a3b2a',-4,.1+i*.06,-2+i*.05,6);s.rotation.z=Math.PI/2}
-mixer=grp(scene,SITE.x-8,0,SITE.z+9);mixer.rotation.y=.4;rb(mixer,1.9,1.5,2.3,.1,mat('#e9e9e6',{roughness:.4}),2.4,1.3,0);bx(mixer,6,.4,2.2,'#2b2e31',0,.75,0);const drum=grp(mixer,-.6,2.1,0);drum.rotation.z=-.25;const dr=cy(drum,.75,1.15,3.2,mat('#e3e3df',{roughness:.45,metalness:.3}),0,0,0,18);dr.rotation.z=Math.PI/2;mixer.userData.d=drum;
-[[1.9,1],[1.9,-1],[-1.2,1],[-1.2,-1],[-2.3,1],[-2.3,-1]].forEach(([a,b])=>{const w=cy(mixer,.45,.45,.3,'#18191a',a,.45,b,16);w.rotation.x=Math.PI/2});
+mixer=mkMt(scene,SITE.x-8,SITE.z+9,.4);
 const wc=grp(scene,SITE.x+11,0,SITE.z-11);rb(wc,1.2,2.3,1.2,.05,mat('#2f5d8a',{roughness:.5}),0,1.15,0);
 const sof=grp(scene,SITE.x-9,0,SITE.z-10);bx(sof,6,2.6,2.4,new T.MeshStandardMaterial({map:rep(TX2.f0,2,1),roughness:.6}),0,1.5,0);bx(sof,6.1,.1,2.5,'#9aa0a4',0,2.85,0);for(const x of[-2.6,2.6])bx(sof,.4,.3,2.2,'#888',x,.15,0);
 siteG=grp(scene,SITE.x,0,SITE.z);siteS=spr('',{h:1});scene.add(siteS);
@@ -1080,6 +1079,28 @@ const bd=grp(g,-.85,1.05,0);bd.rotation.z=.12;rb(bd,3.7,1.15,2.35,.06,M.OR,0,.6,
 const sand=new T.PlaneGeometry(3.5,2.2,14,8);{const p=sand.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i);p.setZ(i,.25*Math.exp(-(a*a)/2.5-(b*b)/1.2)+Math.random()*.03)}sand.rotateX(-Math.PI/2);sand.computeVertexNormals()}mesh(bd,sand,mat('#9a7a50',{roughness:1}),0,1.1,0);
 for(const xx of[2.35])for(const zz of[-1.02,1.02])wheel(g,xx,.5,zz,.5,.36,0,M);for(const xx of[-.55,-1.85])for(const zz of[-.98,-.6,.6,.98])wheel(g,xx,.5,zz,.5,.34,0,M);
 for(const xx of[-1.2])for(const zz of[-1.15,1.15])rb(g,2.0,.06,.5,.02,M.BK,xx,1.08,zz);return g}
+/* v138 (owner: «الخباطة البيضاء مو مجسمة ومو حلوة… خليها مثل سيارات العمل، بيها سايق ومرايتها»): concrete mixer truck — cab with driver, glass, mirrors, grille, lights; egg-shaped striped drum with spiral fins that turns (userData.d = spinner, axis x); chute, ladder, water tank, 3 axles */
+function mkMt(P,x,z,ry){const M=eqM(),g=grp(P,x,0,z);g.rotation.y=ry;const WH=new T.MeshStandardMaterial({color:'#f2f1ec',map:M.Y.map,roughness:.4,metalness:.15}),RD=new T.MeshStandardMaterial({color:'#c62d24',map:M.Y.map,roughness:.45,metalness:.15});
+for(const zz of[-.5,.5])bx(g,7,.26,.16,M.BK,-.3,.82,zz);
+const c=grp(g,2.75,0,0);hcab(c,1.6,1.6,2.3,1.88,WH,.82,-.2,.5);driver(c,0,1.46,-.5,1);bx(c,.04,.78,1.95,M.GL,.81,2.24,0);for(const zz of[-1.16,1.16])bx(c,.72,.62,.03,M.GL,.15,2.24,zz);rb(c,.25,.12,2.35,.04,WH,.66,2.72,0);bx(c,1.62,.2,2.32,RD,.0,1.45,0);
+rb(c,.12,.6,1.55,.04,M.BK,.84,1.35,0);for(let i=0;i<5;i++)bx(c,.02,.03,1.45,M.CH,.91,1.16+i*.1,0);for(const zz of[-.88,.88])rb(c,.06,.2,.34,.03,M.LT,.86,1.35,zz);rb(c,.26,.3,2.4,.06,M.ST,.88,.86,0);
+for(const zz of[-1,1]){seg(c,new T.Vector3(.55,2.3,zz*1.15),new T.Vector3(.78,2.3,zz*1.45),.02,M.BK);rb(c,.06,.38,.2,.02,M.BK,.78,2.2,zz*1.46);bx(c,.3,.04,.22,M.ST,-.15,.75,zz*1.1)}
+cy(g,.06,.06,1.6,M.DK,1.7,2.45,.95,10);rb(g,.05,.06,.3,.02,M.RL,3.55,2.8,0);
+/* drum: egg lathe, painted stripes, spiral fins; tilted up to the back */
+const dz=grp(g,-.9,2.05,0);dz.rotation.z=-.2;const sp=grp(dz,0,0,0);g.userData.d=sp;
+if(!EQG.mt){const pr=[[.02,-2.05],[.55,-1.95],[1.0,-1.45],[1.2,-.6],[1.22,.1],[1.08,.9],[.78,1.6],[.5,2.0],[.48,2.12]].map(([r,y])=>new T.Vector2(r,y)),lg=new T.LatheGeometry(pr,40);lg.rotateZ(Math.PI/2);lg.computeVertexNormals();
+const tx=ctex(256,128,(q,w,h)=>{q.fillStyle='#f0efe9';q.fillRect(0,0,w,h);q.fillStyle='#c62d24';for(let i=-4;i<10;i++){q.beginPath();q.moveTo(i*40,0);q.lineTo(i*40+22,0);q.lineTo(i*40+62,h);q.lineTo(i*40+40,h);q.fill()}});EQG.mt={lg,m:new T.MeshStandardMaterial({map:tx,roughness:.35,metalness:.25})}}
+mesh(sp,EQG.mt.lg,EQG.mt.m,0,0,0);
+{const pts=[];for(let i=0;i<=60;i++){const u=i/60,xx=-1.8+u*3.5,a=u*Math.PI*6,r=1.2-Math.pow(Math.abs(xx-.1)/2,2.2)*.75+.03;pts.push(new T.Vector3(xx,Math.cos(a)*r,Math.sin(a)*r))}mesh(sp,new T.TubeGeometry(new T.CatmullRomCurve3(pts),120,.035,6),M.DK,0,0,0)}
+for(const xx of[-1.2,.4])cy(dz,1.3,1.3,.12,M.DK,xx,0,0,24).rotation.z=Math.PI/2;
+bx(g,.35,1.4,.35,M.DK,.95,1.6,0);bx(g,.35,1.2,.35,M.DK,-2.6,1.6,.7);bx(g,.35,1.2,.35,M.DK,-2.6,1.6,-.7);
+/* rear: hopper, chute, ladder; water tank behind the cab */
+const hp=mesh(g,new T.CylinderGeometry(.55,.22,.6,14,1,true),WH,-3.15,3.1,0);hp.rotation.z=.5;hp.material.side=T.DoubleSide;
+const ch=grp(g,-3.35,2.35,0);ch.rotation.y=.6;const cu=mesh(ch,new T.CylinderGeometry(.24,.24,1.7,12,1,true,0,Math.PI),M.ST,-.85,0,0);cu.rotation.z=Math.PI/2+.35;cu.rotation.x=Math.PI;cu.material.side=T.DoubleSide;
+for(const zz of[-.35,.35])seg(g,new T.Vector3(-3.55,.9,zz),new T.Vector3(-3.25,3.2,zz),.03,M.ST);for(let i=0;i<7;i++){const y=1.1+i*.3;seg(g,new T.Vector3(-3.52+i*.042,y,-.35),new T.Vector3(-3.52+i*.042,y,.35),.02,M.ST)}
+cy(g,.32,.32,1.1,M.CH,1.55,1.3,-.95,16).rotation.z=Math.PI/2;
+for(const zz of[-1.02,1.02])wheel(g,2.55,.5,zz,.5,.36,0,M);for(const xx of[-.9,-2.2])for(const zz of[-.98,-.6,.6,.98])wheel(g,xx,.5,zz,.5,.34,0,M);
+for(const zz of[-1.15,1.15]){rb(g,2.1,.06,.5,.02,M.BK,-1.55,1.08,zz);rb(g,.8,.06,.5,.02,M.BK,2.55,1.1,zz)}return g}
 /* v95 خبّاطة كونكريت محمولة */
 function mkMx(P,x,z,ry){const M=eqM(),g=grp(P,x,0,z);g.rotation.y=ry;const OR=M.OR;
 seg(g,new T.Vector3(-1,.55,0),new T.Vector3(1.3,.55,0),.05,M.DK);for(const zz of[-.55,.55])seg(g,new T.Vector3(-.6,.55,zz),new T.Vector3(.6,.55,zz),.05,M.DK);for(const zz of[-.65,.65])wheel(g,0,.38,zz,.38,.18,0,M);
