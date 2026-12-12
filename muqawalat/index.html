@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script>try{if(localStorage.getItem('mq-th')=='d'){document.documentElement.setAttribute('data-theme','dark');0}}catch(e){}
+<head><script>document.addEventListener('selectstart',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('input,textarea,[contenteditable]')))e.preventDefault()});document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.stage,#drv'))e.preventDefault()});</script>
+<script>try{if(localStorage.getItem('mq-th')=='d'){document.documentElement.setAttribute('data-theme','dark');0}}catch(e){}
 /* v129 LANGUAGE (owner: «عربي وإنكليزي، اللاعب يختار»): window.LANG 'ar'|'en' from localStorage muq-lang; T(ar,en) returns the text of the chosen language (falls back to Arabic when en is missing); static HTML uses data-en="English html" (applied by lgApply on load). Changing the language reloads the page. In English the page is LTR. */
 (function(){var L='ar';try{L=localStorage.getItem('muq-lang')=='en'?'en':'ar'}catch(e){}window.LANG=L;window.T=function(a,e){return L=='en'&&e!=null?e:a};var h=document.documentElement;h.setAttribute('lang',L);h.setAttribute('dir',L=='en'?'ltr':'rtl');
 window.lgApply=function(r){if(L!='en')return;(r||document).querySelectorAll('[data-en]').forEach(function(x){x.innerHTML=x.getAttribute('data-en')});(r||document).querySelectorAll('[data-en-ph]').forEach(function(x){x.setAttribute('placeholder',x.getAttribute('data-en-ph'))});(r||document).querySelectorAll('[data-en-t]').forEach(function(x){x.setAttribute('title',x.getAttribute('data-en-t'))})};
@@ -95,7 +96,8 @@ button{font:inherit;cursor:pointer}
 .zb{position:absolute;right:10px;top:42%;display:flex;flex-direction:column;gap:8px;z-index:3}
 .zb button{width:42px;height:42px;border:0;border-radius:12px;font:900 24px/1 Cairo,Tahoma,sans-serif;color:#1d2a33;background:linear-gradient(#fff,#dfe5ea);box-shadow:0 4px 0 #9aa6ae,0 6px 12px rgba(0,0,0,.3)}
 .zb button:active{transform:translateY(3px);box-shadow:0 1px 0 #9aa6ae}
-.stage.incar .zb{top:96px}
+.stage.incar .zb{top:96px;bottom:auto!important}
+/* v144: the zoom box never covers the pedals — only its own buttons take touches */.zb{pointer-events:none}.zb button{pointer-events:auto}
 .mapgo{background:#fff;padding:6px 8px 8px;max-height:150px;overflow:auto;font:700 12px Cairo,Tahoma,sans-serif;color:#1d2a33}
 .mapgo #mapGo{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .mapgo #mapGo button{border:0;border-radius:10px;padding:5px 9px;font:700 12.5px Cairo,Tahoma,sans-serif;color:#fff;background:linear-gradient(#2f6fa5,#1d4f8a);box-shadow:0 3px 0 #123a66}
@@ -488,6 +490,9 @@ html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!importan
 .chs{display:flex!important;flex-wrap:wrap!important;gap:3px 4px}.chs .lv{white-space:normal;flex:0 1 auto;max-width:100%;min-width:max-content}.chs .lv.ds,.lst .chs .lv{min-width:0}.log li{overflow-wrap:anywhere}html.isadm #fbB{display:none!important}html.isadm #updB{grid-column:1/-1}.sqo .btn.sqx{background:linear-gradient(#e8665a,#c0392b)!important;color:#fff!important;box-shadow:0 3px 0 #8a2418!important;border:0}.acts.sqa{display:grid!important;grid-template-columns:1fr;gap:7px;margin:8px 0}.acts.sqa .btn{width:100%;margin:0;min-height:44px;padding:6px 10px!important;font-size:14.5px;line-height:1.3;white-space:normal;text-align:center;justify-content:center}.sqo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:7px 9px;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px}.sqo>span{flex:1 1 180px;min-width:0}.sqo>b{display:flex;align-items:center;gap:8px;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}.sqo>b small{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}.sqo .btn{min-height:32px!important;padding:4px 12px!important;font-size:13.5px;white-space:nowrap}.log li>span{white-space:nowrap}
 .fln{line-height:1.9}.fln>*{display:inline-block}
 @media (max-width:480px){.hub .tabs{width:64px!important}.hub .tabs button{grid-template-columns:1fr!important;justify-items:center;padding:4px 2px!important}.hub .tabs button b{font-size:10.5px!important;text-align:center;line-height:1.15}.hub .tabs button small,.hub .tabs .tg{display:none}}
+/* v144 (owner: «أدوس البنزين يصير تظليل الشاشة»): no text selection / long-press menu anywhere in the game except text boxes */
+html,body,.stage,.stage *,#drv,#drv *,.top,.top *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style>
 <script>document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('lgB');if(b&&LANG=='en')b.textContent='🌐 العربية';var v=document.getElementById('verT');if(v&&LANG=='en'){var n=(/(\d+)/.exec(v.textContent)||[0,''])[1],e=document.createElement('span');e.textContent='Version '+n;v.style.display='none';v.parentNode.insertBefore(e,v)}})</script>
 </head>
@@ -520,7 +525,7 @@ html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!importan
 <button data-t="dist"><i>🏙️</i><b data-en="District">القضاء</b><small data-en="Neighbours and shops">جيرانك والمحلات</small></button>
 </nav>
 <div class="hubm" id="hubM"><main id="panel"></main>
-<div class="foot"><div class="fbtns"><button type="button" id="lgB" class="updb lgb" onclick="setLang(LANG=='en'?'ar':'en')">🌐 English</button><button type="button" id="updB" class="updb" data-en="🔄 Update">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()" data-en="📬 Message the owner">📬 راسل صاحب اللعبة</button></div><div class="fln"><span data-en="Contracting Company">شركة المقاولات</span> · <span id="verT">الإصدار 143</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener" data-en="🔒 Privacy">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
+<div class="foot"><div class="fbtns"><button type="button" id="lgB" class="updb lgb" onclick="setLang(LANG=='en'?'ar':'en')">🌐 English</button><button type="button" id="updB" class="updb" data-en="🔄 Update">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()" data-en="📬 Message the owner">📬 راسل صاحب اللعبة</button></div><div class="fln"><span data-en="Contracting Company">شركة المقاولات</span> · <span id="verT">الإصدار 144</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener" data-en="🔒 Privacy">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
 </div></div></div>
 <div class="rot" id="rot"><div><i>📱</i><b data-en="Turn your phone sideways">أدِر هاتفك بالعرض</b><small id="rotT" data-en="The game is played in landscape, like all games">تُلعب اللعبة والشاشة بالعرض، مثل كل الألعاب</small><button type="button" id="rotL" class="rota" data-en="🔄 Rotate to landscape">🔄 اقلب الشاشة بالعرض</button><button type="button" id="rotK" class="rotk" data-en="▶️ Continue in portrait this time">▶️ أكمل بالطول هذه المرة</button></div></div>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo" data-en="🔄 Update now">🔄 حدّث الآن</button><button type="button" id="updX" aria-label="إغلاق">✕</button></div>
@@ -548,19 +553,19 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=143"></script>
-<script src="nawahi.js?v=143"></script>
-<script src="world.js?v=143"></script>
-<script src="game.js?v=143"></script>
-<script src="online.js?v=143"></script>
-<script src="malaf.js?v=143"></script>
-<script src="munaqasa.js?v=143"></script>
-<script src="tawrid.js?v=143"></script>
-<script src="ziyadat.js?v=143"></script>
-<script src="souq.js?v=143"></script>
-<script src="jiran.js?v=143"></script>
-<script src="taalim.js?v=143"></script>
-<script src="aswat.js?v=143"></script>
+<script src="iqmap.js?v=144"></script>
+<script src="nawahi.js?v=144"></script>
+<script src="world.js?v=144"></script>
+<script src="game.js?v=144"></script>
+<script src="online.js?v=144"></script>
+<script src="malaf.js?v=144"></script>
+<script src="munaqasa.js?v=144"></script>
+<script src="tawrid.js?v=144"></script>
+<script src="ziyadat.js?v=144"></script>
+<script src="souq.js?v=144"></script>
+<script src="jiran.js?v=144"></script>
+<script src="taalim.js?v=144"></script>
+<script src="aswat.js?v=144"></script>
 <script>
 /* v74 «🗂️ إدارة الشركة»: كل القوائم بشاشة وحدة فوق اللعبة + «🎮 ارجع للعبة»؛ ورجوع الموبايل يسدّها. واللعبة بالعرض */
 (function(){var hub=document.getElementById('hub'),hm=document.getElementById('hubM');
