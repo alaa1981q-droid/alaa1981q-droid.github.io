@@ -101,6 +101,12 @@ button{font:inherit;cursor:pointer}
 .mapgo{background:#fff;padding:6px 8px 8px;max-height:150px;overflow:auto;font:700 12px Cairo,Tahoma,sans-serif;color:#1d2a33}
 .mapgo #mapGo{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .mapgo #mapGo button{border:0;border-radius:10px;padding:5px 9px;font:700 12.5px Cairo,Tahoma,sans-serif;color:#fff;background:linear-gradient(#2f6fa5,#1d4f8a);box-shadow:0 3px 0 #123a66}
+.mapgo .mgh{flex:1 0 100%;margin:7px 0 1px;padding:3px 8px;border-radius:8px;background:#eef2f5;font:800 12.5px Cairo,Tahoma,sans-serif;color:#1d2a33}.mapgo .mgh i{font-style:normal;background:#1d4f8a;color:#fff;border-radius:9px;padding:0 7px;margin-inline-start:4px;font-size:11px}
+.mapgo .mge{flex:1 0 100%;margin:2px 4px;font:600 12px Cairo,Tahoma,sans-serif;opacity:.7}
+.mapgo #mapGo button.mgo{background:linear-gradient(#d4a017,#a77c06);box-shadow:0 3px 0 #6e5200}.mapgo #mapGo button.mpr{background:linear-gradient(#ef8a3a,#d0650f);box-shadow:0 3px 0 #8a3d06;flex:1 0 100%;text-align:start}.mapgo #mapGo button.mpw{background:linear-gradient(#b98a2c,#8f6414);box-shadow:0 3px 0 #5d410a;flex:1 0 100%;text-align:start}.mapgo #mapGo button.mpk{background:linear-gradient(#4caf5a,#2f8a3d);box-shadow:0 3px 0 #1d5a26}
+.mapgo #mapGo button.mpr,.mapgo #mapGo button.mpw{font-size:12px!important;padding:6px 9px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}.mapgo #mapGo button.mco,.mapgo #mapGo button.mpk{font-size:12px!important;padding:5px 8px!important}
+.mapgo #mapGo button.mgx{flex:1 0 100%;margin-top:7px;background:linear-gradient(#7d8790,#5d666e);box-shadow:0 3px 0 #3d444a}.mapgo #mapGo button.mgx i{font-style:normal;opacity:.85}.mapgo .mgo2{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%}
+:root[data-theme=dark] .mapgo .mgh{background:#3a4247;color:var(--ink)}
 .mapgo #mapGo button:active{transform:translateY(2px);box-shadow:0 1px 0 #123a66}
 .dmap .mapt{position:static}
 /* v152 (owner phone: the list of places under the map was off the screen, so he could not go anywhere): on short screens the map and the list sit side by side and fit the screen */
@@ -521,7 +527,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 </div>
 </header>
 <section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب لتدوير المنظر، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl" data-en="Loading the company world…">جارٍ تحميل عالم الشركة…</p>
-<div class="vb" id="vb"><button data-f="hq"><i>🏢</i><span data-en="Office">المكتب</span></button><button data-f="wh"><i>📦</i><span data-en="Warehouse">المخزن</span></button><button data-f="site"><i>🏗️</i><span data-en="Site">الموقع</span></button><button data-f="in" id="inB"><i>🎥</i><span data-en="Inside office">داخل المكتب</span></button><button id="binB" aria-label="الناظور"><i>🔭</i><span data-en="Binoculars">الناظور</span></button><button id="snd" aria-label="الصوت"><i>🔊</i><span data-en="Sound">الصوت</span></button><button id="goOut" class="go"><i>🚶</i><span data-en="Leave your office">اخرج من مكتبك</span></button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i><span data-en="Gas">بانزين</span></button><button data-k="b" class="brk" aria-label="بريك"><i>🛑</i><span data-en="Brake">بريك</span></button><button type="button" id="gear" class="gear" aria-label="رجوع" data-en="⬇️ Reverse">⬇️ رجوع</button></div><button type="button" class="camb" id="camB" style="display:none" data-en="🎥 Inside view">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB" data-en="🗺️ Map">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT" data-en="Tap the map: near / full">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b data-en="📍 Pick a place to go to:">📍 اختر مكانًا وانتقل إليه:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
+<div class="vb" id="vb"><button data-f="hq"><i>🏢</i><span data-en="Office">المكتب</span></button><button data-f="wh"><i>📦</i><span data-en="Warehouse">المخزن</span></button><button data-f="site"><i>🏗️</i><span data-en="Site">الموقع</span></button><button data-f="in" id="inB"><i>🎥</i><span data-en="Inside office">داخل المكتب</span></button><button id="binB" aria-label="الناظور"><i>🔭</i><span data-en="Binoculars">الناظور</span></button><button id="snd" aria-label="الصوت"><i>🔊</i><span data-en="Sound">الصوت</span></button><button id="goOut" class="go"><i>🚶</i><span data-en="Leave your office">اخرج من مكتبك</span></button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i><span data-en="Gas">بانزين</span></button><button data-k="b" class="brk" aria-label="بريك"><i>🛑</i><span data-en="Brake">بريك</span></button><button type="button" id="gear" class="gear" aria-label="رجوع" data-en="⬇️ Reverse">⬇️ رجوع</button></div><button type="button" class="camb" id="camB" style="display:none" data-en="🎥 Inside view">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB" data-en="🗺️ Map">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT" data-en="Tap the map: near / full">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b data-en="📍 Pick a place and go there:">📍 اختر مكانًا وانتقل إليه:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
 <div class="hub" id="hub" hidden><div class="hubh"><b data-en="🗂️ Company management">🗂️ إدارة الشركة</b><button type="button" id="hubX" class="hubx" data-en="🎮 Back to the game">🎮 ارجع إلى اللعبة</button></div><div class="hubc">
 <nav class="tabs" id="tabs">
 <div class="tg" data-en="📌 Your day">📌 يومك</div>
@@ -540,7 +546,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 <button data-t="dist"><i>🏙️</i><b data-en="District">القضاء</b><small data-en="Neighbours and shops">جيرانك والمحلات</small></button>
 </nav>
 <div class="hubm" id="hubM"><main id="panel"></main>
-<div class="foot"><div class="fbtns"><button type="button" id="lgB" class="updb lgb" onclick="setLang(LANG=='en'?'ar':'en')">🌐 English</button><button type="button" id="updB" class="updb" data-en="🔄 Update">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()" data-en="📬 Message the owner">📬 راسل صاحب اللعبة</button></div><div class="fln"><span data-en="Contracting Company">شركة المقاولات</span> · <span id="verT">الإصدار 166</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener" data-en="🔒 Privacy">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
+<div class="foot"><div class="fbtns"><button type="button" id="lgB" class="updb lgb" onclick="setLang(LANG=='en'?'ar':'en')">🌐 English</button><button type="button" id="updB" class="updb" data-en="🔄 Update">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()" data-en="📬 Message the owner">📬 راسل صاحب اللعبة</button></div><div class="fln"><span data-en="Contracting Company">شركة المقاولات</span> · <span id="verT">الإصدار 167</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener" data-en="🔒 Privacy">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
 </div></div></div>
 <div class="rot" id="rot"><div><i>📱</i><b data-en="Turn your phone sideways">أدِر هاتفك بالعرض</b><small id="rotT" data-en="The game is played in landscape, like all games">تُلعب اللعبة والشاشة بالعرض، مثل كل الألعاب</small><button type="button" id="rotL" class="rota" data-en="🔄 Rotate to landscape">🔄 اقلب الشاشة بالعرض</button><button type="button" id="rotK" class="rotk" data-en="▶️ Continue in portrait this time">▶️ أكمل بالطول هذه المرة</button></div></div>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo" data-en="🔄 Update now">🔄 حدّث الآن</button><button type="button" id="updX" aria-label="إغلاق">✕</button></div>
@@ -568,19 +574,19 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=166"></script>
-<script src="nawahi.js?v=166"></script>
-<script src="world.js?v=166"></script>
-<script src="game.js?v=166"></script>
-<script src="online.js?v=166"></script>
-<script src="malaf.js?v=166"></script>
-<script src="munaqasa.js?v=166"></script>
-<script src="tawrid.js?v=166"></script>
-<script src="ziyadat.js?v=166"></script>
-<script src="souq.js?v=166"></script>
-<script src="jiran.js?v=166"></script>
-<script src="taalim.js?v=166"></script>
-<script src="aswat.js?v=166"></script>
+<script src="iqmap.js?v=167"></script>
+<script src="nawahi.js?v=167"></script>
+<script src="world.js?v=167"></script>
+<script src="game.js?v=167"></script>
+<script src="online.js?v=167"></script>
+<script src="malaf.js?v=167"></script>
+<script src="munaqasa.js?v=167"></script>
+<script src="tawrid.js?v=167"></script>
+<script src="ziyadat.js?v=167"></script>
+<script src="souq.js?v=167"></script>
+<script src="jiran.js?v=167"></script>
+<script src="taalim.js?v=167"></script>
+<script src="aswat.js?v=167"></script>
 <script>
 /* v74 «🗂️ إدارة الشركة»: كل القوائم بشاشة وحدة فوق اللعبة + «🎮 ارجع للعبة»؛ ورجوع الموبايل يسدّها. واللعبة بالعرض */
 (function(){var hub=document.getElementById('hub'),hm=document.getElementById('hubM');
