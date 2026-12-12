@@ -363,6 +363,11 @@ tr.void td{text-decoration:line-through;opacity:.6}
 .phead b{display:block;font-size:22px}.phead span{font-size:14px}
 .cpill{display:inline-block;border-radius:99px;padding:3px 12px;font-weight:700;font-size:13px}.cpill.g{background:var(--goodbg);color:var(--good)}.cpill.y{background:var(--warnbg);color:var(--warn)}.cpill.r{background:var(--badbg);color:var(--bad)}
 .foot{margin-top:28px;text-align:center;font-size:12.5px;color:var(--mute)}
+.updB{display:inline-block;margin:0 6px;padding:4px 12px;border:0;border-radius:999px;font:inherit;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(180deg,#2fbf8a,#16865f);box-shadow:0 3px 0 #0e5e42,0 5px 10px rgba(0,0,0,.15);cursor:pointer;vertical-align:middle}.updB:active{transform:translateY(2px);box-shadow:0 1px 0 #0e5e42}
+.updOv{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.updBx{background:#fff;border-radius:18px;padding:18px;max-width:360px;width:100%;text-align:center;border-top:5px solid #16865f;box-shadow:0 10px 30px rgba(0,0,0,.3)}.updBx p{margin:0 0 12px;font-weight:800;font-size:16px;line-height:1.7;color:#1a2b25}
+.updR{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.updR button{flex:1;min-width:120px;border:0;border-radius:12px;padding:10px;font:inherit;font-weight:800;cursor:pointer}.updY{color:#fff;background:linear-gradient(180deg,#2fbf8a,#16865f);box-shadow:0 3px 0 #0e5e42}.updN{background:#eef2f0;color:#333;box-shadow:0 3px 0 #c9d3ce}
+
 .dsg{margin-top:8px;text-align:center;font-size:13px;font-weight:700;color:var(--mute)}.dsg a{color:inherit;text-decoration:none}
 /* every button is 3D: darker bottom edge + soft drop shadow + inner top highlight, presses down on tap */
 .btn,.back,.tab,.navb,button.kpi,.stu,.slot.add,.secb{--e:var(--line);position:relative;border-radius:14px;
@@ -901,8 +906,21 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="113";
-const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a></div>`;
+const APP_VER="114";
+/* زر «🔄 تحديث» بجانب اسم المصمّم (الشيخ 2026-12-12): يفحص الإصدار على الإنترنت، وإذا أكو أحدث يحدّث بنفسه */
+function updMsg(h,b){var d=document.createElement('div');d.className='updOv';d.innerHTML='<div class="updBx"><p>'+h+'</p><div class="updR">'+b+'<button type="button" class="updN">إغلاق</button></div></div>';document.body.appendChild(d);d.onclick=function(e){if(e.target===d||e.target.className==='updN')d.remove();if(e.target.className==='updY'){d.remove();updHard()}};return d}
+function updHard(){var w=updMsg('⏳ يحدّث التطبيق…','');w.querySelector('.updN').remove();var F=location.pathname.split('/')[1]||'';
+  (async function(){try{if(window.caches){var K=await caches.keys();for(var i=0;i<K.length;i++)if(F&&K[i].split('-v')[0]===F)await caches.delete(K[i])}
+    if(navigator.serviceWorker){var R=await navigator.serviceWorker.getRegistrations();for(var j=0;j<R.length;j++)if(R[j].scope===new URL('./',location.href).href)await R[j].unregister()}}catch(e){}
+    location.replace(location.pathname+'?upd='+Date.now())})()}
+window.updChk=updChk;function updChk(){if(!navigator.onLine){updMsg('📴 التحديث يحتاج إنترنت. اتصل بالإنترنت ثم اضغط «تحديث» مرة ثانية.','');return}
+  var w=updMsg('🔎 أفحص هل يوجد إصدار جديد…','');
+  fetch('index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){w.remove();var m=t.match(/APP_VER\s*=\s*['"]([^'"]+)/),v=m?m[1]:'';
+    if(v&&v!==String(APP_VER))updMsg('🆕 وصل إصدار جديد ('+v+'). عندك الآن '+APP_VER+'.','<button type="button" class="updY">🔄 حدّث الآن</button>');
+    else updMsg('✅ عندك آخر إصدار ('+APP_VER+').','<button type="button" class="updY">🔄 حدّث على أي حال</button>')})
+  .catch(function(){w.remove();updMsg('تعذّر الفحص. تأكّد من الإنترنت ثم حاول مرة ثانية.','<button type="button" class="updY">🔄 حدّث على أي حال</button>')})}
+
+const DESIGNER=`<div class="dsg">تصميم: علاء المطوري · <a href="tel:07729000455" dir="ltr">07729000455</a> <button type="button" class="updB" onclick="updChk()">🔄 تحديث</button></div>`;
 const STANDALONE=typeof window.claude==="undefined";
 const KN={q:"القسط الدراسي",pv:"ديون سابقة",bus:"أجور الخط (النقل)",x:"رسوم أخرى"};const KS={q:"القسط",pv:"الديون السابقة",bus:"أجور الخط",x:"الرسوم"};
 /* v50: previous debts (prev) are their own item «ديون سابقة» (kind pv); paying them does NOT take the student out of the late list */
