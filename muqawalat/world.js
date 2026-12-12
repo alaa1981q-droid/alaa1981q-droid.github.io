@@ -532,7 +532,7 @@ for(const z of[-dw/2+.16,-.13,.13,dw/2-.16]){const vg=grp(ck,dx-.3,dy+.02,z);rb(
 {const col=grp(ck,P.dsx+.45,sy+.27,dz);col.rotation.z=.45;cy(col,.035,.045,.32,pl,.16,0,0,10).rotation.z=Math.PI/2;const wh=grp(col,0,0,0);
 const rim=new T.Mesh(new T.TorusGeometry(.185,.026,10,36),mat('#141312',{roughness:.55}));rim.rotation.y=Math.PI/2;wh.add(rim);
 const hub=rb(wh,.06,.12,.13,.03,pl,.01,0,0);const lg=cy(wh,.028,.028,.012,chr,-.025,0,0,16);lg.rotation.z=Math.PI/2;
-{const spm=mat('#1d1c1b',{roughness:.5});bx(wh,.022,.04,.13,spm,0,-.01,.095);bx(wh,.022,.04,.13,spm,0,-.01,-.095);bx(wh,.022,.12,.045,spm,0,-.1,0)}bx(wh,.022,.03,.06,chr,-.005,.0,.11);bx(wh,.022,.03,.06,chr,-.005,.0,-.11);ck.userData.wh=wh;
+{const spm=mat('#1d1c1b',{roughness:.5});bx(wh,.022,.04,.13,spm,0,-.01,.095);bx(wh,.022,.04,.13,spm,0,-.01,-.095);bx(wh,.022,.12,.045,spm,0,-.1,0)}bx(wh,.022,.03,.06,chr,-.005,.0,.11);bx(wh,.022,.03,.06,chr,-.005,.0,-.11);ck.userData.swh=wh;
 /* the boss's hands on the wheel at «ten to two» + sleeves (inside view only) */
 const arms=grp(ck),skn=mat('#b7845f',{roughness:.7}),slv=mat(G&&G.look=='s'?'#24303f':'#eeeae0',{roughness:.85});ck.userData.arms=arms;arms.visible=false;
 col.updateMatrix();for(const s2 of[-1,1]){const hp=new T.Vector3(0,.1,s2*.16).applyMatrix4(col.matrix);const h=new T.Mesh(new T.SphereGeometry(.036,12,8),skn);h.scale.set(1.1,.85,1.25);h.position.copy(hp);arms.add(h)}}
@@ -1415,7 +1415,7 @@ const n0=fpD(D.x,D.z,D.ry),ok=n=>n<=.04||n<n0-1e-4,n1=fpD(nx,nz,D.ry),full=Math.
 if(ok(a1)&&(ma>=mb||!ok(a2))){D.x=nx;sl=ma}else if(ok(a2)){D.z=nz;sl=mb}if(sl>.35*full){D.v*=.94}else{if(Math.abs(D.v)>3)SND_HIT=1;D.v*=-.15}}}
 /* steering must not swing the car's side or back into a pole either */if(D.ry0!=null&&D.ry0!==D.ry&&fpD(D.x,D.z,D.ry)>fpD(D.x,D.z,D.ry0)+1e-4)D.ry=D.ry0;D.ry0=D.ry;
 /* v147 (owner: «خلّي الطريق مفتوح… ليش نسد الطريق؟»): the main road never ends — past one end it continues from the other end (a ring road), so the driver can drive on and on */if(Math.abs(D.x)>1000){const sh=-Math.sign(D.x)*2000;D.x+=sh;C.t.x+=sh;cam.position.x+=sh;BGD.tr.length=0;D.ry0=D.ry}
-D.gy=D.gy==null?gY(D.x,D.z):D.gy+(gY(D.x,D.z)-D.gy)*Math.min(1,dt*8);BCG.position.set(D.x,D.gy,D.z);BCG.rotation.y=D.ry;{const ck=BCG.userData.ck;if(ck){const inV=!!D.cin;if(ck.userData.arms)ck.userData.arms.visible=inV;if(ck.userData.wh)ck.userData.wh.rotation.x=(D.st||0)*2.2;if(inV&&ck.userData.draw)ck.userData.draw(Math.abs(D.v)*3.6,D.v<-.1)}}BCG.traverse(o=>{if(o.userData.wh)o.rotation.z-=D.v*dt/.4});
+D.gy=D.gy==null?gY(D.x,D.z):D.gy+(gY(D.x,D.z)-D.gy)*Math.min(1,dt*8);BCG.position.set(D.x,D.gy,D.z);BCG.rotation.y=D.ry;{const ck=BCG.userData.ck;if(ck){const inV=!!D.cin;if(ck.userData.arms)ck.userData.arms.visible=inV;if(ck.userData.swh)ck.userData.swh.rotation.x=(D.st||0)*2.2;if(inV&&ck.userData.draw)ck.userData.draw(Math.abs(D.v)*3.6,D.v<-.1)}}BCG.traverse(o=>{if(o.userData.wh===1)o.rotation.z-=D.v*dt/.4});
 const k=1-Math.pow(.004,dt),th=Math.atan2(-Math.cos(D.ry),Math.sin(D.ry));C.t.x+=(D.x-C.t.x)*k;C.t.z+=(D.z-C.t.z)*k;C.t.y+=(1.3-C.t.y)*k;const fr=t-LOOKT>2.5;if(fr&&Math.abs(D.v)>.5)C.th+=angW(th-C.th)*k*.5;C.r+=((D.ccr||12)-C.r)*k*.6;if(fr)C.ph+=(1.02-C.ph)*k*.4}
 goal.on=false}
 /* v21 (owner screenshot: car sunk into the paving): real ground height under a point (paving .16, grass .02 …) */
