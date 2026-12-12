@@ -44,7 +44,7 @@ document.addEventListener('pointerdown',()=>{if(!AC){try{AC=new (window.AudioCon
 function vbL(b,ic,t){if(b)b.innerHTML='<i>'+ic+'</i><span>'+t+'</span>'}
 /* v119 (owner: «زر تحديد ليل ونهار باللعبة، ما لها علاقة بالتلفون»): look only — a=game clock, d=always day, n=always night; the game clock (work hours, staff going home) is unchanged */
 function VM(){try{return localStorage.getItem('mq-th')=='d'?'d':'l'}catch(e){return 'l'}}
-function dnBtn(){const m=VM(),b=$('#dnB');document.documentElement.setAttribute('data-theme',m=='d'?'dark':'light');{const c=m=='d'?'only dark':'only light';document.querySelectorAll('meta[name=color-scheme]').forEach(x=>x.setAttribute('content',c))}if(b){b.textContent=m=='d'?'☀️ وضع نهاري':'🌙 وضع ليلي';b.title='غيّر ألوان الأزرار والقوائم: فاتحة أو غامقة (القرية ما تتغيّر)'}if(window.W&&W.vm)W.vm('a')}
+function dnBtn(){const m=VM(),b=$('#dnB');document.documentElement.setAttribute('data-theme',m=='d'?'dark':'light');if(b){b.textContent=m=='d'?'☀️ وضع نهاري':'🌙 وضع ليلي';b.title='غيّر ألوان الأزرار والقوائم: فاتحة أو غامقة (القرية ما تتغيّر)'}if(window.W&&W.vm)W.vm('a')}
 setTimeout(dnBtn,0);setTimeout(dnBtn,1500);
 function sndBtn(){const b=$('#snd');if(b){vbL(b,SND?'🔊':'🔇','الصوت');b.setAttribute('aria-pressed',SND)}}
 const sal=p=>Math.round(ROLES[p.role].b*SM[p.lv]*(1+(p.bump||0))*(p.ns?1.5:1));
