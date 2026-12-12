@@ -44,5 +44,8 @@ const hasNum=t=>/[0-9٠-٩]/.test(String(t||''));
 /* v111 (owner: «رسائل القضاء تمنع السب والشتم والكلمات القبيحة والجنسية»): message check = the same bad-word lists as names, on the letters only (emoji/punctuation allowed) */
 function badMsg(t){const s=String(t||'').replace(/[^ء-يً-ْ٠-٩A-Za-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();if(!/[ء-يA-Za-z]/.test(s))return '';const ws=s.split(' '),parts=[];let sh='';ws.forEach(w=>{if(w.length<=2&&/[ء-يA-Za-z]/.test(w)){sh+=w}else{if(sh)parts.push(sh);sh='';parts.push(w)}});if(sh)parts.push(sh);const jn=s.replace(/[ً-ْ ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه'),PH=['كسام','كساخت','كسخال','كسعم','ابنالقحب','بنتالقحب','ابنالكلب','ابنالحرام','نعلابوك','نعلاب','كسختك','عيرب','عيري'];if(PH.some(w=>jn.indexOf(w)>=0))return MSGB;const r=parts.map(w=>bad(w+' مرحبا','الرسالة')).find(x=>x&&x.indexOf('🚫')===0);return r?MSGB:''}
 const MSGB=T('🚫 في رسالتك كلام غير لائق. الديوان للسلام والطلبات والكلام الطيب فقط، ولا نقبل السب أو الشتم أو الكلام القبيح','🚫 Your message has rude words. The chat is for greetings, requests and kind words only — no insults or bad language');
-window.NWH={NW,list,all,three,bad,badMsg,key,hasNum};
+/* v129: English display names for areas (data stays Arabic; used only when LANG=en) */
+const AEN={'مركز القرنة':'Qurna centre','الشرش':'Al-Sharsh','بني منصور':'Bani Mansour','شلهة الحسن':'Shalhat al-Hassan','شلهة الموحي':'Shalhat al-Mowahi','النصير':'Al-Nasir','حي السلام':'Al-Salam quarter','الثغر':'Al-Thaghr','طلحة':'Talha','النهيرات':'Al-Nuhairat','المزيرعة':'Al-Muzaira\'a','السويب':'Al-Suwaib','حي الجمعة':'Al-Jumaa quarter','الشافي':'Al-Shafi','العزير':'Al-Uzair','الحي الشمالي':'North Quarter','الحي الجديد':'New Quarter','الحي الزراعي':'Farm Quarter','حي الزهراء':'Al-Zahraa quarter','حي العسكري':'Al-Askari quarter'};
+const en=n=>(window.LANG=='en'&&n&&AEN[n])||n;
+window.NWH={NW,list,all,three,bad,badMsg,key,hasNum,en};
 })();
