@@ -478,3 +478,4 @@ Google shows ONE favicon per hostname (from the root page), so every page of ala
 
 ## Games kept off this site (owner 2026-12-12: «انا شيخ دين»)
 This site is ONLY his CV, جنّتي and his religious work. A game that does not suit a sheikh lives elsewhere and is never linked from here, never named here, and never carries his name. the old game folder only forwards old players (with their saves) to its new home. Do not add game notes to this file.
+- aqsat v46.7 (owner screenshot: «ذكّره بالواتساب» for an آجل customer showed ONE sale only): `ajMsg(c)` = WhatsApp reminder listing EVERY open آجل sale of the customer (invoice no, item, remaining; no dates) + «المجموع الكلي»; used by lateMsg (all-آجل late) and dueMsg (d.a). Installment reminders unchanged.
