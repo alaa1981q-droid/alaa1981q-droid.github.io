@@ -467,6 +467,14 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 .pfw .pfp{width:104px;height:104px;margin:0 auto 8px;border-radius:50%;border:4px solid #f5b800;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--pan)}.pfw .pfp img{object-fit:cover}
 .pfa{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.pfa .btn{flex:1 1 auto}.pfrs{border:1px solid var(--line,#ccc);border-radius:10px;overflow:hidden;margin:8px 0}.pfr{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line,#ddd)}.pfr:last-child{border-bottom:0}.pfr span{opacity:.75}.pfh3{margin:12px 0 4px;font-size:16px}.btn.pfh{padding:3px 10px;font-size:13px;margin-inline-start:6px}
 .pcov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2000;background:rgba(10,12,14,.92);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}.pcbx{background:#fff;color:#111;border-radius:16px;padding:20px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}.pcbx .pci{font-size:44px}.pcbx h2{font-size:19px;margin:6px 0}.pcbx p{font-size:14.5px;line-height:1.6}.pcbx input{width:100%;font-size:24px;text-align:center;letter-spacing:6px;padding:8px;border:2px solid #f5b800;border-radius:10px;margin:8px 0}.pcbx .btn{display:block;width:100%;margin-top:8px}.pcer{color:#c62828;min-height:1.2em;font-weight:700}
+
+/* v131: متصفح سامسونج بخط كبير كان يكبّر الكتابة ويطلّعها برّه المربعات فوق */
+html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+.top .acct{height:auto!important;min-height:28px;line-height:1.25;padding-top:3px;padding-bottom:3px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;overflow:visible}
+.top .chip{overflow:visible;line-height:1.3;flex:0 0 auto}
+.top .hubb{height:auto;line-height:1.25}
+.spd{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+@media (max-height:560px){.top .acct{min-height:26px;font-size:11.5px!important;padding:2px 7px!important;border-width:1.5px}}
 </style>
 <script>document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('lgB');if(b&&LANG=='en')b.textContent='🌐 العربية';var v=document.getElementById('verT');if(v&&LANG=='en'){var n=(/(\d+)/.exec(v.textContent)||[0,''])[1],e=document.createElement('span');e.textContent='Version '+n;v.style.display='none';v.parentNode.insertBefore(e,v)}})</script>
 </head>
@@ -499,7 +507,7 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 <button data-t="dist"><i>🏙️</i><b data-en="District">القضاء</b><small data-en="Neighbours and shops">جيرانك والمحلات</small></button>
 </nav>
 <div class="hubm" id="hubM"><main id="panel"></main>
-<div class="foot"><div class="fbtns"><button type="button" id="lgB" class="updb lgb" onclick="setLang(LANG=='en'?'ar':'en')">🌐 English</button><button type="button" id="updB" class="updb" data-en="🔄 Update">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()" data-en="📬 Message the owner">📬 راسل صاحب اللعبة</button></div><div class="fln"><span data-en="Contracting Company">شركة المقاولات</span> · <span id="verT">الإصدار 130</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener" data-en="🔒 Privacy">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
+<div class="foot"><div class="fbtns"><button type="button" id="lgB" class="updb lgb" onclick="setLang(LANG=='en'?'ar':'en')">🌐 English</button><button type="button" id="updB" class="updb" data-en="🔄 Update">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()" data-en="📬 Message the owner">📬 راسل صاحب اللعبة</button></div><div class="fln"><span data-en="Contracting Company">شركة المقاولات</span> · <span id="verT">الإصدار 131</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener" data-en="🔒 Privacy">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
 </div></div></div>
 <div class="rot" id="rot"><div><i>📱</i><b data-en="Turn your phone sideways">أدِر هاتفك بالعرض</b><small id="rotT" data-en="The game is played in landscape, like all games">تُلعب اللعبة والشاشة بالعرض، مثل كل الألعاب</small><button type="button" id="rotL" class="rota" data-en="🔄 Rotate to landscape">🔄 اقلب الشاشة بالعرض</button><button type="button" id="rotK" class="rotk" data-en="▶️ Continue in portrait this time">▶️ أكمل بالطول هذه المرة</button></div></div>
 <div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo" data-en="🔄 Update now">🔄 حدّث الآن</button><button type="button" id="updX" aria-label="إغلاق">✕</button></div>
@@ -527,19 +535,19 @@ document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=doc
 <script src="vendor/SSAOPass.js"></script>
 <script src="vendor/FXAAShader.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="iqmap.js?v=130"></script>
-<script src="nawahi.js?v=130"></script>
-<script src="world.js?v=130"></script>
-<script src="game.js?v=130"></script>
-<script src="online.js?v=130"></script>
-<script src="malaf.js?v=130"></script>
-<script src="munaqasa.js?v=130"></script>
-<script src="tawrid.js?v=130"></script>
-<script src="ziyadat.js?v=130"></script>
-<script src="souq.js?v=130"></script>
-<script src="jiran.js?v=130"></script>
-<script src="taalim.js?v=130"></script>
-<script src="aswat.js?v=130"></script>
+<script src="iqmap.js?v=131"></script>
+<script src="nawahi.js?v=131"></script>
+<script src="world.js?v=131"></script>
+<script src="game.js?v=131"></script>
+<script src="online.js?v=131"></script>
+<script src="malaf.js?v=131"></script>
+<script src="munaqasa.js?v=131"></script>
+<script src="tawrid.js?v=131"></script>
+<script src="ziyadat.js?v=131"></script>
+<script src="souq.js?v=131"></script>
+<script src="jiran.js?v=131"></script>
+<script src="taalim.js?v=131"></script>
+<script src="aswat.js?v=131"></script>
 <script>
 /* v74 «🗂️ إدارة الشركة»: كل القوائم بشاشة وحدة فوق اللعبة + «🎮 ارجع للعبة»؛ ورجوع الموبايل يسدّها. واللعبة بالعرض */
 (function(){var hub=document.getElementById('hub'),hm=document.getElementById('hubM');
