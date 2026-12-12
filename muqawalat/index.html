@@ -469,30 +469,30 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 <button data-s="0" title="إيقاف">⏸</button><button data-s="1">×1</button><button data-s="2">×2</button><button data-s="3">×4</button>
 </div>
 </header>
-<section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب حتى تلف، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl">يحمّل عالم الشركة…</p>
-<div class="vb" id="vb"><button data-f="hq"><i>🏢</i><span>المكتب</span></button><button data-f="wh"><i>📦</i><span>المخزن</span></button><button data-f="site"><i>🏗️</i><span>الموقع</span></button><button data-f="in" id="inB"><i>🎥</i><span>جوّه المكتب</span></button><button id="binB" aria-label="الناظور"><i>🔭</i><span>الناظور</span></button><button id="snd" aria-label="الصوت"><i>🔊</i><span>الصوت</span></button><button id="goOut" class="go"><i>🚶</i><span>اطلع من مكتبك</span></button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i>بانزين</button><button data-k="b" class="brk" aria-label="بريك"><i>🛑</i>بريك</button><button type="button" id="gear" class="gear" aria-label="رجوع">⬇️ رجوع</button></div><button type="button" class="camb" id="camB" style="display:none">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b>📍 اختار مكان وتوصل له:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
-<div class="hub" id="hub" hidden><div class="hubh"><b>🗂️ إدارة الشركة</b><button type="button" id="hubX" class="hubx">🎮 ارجع للعبة</button></div><div class="hubc">
+<section class="stage"><div id="world" aria-label="الشركة مجسّمة: اسحب لتدوير المنظر، وكبّر بإصبعين، واضغط على أي موظف"></div><p id="ld" class="nogl">جارٍ تحميل عالم الشركة…</p>
+<div class="vb" id="vb"><button data-f="hq"><i>🏢</i><span>المكتب</span></button><button data-f="wh"><i>📦</i><span>المخزن</span></button><button data-f="site"><i>🏗️</i><span>الموقع</span></button><button data-f="in" id="inB"><i>🎥</i><span>داخل المكتب</span></button><button id="binB" aria-label="الناظور"><i>🔭</i><span>الناظور</span></button><button id="snd" aria-label="الصوت"><i>🔊</i><span>الصوت</span></button><button id="goOut" class="go"><i>🚶</i><span>اخرج من مكتبك</span></button></div><div class="zb" id="zb"><button type="button" data-z="0.8" aria-label="قرّب">＋</button><button type="button" data-z="1.25" aria-label="بعّد">－</button></div><div id="drv" hidden><div class="joy" id="joy"><b></b></div><div class="apad" id="apad" style="display:none"><button data-k="l" aria-label="ستيرن يسار">⬅</button><button data-k="r" aria-label="ستيرن يمين">➡</button></div><div class="peds" id="peds" style="display:none"><button data-k="g" class="gas" aria-label="بانزين"><i>⛽</i>بانزين</button><button data-k="b" class="brk" aria-label="بريك"><i>🛑</i>بريك</button><button type="button" id="gear" class="gear" aria-label="رجوع">⬇️ رجوع</button></div><button type="button" class="camb" id="camB" style="display:none">🎥 من داخل</button><div class="dacts" id="dacts"></div><button type="button" class="mapb" id="mapB">🗺️ الخارطة</button><div class="dmap" id="dmap" hidden><canvas id="mapC" width="360" height="270"></canvas><div class="mapt" id="mapT">اضغط على الخارطة: قريبة / كاملة</div><div class="mapgo"><b>📍 اختار مكان وتوصل له:</b><div id="mapGo"></div></div></div><div class="dsp" id="dsp"></div></div></section>
+<div class="hub" id="hub" hidden><div class="hubh"><b>🗂️ إدارة الشركة</b><button type="button" id="hubX" class="hubx">🎮 ارجع إلى اللعبة</button></div><div class="hubc">
 <nav class="tabs" id="tabs">
 <div class="tg">📌 يومك</div>
-<button data-t="home"><i>🏠</i><b>الرئيسية</b><small>شركتك بنظرة وحدة</small></button>
-<button data-t="rep"><i>📋</i><b>التقرير<span class="rpw"></span></b><small>شنو لازم تسوي هسه</small></button>
-<div class="tg">🏗️ الشغل والفلوس</div>
-<button data-t="proj"><i>📑</i><b>المشاريع</b><small>اقبل عقود وتابع الشغل</small></button>
-<button data-t="log"><i>💰</i><b>الحسابات</b><small>شكد دخل وشكد طلع</small></button>
+<button data-t="home"><i>🏠</i><b>الرئيسية</b><small>شركتك بنظرة واحدة</small></button>
+<button data-t="rep"><i>📋</i><b>التقرير<span class="rpw"></span></b><small>ماذا تفعل الآن</small></button>
+<div class="tg">🏗️ العمل والمال</div>
+<button data-t="proj"><i>📑</i><b>المشاريع</b><small>اقبل العقود وتابع العمل</small></button>
+<button data-t="log"><i>💰</i><b>الحسابات</b><small>كم دخل وكم خرج</small></button>
 <div class="tg">👥 الناس</div>
 <button data-t="staff"><i>👥</i><b>موظفيني</b><small>درّبهم وكافئهم</small></button>
-<button data-t="hire"><i>🧑‍💼</i><b>التوظيف</b><small>وظّف ناس جدد</small></button>
+<button data-t="hire"><i>🧑‍💼</i><b>التوظيف</b><small>وظّف أشخاصًا جددًا</small></button>
 <div class="tg">🏢 الشركة</div>
 <button data-t="up"><i>🚀</i><b>التطوير</b><small>قوّي شركتك</small></button>
-<button data-t="co"><i>🏢</i><b>البناية والمخزن</b><small>مكاتب، مواد، عدّة شغل</small></button>
-<div class="tg">🌍 برّه الشركة</div>
-<button data-t="dist"><i>🏙️</i><b>القضاء</b><small>جيرانك والسوق</small></button>
+<button data-t="co"><i>🏢</i><b>البناية والمخزن</b><small>مكاتب، مواد، أدوات عمل</small></button>
+<div class="tg">🌍 خارج الشركة</div>
+<button data-t="dist"><i>🏙️</i><b>القضاء</b><small>جيرانك والمحلات</small></button>
 </nav>
 <div class="hubm" id="hubM"><main id="panel"></main>
 <div class="foot"><div class="fbtns"><button type="button" id="updB" class="updb">🔄 تحديث</button><button type="button" id="fbB" class="updb fbb" onclick="window.ON&&ON.fb()">📬 راسل صاحب اللعبة</button></div><div class="fln">شركة المقاولات · <span id="verT">الإصدار 127</span> · <span dir="ltr">Alaa</span> · <a href="privacy.html" target="_blank" rel="noopener">🔒 الخصوصية</a> · <span id="brN" dir="ltr"></span></div></div><script>(function(){var u=navigator.userAgent,n=/SamsungBrowser\/([\d.]+)/.exec(u)?"Samsung "+RegExp.$1:/(EdgA|OPR|Firefox|YaBrowser|MiuiBrowser|HuaweiBrowser)\/([\d.]+)/.test(u)?RegExp.$1+" "+RegExp.$2:/Chrome\/([\d]+)/.test(u)?"Chrome "+RegExp.$1:"?";var d=matchMedia("(prefers-color-scheme:dark)").matches?" 🌙":"";document.getElementById("brN").textContent=n+d})()</script>
 </div></div></div>
-<div class="rot" id="rot"><div><i>📱</i><b>لفّ موبايلك بالعرض</b><small id="rotT">اللعبة تنلعب والشاشة عرضية، مثل كل الألعاب</small><button type="button" id="rotL" class="rota">🔄 اقلب الشاشة بالعرض</button><button type="button" id="rotK" class="rotk">▶️ كمّل بالطول هالمرة</button></div></div>
-<div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث هسه</button><button type="button" id="updX" aria-label="سدّ">✕</button></div>
+<div class="rot" id="rot"><div><i>📱</i><b>أدِر هاتفك بالعرض</b><small id="rotT">تُلعب اللعبة والشاشة بالعرض، مثل كل الألعاب</small><button type="button" id="rotL" class="rota">🔄 اقلب الشاشة بالعرض</button><button type="button" id="rotK" class="rotk">▶️ أكمل بالطول هذه المرة</button></div></div>
+<div class="updbar" id="updBar" hidden><span id="updTx"></span><button type="button" id="updGo">🔄 حدّث الآن</button><button type="button" id="updX" aria-label="إغلاق">✕</button></div>
 <div class="mo" id="mo" hidden><div class="box" id="mbox"></div></div>
 <div id="toasts"></div>
 <script>
@@ -500,9 +500,9 @@ details.more.sm{background:transparent;border:0;padding:0;margin:4px 0}details.m
 (function(){var ua=navigator.userAgent||'',and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 var app=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|WhatsApp|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\//i.test(ua)||(and&&/; wv\)/.test(ua))||(ios&&!/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua));
 window.INAPP=app;
-window.openOut=function(){var u=location.href.split('#')[0];if(and){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'}else{try{navigator.clipboard.writeText(u)}catch(e){}alert('انسخ الرابط ✔️\nاضغط زر النقاط ⋯ أو زر المشاركة، واختار «فتح في Safari» أو «فتح بالمتصفح».')}};
-window.addEventListener('error',function(e){var l=document.getElementById('ld');if(l)l.textContent='صار خطأ بهذا المتصفح. جرّب تفتح الرابط بكروم أو سفاري، أو حدّث المتصفح. ('+(e.message||'')+')'});
-document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=document.createElement('div');b.className='inapp';b.innerHTML='<span>📱 انت داخل تطبيق؛ الدخول بحساب Google يشتغل بالمتصفح بس.</span><button type="button" class="y">افتح بالمتصفح</button><button type="button" class="x" aria-label="سد">✕</button>';document.body.appendChild(b);b.querySelector('.y').onclick=window.openOut;b.querySelector('.x').onclick=function(){b.parentNode.removeChild(b)}})})();
+window.openOut=function(){var u=location.href.split('#')[0];if(and){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(u)+';end'}else{try{navigator.clipboard.writeText(u)}catch(e){}alert('نُسخ الرابط ✔️\nاضغط زر النقاط ⋯ أو زر المشاركة، واختر «فتح في Safari» أو «فتح في المتصفح».')}};
+window.addEventListener('error',function(e){var l=document.getElementById('ld');if(l)l.textContent='حدث خطأ في هذا المتصفح. جرّب فتح الرابط في Chrome أو Safari، أو حدّث المتصفح. ('+(e.message||'')+')'});
+document.addEventListener('DOMContentLoaded',function(){if(!app)return;var b=document.createElement('div');b.className='inapp';b.innerHTML='<span>📱 أنت داخل تطبيق آخر؛ الدخول بحساب Google يعمل في المتصفح فقط.</span><button type="button" class="y">افتح في المتصفح</button><button type="button" class="x" aria-label="إغلاق">✕</button>';document.body.appendChild(b);b.querySelector('.y').onclick=window.openOut;b.querySelector('.x').onclick=function(){b.parentNode.removeChild(b)}})})();
 </script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/EffectComposer.js"></script>
@@ -544,8 +544,8 @@ document.getElementById('rotK').onclick=function(){document.documentElement.clas
 window.HUB={show:show,hide:hide,get on(){return !hub.hidden}};
 /* بالموبايل: أول لمسة تكبّر الشاشة كاملة وتقفلها بالعرض (إذا المتصفح يسمح) */
 var touch=matchMedia('(pointer:coarse)').matches,rT=document.getElementById('rotT');
-function lockL(say){var o=screen.orientation;if(!(o&&o.lock)){if(say)rT.textContent='متصفحك ما يسمح نقلب الشاشة. شغّل «التدوير التلقائي» من فوق الموبايل ولفّه، أو كمّل بالطول.';return}
-o.lock('landscape').then(function(){rT.textContent='اللعبة تنلعب والشاشة عرضية، مثل كل الألعاب'},function(){if(say)rT.textContent='موبايلك ما خلّانا نقلبها وحدنا. شغّل «التدوير التلقائي» من فوق الموبايل ولفّه، أو كمّل بالطول.'})}
+function lockL(say){var o=screen.orientation;if(!(o&&o.lock)){if(say)rT.textContent='متصفحك لا يسمح بتدوير الشاشة. شغّل «التدوير التلقائي» من أعلى الهاتف وأدِره، أو أكمل بالطول.';return}
+o.lock('landscape').then(function(){rT.textContent='تُلعب اللعبة والشاشة بالعرض، مثل كل الألعاب'},function(){if(say)rT.textContent='لم يسمح هاتفك بتدويرها تلقائيًا. شغّل «التدوير التلقائي» من أعلى الهاتف وأدِره، أو أكمل بالطول.'})}
 /* نكبّر الشاشة كاملة ونقفلها بالعرض (بالتطبيق وبالمتصفح) */
 function goL(say){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(document.fullscreenElement||!f){lockL(say);return}
 try{var p=f.call(d,{navigationUI:'hide'});p&&p.then?p.then(function(){lockL(say)},function(){lockL(say)}):lockL(say)}catch(e){lockL(say)}}
@@ -560,7 +560,7 @@ function remote(cb){var x=new XMLHttpRequest();x.open('GET','./?chk='+Date.now()
 function go(){try{if(window.__G&&__G.save)__G.save()}catch(e){}location.replace(location.pathname+'?u='+Date.now())}
 function tst(t){try{if(window.__G&&__G.toast){__G.toast(t);return}}catch(e){}alert(t)}
 function auto(){if(busy||document.hidden)return;busy=1;remote(function(v){busy=0;if(v>VER){document.getElementById('updTx').textContent='🆕 وصل الإصدار '+v+' من اللعبة';document.getElementById('updBar').hidden=false}})}
-document.getElementById('updB').onclick=function(){var b=this;b.disabled=true;b.textContent='⏳ يفحص…';remote(function(v){b.disabled=false;b.textContent='🔄 تحديث';if(v<0){tst('ماكو إنترنت، جرّب بعدين');return}if(v>VER){tst('🆕 وصل الإصدار '+v+'، يحدّث هسه…');setTimeout(go,700)}else{tst('✅ عندك آخر إصدار ('+VER+')')}})};
+document.getElementById('updB').onclick=function(){var b=this;b.disabled=true;b.textContent='⏳ جارٍ الفحص…';remote(function(v){b.disabled=false;b.textContent='🔄 تحديث';if(v<0){tst('لا يوجد إنترنت، حاول لاحقًا');return}if(v>VER){tst('🆕 وصل الإصدار '+v+'، جارٍ التحديث…');setTimeout(go,700)}else{tst('✅ عندك آخر إصدار ('+VER+')')}})};
 document.getElementById('updGo').onclick=go;document.getElementById('updX').onclick=function(){document.getElementById('updBar').hidden=true};
 setTimeout(auto,4000);setInterval(auto,600000);document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(auto,1500)})})();
 </script>
