@@ -536,7 +536,7 @@ var lateW=function(n){return moTxt(n,'قسط')+(n>=3&&n<=10?' متأخرة':' م
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 
 var S={stock:[],buys:[],hawala:[],docs:null,docsFor:'',cashTab:'prf',cmonth:todayISO().slice(0,7),expenses:[],income:[],staff:[],salaries:[],hist:[],customers:[],sales:[],payments:[],shop:{},ready:{c:false,s:false,p:false,h:false},admin:false,canWrite:true,view:'home',cid:null,q:'',mode:'month',day:todayISO(),wk:'',month:todayISO().slice(0,7),year:new Date().getFullYear(),timeout:false,err:''};
-var APP_VER='46.9',APP_DATE='2026-12-13';
+var APP_VER='47.0',APP_DATE='2026-12-13';
 /* زر «🔄 تحديث» بجانب اسم المصمّم (الشيخ 2026-12-12): يفحص الإصدار على الإنترنت، وإذا أكو أحدث يحدّث بنفسه */
 function updMsg(h,b){var d=document.createElement('div');d.className='updOv';d.innerHTML='<div class="updBx"><p>'+h+'</p><div class="updR">'+b+'<button type="button" class="updN">إغلاق</button></div></div>';document.body.appendChild(d);d.onclick=function(e){if(e.target===d||e.target.className==='updN')d.remove();if(e.target.className==='updY'){d.remove();updHard()}};return d}
 function updHard(){var w=updMsg('⏳ يحدّث التطبيق…','');w.querySelector('.updN').remove();var F=location.pathname.split('/')[1]||'';
@@ -2089,31 +2089,44 @@ function payForm(sid,cidPre){
   var cl=S.customers.filter(function(c){return cids[c.id]}).sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'ar')});
   var selC=preSale?preSale.customerId:(cids[cidPre]?cidPre:'');
   openModal('<h3>🧾 وصل قبض (تسجيل دفعة)</h3><label>الزبون *</label><input type="search" id="cs" placeholder="ابحث عن الزبون بالاسم أو الرقم" style="margin-bottom:6px"><select id="c"><option value="">اختر الزبون…</option>'+cl.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===selC?' selected':'')+'>'+esc(c.name)+(c.phone?' — '+esc(c.phone):'')+'</option>'}).join('')+'</select><div id="ci"></div><div id="rows"></div><div id="aft" style="margin:8px 0;border-radius:14px;padding:12px;background:var(--warnbg);border:1px solid var(--warnline)"></div><label>👤 استلمها</label><select id="col">'+colOpts()+'</select><label>التاريخ</label><input type="date" id="dt" value="'+todayISO()+'"><div class="row" style="margin-top:14px"><button class="btn grow" id="ok">🧾 أصدِر الوصل</button><button class="btn gray" data-act="close">إلغاء</button></div>');
-  var ss=[];
+  var ss=[],all=[],PKS='';
+  /* v47.0: one amount box — the money is spread over his sales, oldest first */
   function fill(){
-    var cid=$('#c').value;ss=open.filter(function(s){return s.customerId===cid}).sort(newF);
+    var cid=$('#c').value;all=open.filter(function(s){return s.customerId===cid}).sort(function(x,y){return newF(y,x)});
+    if(preSale&&preSale.customerId===cid)all=[preSale];
+    var kk={};all.forEach(function(s){kk[kindOf(s)]=1});var ks=Object.keys(kk);
+    if(ks.indexOf(PKS)<0)PKS=ks.indexOf('q')>=0?'q':(ks[0]||'');
+    ss=all.filter(function(s){return kindOf(s)===PKS});
     var h='';
-    if(ss.length>1)h+='<div class="multi">🧾 عنده <b>'+ss.length+'</b> مشتريات. اكتب مبلغ كل حاجة يدفع عليها (واكتب 0 لما لا يدفع عليه)، وتظهر <b>كلها بوصل واحد</b>.</div>';
-    ss.forEach(function(s,k){var i=info(s);var def=(!preSale||preSale.id===s.id)?Math.round(Math.min(i.remaining,Math.max(i.monthly,i.shortfall))):0;
-      h+='<div class="prow"><div class="row between"><b>'+esc(s.item)+'</b><span class="sm">الباقي <b>'+money(i.remaining)+'</b></span></div><div class="mut sm">القسط الشهري '+money(i.monthly)+(i.shortfall>0.5?' · <span style="color:var(--red)">متأخر '+money(i.shortfall)+'</span>':'')+'</div><label style="margin-top:6px">مبلغ الدفعة على '+esc(s.item)+'</label><input type="text" inputmode="decimal" class="pam" data-k="'+k+'" value="" placeholder="0'+(def>0?' — القسط المقترح '+fmt(def):'')+'" style="font-size:18px;font-weight:700"><div class="sm pleft" data-k="'+k+'" style="margin-top:4px"></div></div>'});
+    if(ks.length>1)h+='<div class="multi">عنده بيع بالأقساط وبيع بالآجل، ولكل واحد وصل خاص. اختر على أيّها يدفع:</div><div class="row" style="gap:6px">'+ks.map(function(k){return '<button type="button" class="btn grow'+(k===PKS?'':' gray')+'" data-pk="'+k+'">'+(k==='a'?'⏳ الآجل':'📅 الأقساط')+'</button>'}).join('')+'</div>';
+    if(ss.length){
+      var tr=0,sug=0;ss.forEach(function(s){var i=info(s);tr+=i.remaining;sug+=Math.min(i.remaining,Math.max(i.monthly,i.shortfall))});sug=Math.round(sug);
+      if(ss.length>1)h+='<div class="multi">🧾 عنده <b>'+ss.length+'</b> '+(PKS==='a'?'بيعات بالآجل':'بيعات بالأقساط')+'، والمطلوب منه كلها <b>'+money(tr)+'</b>. اكتب المبلغ الذي جلبه في خانة واحدة (كله أو جزءًا منه)، ويوزَّع على بيعاته من الأقدم إلى الأحدث بوصل واحد.</div>';
+      h+='<label style="margin-top:6px">💵 المبلغ الذي دفعه</label><input type="text" inputmode="decimal" id="tam" value="" placeholder="0'+(sug>0&&PKS==='q'?' — القسط المقترح '+fmt(sug):'')+'" style="font-size:20px;font-weight:800"><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sec grow" id="tall">✅ سدّد كل ما عليه ('+fmt(tr)+')</button></div><div id="dlist"></div>';
+    }
     $('#rows').innerHTML=h;
-    Array.prototype.forEach.call(document.querySelectorAll('.pam'),function(x){x.oninput=aft;x.onfocus=function(){this.select()}});
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pk]'),function(x){x.onclick=function(){PKS=this.dataset.pk;fill()}});
+    var ti=$('#tam');if(ti){ti.oninput=aft;ti.onfocus=function(){this.select()};$('#tall').onclick=function(){var r=0;ss.forEach(function(s){r+=info(s).remaining});ti.value=fmt(Math.round(r));aft()}}
     aft();
   }
-  function amts(){return ss.map(function(s,k){var x=document.querySelector('.pam[data-k="'+k+'"]');return x?num(x.value):0})}
+  function amts(){var x=$('#tam'),left=x?num(x.value):0;return ss.map(function(s){var r=Math.max(0,info(s).remaining),a=Math.min(left,r);a=Math.round(a);left-=a;return a})}
   function aft(){
     var b=$('#aft');if(!b)return;
     if(!ss.length){b.innerHTML='اختر الزبون حتى تظهر مشترياته';return}
-    var a=amts(),tr=0,ta=0,bad=false;
-    ss.forEach(function(s,k){var r=info(s).remaining,l=r-a[k];tr+=r;ta+=a[k];if(l<-0.5)bad=true;var el=document.querySelector('.pleft[data-k="'+k+'"]');if(el)el.innerHTML=l<-0.5?'<b style="color:var(--red)">المبلغ أكبر من الباقي!</b>':'سيبقى على '+esc(s.item)+': <b>'+money(Math.max(0,l))+'</b>'});
+    var x=$('#tam'),T=x?num(x.value):0,a=amts(),tr=0,ta=0,bad=false;
+    ss.forEach(function(s,k){tr+=info(s).remaining;ta+=a[k]});
+    if(T>tr+0.5)bad=true;
+    var dl=$('#dlist');
+    if(dl)dl.innerHTML=ss.map(function(s,k){var r=info(s).remaining,l=r-a[k];return '<div class="prow"><div class="row between"><b>'+esc(s.item)+'</b><span class="sm">الباقي <b>'+money(r)+'</b></span></div>'+(a[k]>0?'<div class="sm" style="margin-top:4px">يُسدَّد منها الآن: <b style="color:var(--g)">'+money(a[k])+'</b> · يبقى عليها: <b>'+money(Math.max(0,l))+'</b>'+(l<=0.5?' ✅':'')+'</div>':'<div class="mut sm" style="margin-top:4px">لا يصلها شيء من هذه الدفعة</div>')+'</div>'}).join('');
     var left=tr-ta;
-    b.innerHTML='<div class="kv"><span>الباقي عليه الآن'+(ss.length>1?' (كل مشترياته)':'')+'</span><b>'+money(tr)+'</b></div><div class="kv"><span>'+(ss.length>1?'مجموع الدفعة':'الدفعة الجديدة')+'</span><b style="color:var(--g)">− '+money(ta)+'</b></div><div class="kv" style="font-size:18px"><span>سيبقى عليه بعد هذه الدفعة</span><b style="color:#b02a1c">'+(bad?'صحّح المبلغ':left<=0.5?'0 — سدّد كل ما عليه 🎉':money(left))+'</b></div>';
+    b.innerHTML='<div class="kv"><span>الباقي عليه الآن'+(ss.length>1?' (كل هذه المشتريات)':'')+'</span><b>'+money(tr)+'</b></div><div class="kv"><span>الدفعة الجديدة</span><b style="color:var(--g)">− '+money(bad?T:ta)+'</b></div><div class="kv" style="font-size:18px"><span>سيبقى عليه بعد هذه الدفعة</span><b style="color:#b02a1c">'+(bad?'المبلغ أكبر من كل ما عليه!':left<=0.5?'0 — سدّد كل ما عليه 🎉':money(left))+'</b></div>';
   }
   custPick(cl,fill);
   $('#ok').onclick=async function(){
     if(!ss.length){toast('اختر الزبون');return}
-    var a=amts(),ks=[];
-    for(var k=0;k<ss.length;k++){if(a[k]<0){toast('مبلغ غير صحيح');return}if(a[k]>info(ss[k]).remaining+0.5){toast('مبلغ '+ss[k].item+' أكبر من الباقي عليها');return}if(a[k]>0)ks.push(k)}
+    var a=amts(),ks=[],T=num(($('#tam')||{}).value||''),TR=0;ss.forEach(function(s){TR+=info(s).remaining});
+    if(T<0){toast('مبلغ غير صحيح');return}if(T>TR+0.5){toast('المبلغ أكبر من كل ما عليه ('+fmt(TR)+')');return}
+    for(var k=0;k<ss.length;k++){if(a[k]>0)ks.push(k)}
     if(!ks.length){toast('اكتب مبلغ الدفعة');return}
     var kk={};ks.forEach(function(k){kk[kindOf(ss[k])]=1});if(Object.keys(kk).length>1){toast('دفعة الآجل ودفعة الأقساط لكل منهما وصل خاص، فسجّل كلًّا منهما على حدة');return}var PK=Object.keys(kk)[0];
     var btn=this;btn.disabled=true;btn.textContent='⏳ لحظة…';
