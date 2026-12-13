@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<style>html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-x:none}html{overflow-x:hidden}body{overflow-x:clip;max-width:100vw}</style>
+<style>html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-x:none}html{overflow-x:hidden}body{overflow-x:clip;max-width:100vw}input[inputmode="tel"]{direction:ltr;text-align:right;unicode-bidi:plaintext}
+</style>
 <meta name="theme-color" content="#1f5240">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
@@ -906,7 +907,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="115";
+const APP_VER="116";
 /* زر «🔄 تحديث» بجانب اسم المصمّم (الشيخ 2026-12-12): يفحص الإصدار على الإنترنت، وإذا أكو أحدث يحدّث بنفسه */
 function updMsg(h,b){var d=document.createElement('div');d.className='updOv';d.innerHTML='<div class="updBx"><p>'+h+'</p><div class="updR">'+b+'<button type="button" class="updN">إغلاق</button></div></div>';document.body.appendChild(d);d.onclick=function(e){if(e.target===d||e.target.className==='updN')d.remove();if(e.target.className==='updY'){d.remove();updHard()}};return d}
 function updHard(){var w=updMsg('⏳ يحدّث التطبيق…','');w.querySelector('.updN').remove();var F=location.pathname.split('/')[1]||'';
@@ -978,6 +979,9 @@ function waSent(){try{const o=JSON.parse(localStorage.getItem("schoolz_wa_sent_v
 function waMark(id){const a=waSent();if(!a.includes(id))a.push(id);try{localStorage.setItem("schoolz_wa_sent_v1",JSON.stringify({d:today(),ids:a}))}catch(e){}}
 /* phone -> WhatsApp (Iraq) */
 function waNum(ph){let d=toEn(ph||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="964"+d.slice(1);else if(d.length===10&&d[0]==="7")d="964"+d;return d.length>=11?d:""}
+function phFix(v){let t=toEn(String(v||"")).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c\s\-().]/g,"");const pl=t[0]==="+";t=t.replace(/[^0-9]/g,"");if(pl||t.startsWith("00964")||(t.startsWith("964")&&t.length>=12)){t=t.replace(/^00/,"");if(t.startsWith("964"))t="0"+t.slice(3);else if(pl)t="+"+t}return t}
+document.addEventListener("paste",e=>{const n=e.target;if(!n||n.tagName!=="INPUT"||n.inputMode!=="tel")return;const d=(e.clipboardData||window.clipboardData);if(!d)return;e.preventDefault();n.value=phFix(d.getData("text"));n.dispatchEvent(new Event("input",{bubbles:true}))},true);
+document.addEventListener("change",e=>{const n=e.target;if(n&&n.tagName==="INPUT"&&n.inputMode==="tel")n.value=phFix(n.value)},true);
 function waLink(ph,txt){const n=waNum(ph);return n?"https://wa.me/"+n+"?text="+encodeURIComponent(txt):""}
 function remindTxt(st,c,cid){const r=Math.max(due(st,c)-paid(st),0);return `السلام عليكم ورحمة الله\nولي أمر الطالب/ة ${st.name} المحترم\nنودّ تذكيركم بأن المبلغ المتبقي على الطالب في ${schoolName()} (${clsName(cid)}) هو ${fmt(r)} دينار عراقي.\nنرجو التفضّل بالتسديد، وشكرًا لتعاونكم.\nحسابات ${schoolName()}`}
 function sibs(st){const n=toEn(st.phone||"").replace(/\D/g,"");const L=[];classIds().forEach(cid=>(getCls(cid).students||[]).forEach((x,si)=>{if(x===st||x.id===st.id||x.tr)return;const byF=!!(st.fam&&x.fam===st.fam),byP=n.length>=7&&toEn(x.phone||"").replace(/\D/g,"")===n;if(byF||byP)L.push({st:x,cid,si,byF,byP})}));return L}
@@ -1598,7 +1602,7 @@ function stuModal(i){const c=getCls(view.id);const s=i!=null?c.students[i]:{};co
     const SB=[...document.querySelectorAll("#sbRows .sbR")].map(d=>({id:d.dataset.id||"",n:d.querySelector(".sbNm").value.trim(),c:d.querySelector(".sbC").value})).filter(x=>x.n);
     if(SB.some(x=>!x.id&&!x.c)){$("#er").textContent="اختر صفّ الأخ (أو احذف السطر)";return}
     const cc=JSON.parse(JSON.stringify(c));cc.students=cc.students||[];const fv=$("#sF").value.trim();
-    const o=Object.assign({},edit?cc.students[i]:{id:uid(),pays:[],reg:today()},{name:n,parent:$("#sP").value.trim(),phone:$("#sT").value.trim(),fee:fv?pnum(fv):null,prev:pnum($("#sPv").value)||0,reg:$("#sRg").value||(edit?cc.students[i].reg:"")||today(),drv:$("#sDr").value||"",bus:pnum($("#sB").value)||0,dob:$("#sD2").value||"",addr:$("#sA2").value.trim(),note:$("#sNt").value.trim()});
+    const o=Object.assign({},edit?cc.students[i]:{id:uid(),pays:[],reg:today()},{name:n,parent:$("#sP").value.trim(),phone:phFix($("#sT").value),fee:fv?pnum(fv):null,prev:pnum($("#sPv").value)||0,reg:$("#sRg").value||(edit?cc.students[i].reg:"")||today(),drv:$("#sDr").value||"",bus:pnum($("#sB").value)||0,dob:$("#sD2").value||"",addr:$("#sA2").value.trim(),note:$("#sNt").value.trim()});
     if(o.reg>today()){$("#er").textContent="تاريخ التسجيل لا يكون بعد اليوم";return}
     if(!edit&&$("#sTi")&&$("#sTi").value)o.tfrom=$("#sTiS").value.trim()||"مدرسة أخرى";
     if(!edit)try{localStorage.setItem("schoolz_lastreg_v1",o.reg)}catch(e){}
@@ -1759,7 +1763,7 @@ function personModal(id){const p=id?S.staff[id]:{kind:view.k||"t"};const k=p.kin
     `<button class="btn" id="ok">احفظ</button>${id?`<button class="btn red" id="dP" type="button">حذف</button>`:""}`);
   $("#eK").onchange=()=>{const l=document.querySelector('label[for="eJ"]');if(l)l.textContent=$("#eK").value==="t"?"المادة التي يدرّسها":"ملاحظة عن عمله (اختياري)"};
   $("#ok").onclick=()=>{const n=$("#eN").value.trim();if(!n){$("#er").textContent="اكتب الاسم";return}
-    const rv=$("#eK").value;const o=Object.assign({},p,{name:n,kind:rv==="t"?"t":"w",role:rv==="t"?"":rv,job:$("#eJ").value.trim(),sal:pnum($("#eS").value),phone:$("#eT").value.trim(),pays:p.pays||[]});delete o.demo;
+    const rv=$("#eK").value;const o=Object.assign({},p,{name:n,kind:rv==="t"?"t":"w",role:rv==="t"?"":rv,job:$("#eJ").value.trim(),sal:pnum($("#eS").value),phone:phFix($("#eT").value),pays:p.pays||[]});delete o.demo;
     const nid=id||uid();put("staff",nid,o);
     if(rv==="a"){const c=cfg();if(!c.acc||c.acc===p.name||c.acc===n)put("cfg","main",Object.assign({},c,{acc:n,accP:toEn(o.phone)||c.accP||""}))}
     close();if(!id)go({v:"person",id:nid});toast("حُفظ")};
@@ -2946,7 +2950,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{if(e.target.id==="sAccS"){const p=S.staff[e.target.value];if(p){$("#sAcc").value=p.name;if(p.phone)$("#sAccP").value=p.phone}}if(e.target.id==="expM"){view.m=e.target.value;render()}if(e.target.id==="incM"){view.m=e.target.value;render()}if(e.target.id==="repM"){view.mo=e.target.value;view.keep=1;render()}if(e.target.id==="repD"){view.d=e.target.value||today();view.keep=1;render()}});
 document.addEventListener("submit",e=>{if(e.target.id==="setF"){e.preventDefault();
-  const o=Object.assign({},cfg(),{name:$("#sName").value.trim(),addr:$("#sAddr").value.trim(),mgr:toEn($("#sMgr").value).trim(),acc:$("#sAcc").value.trim(),accP:toEn($("#sAccP").value).trim(),sm:+$("#sSm").value,y0:pnum($("#sY0").value)||undefined});
+  const o=Object.assign({},cfg(),{name:$("#sName").value.trim(),addr:$("#sAddr").value.trim(),mgr:phFix($("#sMgr").value),acc:$("#sAcc").value.trim(),accP:phFix($("#sAccP").value),sm:+$("#sSm").value,y0:pnum($("#sY0").value)||undefined});
   const m=yearMonths.call(null);o.start=(o.y0||m[0].slice(0,4))+"-"+String(o.sm).padStart(2,"0")+"-01";
   const tmp=S.cfg.main;S.cfg.main=o;const ms=yearMonths();o.year=ms[0].slice(0,4)+" – "+ms[11].slice(0,4);S.cfg.main=tmp;
   put("cfg","main",o);toast("حُفظت الإعدادات")}});
