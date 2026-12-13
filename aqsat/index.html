@@ -536,7 +536,7 @@ var lateW=function(n){return moTxt(n,'قسط')+(n>=3&&n<=10?' متأخرة':' م
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 
 var S={stock:[],buys:[],hawala:[],docs:null,docsFor:'',cashTab:'prf',cmonth:todayISO().slice(0,7),expenses:[],income:[],staff:[],salaries:[],hist:[],customers:[],sales:[],payments:[],shop:{},ready:{c:false,s:false,p:false,h:false},admin:false,canWrite:true,view:'home',cid:null,q:'',mode:'month',day:todayISO(),wk:'',month:todayISO().slice(0,7),year:new Date().getFullYear(),timeout:false,err:''};
-var APP_VER='46.8',APP_DATE='2026-12-12';
+var APP_VER='46.9',APP_DATE='2026-12-13';
 /* زر «🔄 تحديث» بجانب اسم المصمّم (الشيخ 2026-12-12): يفحص الإصدار على الإنترنت، وإذا أكو أحدث يحدّث بنفسه */
 function updMsg(h,b){var d=document.createElement('div');d.className='updOv';d.innerHTML='<div class="updBx"><p>'+h+'</p><div class="updR">'+b+'<button type="button" class="updN">إغلاق</button></div></div>';document.body.appendChild(d);d.onclick=function(e){if(e.target===d||e.target.className==='updN')d.remove();if(e.target.className==='updY'){d.remove();updHard()}};return d}
 function updHard(){var w=updMsg('⏳ يحدّث التطبيق…','');w.querySelector('.updN').remove();var F=location.pathname.split('/')[1]||'';
@@ -2239,7 +2239,7 @@ function showRec(R,fresh){
   var shop=S.shop||{},P=R.lines?null:recProg(R);
   var lines=R.lines?[(shop.name||(window.AQ_SHOP||'المحل')),R.title+' رقم: '+R.no,'التاريخ: '+fdate(R.date),'الزبون: '+(R.c.name||'')].concat(R.lines.map(function(l){return l.item+': دفع '+money(l.amount)+' · الباقي '+money(l.remaining)+(l.P?' · مسدَّد '+progTxt(l.P)+(l.P.next?' · القسط القادم '+fdate(l.P.next.date):''):'')})).concat(['المبلغ المقبوض الكلي: '+money(R.amount),'الباقي من هذه المشتريات: '+money(R.remaining)]):[(shop.name||(window.AQ_SHOP||'المحل')),R.title+' رقم: '+R.no,'التاريخ: '+fdate(R.date),'الزبون: '+(R.c.name||''),'المادة: '+(R.item||''),'السعر الكلي: '+money(R.price),R.amtLbl+': '+money(R.amount),'مجموع ما دفعه: '+money(R.paid),'المتبقي عليه: '+money(R.remaining)];
   if(P&&R.K==='q'){lines.push('عدد الأشهر المسدَّدة: '+progTxt(P));lines.push(P.next?'موعد القسط القادم: '+fdate(P.next.date)+' ('+money(P.next.amt)+')':'✅ مسدَّد بالكامل')}
-  var PD=pdOf(R);if(PD){if(PD.ak){lines.push('🧾 كل بيعاتك بالآجل:');lines=lines.concat(pdLines(PD))}else lines.push('⚠️ '+PD.lab+': '+pdTxt(PD)+' · مجموع ما عليه الآن: '+money(PD.all))}
+  var PD=pdOf(R);if(PD){if(R.kind!=='sale')lines.push('💳 مجموع ما عليه الآن: '+money(PD.all));else if(PD.ak){lines.push('🧾 كل بيعاتك بالآجل:');lines=lines.concat(pdLines(PD))}else lines.push('⚠️ '+PD.lab+': '+pdTxt(PD)+' · مجموع ما عليه الآن: '+money(PD.all))}
   if(P&&R.K==='a'&&!P.next)lines.push('✅ مسدَّد بالكامل');
   if(shop.phone)lines.push('هاتف: '+shop.phone);
   if(shop.footer)lines.push(shop.footer);
@@ -2468,7 +2468,7 @@ function pdOf(R){if(!R)return null;var s=R.sid&&smap[R.sid],cid=R.cid||(s&&s.cus
   var RK=R.K||(R.lines&&R.lines[0]&&smap[R.lines[0].sid]?kindOf(smap[R.lines[0].sid]):'q');var D=debtOf(cid,ex,R.kind==='sale'&&s?s.createdAt:0,RK==='a'?'a':0);D.ak=RK==='a';if(D.t<=0.5)return null;
   var cur=0;if(R.lines)cur=+R.remaining||0;else if(s&&kindOf(s)!=='n')cur=info(s).remaining;
   D.cur=cur;D.all=D.t+cur;if(D.ak&&cur>0.5){var cs=R.lines?R.lines.map(function(l){return [smap[l.sid],+l.remaining||0]}):[[s,cur]];cs.forEach(function(z){if(z[0]&&z[1]>0.5)D.L.push({K:'a',no:z[0].no||'',item:z[0].item||'',d:z[0].startDate||'',r:z[1],t:z[0].createdAt||0,me:1})});D.cur=0}D.lab=R.kind==='sale'?'ديون سابقة على الزبون':'ديون أخرى على الزبون';return D}
-function pdDiv(R){var D=pdOf(R);if(!D)return '';if(!D.ak)return '<div class="pdn">⚠️ '+D.lab+': '+pdTxt(D)+'<br><span>مجموع ما عليه الآن مع هذا الوصل: <b>'+money(D.all)+'</b></span></div>';var n=0;return '<div class="pdn">🧾 كل بيعاته بالآجل ('+(pdRows(D).length+(D.cur>0.5?1:0))+'):<table class="pdt"><tr><th>ت</th><th>رقم الفاتورة</th><th>البضاعة</th><th>التاريخ</th><th>الباقي عليه</th></tr>'+
+function pdDiv(R){var D=pdOf(R);if(!D)return '';if(R.kind!=='sale')return '<div class="pdn">💳 مجموع ما عليه الآن: <b>'+money(D.all)+'</b></div>';if(!D.ak)return '<div class="pdn">⚠️ '+D.lab+': '+pdTxt(D)+'<br><span>مجموع ما عليه الآن مع هذا الوصل: <b>'+money(D.all)+'</b></span></div>';var n=0;return '<div class="pdn">🧾 كل بيعاته بالآجل ('+(pdRows(D).length+(D.cur>0.5?1:0))+'):<table class="pdt"><tr><th>ت</th><th>رقم الفاتورة</th><th>البضاعة</th><th>التاريخ</th><th>الباقي عليه</th></tr>'+
   pdRows(D).map(function(x){n=x.i;return '<tr'+(x.me?' class="pdc"':'')+'><td>'+x.i+'</td><td>'+(x.no?esc(String(x.no)):'—')+(x.me?' ✅':'')+'</td><td>'+esc(x.item)+'</td><td>'+(x.d?fdate(x.d):'')+'</td><td>'+money(x.r)+'</td></tr>'}).join('')+
   (D.cur>0.5?'<tr class="pdc"><td>'+(n+1)+'</td><td colspan="3">هذه الفاتورة</td><td>'+money(D.cur)+'</td></tr>':'')+
   '<tr class="pds"><td colspan="4">مجموع ما عليه بالآجل</td><td>'+money(D.all)+'</td></tr></table></div>'}
