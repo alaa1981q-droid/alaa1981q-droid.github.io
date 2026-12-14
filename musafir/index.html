@@ -224,6 +224,7 @@ a.btn{text-decoration:none}
 .hg .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;min-height:0}
 .hg .tile i{width:min(64px,9vh);height:min(64px,9vh);font-size:min(34px,5vh);margin-bottom:4px}
 .hg .tile b{font-size:18px}
+.hg .tile.tw{grid-column:1/-1;flex-direction:row;gap:14px}.hg .tile.tw i{margin-bottom:0}.hg .tile.tw span{flex:none;display:flex;flex-direction:column;text-align:right}.hg .tile.tw small{font-size:14px;color:var(--mu);font-weight:700}
 .hg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ntn{color:var(--mu);font-size:13.5px;margin:2px 0 10px}.nts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nt{position:relative;overflow:hidden;border:0;border-radius:10px;aspect-ratio:1.85/1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;text-align:right;color:#fff;font-family:inherit;background:radial-gradient(circle at 78% 50%,rgba(255,255,255,.35) 0 22%,transparent 23%),repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 4px,transparent 4px 9px),linear-gradient(135deg,var(--g),color-mix(in srgb,var(--g) 55%,#000));box-shadow:0 3px 0 color-mix(in srgb,var(--g) 50%,#000),0 4px 10px rgba(0,0,0,.18),inset 0 0 0 3px rgba(255,255,255,.35),inset 0 0 0 5px color-mix(in srgb,var(--g) 70%,#000)}
@@ -259,7 +260,7 @@ a.btn{text-decoration:none}
 <script src="data.js?v=15"></script>
 <script>
 (function(){
-var APP_VER='17';
+var APP_VER='18';
 var DESIGNER='تصميم: علاء المطوري';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -383,8 +384,7 @@ function home(){
  if(t){var k=calc(t),c=k.c;
   h+='<button class="nowS'+(now?'':' up')+'" data-open="'+t.id+'"><span class="fl">'+c.f+'</span><span class="tx"><b>'+(now?'🟢 رحلتك الآن: ':'🗓️ رحلتك القادمة: ')+esc(c.n)+(tCs(t).length?' — '+esc(cityTxt(t)):'')+'</b><small>'+(now?'اليوم '+nf(k.ti+1)+' من '+nf(t.days)+'، تقدر تصرف اليوم '+fLoc(k.spent?k.rec:k.base,c):'تبدأ بعد '+nf(-k.ti)+(-k.ti===1?' يوم':' أيام'))+'</small></span><span class="arr">‹</span></button>'}
  h+='<div class="hg">'
-  +'<button class="tile t1" data-go="new"><i>🧳</i><b>رحلة جديدة</b></button>'
-  +'<button class="tile t2" data-go="trips"><i>📔</i><b>رحلاتي</b></button>'
+  +'<button class="tile t1 tw" data-go="trips"><i>🧳</i><span><b>رحلاتي</b><small>ابدأ رحلة جديدة أو افتح رحلاتك</small></span></button>'
   +'<button class="tile t3" data-go="cal"><i>🧮</i><b>حاسبة الدينار</b></button>'
   +'<button class="tile t4" data-go="calc"><i>💱</i><b>عملات الدول</b></button>'
   +'<button class="tile t5" data-go="guide"><i>🗺️</i><b>الأماكن السياحية</b></button>'
