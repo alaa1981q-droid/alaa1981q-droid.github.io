@@ -205,6 +205,8 @@ textarea:focus{outline:0;border-color:var(--b)}
 .sec{display:flex;align-items:center;gap:8px}
 .sec::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#b9d9ea)}
 .apkbar{display:block;margin:0 14px 10px;background:#fdecea;border:2px solid #e9a19b;color:#8c1d16;border-radius:16px;padding:12px;font-weight:800;text-align:center;text-decoration:none}
+a.btn{text-decoration:none}
+.more{display:block;text-align:center;margin-top:8px;padding:8px;border-radius:12px;background:#f0f8fc;color:var(--b);font-weight:700;text-decoration:none;font-size:15.5px}
 @media (prefers-reduced-motion:reduce){.top .pl{animation:none}}
 </style>
 </head>
@@ -213,7 +215,7 @@ textarea:focus{outline:0;border-color:var(--b)}
 <script src="data.js?v=5"></script>
 <script>
 (function(){
-var APP_VER='9';
+var APP_VER='10';
 var DESIGNER='تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a>';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -321,7 +323,7 @@ function stOf(t){var i=todayIdx(t);return i<0?'u':i<t.days?'n':'d'}
 var STN={u:['🗓️','رحلة قادمة','#0b6e99'],n:['🟢','رحلتك الآن','#1f9d6b'],d:['📔','رحلة سابقة','#8a5a1c']};
 function tripCard(t){var k=calc(t),c=k.c,st=stOf(t),sn=STN[st],ti=todayIdx(t),dn=0;for(var i in (t.dy||{}))if(t.dy[i].tx||(t.dy[i].pv||[]).length)dn++;
  var sub=st==='u'?'تبدأ بعد '+nf(-ti)+(-ti===1?' يوم':' أيام'):st==='n'?'اليوم '+nf(ti+1)+' من '+nf(t.days):'صرفت '+fLoc(k.spent,c)+(dn?'، '+nf(dn)+' أيام في المفكرة':'');
- return '<div class="card trip" data-open="'+t.id+'"><span class="fl">'+c.f+'</span><div style="flex:1"><span class="stc" style="background:'+sn[2]+'">'+sn[0]+' '+sn[1]+'</span><b>'+esc(c.n)+(t.city?' — '+esc(t.city):'')+'</b><small>'+nf(t.days)+' أيام، من '+dTxt(dOf(t,0))+'</small><small>'+sub+'</small></div><span class="arr">‹</span></div>'}
+ return '<div class="card trip" data-open="'+t.id+'"><span class="fl">'+c.f+'</span><div style="flex:1"><span class="stc" style="background:'+sn[2]+'">'+sn[0]+' '+sn[1]+'</span><b>'+esc(c.n)+(tCs(t).length?' — '+esc(cityTxt(t)):'')+'</b><small>'+nf(t.days)+' أيام، من '+dTxt(dOf(t,0))+'</small><small>'+sub+'</small></div><span class="arr">‹</span></div>'}
 function sorted(){return S.trips.slice().sort(function(a,b){return a.start<b.start?1:-1})}
 
 function home(){
@@ -329,7 +331,7 @@ function home(){
  h+=fxBoard();
  var now=S.trips.filter(function(t){return stOf(t)==='n'})[0];
  if(now){var k=calc(now),c=k.c,ti=k.ti,sp=k.dsp[ti]||0,al=k.spent?k.rec:k.base;
-  h+='<div class="card now"><div class="nhd"><span class="fl">'+c.f+'</span><div><small>🟢 أنت الآن في رحلة</small><b>'+esc(c.n)+(now.city?' — '+esc(now.city):'')+'</b><small>اليوم '+nf(ti+1)+' من '+nf(now.days)+'</small></div></div>';
+  h+='<div class="card now"><div class="nhd"><span class="fl">'+c.f+'</span><div><small>🟢 أنت الآن في رحلة</small><b>'+esc(c.n)+(tCs(now).length?' — '+esc(cityTxt(now)):'')+'</b><small>اليوم '+nf(ti+1)+' من '+nf(now.days)+'</small></div></div>';
   h+='<div class="sum"><div><small>تقدر تصرف اليوم</small><b>'+fLoc(al,c)+'</b><small>'+fIqd(al)+'</small></div><div><small>صرفت اليوم</small><b>'+fLoc(sp,c)+'</b><small>باقي '+fLoc(Math.max(0,al-sp),c)+'</small></div></div>';
   h+='<div class="nav"><button class="btn o" data-qadd="'+now.id+'">＋ صرفت</button><button class="btn" data-qdy="'+now.id+'">📝 مفكرة اليوم</button><button class="btn w" data-open="'+now.id+'">افتح الرحلة</button></div></div>'}
  h+=fxCalc();
@@ -369,18 +371,24 @@ function form(t){
  h+='<div id="fE" class="warn" style="display:none;margin-top:10px"></div><div style="height:12px"></div><button class="btn g full" id="fOk" style="font-size:18px">'+(t.id?'✅ احفظ التعديل':'✅ رتّب لي رحلتي')+'</button></div></div>';
  app.innerHTML=h;
  var cid=t.cid,unit=t.unit||'iqd';
- function city(){var c=cOf(cid),w=document.getElementById('cityW');if(!cid||!c.cities.length){w.innerHTML='';return}
-  w.innerHTML='<label>🏙️ المدينة (اختياري)</label><select id="fC"><option value="">كل المدن</option>'+c.cities.map(function(x){return '<option'+(x.n===t.city?' selected':'')+'>'+x.n+'</option>'}).join('')+'</select>'}
+ var cs=tCs(t).slice();
+ function city(){var c=cOf(cid),w=document.getElementById('cityW');if(!cid){w.innerHTML='';return}
+  var pre=c.cities.map(function(x){return x.n}),own=cs.filter(function(x){return pre.indexOf(x)<0});
+  w.innerHTML='<label>🏙️ وين رايح؟ اختر مدينة أو أكثر</label><div class="pks">'+pre.concat(own).map(function(n){var on=cs.indexOf(n)>=0;return '<button class="pk'+(on?' on':'')+'" data-ct="'+esc(n)+'">'+(on?'✅ ':'⬜ ')+esc(n)+'</button>'}).join('')+'</div>'
+   +'<div class="row2" style="grid-template-columns:1fr auto;margin-top:8px"><input id="fCo" maxlength="30" placeholder="مدينة غير موجودة؟ اكتب اسمها"><button class="btn sm" id="fCa">＋ أضفها</button></div><div class="hint">مثلًا: تبريز، كرج، أنقرة، صلالة… وإذا ما اخترت شيئًا نعرض كل المدن.</div>';
+  w.querySelectorAll('[data-ct]').forEach(function(b){b.onclick=function(){var n=b.dataset.ct,j=cs.indexOf(n);if(j>=0)cs.splice(j,1);else cs.push(n);city()}});
+  var ad=function(){var v=document.getElementById('fCo').value.trim().replace(/[<>]/g,'').slice(0,30);if(!v)return;if(cs.indexOf(v)<0)cs.push(v);city()};
+  document.getElementById('fCa').onclick=ad;document.getElementById('fCo').onkeydown=function(e){if(e.key==='Enter')ad()}}
  function ah(){var a=num(document.getElementById('fA').value);document.getElementById('fAh').textContent=a?(unit==='iqd'?'≈ '+fUsd(a/iqd()):'≈ '+fIqd(a)):''}
  city();ah();
- app.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){cid=b.dataset.c;app.querySelectorAll('[data-c]').forEach(function(x){x.classList.toggle('on',x===b)});t.city='';city()}});
+ app.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){cid=b.dataset.c;app.querySelectorAll('[data-c]').forEach(function(x){x.classList.toggle('on',x===b)});cs=[];city()}});
  app.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){unit=b.dataset.u;app.querySelectorAll('[data-u]').forEach(function(x){x.classList.toggle('on',x===b)});ah()}});
  document.getElementById('fA').oninput=ah;
  document.getElementById('fOk').onclick=function(){
-  var e=document.getElementById('fE'),a=num(fA.value),d=Math.round(num(fD.value)),p=Math.max(1,Math.round(num(fP.value))),s=fS.value,cs=document.getElementById('fC');
+  var e=document.getElementById('fE'),a=num(fA.value),d=Math.round(num(fD.value)),p=Math.max(1,Math.round(num(fP.value))),s=fS.value,cs0=0;
   var m=!cid?'اختر الدولة أولًا.':!a?'اكتب المبلغ الذي معك.':!(d>0&&d<=120)?'اكتب عدد الأيام (من 1 إلى 120).':!s?'اختر يوم السفر.':'';
   if(m){e.textContent='⚠️ '+m;e.style.display='block';return}
-  var nt={id:t.id||Date.now().toString(36),cid:cid,city:cs?cs.value:'',amt:a,unit:unit,days:d,ppl:p,start:s,sp:t.sp||{}};
+  var nt={id:t.id||Date.now().toString(36),cid:cid,city:cs[0]||'',cs:cs.slice(),amt:a,unit:unit,days:d,ppl:p,start:s,sp:t.sp||{}};
   if(t.id)S.trips=S.trips.map(function(x){return x.id===t.id?nt:x});else S.trips.push(nt);
   var tp=NAV[NAV.length-1];if(tp&&tp.s==='trip'&&tp.id===nt.id)NAV.pop();
   save();V={s:'trip',id:nt.id,tab:'tb'};render();scrollTo(0,0)
@@ -390,7 +398,7 @@ function form(t){
 function tripV(){
  var t=S.trips.filter(function(x){return x.id===V.id})[0];if(!t)return go('home');
  var k=calc(t),c=k.c,tab=V.tab||'tb';
- var h=top(c.f+' '+esc(c.n)+(t.city?' — '+esc(t.city):''),nf(t.days)+' أيام، '+nf(t.ppl)+(t.ppl>1?' مسافرين':' مسافر')+'، '+dTxt(dOf(t,0))+' ← '+dTxt(dOf(t,t.days-1)),'trips')+'<div class="wrap">';
+ var h=top(c.f+' '+esc(c.n)+(tCs(t).length?' — '+esc(cityTxt(t)):''),nf(t.days)+' أيام، '+nf(t.ppl)+(t.ppl>1?' مسافرين':' مسافر')+'، '+dTxt(dOf(t,0))+' ← '+dTxt(dOf(t,t.days-1)),'trips')+'<div class="wrap">';
  h+='<div class="tabs">'+[['tb','📅','الجدول'],['dy','📔','المفكرة'],['cu','💱','العملة'],['pl','📍','الأماكن'],['ho','🏨','الفنادق']].map(function(x){return '<button data-tab="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div>';
  if(tab==='tb')h+=tbV(t,k);else if(tab==='dy')h+=dyV(t,k);else if(tab==='cu')h+=cuV(t,k);else h+=plV(t,k,tab);
  h+='<div class="nav"><button class="btn w sm" data-edit>✏️ عدّل الرحلة</button><button class="btn w sm" data-del>🗑️ احذف الرحلة</button></div>';
@@ -437,20 +445,27 @@ function cuV(t,k){
  h+='<div class="tip">💡 '+esc(c.tip)+'</div>';
  return h
 }
+function tCs(t){return t.cs||(t.city?[t.city]:[])}
+function cityTxt(t){return tCs(t).join('، ')}
 function mp(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
 function plV(t,k,tab){
- var c=k.c,cs=c.cities.slice().sort(function(a,b){return (b.n===t.city)-(a.n===t.city)});
- var h='';
- if(!c.cities.length)return '<div class="card empty"><div>🗺️</div>لا توجد معلومات جاهزة لهذه الدولة.<br><br><a class="btn" target="_blank" rel="noopener" href="'+mp(tab==='pl'?'tourist attractions':'hotels')+'">ابحث في الخريطة</a></div>';
- cs.forEach(function(ct){
-  h+='<div class="card"><div class="city">🏙️ '+ct.n+(ct.n===t.city?' <span class="chip">مدينتك</span>':'')+'</div>';
-  if(tab==='pl')ct.p.forEach(function(p){var vz=t.vis&&t.vis[p[0]];h+='<div class="pl"><span class="ic">'+(vz?'✅':'📍')+'</span><div><b>'+p[0]+(vz?' <span class="lv lv1">زرته</span>':'')+'</b><small>'+p[1]+'</small></div><a class="map" target="_blank" rel="noopener" href="'+mp(p[2])+'">🗺️ الخريطة</a></div>'});
+ var c=k.c,my=tCs(t),pre=c.cities.map(function(x){return x.n}),h='',P=tab==='pl';
+ function q(n){return (P?'tourist attractions ':'hotels ')+n+' '+c.n}
+ // مدن كتبها المسافر بنفسه: بحث بالخريطة
+ function own(n){
+  h+='<div class="card"><div class="city">🏙️ '+esc(n)+' <span class="chip">مدينتك</span></div><p class="hint">ما عندنا معلومات جاهزة عن هذه المدينة، اضغط حتى تشوف '+(P?'أماكنها السياحية':'فنادقها')+' على خرائط جوجل:</p>'
+   +'<a class="btn full" target="_blank" rel="noopener" href="'+mp(q(n))+'">'+(P?'📍 الأماكن السياحية في ':'🏨 الفنادق في ')+esc(n)+'</a>'+(P?'<div style="height:8px"></div><a class="btn w full" target="_blank" rel="noopener" href="'+mp('restaurants '+n+' '+c.n)+'">🍽️ المطاعم في '+esc(n)+'</a>':'')+'</div>'}
+ var cs=my.map(function(n){return c.cities.filter(function(x){return x.n===n})[0]||n}).concat(c.cities.filter(function(x){return my.indexOf(x.n)<0})),oth=0;
+ if(!cs.length)return '<div class="card empty"><div>🗺️</div>لا توجد معلومات جاهزة لهذه الدولة.<br><br><a class="btn" target="_blank" rel="noopener" href="'+mp(P?'tourist attractions':'hotels')+'">ابحث في الخريطة</a></div>';
+ cs.forEach(function(ct){if(typeof ct==='string')return own(ct);var mine=my.indexOf(ct.n)>=0;
+  if(my.length&&!mine&&!oth){oth=1;h+='<h3 class="sec">🧭 مدن ثانية في '+c.n+'</h3>'}
+  h+='<div class="card"><div class="city">🏙️ '+ct.n+(mine?' <span class="chip">مدينتك</span>':'')+'</div>';
+  if(P)ct.p.forEach(function(p){var vz=t.vis&&t.vis[p[0]];h+='<div class="pl"><span class="ic">'+(vz?'✅':'📍')+'</span><div><b>'+p[0]+(vz?' <span class="lv lv1">زرته</span>':'')+'</b><small>'+p[1]+'</small></div><a class="map" target="_blank" rel="noopener" href="'+mp(p[2])+'">🗺️ الخريطة</a></div>'});
   else{ct.h.forEach(function(x){var lv=['','اقتصادي','متوسط','فاخر'][x[1]];h+='<div class="pl"><span class="ic">🏨</span><div><b>'+x[0]+' <span class="lv lv'+x[1]+'">'+lv+'</span></b><small>كلفة الليلة تقريبًا: '+fLoc(c.c[x[1]-1]*.4*2,c)+' للغرفة</small></div><a class="map" target="_blank" rel="noopener" href="'+mp(x[2])+'">🗺️ الخريطة</a></div>'});
    h+='<div class="hint">الأسعار تقريبية وتتغيّر حسب الموسم؛ تأكد من السعر عند الحجز.</div>'}
-  h+='</div>'});
+  h+='<a class="more" target="_blank" rel="noopener" href="'+mp(q(ct.n))+'">🔎 '+(P?'أماكن أكثر':'فنادق أكثر')+' في '+ct.n+' على الخريطة</a></div>'});
  return h
 }
-
 var MOOD=['😍','😊','🙂','😐','😓'];
 function dyHas(d){return d&&(d.tx||(d.pv||[]).length||d.c)}
 function dyV(t,k){
@@ -469,12 +484,12 @@ function dyV(t,k){
 }
 function dyEdit(t,i){
  var c=cOf(t.cid),d=JSON.parse(JSON.stringify((t.dy||{})[i]||{})),pv=d.pv||[];
- var city=d.c||t.city||(c.cities[0]||{}).n||'';
+ var city=d.c||t.city||(c.cities[0]||{}).n||'',CL=tCs(t).concat(c.cities.map(function(x){return x.n}).filter(function(n){return tCs(t).indexOf(n)<0}));
  function plist(){var ct=c.cities.filter(function(x){return x.n===city})[0];if(!ct)return '<div class="hint">اكتب الأماكن التي زرتها في المفكرة.</div>';
   return ct.p.map(function(p){return '<button class="pk'+(pv.indexOf(p[0])>=0?' on':'')+'" data-p="'+esc(p[0])+'">'+(pv.indexOf(p[0])>=0?'✅ ':'⬜ ')+p[0]+'</button>'}).join('')}
  sheet('<h3>📝 مفكرة اليوم '+nf(i+1)+' — '+dTxt(dOf(t,i))+'</h3>'
-  +'<label>🏙️ وين كنت اليوم؟</label>'+(c.cities.length?'<select id="dC">'+c.cities.map(function(x){return '<option'+(x.n===city?' selected':'')+'>'+x.n+'</option>'}).join('')+'<option value="*"'+(city&&!c.cities.some(function(x){return x.n===city})?' selected':'')+'>مكان آخر…</option></select>':'')
-  +'<input id="dO" placeholder="اسم المدينة أو المكان" value="'+esc(c.cities.some(function(x){return x.n===city})?'':city)+'" style="margin-top:6px;'+(c.cities.length&&c.cities.some(function(x){return x.n===city})?'display:none':'')+'">'
+  +'<label>🏙️ وين كنت اليوم؟</label>'+(CL.length?'<select id="dC">'+CL.map(function(n){return '<option'+(n===city?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'<option value="*"'+(city&&CL.indexOf(city)<0?' selected':'')+'>مكان آخر…</option></select>':'')
+  +'<input id="dO" placeholder="اسم المدينة أو المكان" value="'+esc(CL.indexOf(city)>=0?'':city)+'" style="margin-top:6px;'+(CL.indexOf(city)>=0?'display:none':'')+'">'
   +'<label>📍 الأماكن التي زرتها</label><div id="dP" class="pks">'+plist()+'</div>'
   +'<label>✍️ شنو صار اليوم؟</label><textarea id="dT" rows="5" maxlength="2000" placeholder="مثلًا: زرنا الحرم الصبح، وتغدّينا بمطعم قرب السوق، واشترينا زعفران…">'+esc(d.tx||'')+'</textarea>'
   +'<label>كيف كان يومك؟</label><div class="seg" id="dM">'+MOOD.map(function(m,j){return '<button data-m="'+j+'" class="'+(d.m===j?'on':'')+'" style="font-size:24px">'+m+'</button>'}).join('')+'</div>'
@@ -490,7 +505,7 @@ function dyEdit(t,i){
    t.dy=t.dy||{};t.dy[i]=d;t.vis=t.vis||{};pv.forEach(function(p){t.vis[p]=1});save();close();render();toast('✅ انحفظت في المفكرة')}
  })
 }
-function story(t){var k=calc(t),c=k.c,L=['✈️ رحلتي إلى '+c.n+(t.city?' — '+t.city:'')+' '+c.f,'📅 '+nf(t.days)+' أيام، من '+dTxt(dOf(t,0))+' إلى '+dTxt(dOf(t,t.days-1)),''];
+function story(t){var k=calc(t),c=k.c,L=['✈️ رحلتي إلى '+c.n+(tCs(t).length?' — '+cityTxt(t):'')+' '+c.f,'📅 '+nf(t.days)+' أيام، من '+dTxt(dOf(t,0))+' إلى '+dTxt(dOf(t,t.days-1)),''];
  for(var i=0;i<t.days;i++){var d=(t.dy||{})[i];if(!dyHas(d))continue;L.push('🔹 اليوم '+nf(i+1)+(d.c?' — '+d.c:'')+(d.m!=null?' '+MOOD[d.m]:''));if((d.pv||[]).length)L.push('📍 '+d.pv.join('، '));if(d.tx)L.push(d.tx);L.push('')}
  L.push('🧾 صرفنا تقريبًا '+fIqd(k.spent));L.push('— من تطبيق «أنا مسافر»');return L.join('\n')}
 function shareStory(t){var s=story(t);if(navigator.share)navigator.share({text:s}).catch(function(){});else location.href='https://wa.me/?text='+encodeURIComponent(s)}
