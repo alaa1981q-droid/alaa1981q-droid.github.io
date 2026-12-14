@@ -160,15 +160,38 @@ textarea:focus{outline:0;border-color:var(--b)}
 .big3{height:14px}
 .tipc{display:flex;gap:12px}.tipc i{font-style:normal;font-size:34px}.tipc b{font-size:19px}.tipc p{margin:3px 0 0;font-size:16.5px}
 .nav{flex-wrap:wrap}.day .nav .btn,.now .nav .btn{flex:1 1 0;min-width:0;padding-inline:6px}
+
+.fxb h2{margin-bottom:4px}
+.fxr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--ln)}
+.fxr .fl{font-size:34px}.fx1{flex:1}.fx1 b{display:block;font-size:19px}.fx1 small{color:var(--mu);font-size:13.5px}
+.fx2{display:flex;gap:6px}.fx2 div{background:#f3f9fc;border:1px solid var(--ln);border-radius:12px;padding:4px 8px;text-align:center;min-width:92px}.fx2 .mk{background:#fff5e8;border-color:#f4d9a5}.fx2 small{display:block;font-size:12.5px;color:var(--mu)}.fx2 b{font-size:18px;font-weight:800;color:var(--bd)}
+.fx3 b{font-size:22px;font-weight:800;color:var(--bd)}.fx3 small{color:var(--mu)}
+.fx1k{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.fx1k div{background:linear-gradient(#fff,#e9f8f1);border:1px solid #b9e3cf;border-radius:16px;padding:10px;text-align:center;box-shadow:0 4px 0 #9fd6bd}
+.fx1k span{display:block;font-size:14.5px;color:var(--mu)}.fx1k b{font-size:18px;font-weight:800;color:#0f5a3c}
+.dcin{display:grid;grid-template-columns:58px 1fr 58px;gap:8px;align-items:center}
+.dcin input{text-align:center;font-size:26px;font-weight:800;direction:ltr;padding:10px 4px}
+.pm{height:56px;border:0;border-radius:15px;font-size:32px;font-weight:800;color:#fff;background:linear-gradient(#ffa64a,var(--o));box-shadow:0 4px 0 var(--od);cursor:pointer;font-family:inherit;line-height:1}
+.pm:active{transform:translateY(3px);box-shadow:0 1px 0 var(--od)}
+.dcu{text-align:center;color:var(--mu);font-size:15px;margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
+.chips button{border:2px solid var(--ln);background:#fff;border-radius:11px;padding:4px 10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.chips button.on{border-color:var(--o);background:#fff3e3}
+.dcr{display:flex;justify-content:space-between;align-items:center;background:#f3f9fc;border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-top:8px;box-shadow:0 2px 0 #d3e2ea}
+.dcr span{font-size:18px}.dcr b{font-size:23px;font-weight:800;color:var(--bd)}.dcr b small{font-size:15px;color:var(--mu)}
+.dcr.us{background:#fff;}.dcr.us b{font-size:19px}
+.oth{background:linear-gradient(#fff,#eef5f9);color:var(--bd);box-shadow:0 4px 0 #b9cfdb;border:1px solid var(--ln);margin-bottom:6px;font-size:16.5px}
+.crow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px dashed var(--ln);background:none;padding:10px 2px;font:inherit;text-align:start;cursor:pointer;color:var(--ink)}
+.crow:last-child{border-bottom:0}.crow .fl{font-size:32px}.crow .cn{flex:1}.crow .cn b{display:block;font-size:18px}.crow .cn small,.crow .cv small{color:var(--mu);font-size:13.5px;display:block}.crow .cv{text-align:left}.crow .cv b{font-size:16px;color:var(--bd)}
 @media (prefers-reduced-motion:reduce){.top .pl{animation:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=4"></script>
+<script src="data.js?v=5"></script>
 <script>
 (function(){
-var APP_VER='4';
+var APP_VER='5';
 var DESIGNER='تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a>';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -179,7 +202,7 @@ var C=window.COUNTRIES,app=document.getElementById('app');
 function cOf(id){for(var i=0;i<C.length;i++)if(C[i].id===id)return C[i];return C[C.length-1]}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function nf(n,d){return Number(n).toLocaleString('ar-IQ',{maximumFractionDigits:d==null?0:d})}
-function num(v){v=String(v||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).replace(/[,،\s]/g,'').replace('٫','.');var n=parseFloat(v);return isFinite(n)?n:0}
+function num(v){v=String(v||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)}).replace(/[,،٬\s]/g,'').replace('٫','.');var n=parseFloat(v);return isFinite(n)?n:0}
 function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 function sheet(html,wire){var o=document.createElement('div');o.className='ov';o.innerHTML='<div class="sheet">'+html+'</div>';o.addEventListener('click',function(e){if(e.target===o)o.remove()});document.body.appendChild(o);if(wire)wire(o.firstChild,function(){o.remove()});return o}
 function ask(msg,yes,cb){sheet('<h3>'+msg+'</h3><div class="nav"><button class="btn r" data-y>'+yes+'</button><button class="btn w" data-n>رجوع</button></div>',function(el,close){el.querySelector('[data-y]').onclick=function(){close();cb()};el.querySelector('[data-n]').onclick=close})}
@@ -219,10 +242,11 @@ function rate(cur){ // كم وحدة من العملة لكل دولار
  if(cur==='IRR'&&!useMan('IRR','ir')&&S.au&&S.au.ir)return S.au.ir.t*10;
  if(S.mk[cur])return S.mk[cur];
  if(c&&c.m)return c.rate;
+ if(S.au&&S.au.fx&&S.au.fx[cur])return S.au.fx[cur];
  if(S.live&&S.live.r&&S.live.r[cur])return S.live.r[cur];
  return c?c.rate:1;
 }
-function srcOf(c){if(c.cur==='USD')return '';if(c.cur==='IRR'&&!useMan('IRR','ir')&&S.au&&S.au.ir)return '📡 سعر السوق الحرّة في إيران، يتحدّث وحده كل ساعتين';if(S.mk[c.cur])return 'سعر عدّلته أنت';if(c.m)return 'سعر السوق التقريبي — عدّله حسب الصرافة';return S.live&&S.live.r&&S.live.r[c.cur]?'سعر محدَّث من الإنترنت':'سعر تقريبي (بلا إنترنت)'}
+function srcOf(c){if(c.cur==='USD')return '';if(c.cur==='IRR'&&!useMan('IRR','ir')&&S.au&&S.au.ir)return '📡 سعر السوق الحرّة في إيران، يتحدّث وحده كل ساعتين';if(S.mk[c.cur])return 'سعر عدّلته أنت';if(c.m)return 'سعر السوق التقريبي — عدّله حسب الصرافة';return (S.au&&S.au.fx&&S.au.fx[c.cur])||(S.live&&S.live.r&&S.live.r[c.cur])?'📡 سعر محدَّث من الإنترنت':'سعر تقريبي (بلا إنترنت)'}
 function getLive(force){
  if(!force&&S.live&&Date.now()-S.live.t<12*3600e3)return;
  fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -273,17 +297,17 @@ function home(){
   h+='<div class="card now"><div class="nhd"><span class="fl">'+c.f+'</span><div><small>🟢 أنت الآن في رحلة</small><b>'+esc(c.n)+(now.city?' — '+esc(now.city):'')+'</b><small>اليوم '+nf(ti+1)+' من '+nf(now.days)+'</small></div></div>';
   h+='<div class="sum"><div><small>تقدر تصرف اليوم</small><b>'+fLoc(al,c)+'</b><small>'+fIqd(al)+'</small></div><div><small>صرفت اليوم</small><b>'+fLoc(sp,c)+'</b><small>باقي '+fLoc(Math.max(0,al-sp),c)+'</small></div></div>';
   h+='<div class="nav"><button class="btn o" data-qadd="'+now.id+'">＋ صرفت</button><button class="btn" data-qdy="'+now.id+'">📝 مفكرة اليوم</button><button class="btn w" data-open="'+now.id+'">افتح الرحلة</button></div></div>'}
- h+='<div class="tiles">'
+ h+=fxBoard();
+ h+='<h3 class="sec">🧭 خدمات المسافر</h3><div class="tiles">'
   +'<button class="tile t1" data-go="new"><i>🧳</i><b>رحلة جديدة</b><small>اكتب الدولة والمبلغ والأيام</small></button>'
   +'<button class="tile t2" data-go="trips"><i>📔</i><b>مفكرة رحلاتي</b><small>'+(S.trips.length?nf(S.trips.length)+(S.trips.length>2&&S.trips.length<11?' رحلات':' رحلة')+' محفوظة':'كل رحلاتك تنحفظ هنا')+'</small></button>'
-  +'<button class="tile t3" data-go="calc"><i>💱</i><b>حاسبة العملات</b><small>الدينار مقابل عملات الدول</small></button>'
+  +'<button class="tile t3" data-go="calc"><i>💱</i><b>عملات الدول</b><small>كل عملة مقابل الدينار</small></button>'
   +'<button class="tile t4" data-go="guide"><i>🌍</i><b>دليل الدول</b><small>الأماكن السياحية والفنادق</small></button>'
   +'<button class="tile t5" data-go="pack"><i>🎒</i><b>أغراض السفر</b><small>لا تنسَ شيئًا قبل السفر</small></button>'
   +'<button class="tile t6" data-go="tips"><i>💡</i><b>نصائح المسافر</b><small>قبل السفر وأثناءه</small></button>'
   +'</div>';
  var up=S.trips.filter(function(t){return stOf(t)==='u'}).sort(function(a,b){return a.start<b.start?-1:1})[0];
  if(up)h+='<h3 class="sec">🗓️ رحلتك القادمة</h3>'+tripCard(up);
- h+=iqCard();
  return h+'</div>'+foot()
 }
 function tripsV(){
@@ -436,12 +460,36 @@ function story(t){var k=calc(t),c=k.c,L=['✈️ رحلتي إلى '+c.n+(t.city
 function shareStory(t){var s=story(t);if(navigator.share)navigator.share({text:s}).catch(function(){});else location.href='https://wa.me/?text='+encodeURIComponent(s)}
 
 function cvBox(c){return '<div class="card"><h2>🧮 حاسبة سريعة</h2><div class="conv"><div><label>المبلغ</label><input id="cvA" inputmode="decimal" placeholder="اكتب المبلغ"></div><button class="btn w sw" id="cvS">⇄</button><div><label>من</label><select id="cvF"><option value="iqd">دينار عراقي</option><option value="loc">'+c.cn+'</option><option value="usd">دولار</option></select></div></div><div class="out" id="cvO">—</div></div>'}
+function vL(v){return nf(v>=100000?Math.round(v/100)*100:v>=1000?Math.round(v):v>=10?Math.round(v*10)/10:Math.round(v*100)/100,2)}
+function per1k(c){return rate(c.cur)/(c.div||1)/iqd()*1000}
+function dcRows(L,a){var u=a/iqd();return L.map(function(c){return '<div class="dcr"><span>'+c.f+' '+c.n+'</span><b>'+vL(u*rate(c.cur)/(c.div||1))+' <small>'+c.cn+'</small></b></div>'}).join('')+'<div class="dcr us"><span>💵 بالدولار</span><b>'+vL(u)+' <small>دولار</small></b></div>'}
+function dcBox(L,title){var a=S.hA||100000;V.dcL=L.map(function(c){return c.id});
+ return '<div class="card dc"><h2>🧮 '+(title||'الدينار العراقي كم يساوي؟')+'</h2><div class="dcin"><button class="pm" data-dc="+">＋</button><input id="dcA" inputmode="numeric" value="'+a.toLocaleString('en')+'"><button class="pm" data-dc="-">−</button></div><div class="dcu">🇮🇶 دينار عراقي</div><div class="chips">'+[1000,10000,100000,250000,1000000].map(function(v){return '<button data-dcv="'+v+'" class="'+(v===a?'on':'')+'">'+nf(v)+'</button>'}).join('')+'</div><div id="dcR">'+dcRows(L,a)+'</div></div>'}
+function dcSet(a){a=Math.max(0,Math.min(1e10,Math.round(a)));S.hA=a;save();var i=document.getElementById('dcA');if(i&&document.activeElement!==i)i.value=a.toLocaleString('en');
+ document.getElementById('dcR').innerHTML=dcRows(V.dcL.map(cOf),a);document.querySelectorAll('[data-dcv]').forEach(function(b){b.classList.toggle('on',+b.dataset.dcv===a)})}
+function stp(a,up){var s=a<10000?1000:a<100000?10000:a<1000000?100000:1000000;if(!up&&a<=s&&s>1000)s/=10;return up?a+s:Math.max(1000,a-s)}
+function fxBoard(){
+ var ir=cOf('ir'),tr=cOf('tr'),man=useMan('IQD','iq');
+ var h='<div class="card fxb"><h2>💵 سعر الدولار اليوم</h2>';
+ h+='<div class="fxr iq"><div class="fl">🇮🇶</div><div class="fx1"><b>العراق</b><small>للـ100 دولار</small></div><div class="fx2"><div><small>🏦 البنك المركزي</small><b>'+h100(cbk())+'</b></div><div class="mk"><small>💱 السوق</small><b>'+h100(iqd())+'</b></div></div></div>';
+ h+='<div class="fxr"><div class="fl">🇮🇷</div><div class="fx1"><b>إيران</b><small>للدولار الواحد</small></div><div class="fx3"><b>'+vL(rate('IRR')/10)+'</b> <small>تومان</small></div></div>';
+ h+='<div class="fxr"><div class="fl">🇹🇷</div><div class="fx1"><b>تركيا</b><small>للدولار الواحد</small></div><div class="fx3"><b>'+vL(rate('TRY'))+'</b> <small>ليرة</small></div></div>';
+ h+=man?'<div class="hint">✏️ سعر سوق العراق كتبته أنت '+dayAgo(S.mkt.IQD)+'.'+(auT('iq')?' <a href="#" data-auto style="color:#0b6e99">ارجع للسعر التلقائي</a>':'')+'</div>':S.au&&S.au.iq?'<div class="hint">📡 الأسعار تتحدّث وحدها. سوق العراق من بورصة الكفاح ببغداد، آخر سعر '+fDate(auT('iq'))+'.</div>':'<div class="hint">اتصل بالإنترنت حتى تتحدّث الأسعار وحدها.</div>';
+ h+='<div class="nav"><button class="btn sm" data-au>🔄 حدّث الأسعار</button><button class="btn w sm" data-mk="IQD">✏️ سعر صرّافك</button><button class="btn w sm" data-cb>🏦 سعر البنك</button></div></div>';
+ h+='<div class="fx1k"><div><span>🇮🇶 1000 دينار</span><b>= '+vL(per1k(ir))+' تومان</b></div><div><span>🇮🇶 1000 دينار</span><b>= '+vL(per1k(tr))+' ليرة تركية</b></div></div>';
+ h+=dcBox([ir,tr]);
+ h+='<button class="btn full oth" data-go="calc">🌍 عملات باقي الدول: سوريا، لبنان، الإمارات، السعودية… ‹</button>';
+ return h
+}
 function calcV(){
- var cid=V.cid||S.lastC||'ir',c=cOf(cid),r=rate(c.cur)/(c.div||1);
- var h=top('💱 حاسبة العملات','حوّل بين الدينار العراقي وعملة أي دولة',1)+'<div class="wrap"><div class="card"><label>🌍 اختر الدولة</label><select id="ccS">'+C.filter(function(x){return x.cur!=='USD'}).map(function(x){return '<option value="'+x.id+'"'+(x.id===cid?' selected':'')+'>'+x.f+' '+x.n+' — '+x.cn+'</option>'}).join('')+'</select>';
- h+='<div class="rt"><span>💵 100 دولار بالسوق في العراق</span><b>'+h100(iqd())+' دينار</b></div><div class="rt"><span>💵 1 دولار في '+c.n+'</span><b>'+nf(r,r<10?3:0)+' '+c.cn+'</b></div><div class="rt"><span>🇮🇶 1000 دينار</span><b>'+nf(r/iqd()*1000,r/iqd()*1000<10?2:0)+' '+c.cn+'</b></div><div class="hint">'+srcOf(c)+'</div>';
- h+='<div class="nav"><button class="btn w sm" data-mk="IQD">✏️ سعر الدولار بالعراق</button><button class="btn w sm" data-mk="'+c.cur+'">✏️ سعر '+c.cn+'</button></div><div style="margin-top:10px"><button class="btn sm" data-live>🔄 حدّث الأسعار من الإنترنت</button></div></div>'+cvBox(c);
- return h+'</div>'+foot()
+ if(!V.cid){var h=top('🌍 عملات الدول','اختر الدولة حتى تعرف عملتها مقابل الدينار',1)+'<div class="wrap"><div class="card">';
+  C.filter(function(x){return x.cur!=='USD'}).forEach(function(c){h+='<button class="crow" data-cc="'+c.id+'"><span class="fl">'+c.f+'</span><span class="cn"><b>'+c.n+'</b><small>'+c.cn+'</small></span><span class="cv"><b>'+(per1k(c)<10?'1 '+c.cn+' = '+vL(1000/per1k(c))+' دينار':'1000 دينار = '+vL(per1k(c)))+'</b><small>الدولار = '+vL(rate(c.cur)/(c.div||1))+' '+c.cn+'</small></span><span class="arr">‹</span></button>'});
+  return h+'</div></div>'+foot()}
+ var c=cOf(V.cid),r=rate(c.cur)/(c.div||1);
+ var h=top(c.f+' '+c.cn,c.n+' — مقابل الدينار العراقي','calc')+'<div class="wrap"><div class="card">';
+ h+='<div class="rt"><span>💵 1 دولار في '+c.n+'</span><b>'+vL(r)+' '+c.cn+'</b></div><div class="rt"><span>🇮🇶 1000 دينار</span><b>'+vL(per1k(c))+' '+c.cn+'</b></div><div class="rt"><span>'+c.f+' 1 '+c.cn+'</span><b>'+vL(1000/per1k(c))+' دينار</b></div><div class="hint">'+srcOf(c)+'</div>';
+ h+='<div class="nav"><button class="btn w sm" data-mk="'+c.cur+'">✏️ عدّل سعر '+c.cn+'</button></div></div>'+dcBox([c],'الدينار العراقي كم يساوي بالـ'+c.cn+'؟')+cvBox(c);
+ return h+'<div class="tip">💡 '+esc(c.tip)+'</div></div>'+foot()
 }
 function guideV(){
  var h=top('🌍 دليل الدول','اختر الدولة وشوف أماكنها السياحية وفنادقها وعملتها',1)+'<div class="wrap"><div class="ctry">';
@@ -508,9 +556,9 @@ function render(){
  else if(V.s==='new')form(V.cid?{cid:V.cid,city:'',amt:'',unit:'iqd',days:'',start:new Date().toISOString().slice(0,10),ppl:1}:null);
  else if(V.s==='edit')form(JSON.parse(JSON.stringify(S.trips.filter(function(x){return x.id===V.id})[0]||null)));
  else tripV();
- var cv=V.s==='calc'?cOf(V.cid||S.lastC||'ir'):V.s==='gc'&&V.tab==='cu'?cOf(V.cid):V.s==='trip'&&V.tab==='cu'?cOf((S.trips.filter(function(x){return x.id===V.id})[0]||{}).cid):null;
+ var cv=V.s==='calc'&&V.cid?cOf(V.cid):V.s==='gc'&&V.tab==='cu'?cOf(V.cid):V.s==='trip'&&V.tab==='cu'?cOf((S.trips.filter(function(x){return x.id===V.id})[0]||{}).cid):null;
  if(cv)wireConv(cv);
- if(V.s==='calc'){var cs=document.getElementById('ccS');cs.onchange=function(){V.cid=S.lastC=cs.value;save();render()}}
+ var di=document.getElementById('dcA');if(di){di.oninput=function(){dcSet(num(di.value))};di.onblur=function(){di.value=(S.hA||0).toLocaleString('en')}}
  if(V.s==='pack'){var pa=document.getElementById('pkA');pa.onclick=function(){var v=document.getElementById('pkN').value.trim().slice(0,50);if(!v)return;S.pack.my.push(v);save();render()}}
 }
 function wireConv(c){
@@ -520,7 +568,7 @@ function wireConv(c){
  a.oninput=run;f.onchange=run;document.getElementById('cvS').onclick=function(){f.value=f.value==='iqd'?'loc':'iqd';run()};
 }
 app.addEventListener('click',function(e){
- var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto]');if(!b)return;
+ var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-dc],[data-dcv],[data-cc]');if(!b)return;
  var t=S.trips.filter(function(x){return x.id===V.id})[0];
  function byId(id){return S.trips.filter(function(x){return x.id===id})[0]}
  if(e.target.closest('[data-pkx]')){var j=+e.target.closest('[data-pkx]').dataset.pkx;delete S.pack.ok[S.pack.my[j]];S.pack.my.splice(j,1);save();render();return}
@@ -543,7 +591,10 @@ app.addEventListener('click',function(e){
  else if(b.hasAttribute('data-del'))ask('تحذف رحلة '+cOf(t.cid).n+' مع مصاريفها ومفكرتها؟ لا ترجع بعد الحذف.','🗑️ نعم، احذفها',function(){S.trips=S.trips.filter(function(x){return x.id!==t.id});save();go('trips')});
  else if(b.dataset.mk)editMk(b.dataset.mk);
  else if(b.hasAttribute('data-cb'))editIQ(1);
- else if(b.hasAttribute('data-au'))getAu(1);
+ else if(b.hasAttribute('data-au')){getAu(1);getLive(1)}
+ else if(b.dataset.dc)dcSet(stp(S.hA||100000,b.dataset.dc==='+'));
+ else if(b.dataset.dcv)dcSet(+b.dataset.dcv);
+ else if(b.dataset.cc)go('calc',{cid:b.dataset.cc});
  else if(b.hasAttribute('data-auto')){e.preventDefault();delete S.mk.IQD;delete S.mkt.IQD;save();render()}
  else if(b.hasAttribute('data-live')){getLive(1);getAu(1)}
  else if(b.hasAttribute('data-upd'))updChk();
