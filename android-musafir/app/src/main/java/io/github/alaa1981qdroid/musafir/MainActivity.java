@@ -24,7 +24,17 @@ public class MainActivity extends Activity {
         Window w = getWindow();
         if (Build.VERSION.SDK_INT >= 21) w.setStatusBarColor(Color.parseColor("#074d6b"));
         web = new WebView(this);
-        setContentView(web);
+        // أندرويد 15 وما بعده يرسم التطبيق تحت شريط الساعة وأزرار الهاتف: نترك مكانهما فارغًا
+        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        box.setBackgroundColor(Color.parseColor("#074d6b"));
+        box.addView(web);
+        setContentView(box);
+        box.setOnApplyWindowInsetsListener((v, ins) -> {
+            int t = ins.getSystemWindowInsetTop(), bt = ins.getSystemWindowInsetBottom();
+            int l = ins.getSystemWindowInsetLeft(), r = ins.getSystemWindowInsetRight();
+            v.setPadding(l, t, r, bt);
+            return ins.consumeSystemWindowInsets();
+        });
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -45,7 +55,7 @@ public class MainActivity extends Activity {
         });
         // علامة للصفحة: إحنا داخل التطبيق، فزر الرجوع يمرّ من الصفحة نفسها
         web.addJavascriptInterface(new Object() {
-            @JavascriptInterface public String ver() { return "2"; }
+            @JavascriptInterface public String ver() { return "3"; }
         }, "MusafirApp");
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(

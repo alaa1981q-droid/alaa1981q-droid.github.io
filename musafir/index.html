@@ -212,7 +212,7 @@ textarea:focus{outline:0;border-color:var(--b)}
 <script src="data.js?v=5"></script>
 <script>
 (function(){
-var APP_VER='7';
+var APP_VER='8';
 var DESIGNER='تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a>';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -322,12 +322,13 @@ function sorted(){return S.trips.slice().sort(function(a,b){return a.start<b.sta
 
 function home(){
  var h=top('✈️ أنا مسافر','ميزانيتك، عملة البلد، الأماكن والفنادق، ومفكرة رحلاتك')+'<div class="wrap">';
+ h+=fxBoard();
  var now=S.trips.filter(function(t){return stOf(t)==='n'})[0];
  if(now){var k=calc(now),c=k.c,ti=k.ti,sp=k.dsp[ti]||0,al=k.spent?k.rec:k.base;
   h+='<div class="card now"><div class="nhd"><span class="fl">'+c.f+'</span><div><small>🟢 أنت الآن في رحلة</small><b>'+esc(c.n)+(now.city?' — '+esc(now.city):'')+'</b><small>اليوم '+nf(ti+1)+' من '+nf(now.days)+'</small></div></div>';
   h+='<div class="sum"><div><small>تقدر تصرف اليوم</small><b>'+fLoc(al,c)+'</b><small>'+fIqd(al)+'</small></div><div><small>صرفت اليوم</small><b>'+fLoc(sp,c)+'</b><small>باقي '+fLoc(Math.max(0,al-sp),c)+'</small></div></div>';
   h+='<div class="nav"><button class="btn o" data-qadd="'+now.id+'">＋ صرفت</button><button class="btn" data-qdy="'+now.id+'">📝 مفكرة اليوم</button><button class="btn w" data-open="'+now.id+'">افتح الرحلة</button></div></div>'}
- h+=fxBoard();
+ h+=fxCalc();
  h+='<h3 class="sec">🧭 خدمات المسافر</h3><div class="tiles">'
   +'<button class="tile t1" data-go="new"><i>🧳</i><b>رحلة جديدة</b><small>اكتب الدولة والمبلغ والأيام</small></button>'
   +'<button class="tile t2" data-go="trips"><i>📔</i><b>مفكرة رحلاتي</b><small>'+(S.trips.length?nf(S.trips.length)+(S.trips.length>2&&S.trips.length<11?' رحلات':' رحلة')+' محفوظة':'كل رحلاتك تنحفظ هنا')+'</small></button>'
@@ -502,11 +503,13 @@ function stp(a,up){var s=a<10000?1000:a<100000?10000:a<1000000?100000:1000000;if
 function fxBoard(){
  var ir=cOf('ir'),tr=cOf('tr'),man=useMan('IQD','iq');
  var h='<div class="card fxb"><h2>💵 سعر الدولار اليوم</h2>';
- h+='<div class="fxr iq"><div class="fl">🇮🇶</div><div class="fx1"><b>العراق</b><small>للـ100 دولار</small></div><div class="fx2"><div><small>🏦 البنك المركزي</small><b>'+h100(cbk())+'</b></div><div class="mk"><small>💱 السوق</small><b>'+h100(iqd())+'</b></div></div></div>';
+ h+='<div class="fxr iq"><div class="fl">🇮🇶</div><div class="fx1"><b>العراق</b><small style="white-space:nowrap">للـ١٠٠ دولار</small></div><div class="fx2"><div><small>🏦 البنك المركزي</small><b>'+h100(cbk())+'</b></div><div class="mk"><small>💱 السوق</small><b>'+h100(iqd())+'</b></div></div></div>';
  h+='<div class="fxr"><div class="fl">🇮🇷</div><div class="fx1"><b>إيران</b><small>للدولار الواحد</small></div><div class="fx3"><b>'+vL(rate('IRR')/10)+'</b> <small>تومان</small></div></div>';
  h+='<div class="fxr"><div class="fl">🇹🇷</div><div class="fx1"><b>تركيا</b><small>للدولار الواحد</small></div><div class="fx3"><b>'+vL(rate('TRY'))+'</b> <small>ليرة</small></div></div>';
  h+=man?'<div class="hint">✏️ سعر سوق العراق كتبته أنت '+dayAgo(S.mkt.IQD)+'.'+(auT('iq')?' <a href="#" data-auto style="color:#0b6e99">ارجع للسعر التلقائي</a>':'')+'</div>':S.au&&S.au.iq?'<div class="hint">📡 الأسعار تتحدّث وحدها. سوق العراق من بورصة الكفاح ببغداد، آخر سعر '+fDate(auT('iq'))+'.</div>':'<div class="hint">اتصل بالإنترنت حتى تتحدّث الأسعار وحدها.</div>';
  h+='<div class="nav"><button class="btn sm" data-au>🔄 حدّث</button><button class="btn w sm" data-mk="IQD">✏️ صرّافك</button><button class="btn w sm" data-cb>🏦 البنك</button></div></div>';
+ return h}
+function fxCalc(){var ir=cOf('ir'),tr=cOf('tr'),h='';
  h+='<div class="fx1k"><div><span>🇮🇶 1000 دينار</span><b>= '+vL(per1k(ir))+' تومان</b></div><div><span>🇮🇶 1000 دينار</span><b>= '+vL(per1k(tr))+' ليرة تركية</b></div></div>';
  h+=dcBox([ir,tr]);
  h+='<button class="btn full oth" data-go="calc"><i>🌍</i><span>عملات باقي الدول<small>سوريا، لبنان، الإمارات، السعودية، الأردن…</small></span><b class="ar">‹</b></button>';
