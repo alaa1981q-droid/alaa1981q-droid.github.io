@@ -77,7 +77,7 @@ function mh(c,city,t){
  /* الكلمات */
  var lg=ZLG[c.id];
  if(lg){var L=ZLGN[lg],tts=('speechSynthesis' in window);
-  h+='<div class="card" id="zs-ph"><h2>🗣️ كلمات تحتاجها بـ'+L[0]+'</h2>'+(ZLGNOTE[c.id]?'<div class="hint" style="margin-top:-4px">'+ZLGNOTE[c.id]+'</div>':'')+'<div class="zcat">'+ZPC.map(function(g,j){return '<button data-zpc="'+j+'" class="'+(j===PCAT?'on':'')+'">'+g[0]+' '+g[1]+'</button>'}).join('')+'</div><div class="zphr" id="zphl" data-lg="'+lg+'">'+phl(lg)+'</div>'+(lg==='fa'?'<div class="hint">الفارسية تنكتب بنفس حروفنا، فاقراها مثل ما هي.</div>':'')+'</div>'}
+  h+='<div class="card" id="zs-ph"><h2>🗣️ كلمات تحتاجها بـ'+L[0]+'</h2>'+(ZLGNOTE[c.id]?'<div class="hint" style="margin-top:-4px">'+ZLGNOTE[c.id]+'</div>':'')+trBox(lg,L[0])+'<h3 class="zh3">📋 جمل جاهزة</h3><div class="zcat">'+ZPC.map(function(g,j){return '<button data-zpc="'+j+'" class="'+(j===PCAT?'on':'')+'">'+g[0]+' '+g[1]+'</button>'}).join('')+'</div><div class="zphr" id="zphl" data-lg="'+lg+'">'+phl(lg)+'</div>'+(lg==='fa'?'<div class="hint">الفارسية تنكتب بنفس حروفنا، فاقراها مثل ما هي.</div>':'')+'</div>'}
  else if(c.id!=='iq')h+='<div class="card" id="zs-ph"><h2>🗣️ اللغة</h2><p>يتكلمون عربي في '+E(c.n)+'، فما تحتاج كلمات خاصة.</p></div>';
  /* أوراقي */
  if(t){var D=t.docs||[];
@@ -86,7 +86,10 @@ function mh(c,city,t){
  return h}
 function wxCard(c,city,t,sm){var p=ll(c,city);if(!p)return '';var cn=city||(c.cities&&c.cities[0]&&c.cities[0].n)||c.n;
  return '<div class="card'+(sm?' zwsm':'')+'" id="zs-wx"><h2>🌤️ الجو '+(t&&t.start?'بأيام رحلتك ':'هسه ')+'في '+E(cn)+'</h2><div id="zwx" data-lat="'+p[0]+'" data-lng="'+p[1]+'" data-st="'+(t&&t.start?t.start:'')+'" data-dy="'+(t&&t.days?t.days:0)+'"><div class="hint">⏳ يجيب الجو من الإنترنت…</div></div></div>'}
-var PCAT=0;
+var PCAT=0,GTL={fa:'fa',tr:'tr',ru:'ru',en:'en'};
+function openX(u){var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function gtu(sl,tl,tx){return 'https://translate.google.com/?sl='+sl+'&tl='+tl+(tx?'&text='+encodeURIComponent(tx):'')+'&op=translate'}
+function trBox(lg,ln){return '<div class="ztr"><b>🌐 ترجمة جوجل</b><div class="hint" style="margin:2px 0 8px">اكتب أي شي تريده، ويترجمه لك جوجل بـ'+ln+'.</div><textarea id="ztrT" rows="2" maxlength="500" placeholder="مثلًا: أريد غرفة مطلّة على البحر"></textarea><div class="nav"><button class="btn g" data-ztr="'+lg+'">🌐 ترجم إلى '+ln+'</button><button class="btn w" data-ztb="'+lg+'">👂 ترجم كلامه للعربي</button></div><div class="hint">«ترجم كلامه للعربي» يفتح ترجمة جوجل: تقدر تخلّيه يحچي بالمايك 🎤 أو تصوّر اللوحة أو المنيو بالكاميرا 📷، ويطلعلك بالعربي. وإذا عندك تطبيق ترجمة جوجل بتلفونك يفتح بيه.</div></div>'}
 function phl(lg){var tts=('speechSynthesis' in window);return ZPC[PCAT][2].map(function(x,j){var w=x[1][lg];return '<div class="zw"><small>'+x[0]+'</small><b dir="auto">'+E(w[0])+'</b>'+(w[1]?'<span>🔤 '+E(w[1])+'</span>':'')+(tts?'<button data-zsay="'+lg+'|'+PCAT+'|'+j+'">🔊</button>':'')+'</div>'}).join('')}
 function mp(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
 
@@ -160,9 +163,11 @@ function card(t){var k=calc(t),c=k.c,ph=null,pl=[],md=[],nc={};
  if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('800 40px Cairo'),document.fonts.load('700 40px Cairo')]).then(go2,go2);else go2()}
 
 /* ===== النقرات ===== */
-document.addEventListener('click',function(e){var b=e.target.closest('[data-zcmp],[data-zsay],[data-zpc],[data-zdadd],[data-zdoc],[data-zbig],[data-zcard]');if(!b)return;
+document.addEventListener('click',function(e){var b=e.target.closest('[data-zcmp],[data-zsay],[data-zpc],[data-ztr],[data-ztb],[data-zdadd],[data-zdoc],[data-zbig],[data-zcard]');if(!b)return;
  if(b.dataset.zcmp)compass(+b.dataset.zcmp);
  else if(b.dataset.zsay){var p=b.dataset.zsay.split('|');say(p[0],+p[1],+p[2])}
+ else if(b.dataset.ztr){var tx=(document.getElementById('ztrT')||{}).value||'';if(!tx.trim())return toast('اكتب الجملة أول');openX(gtu('ar',GTL[b.dataset.ztr],tx.trim()))}
+ else if(b.dataset.ztb){openX(gtu(GTL[b.dataset.ztb],'ar',''))}
  else if(b.dataset.zpc!=null){PCAT=+b.dataset.zpc;var l=document.getElementById('zphl');if(l)l.innerHTML=phl(l.dataset.lg);document.querySelectorAll('[data-zpc]').forEach(function(x){x.classList.toggle('on',x===b)})}
  else if(b.dataset.zdadd)docAdd(b.dataset.zdadd==='1');
  else if(b.dataset.zdoc!=null)docOpen(+b.dataset.zdoc);
