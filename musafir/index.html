@@ -244,15 +244,17 @@ a.btn{text-decoration:none}
 .kk .op{background:linear-gradient(#139fd6,var(--b));color:#fff;box-shadow:0 4px 0 var(--bd)}
 .kk .fn{background:linear-gradient(#fff3e3,#ffe2bd);color:#9a5a08;box-shadow:0 4px 0 #e3ab6c}
 .kk .eq{background:linear-gradient(#2ec285,var(--g));box-shadow:0 4px 0 var(--gd)}
+.dsh{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--bd);font-weight:800;text-align:center;order:-1}
+.dcr small.bk{display:block;font-size:12.5px;color:var(--mu);font-weight:600}.dcr b small.bk{text-align:left}
 @media (prefers-reduced-motion:reduce){.top .pl{animation:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=12"></script>
+<script src="data.js?v=15"></script>
 <script>
 (function(){
-var APP_VER='14';
+var APP_VER='15';
 var DESIGNER='تصميم: علاء المطوري';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -300,6 +302,7 @@ function editIQ(cb){
 function rate(cur){ // كم وحدة من العملة لكل دولار
  if(cur==='USD')return 1;
  if(cur==='IQD')return iqd();
+ if(cur==='SYP'&&!S.mk.SYP){var v=S.au&&S.au.fx&&S.au.fx.SYP||(S.live&&S.live.r&&S.live.r.SYP)||11500;return v<2000?v*100:v}
  var c=null;for(var i=0;i<C.length;i++)if(C[i].cur===cur){c=C[i];break}
  if(cur==='IRR'&&!useMan('IRR','ir')&&S.au&&S.au.ir)return S.au.ir.t*10;
  if(S.mk[cur])return S.mk[cur];
@@ -308,7 +311,7 @@ function rate(cur){ // كم وحدة من العملة لكل دولار
  if(S.live&&S.live.r&&S.live.r[cur])return S.live.r[cur];
  return c?c.rate:1;
 }
-function srcOf(c){if(c.cur==='USD'||c.cur==='IQD')return '';if(c.cur==='IRR'&&!useMan('IRR','ir')&&S.au&&S.au.ir)return '📡 سعر السوق الحرّة في إيران، يتحدّث وحده كل ساعتين';if(S.mk[c.cur])return 'سعر عدّلته أنت';if(c.m)return 'سعر السوق التقريبي — عدّله حسب الصرافة';return (S.au&&S.au.fx&&S.au.fx[c.cur])||(S.live&&S.live.r&&S.live.r[c.cur])?'📡 سعر محدَّث من الإنترنت':'سعر تقريبي (بلا إنترنت)'}
+function srcOf(c){if(c.cur==='USD'||c.cur==='IQD')return '';if(c.cur==='SYP'&&!S.mk.SYP)return '📡 بالليرة السورية المتداولة بين الناس (القديمة)؛ الليرة الجديدة = 100 ليرة قديمة';if(c.cur==='IRR'&&!useMan('IRR','ir')&&S.au&&S.au.ir)return '📡 سعر السوق الحرّة في إيران، يتحدّث وحده كل ساعتين';if(S.mk[c.cur])return 'سعر عدّلته أنت';if(c.m)return 'سعر السوق التقريبي — عدّله حسب الصرافة';return (S.au&&S.au.fx&&S.au.fx[c.cur])||(S.live&&S.live.r&&S.live.r[c.cur])?'📡 سعر محدَّث من الإنترنت':'سعر تقريبي (بلا إنترنت)'}
 function getLive(force){
  if(!force&&S.live&&Date.now()-S.live.t<12*3600e3)return;
  fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -370,7 +373,7 @@ function home(){
  var h='<div class="hf">';
  h+='<div class="hh"><span class="pl">✈️</span><b>✈️ أنا مسافر</b><small>ميزانيتك، العملات، الأماكن، ومفكرة رحلاتك</small></div>';
  h+=apkBar();
- h+='<button class="ds" data-go="rates"><span><small>🇮🇶 الدولار بالسوق</small><b>'+h100(iqd())+'</b><i>دينار للـ100$</i></span><span><small>🇮🇷 إيران</small><b>'+vL(rate('IRR')/10)+'</b><i>تومان للدولار</i></span><span><small>🇹🇷 تركيا</small><b>'+vL(rate('TRY'))+'</b><i>ليرة للدولار</i></span></button>';
+ h+='<button class="ds" data-go="rates"><span><small>🇮🇶 العراق</small><b>'+h100(iqd())+'</b><i>دينار</i></span><span><small>🇮🇷 إيران</small><b>'+vL(rate('IRR')/10*100)+'</b><i>تومان</i></span><span><small>🇹🇷 تركيا</small><b>'+vL(rate('TRY')*100)+'</b><i>ليرة</i></span><em class="dsh">💵 كم تساوي 100 دولار اليوم؟</em></button>';
  var t=now||up;
  if(t){var k=calc(t),c=k.c;
   h+='<button class="nowS'+(now?'':' up')+'" data-open="'+t.id+'"><span class="fl">'+c.f+'</span><span class="tx"><b>'+(now?'🟢 رحلتك الآن: ':'🗓️ رحلتك القادمة: ')+esc(c.n)+(tCs(t).length?' — '+esc(cityTxt(t)):'')+'</b><small>'+(now?'اليوم '+nf(k.ti+1)+' من '+nf(t.days)+'، تقدر تصرف اليوم '+fLoc(k.spent?k.rec:k.base,c):'تبدأ بعد '+nf(-k.ti)+(-k.ti===1?' يوم':' أيام'))+'</small></span><span class="arr">‹</span></button>'}
@@ -576,7 +579,7 @@ function shareStory(t){var s=story(t);if(navigator.share)navigator.share({text:s
 function cvBox(c){return '<div class="card"><h2>🧮 حاسبة سريعة</h2><div class="conv"><div><label>المبلغ</label><input id="cvA" inputmode="decimal" placeholder="اكتب المبلغ"></div><button class="btn w sw" id="cvS">⇄</button><div><label>من</label><select id="cvF"><option value="iqd">دينار عراقي</option><option value="loc">'+c.cn+'</option><option value="usd">دولار</option></select></div></div><div class="out" id="cvO">—</div></div>'}
 function vL(v){return nf(v>=100000?Math.round(v/100)*100:v>=1000?Math.round(v):v>=10?Math.round(v*10)/10:Math.round(v*100)/100,2)}
 function per1k(c){return rate(c.cur)/(c.div||1)/iqd()*1000}
-function dcRows(L,a){var u=a/iqd();return L.map(function(c){return '<div class="dcr"><span>'+c.f+' '+c.n+'</span><b>'+vL(u*rate(c.cur)/(c.div||1))+' <small>'+c.cn+'</small></b></div>'}).join('')+'<div class="dcr us"><span>💵 بالدولار</span><b>'+vL(u)+' <small>دولار</small></b></div>'}
+function dcRows(L,a){var u=a/iqd(),ub=a/cbk();return L.map(function(c){var f=rate(c.cur)/(c.div||1);return '<div class="dcr"><span>'+c.f+' '+c.n+'<small class="bk">بسعر صرف السوق</small></span><b>'+vL(u*f)+' <small>'+c.cn+'</small><small class="bk">بسعر البنك: '+vL(ub*f)+'</small></b></div>'}).join('')+'<div class="dcr us"><span>💵 بالدولار</span><b>'+vL(u)+' <small>دولار</small><small class="bk">بسعر البنك: '+vL(ub)+'</small></b></div>'}
 function dcBox(L,title){var a=S.hA||100000;V.dcL=L.map(function(c){return c.id});
  return '<div class="card dc"><h2>🧮 '+(title||'الدينار العراقي كم يساوي؟')+'</h2><div class="dcin"><button class="pm" data-dc="+">＋</button><input id="dcA" inputmode="numeric" value="'+a.toLocaleString('en')+'"><button class="pm" data-dc="-">−</button></div><div class="dcu">🇮🇶 دينار عراقي</div><div class="chips">'+[1000,10000,100000,250000,1000000].map(function(v){return '<button data-dcv="'+v+'" class="'+(v===a?'on':'')+'">'+nf(v)+'</button>'}).join('')+'</div><div id="dcR">'+dcRows(L,a)+'</div></div>'}
 function dcSet(a){a=Math.max(0,Math.min(1e10,Math.round(a)));S.hA=a;save();var i=document.getElementById('dcA');if(i&&document.activeElement!==i)i.value=a.toLocaleString('en');
@@ -584,10 +587,10 @@ function dcSet(a){a=Math.max(0,Math.min(1e10,Math.round(a)));S.hA=a;save();var i
 function stp(a,up){var s=a<10000?1000:a<100000?10000:a<1000000?100000:1000000;if(!up&&a<=s&&s>1000)s/=10;return up?a+s:Math.max(1000,a-s)}
 function fxBoard(){
  var ir=cOf('ir'),tr=cOf('tr'),man=useMan('IQD','iq');
- var h='<div class="card fxb"><h2>💵 سعر الدولار اليوم</h2>';
+ var h='<div class="card fxb"><h2>💵 كم تساوي 100 دولار اليوم؟</h2>';
  h+='<div class="fxr iq"><div class="fl">🇮🇶</div><div class="fx1"><b>العراق</b><small style="white-space:nowrap">للـ١٠٠ دولار</small></div><div class="fx2"><div><small>🏦 البنك المركزي</small><b>'+h100(cbk())+'</b></div><div class="mk"><small>💱 السوق</small><b>'+h100(iqd())+'</b></div></div></div>';
- h+='<div class="fxr"><div class="fl">🇮🇷</div><div class="fx1"><b>إيران</b><small>للدولار الواحد</small></div><div class="fx3"><b>'+vL(rate('IRR')/10)+'</b> <small>تومان</small></div></div>';
- h+='<div class="fxr"><div class="fl">🇹🇷</div><div class="fx1"><b>تركيا</b><small>للدولار الواحد</small></div><div class="fx3"><b>'+vL(rate('TRY'))+'</b> <small>ليرة</small></div></div>';
+ h+='<div class="fxr"><div class="fl">🇮🇷</div><div class="fx1"><b>إيران</b><small>للـ100 دولار</small></div><div class="fx3"><b>'+vL(rate('IRR')/10*100)+'</b> <small>تومان</small></div></div>';
+ h+='<div class="fxr"><div class="fl">🇹🇷</div><div class="fx1"><b>تركيا</b><small>للـ100 دولار</small></div><div class="fx3"><b>'+vL(rate('TRY')*100)+'</b> <small>ليرة</small></div></div>';
  h+=man?'<div class="hint">✏️ سعر سوق العراق كتبته أنت '+dayAgo(S.mkt.IQD)+'.'+(auT('iq')?' <a href="#" data-auto style="color:#0b6e99">ارجع للسعر التلقائي</a>':'')+'</div>':S.au&&S.au.iq?'<div class="hint">📡 الأسعار تتحدّث وحدها. سوق العراق من بورصة الكفاح ببغداد، آخر سعر '+fDate(auT('iq'))+'.</div>':'<div class="hint">اتصل بالإنترنت حتى تتحدّث الأسعار وحدها.</div>';
  h+='<div class="nav"><button class="btn sm" data-au>🔄 حدّث</button><button class="btn w sm" data-mk="IQD">✏️ صرّافك</button><button class="btn w sm" data-cb>🏦 البنك</button></div></div>';
  return h}
