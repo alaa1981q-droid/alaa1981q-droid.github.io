@@ -208,6 +208,42 @@ textarea:focus{outline:0;border-color:var(--b)}
 a.btn{text-decoration:none}
 .more{display:block;text-align:center;margin-top:8px;padding:8px;border-radius:12px;background:#f0f8fc;color:var(--b);font-weight:700;text-decoration:none;font-size:15.5px}
 .top h1{padding-inline-end:92px;line-height:1.3}
+
+/* v14: واجهة على قد الشاشة */
+.hf{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:10px 12px 8px;max-width:760px;margin:0 auto;overflow:hidden}
+.hh{position:relative;overflow:hidden;background:linear-gradient(135deg,#0e8ac0,#0b6e99 55%,#074d6b);color:#fff;border-radius:20px;padding:10px 14px;box-shadow:0 4px 0 #063f58;flex:none}
+.hh b{display:block;font-size:24px;font-weight:800;line-height:1.3}.hh small{font-size:14px;opacity:.92}
+.hh .pl{position:absolute;font-size:46px;opacity:.2;top:2px;animation:fly 9s linear infinite}
+.ds{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border:0;background:#fff;border-radius:18px;padding:8px;box-shadow:0 4px 0 #c9dbe5,0 6px 12px rgba(20,60,80,.08);font:inherit;cursor:pointer;color:var(--ink)}
+.ds span{background:#f3f9fc;border-radius:12px;padding:5px 2px;text-align:center}.ds span:first-child{background:#fff5e8}
+.ds small{display:block;font-size:12.5px;color:var(--mu)}.ds b{display:block;font-size:19px;font-weight:800;color:var(--bd);line-height:1.25}.ds i{font-style:normal;font-size:11.5px;color:var(--mu)}
+.nowS{flex:none;display:flex;align-items:center;gap:10px;border:2px solid #7fcaa6;background:linear-gradient(#f3fcf8,#fff);border-radius:18px;padding:8px 12px;font:inherit;text-align:start;cursor:pointer;color:var(--ink);box-shadow:0 3px 0 #9fd6bd}
+.nowS.up{border-color:#9ccbe6;box-shadow:0 3px 0 #b9d9ea;background:linear-gradient(#f2f9fd,#fff)}
+.nowS .fl{font-size:32px}.nowS .tx{flex:1;min-width:0}.nowS b{display:block;font-size:16.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nowS small{font-size:13.5px;color:var(--mu)}
+.hg{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:10px}
+.hg .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;min-height:0}
+.hg .tile i{width:min(64px,9vh);height:min(64px,9vh);font-size:min(34px,5vh);margin-bottom:4px}
+.hg .tile b{font-size:18px}
+.hg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hft{flex:none;text-align:center;font-size:12.5px;color:var(--mu)}
+.hft .updB{padding:2px 8px;font-size:12.5px}
+.hf .apkbar{margin:0;flex:none;padding:8px;font-size:14px}
+
+.hg{grid-template-rows:repeat(4,1fr);gap:9px}
+.hg .tile{padding:6px;border-radius:20px}
+.hg .tile i{width:min(56px,7vh);height:min(56px,7vh);font-size:min(30px,4vh);margin-bottom:3px}
+.hg .tile b{font-size:17px}
+.t7{--c:#d4f1f2;--d:#5bb7bb}.t8{--c:#e6ecf3;--d:#8a9db3}
+.nowS small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc{background:#fff;border-radius:24px;padding:12px;box-shadow:0 5px 0 #c9dbe5,0 10px 20px rgba(20,60,80,.1)}
+.kd{background:#0f2d3b;color:#fff;border-radius:18px;padding:12px 14px;text-align:left;direction:ltr;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end}
+.kd small{font-size:16px;opacity:.7;min-height:22px;word-break:break-all}.kd b{font-size:40px;font-weight:800;word-break:break-all;line-height:1.15}
+.kk{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px;direction:ltr}
+.kk button{height:max(60px,min(84px,10.5vh));border:0;border-radius:16px;font:inherit;font-size:26px;font-weight:800;background:linear-gradient(#fff,#eef5f9);color:var(--ink);box-shadow:0 4px 0 #b9cfdb;cursor:pointer}
+.kk button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9cfdb}
+.kk .op{background:linear-gradient(#139fd6,var(--b));color:#fff;box-shadow:0 4px 0 var(--bd)}
+.kk .fn{background:linear-gradient(#fff3e3,#ffe2bd);color:#9a5a08;box-shadow:0 4px 0 #e3ab6c}
+.kk .eq{background:linear-gradient(#2ec285,var(--g));box-shadow:0 4px 0 var(--gd)}
 @media (prefers-reduced-motion:reduce){.top .pl{animation:none}}
 </style>
 </head>
@@ -216,7 +252,7 @@ a.btn{text-decoration:none}
 <script src="data.js?v=12"></script>
 <script>
 (function(){
-var APP_VER='13';
+var APP_VER='14';
 var DESIGNER='تصميم: علاء المطوري';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -329,26 +365,50 @@ function tripCard(t){var k=calc(t),c=k.c,st=stOf(t),sn=STN[st],ti=todayIdx(t),dn
 function sorted(){return S.trips.slice().sort(function(a,b){return a.start<b.start?1:-1})}
 
 function home(){
- var h=top('✈️ أنا مسافر','ميزانيتك، عملة البلد، الأماكن والفنادق، ومفكرة رحلاتك')+'<div class="wrap">'+apkBar().replace('apkbar"','apkbar" style="margin:0 0 12px"');
- h+=fxBoard();
- var now=S.trips.filter(function(t){return stOf(t)==='n'})[0];
- if(now){var k=calc(now),c=k.c,ti=k.ti,sp=k.dsp[ti]||0,al=k.spent?k.rec:k.base;
-  h+='<div class="card now"><div class="nhd"><span class="fl">'+c.f+'</span><div><small>🟢 أنت الآن في رحلة</small><b>'+esc(c.n)+(tCs(now).length?' — '+esc(cityTxt(now)):'')+'</b><small>اليوم '+nf(ti+1)+' من '+nf(now.days)+'</small></div></div>';
-  h+='<div class="sum"><div><small>تقدر تصرف اليوم</small><b>'+fLoc(al,c)+'</b><small>'+fIqd(al)+'</small></div><div><small>صرفت اليوم</small><b>'+fLoc(sp,c)+'</b><small>باقي '+fLoc(Math.max(0,al-sp),c)+'</small></div></div>';
-  h+='<div class="nav"><button class="btn o" data-qadd="'+now.id+'">＋ صرفت</button><button class="btn" data-qdy="'+now.id+'">📝 مفكرة اليوم</button><button class="btn w" data-open="'+now.id+'">افتح الرحلة</button></div></div>'}
- h+=fxCalc();
- h+='<h3 class="sec">🧭 خدمات المسافر</h3><div class="tiles">'
-  +'<button class="tile t1" data-go="new"><i>🧳</i><b>رحلة جديدة</b><small>اكتب الدولة والمبلغ والأيام</small></button>'
-  +'<button class="tile t2" data-go="trips"><i>📔</i><b>مفكرة رحلاتي</b><small>'+(S.trips.length?nf(S.trips.length)+(S.trips.length>2&&S.trips.length<11?' رحلات':' رحلة')+' محفوظة':'كل رحلاتك تنحفظ هنا')+'</small></button>'
-  +'<button class="tile t3" data-go="calc"><i>💱</i><b>عملات الدول</b><small>كل عملة مقابل الدينار</small></button>'
-  +'<button class="tile t4" data-go="guide"><i>🌍</i><b>دليل الدول</b><small>الأماكن السياحية والفنادق</small></button>'
-  +'<button class="tile t5" data-go="pack"><i>🎒</i><b>أغراض السفر</b><small>لا تنسَ شيئًا قبل السفر</small></button>'
-  +'<button class="tile t6" data-go="tips"><i>💡</i><b>نصائح المسافر</b><small>قبل السفر وأثناءه</small></button>'
+ var ir=cOf('ir'),tr=cOf('tr'),now=S.trips.filter(function(t){return stOf(t)==='n'})[0],
+  up=S.trips.filter(function(t){return stOf(t)==='u'}).sort(function(a,b){return a.start<b.start?-1:1})[0];
+ var h='<div class="hf">';
+ h+='<div class="hh"><span class="pl">✈️</span><b>✈️ أنا مسافر</b><small>ميزانيتك، العملات، الأماكن، ومفكرة رحلاتك</small></div>';
+ h+=apkBar();
+ h+='<button class="ds" data-go="rates"><span><small>🇮🇶 الدولار بالسوق</small><b>'+h100(iqd())+'</b><i>دينار للـ100$</i></span><span><small>🇮🇷 إيران</small><b>'+vL(rate('IRR')/10)+'</b><i>تومان للدولار</i></span><span><small>🇹🇷 تركيا</small><b>'+vL(rate('TRY'))+'</b><i>ليرة للدولار</i></span></button>';
+ var t=now||up;
+ if(t){var k=calc(t),c=k.c;
+  h+='<button class="nowS'+(now?'':' up')+'" data-open="'+t.id+'"><span class="fl">'+c.f+'</span><span class="tx"><b>'+(now?'🟢 رحلتك الآن: ':'🗓️ رحلتك القادمة: ')+esc(c.n)+(tCs(t).length?' — '+esc(cityTxt(t)):'')+'</b><small>'+(now?'اليوم '+nf(k.ti+1)+' من '+nf(t.days)+'، تقدر تصرف اليوم '+fLoc(k.spent?k.rec:k.base,c):'تبدأ بعد '+nf(-k.ti)+(-k.ti===1?' يوم':' أيام'))+'</small></span><span class="arr">‹</span></button>'}
+ h+='<div class="hg">'
+  +'<button class="tile t1" data-go="new"><i>🧳</i><b>رحلة جديدة</b></button>'
+  +'<button class="tile t2" data-go="trips"><i>📔</i><b>رحلاتي</b></button>'
+  +'<button class="tile t3" data-go="cal"><i>🧮</i><b>حاسبة الدينار</b></button>'
+  +'<button class="tile t4" data-go="calc"><i>💱</i><b>عملات الدول</b></button>'
+  +'<button class="tile t5" data-go="guide"><i>🗺️</i><b>الأماكن السياحية</b></button>'
+  +'<button class="tile t6" data-go="before"><i>🎒</i><b>قبل السفر</b></button>'
+  +'<button class="tile t7" data-go="kalc"><i>🔢</i><b>الحاسبة</b></button>'
+  +'<button class="tile t8" data-shapp><i>📤</i><b>شارك التطبيق</b></button>'
   +'</div>';
- var up=S.trips.filter(function(t){return stOf(t)==='u'}).sort(function(a,b){return a.start<b.start?-1:1})[0];
- if(up)h+='<h3 class="sec">🗓️ رحلتك القادمة</h3>'+tripCard(up);
- return h+'</div>'+foot()
+ h+='<div class="hft">الإصدار '+APP_VER+(APKV?' — التطبيق '+APKV:'')+' — '+DESIGNER+' <button class="updB" data-upd>🔄 تحديث</button></div>';
+ return h+'</div>'
 }
+function kalcV(){var keys=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','00','.','='];
+ return top('🔢 الحاسبة','',1)+'<div class="wrap"><div class="kc"><div class="kd"><small id="kE"></small><b id="kR">0</b></div><div class="kk">'+keys.map(function(k){return '<button data-k="'+k+'" class="'+('÷×−+='.indexOf(k)>=0?'op':k==='C'||k==='⌫'||k==='%'?'fn':'')+(k==='='?' eq':'')+'">'+k+'</button>'}).join('')+'</div></div></div>'}
+var KX='';
+function kShow(res){var e=document.getElementById('kE'),r=document.getElementById('kR');if(!e)return;
+ var pretty=KX.replace(/\d+(\.\d+)?/g,function(m){var p=m.split('.');return Number(p[0]).toLocaleString('en')+(p.length>1?'.'+p[1]:'')}).replace(/\*/g,' × ').replace(/\//g,' ÷ ').replace(/-/g,' − ').replace(/\+/g,' + ');
+ if(res!=null){e.textContent=pretty+' =';r.textContent=res}else{e.textContent='';r.textContent=pretty||'0'}}
+function kCalc(){var x=KX.replace(/[-+*\/.]+$/,'');if(!x)return null;if(!/^[0-9+\-*\/.%]+$/.test(x))return 'خطأ';
+ x=x.replace(/(\d+(\.\d+)?)%/g,'($1/100)');try{var v=Function('return ('+x+')')();if(!isFinite(v))return 'خطأ';return (Math.round(v*1e8)/1e8).toLocaleString('en',{maximumFractionDigits:8})}catch(e){return 'خطأ'}}
+function kPress(k){var ops={'÷':'/','×':'*','−':'-','+':'+'};
+ if(k==='C')KX='';else if(k==='⌫')KX=KX.slice(0,-1);
+ else if(k==='='){var r=kCalc();if(r==null)return;kShow(r);KX=r==='خطأ'?'':r.replace(/,/g,'');return}
+ else if(ops[k]){if(!KX&&k!=='−')return;KX=KX.replace(/[-+*\/]$/,'')+ops[k]}
+ else if(k==='%'){if(/\d$/.test(KX))KX+='%'}
+ else if(k==='.'){var cur=KX.split(/[-+*\/]/).pop();if(cur.indexOf('.')<0)KX+=(/\d$/.test(KX)?'':'0')+'.'}
+ else{if(KX.length<40)KX+=k}
+ kShow()}
+function ratesV(){return top('💵 سعر الدولار اليوم','العراق وإيران وتركيا',1)+'<div class="wrap">'+fxBoard()+'</div>'+foot()}
+function calV(){return top('🧮 حاسبة الدينار','الدينار العراقي كم يساوي بالتومان والليرة',1)+'<div class="wrap">'+fxCalc()+'</div>'+foot()}
+function beforeV(){return top('🎒 قبل السفر','جهّز نفسك قبل ما تسافر',1)+'<div class="wrap"><div class="hg2">'
+ +'<button class="tile t5" data-go="pack"><i>🎒</i><b>أغراض السفر</b><small>قائمة تأشّر عليها</small></button>'
+ +'<button class="tile t6" data-go="tips"><i>💡</i><b>نصائح المسافر</b><small>قبل السفر وأثناءه</small></button>'
+ +'</div></div>'+foot()}
 function tripsV(){
  var h=top('📔 مفكرة رحلاتي','كل رحلة تبقى محفوظة: وين رحت، شنو صرفت، وشنو صار كل يوم',1)+'<div class="wrap">';
  h+='<button class="btn g full big2" data-go="new">＋ رحلة جديدة</button><div style="height:12px"></div>';
@@ -608,7 +668,7 @@ function editMk(cur){
 }
 
 function render(){
- var f={home:home,trips:tripsV,calc:calcV,guide:guideV,gc:gcV,pack:packV,tips:tipsV}[V.s];
+ var f={home:home,kalc:kalcV,rates:ratesV,cal:calV,before:beforeV,trips:tripsV,calc:calcV,guide:guideV,gc:gcV,pack:packV,tips:tipsV}[V.s];
  if(f)app.innerHTML=f();
  else if(V.s==='new')form(V.cid?{cid:V.cid,city:'',amt:'',unit:'iqd',days:'',start:new Date().toISOString().slice(0,10),ppl:1}:null);
  else if(V.s==='edit')form(JSON.parse(JSON.stringify(S.trips.filter(function(x){return x.id===V.id})[0]||null)));
@@ -616,6 +676,7 @@ function render(){
  var cv=V.s==='calc'&&V.cid?cOf(V.cid):V.s==='gc'&&V.tab==='cu'?cOf(V.cid):V.s==='trip'&&V.tab==='cu'?cOf((S.trips.filter(function(x){return x.id===V.id})[0]||{}).cid):null;
  if(cv)wireConv(cv);
  var di=document.getElementById('dcA');if(di){di.oninput=function(){dcSet(num(di.value))};di.onblur=function(){di.value=(S.hA||0).toLocaleString('en')}}
+ if(V.s==='kalc'){KX='';kShow()}
  if(V.s==='pack'){var pa=document.getElementById('pkA');pa.onclick=function(){var v=document.getElementById('pkN').value.trim().slice(0,50);if(!v)return;S.pack.my.push(v);save();render()}}
 }
 function wireConv(c){
@@ -626,10 +687,12 @@ function wireConv(c){
  a.oninput=run;f.onchange=run;document.getElementById('cvS').onclick=function(){f.value=f.value==='iqd'?'loc':'iqd';run()};
 }
 app.addEventListener('click',function(e){
- var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-dc],[data-dcv],[data-cc]');if(!b)return;
+ var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-k],[data-shapp],[data-dc],[data-dcv],[data-cc]');if(!b)return;
  var t=S.trips.filter(function(x){return x.id===V.id})[0];
  function byId(id){return S.trips.filter(function(x){return x.id===id})[0]}
  if(e.target.closest('[data-pkx]')){var j=+e.target.closest('[data-pkx]').dataset.pkx;delete S.pack.ok[S.pack.my[j]];S.pack.my.splice(j,1);save();render();return}
+ if(b.dataset.k){kPress(b.dataset.k);if(navigator.vibrate)navigator.vibrate(8);return}
+ if(b.hasAttribute('data-shapp')){var tx='✈️ تطبيق «أنا مسافر»: ميزانية السفر كل يوم، أسعار الدولار والتومان والليرة، الأماكن السياحية والفنادق، ومفكرة رحلاتك.\n📥 للأندرويد: '+APKURL+'\n🌐 أو افتحه من هنا: https://alaa1981q-droid.github.io/musafir/';if(navigator.share)navigator.share({text:tx}).catch(function(){});else location.href='https://wa.me/?text='+encodeURIComponent(tx);return}
  if(b.dataset.bk){if(NAV.length)msBack();else go(b.dataset.bk)}
  else if(b.dataset.go)go(b.dataset.go);
  else if(b.dataset.open)go('trip',{id:b.dataset.open,tab:'tb'});
