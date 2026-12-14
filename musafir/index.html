@@ -260,7 +260,7 @@ a.btn{text-decoration:none}
 <script src="data.js?v=15"></script>
 <script>
 (function(){
-var APP_VER='18';
+var APP_VER='19';
 var DESIGNER='تصميم: علاء المطوري';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -366,11 +366,12 @@ var APKV=(window.MusafirApp&&MusafirApp.ver&&+MusafirApp.ver())||0,INWV=/; wv\)/
 var APKURL='https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/musafir/musafir.apk';
 function apkBar(){return INWV&&APKV<4?'<a class="apkbar" href="'+APKURL+'">📥 نزّل نسخة التطبيق الجديدة حتى يشتغل زر الرجوع بالهاتف — اضغط هنا ثم ثبّتها</a>':''}
 function foot(){return apkBar()+'<div class="foot">أنا مسافر · الإصدار '+APP_VER+(APKV?' · التطبيق '+APKV:'')+'<br>'+DESIGNER+'</div>'}
-function stOf(t){var i=todayIdx(t);return i<0?'u':i<t.days?'n':'d'}
+function stOf(t){if(t.done)return 'd';var i=todayIdx(t);return i<0?'u':i<t.days?'n':'d'}
 var STN={u:['🗓️','رحلة قادمة','#0b6e99'],n:['🟢','رحلتك الآن','#1f9d6b'],d:['📔','رحلة سابقة','#8a5a1c']};
 function tripCard(t){var k=calc(t),c=k.c,st=stOf(t),sn=STN[st],ti=todayIdx(t),dn=0;for(var i in (t.dy||{}))if(t.dy[i].tx||(t.dy[i].pv||[]).length)dn++;
  var sub=st==='u'?'تبدأ بعد '+nf(-ti)+(-ti===1?' يوم':' أيام'):st==='n'?'اليوم '+nf(ti+1)+' من '+nf(t.days):'صرفت '+fLoc(k.spent,c)+(dn?'، '+nf(dn)+' أيام في المفكرة':'');
  return '<div class="card trip" data-open="'+t.id+'"><span class="fl">'+c.f+'</span><div style="flex:1"><span class="stc" style="background:'+sn[2]+'">'+sn[0]+' '+sn[1]+'</span><b>'+esc(c.n)+(tCs(t).length?' — '+esc(cityTxt(t)):'')+'</b><small>'+nf(t.days)+' أيام، من '+dTxt(dOf(t,0))+'</small><small>'+sub+'</small></div><span class="arr">‹</span></div>'}
+function myTrip(){var L=S.trips.filter(function(t){var x=stOf(t);return x==='n'||x==='u'}).sort(function(a,b){return a.start<b.start?-1:1});return L.filter(function(t){return stOf(t)==='n'})[0]||L[0]}
 function sorted(){return S.trips.slice().sort(function(a,b){return a.start<b.start?1:-1})}
 
 function home(){
@@ -384,7 +385,8 @@ function home(){
  if(t){var k=calc(t),c=k.c;
   h+='<button class="nowS'+(now?'':' up')+'" data-open="'+t.id+'"><span class="fl">'+c.f+'</span><span class="tx"><b>'+(now?'🟢 رحلتك الآن: ':'🗓️ رحلتك القادمة: ')+esc(c.n)+(tCs(t).length?' — '+esc(cityTxt(t)):'')+'</b><small>'+(now?'اليوم '+nf(k.ti+1)+' من '+nf(t.days)+'، تقدر تصرف اليوم '+fLoc(k.spent?k.rec:k.base,c):'تبدأ بعد '+nf(-k.ti)+(-k.ti===1?' يوم':' أيام'))+'</small></span><span class="arr">‹</span></button>'}
  h+='<div class="hg">'
-  +'<button class="tile t1 tw" data-go="trips"><i>🧳</i><span><b>رحلاتي</b><small>ابدأ رحلة جديدة أو افتح رحلاتك</small></span></button>'
+  +'<button class="tile t1" data-go="my"><i>🧳</i><b>رحلتي</b></button>'
+  +'<button class="tile t2" data-go="trips"><i>📔</i><b>رحلاتي</b></button>'
   +'<button class="tile t3" data-go="cal"><i>🧮</i><b>حاسبة الدينار</b></button>'
   +'<button class="tile t4" data-go="calc"><i>💱</i><b>عملات الدول</b></button>'
   +'<button class="tile t5" data-go="guide"><i>🗺️</i><b>الأماكن السياحية</b></button>'
@@ -418,12 +420,10 @@ function beforeV(){return top('🎒 قبل السفر','جهّز نفسك قبل
  +'<button class="tile t6" data-go="tips"><i>💡</i><b>نصائح المسافر</b><small>قبل السفر وأثناءه</small></button>'
  +'</div></div>'+foot()}
 function tripsV(){
- var h=top('📔 مفكرة رحلاتي','كل رحلة تبقى محفوظة: وين رحت، شنو صرفت، وشنو صار كل يوم',1)+'<div class="wrap">';
- h+='<button class="btn g full big2" data-go="new">＋ رحلة جديدة</button><div style="height:12px"></div>';
- if(!S.trips.length)h+='<div class="card empty"><div>🧳</div><b>لا توجد رحلات بعد</b><p>أول رحلة تسجّلها تبقى هنا محفوظة مثل المفكرة، حتى ترجع لها وتتذكّر وين رحت وشنو صار.</p></div>';
- [['n','🟢 الرحلة الحالية'],['u','🗓️ الرحلات القادمة'],['d','📔 الرحلات السابقة']].forEach(function(g){
-  var L=sorted().filter(function(t){return stOf(t)===g[0]});if(!L.length)return;
-  h+='<h3 class="sec">'+g[1]+'</h3>'+L.map(tripCard).join('')});
+ var h=top('📔 رحلاتي','أرشيف رحلاتك: وين رحت، كم يوم بقيت، شنو صرفت، وشنو صار كل يوم',1)+'<div class="wrap">';
+ var A=sorted().filter(function(t){return stOf(t)==='d'});
+ if(!A.length)h+='<div class="card empty"><div>📔</div><b>الأرشيف فارغ بعد</b><p>لما تخلص رحلتك اضغط داخلها «✅ انتهت رحلتي — احفظها في رحلاتي»، فتنحفظ هنا: الدولة، المدن، كم يوم بقيت، وشنو صرفت.</p></div>';
+ else h+='<h3 class="sec">📔 رحلاتك السابقة ('+nf(A.length)+')</h3>'+A.map(tripCard).join('');
  h+='<div class="card"><h2>💾 احفظ رحلاتك</h2><p class="hint">رحلاتك محفوظة في هاتفك. إذا تريد تبدّل الهاتف، احفظ نسخة وانقلها للهاتف الجديد ثم استرجعها.</p><div class="nav"><button class="btn w" data-bak>⬇️ احفظ نسخة</button><button class="btn w" data-rst>↩️ استرجع نسخة</button></div></div>';
  return h+'</div>'+foot()
 }
@@ -471,6 +471,7 @@ function tripV(){
  var h=top(c.f+' '+esc(c.n)+(tCs(t).length?' — '+esc(cityTxt(t)):''),nf(t.days)+' أيام، '+nf(t.ppl)+(t.ppl>1?' مسافرين':' مسافر')+'، '+dTxt(dOf(t,0))+' ← '+dTxt(dOf(t,t.days-1)),'trips')+'<div class="wrap">';
  h+='<div class="tabs">'+[['tb','📅','الجدول'],['dy','📔','المفكرة'],['cu','💱','العملة'],['pl','📍','الأماكن'],['ho','🏨','الفنادق']].map(function(x){return '<button data-tab="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div>';
  if(tab==='tb')h+=tbV(t,k);else if(tab==='dy')h+=dyV(t,k);else if(tab==='cu')h+=cuV(t,k);else h+=plV(t,k,tab);
+ h+=(t.done?'<div class="nav"><button class="btn w sm" data-undone>↩️ أرجعها رحلتي الحالية</button></div>':'<button class="btn g full" data-done style="margin-top:12px">✅ انتهت رحلتي — احفظها في رحلاتي</button>');
  h+='<div class="nav"><button class="btn w sm" data-edit>✏️ عدّل الرحلة</button><button class="btn w sm" data-del>🗑️ احذف الرحلة</button></div>';
  app.innerHTML=h+'</div>'+foot();
 }
@@ -726,13 +727,14 @@ function wireConv(c){
  a.oninput=run;f.onchange=run;document.getElementById('cvS').onclick=function(){f.value=f.value==='iqd'?'loc':'iqd';run()};
 }
 app.addEventListener('click',function(e){
- var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-k],[data-shapp],[data-dc],[data-dcv],[data-cc],[data-gq]');if(!b)return;
+ var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-done],[data-undone],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-k],[data-shapp],[data-dc],[data-dcv],[data-cc],[data-gq]');if(!b)return;
  var t=S.trips.filter(function(x){return x.id===V.id})[0];
  function byId(id){return S.trips.filter(function(x){return x.id===id})[0]}
  if(e.target.closest('[data-pkx]')){var j=+e.target.closest('[data-pkx]').dataset.pkx;delete S.pack.ok[S.pack.my[j]];S.pack.my.splice(j,1);save();render();return}
  if(b.dataset.k){kPress(b.dataset.k);if(navigator.vibrate)navigator.vibrate(8);return}
  if(b.hasAttribute('data-shapp')){var tx='✈️ تطبيق «أنا مسافر»: ميزانية السفر كل يوم، أسعار الدولار والتومان والليرة، الأماكن السياحية والفنادق، ومفكرة رحلاتك.\n📥 للأندرويد: '+APKURL+'\n🌐 أو افتحه من هنا: https://alaa1981q-droid.github.io/musafir/';if(navigator.share)navigator.share({text:tx}).catch(function(){});else location.href='https://wa.me/?text='+encodeURIComponent(tx);return}
  if(b.dataset.bk){if(NAV.length)msBack();else go(b.dataset.bk)}
+ else if(b.dataset.go==='my'){var a=myTrip();if(a)go('trip',{id:a.id});else go('new')}
  else if(b.dataset.go)go(b.dataset.go);
  else if(b.dataset.open)go('trip',{id:b.dataset.open,tab:'tb'});
  else if(b.dataset.tab){V.tab=b.dataset.tab;render()}
@@ -748,6 +750,8 @@ app.addEventListener('click',function(e){
  else if(b.hasAttribute('data-pkr'))ask('تمسح كل العلامات وتبدأ من جديد؟','نعم، امسحها',function(){S.pack.ok={};save();render()});
  else if(b.hasAttribute('data-bak'))bak();
  else if(b.hasAttribute('data-rst'))rst();
+ else if(b.hasAttribute('data-done'))ask('تنتهي رحلة '+cOf(t.cid).n+' وتنحفظ في «رحلاتي» بالأرشيف؟','✅ نعم، احفظها',function(){t.done=1;t.de=new Date().toISOString().slice(0,10);save();NAV=[];V={s:'trips'};render();scrollTo(0,0);toast('📔 انحفظت في رحلاتي')});
+ else if(b.hasAttribute('data-undone')){delete t.done;save();render();toast('🧳 رجعت رحلتك الحالية')}
  else if(b.hasAttribute('data-edit'))go('edit',{id:t.id});
  else if(b.hasAttribute('data-del'))ask('تحذف رحلة '+cOf(t.cid).n+' مع مصاريفها ومفكرتها؟ لا ترجع بعد الحذف.','🗑️ نعم، احذفها',function(){S.trips=S.trips.filter(function(x){return x.id!==t.id});NAV=NAV.filter(function(v){return v.id!==t.id});save();V={s:'trips'};render();scrollTo(0,0)});
  else if(b.dataset.mk)editMk(b.dataset.mk);
