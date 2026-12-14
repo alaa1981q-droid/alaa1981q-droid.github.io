@@ -61,29 +61,31 @@ function mh(c,city,t){
  var p=ll(c,city),z=tz(c),h='';
  var cn=city||(c.cities&&c.cities[0]&&c.cities[0].n)||c.n;
  /* الطقس */
- if(p)h+='<div class="card"><h2>🌤️ الجو في '+E(cn)+'</h2><div id="zwx" data-lat="'+p[0]+'" data-lng="'+p[1]+'" data-st="'+(t?t.start:'')+'" data-dy="'+(t?t.days:0)+'"><div class="hint">⏳ يجيب الجو من الإنترنت…</div></div></div>';
+ h+=wxCard(c,city,t);
  /* الصلاة والقبلة */
  if(p){var dd,ti=t?todayIdx(t):0;if(t&&ti<0){var s0=t.start.split('-');dd=[+s0[0],+s0[1],+s0[2]]}else dd=ymdIn(z);
   var T=times(p[0],p[1],dd[0],dd[1],dd[2]),q=qibla(p[0],p[1]);
-  h+='<div class="card"><h2>🕌 أوقات الصلاة في '+E(cn)+'</h2><div class="hint" style="margin-top:-4px">'+(t&&ti<0?'أول يوم من رحلتك':'اليوم')+' — بتوقيت '+E(c.n)+' المحلي</div><div class="zpr">'+T.map(function(x){return '<div><span>'+x[0]+' '+x[1]+'</span><b>'+hm(x[2],dd[0],dd[1],dd[2],z)+'</b></div>'}).join('')+'</div><div class="hint">الأوقات محسوبة حسابًا فلكيًا تقريبيًا؛ تأكد من الجامع القريب.</div>';
+  h+='<div class="card" id="zs-pr"><h2>🕌 أوقات الصلاة في '+E(cn)+'</h2><div class="hint" style="margin-top:-4px">'+(t&&ti<0?'أول يوم من رحلتك':'اليوم')+' — بتوقيت '+E(c.n)+' المحلي</div><div class="zpr">'+T.map(function(x){return '<div><span>'+x[0]+' '+x[1]+'</span><b>'+hm(x[2],dd[0],dd[1],dd[2],z)+'</b></div>'}).join('')+'</div><div class="hint">الأوقات محسوبة حسابًا فلكيًا تقريبيًا؛ تأكد من الجامع القريب.</div>';
   h+='<div class="zqb"><div class="zdial" id="zdial"><span class="zn">ش</span><i id="zndl" style="transform:rotate('+q+'deg)">🕋<b>⬆</b></i></div><div><b>🧭 القبلة: '+N(Math.round(q))+' درجة</b><br><span class="hint">باتجاه '+dirName(q)+' من الشمال</span><br><button class="btn sm" data-zcmp="'+q+'">📱 شغّل البوصلة</button></div></div></div>'}
  /* حلال ومساجد */
  if(c.id!=='xx')h+='<div class="card"><h2>🥙 أكل حلال ومساجد في '+E(cn)+'</h2><div class="nav"><a class="btn" target="_blank" rel="noopener" href="'+mp('halal restaurant '+cn+' '+c.n)+'">🥙 مطاعم حلال</a><a class="btn w" target="_blank" rel="noopener" href="'+mp('mosque '+cn+' '+c.n)+'">🕌 مساجد قريبة</a></div><div class="hint">تفتح الخريطة على المطاعم والمساجد الموجودة هسه.</div></div>';
  /* الطوارئ */
  var so=ZSOS[c.id]||ZSOS.xx;
- h+='<div class="card"><h2>🆘 أرقام الطوارئ في '+E(c.n)+'</h2><div class="zsos">'+so.map(function(x){return '<a href="tel:'+x[2]+'"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></a>'}).join('')+'</div>';
+ h+='<div class="card" id="zs-sos"><h2>🆘 أرقام الطوارئ في '+E(c.n)+'</h2><div class="zsos">'+so.map(function(x){return '<a href="tel:'+x[2]+'"><span>'+x[0]+' '+x[1]+'</span><b>'+x[2]+'</b></a>'}).join('')+'</div>';
  if(c.id!=='iq')h+='<div style="height:8px"></div><a class="btn w full" target="_blank" rel="noopener" href="'+mp('Embassy of Iraq '+(c.id==='xx'?'':c.n)+' سفارة العراق')+'">🇮🇶 السفارة أو القنصلية العراقية (على الخريطة)</a><div class="hint">افتحها قبل السفر واحفظ رقمها وعنوانها، وإذا ضاع جوازك تراجعها.</div>';
  h+='</div>';
  /* الكلمات */
  var lg=ZLG[c.id];
  if(lg){var L=ZLGN[lg],tts=('speechSynthesis' in window);
-  h+='<div class="card"><h2>🗣️ كلمات تحتاجها بـ'+L[0]+'</h2>'+(ZLGNOTE[c.id]?'<div class="hint" style="margin-top:-4px">'+ZLGNOTE[c.id]+'</div>':'')+'<div class="zphr">'+ZPH.map(function(x,j){var w=x[1][lg];return '<div class="zw"><small>'+x[0]+'</small><b dir="auto">'+E(w[0])+'</b>'+(w[1]?'<span>🔤 '+E(w[1])+'</span>':'')+(tts?'<button data-zsay="'+lg+'|'+j+'">🔊</button>':'')+'</div>'}).join('')+'</div>'+(lg==='fa'?'<div class="hint">الفارسية تنكتب بنفس حروفنا، فاقراها مثل ما هي.</div>':'')+'</div>'}
- else if(c.id!=='iq')h+='<div class="card"><h2>🗣️ اللغة</h2><p>يتكلمون عربي في '+E(c.n)+'، فما تحتاج كلمات خاصة.</p></div>';
+  h+='<div class="card" id="zs-ph"><h2>🗣️ كلمات تحتاجها بـ'+L[0]+'</h2>'+(ZLGNOTE[c.id]?'<div class="hint" style="margin-top:-4px">'+ZLGNOTE[c.id]+'</div>':'')+'<div class="zphr">'+ZPH.map(function(x,j){var w=x[1][lg];return '<div class="zw"><small>'+x[0]+'</small><b dir="auto">'+E(w[0])+'</b>'+(w[1]?'<span>🔤 '+E(w[1])+'</span>':'')+(tts?'<button data-zsay="'+lg+'|'+j+'">🔊</button>':'')+'</div>'}).join('')+'</div>'+(lg==='fa'?'<div class="hint">الفارسية تنكتب بنفس حروفنا، فاقراها مثل ما هي.</div>':'')+'</div>'}
+ else if(c.id!=='iq')h+='<div class="card" id="zs-ph"><h2>🗣️ اللغة</h2><p>يتكلمون عربي في '+E(c.n)+'، فما تحتاج كلمات خاصة.</p></div>';
  /* أوراقي */
  if(t){var D=t.docs||[];
   h+='<div class="card"><h2>🛂 أوراقي</h2><p class="hint" style="margin-top:-4px">صوّر جوازك وفيزتك وتذكرتك وحجز الفندق؛ إذا ضاعت عندك صورتها بالتلفون.</p><div class="zdocs">'+D.map(function(x,j){return '<button class="zdoc" data-zdoc="'+j+'"><img data-ph="'+x.k+'"><small>'+E(x.l)+'</small></button>'}).join('')+'</div>';
   h+='<div class="nav"><button class="btn g sm" data-zdadd="1">📷 صوّر ورقة</button><button class="btn sm" data-zdadd="0">🖼️ من الصور</button></div><div class="hint">🔒 الصور تبقى بتلفونك بس، ما تطلع لأحد.</div></div>'}
  return h}
+function wxCard(c,city,t,sm){var p=ll(c,city);if(!p)return '';var cn=city||(c.cities&&c.cities[0]&&c.cities[0].n)||c.n;
+ return '<div class="card'+(sm?' zwsm':'')+'" id="zs-wx"><h2>🌤️ الجو '+(t&&t.start?'بأيام رحلتك ':'هسه ')+'في '+E(cn)+'</h2><div id="zwx" data-lat="'+p[0]+'" data-lng="'+p[1]+'" data-st="'+(t&&t.start?t.start:'')+'" data-dy="'+(t&&t.days?t.days:0)+'"><div class="hint">⏳ يجيب الجو من الإنترنت…</div></div></div>'}
 function mp(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
 
 /* الطقس */
@@ -164,5 +166,5 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-zcmp
  else if(b.dataset.zbig)big(b.dataset.zbig);
  else if(b.hasAttribute('data-zcard')){var t=trip();if(t)card(t)}});
 
-window.ZY={mh:mh,bud:bud,over:over,dayPh:dayPh,dayThumbs:dayThumbs,delTrip:function(id){delPre('p_'+id+'_');delPre('d_'+id+'_')},times:times,qibla:qibla,ll:ll};
+window.ZY={wxCard:wxCard,mh:mh,bud:bud,over:over,dayPh:dayPh,dayThumbs:dayThumbs,delTrip:function(id){delPre('p_'+id+'_');delPre('d_'+id+'_')},times:times,qibla:qibla,ll:ll};
 })();
