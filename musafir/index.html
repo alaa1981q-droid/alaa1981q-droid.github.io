@@ -276,14 +276,31 @@ a.btn{text-decoration:none}
 .dsh{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--bd);font-weight:800;text-align:center;order:-1}
 .dcr small.bk{display:block;font-size:15px;color:#3c4a57;font-weight:800;margin-top:3px}.dcr small.nw{display:block;font-size:15px;color:#0d6b4f;font-weight:800;margin-top:3px}.dcr b small.bk{text-align:left}
 @media (prefers-reduced-motion:reduce){.top .pl{animation:none}}
+.hg2 .tile.dst{grid-column:1/-1}
+.dsbox{position:relative}.dsbox label{display:block;font-weight:800;margin:4px 0 6px}
+.dsin{position:relative}.dsin input{width:100%;font-size:19px;font-weight:700;padding:12px 14px;border:2px solid #b9d3df;border-radius:14px;font-family:inherit;box-sizing:border-box}
+.dsin input:focus{outline:0;border-color:#1b7fa8}
+.dsug{display:flex;flex-direction:column;gap:6px;margin-top:6px}.dsug:empty{display:none}
+.dsug button{display:flex;flex-direction:column;align-items:flex-start;text-align:right;background:#f2f8fb;border:1.5px solid #cfe2ea;border-radius:12px;padding:9px 12px;font-family:inherit;cursor:pointer}
+.dsug button b{font-size:18px;color:#14303d}.dsug button small{font-size:14px;color:#4b5d67;font-weight:600}
+.dsno{color:#9a4b12;font-weight:700;padding:6px 2px}
+.dssw{display:block;margin:10px auto 4px;background:#fff;border:2px solid #1b7fa8;color:#1b7fa8;border-radius:30px;padding:6px 18px;font-weight:800;font-size:17px;font-family:inherit;cursor:pointer}
+.dsr0{text-align:center;font-weight:700;color:#4b5d67;font-size:17px}
+.dsres .dsft{text-align:center;font-size:20px;font-weight:800;color:#14303d;margin-bottom:10px}.dsres .dsft span{opacity:.7}
+.dsbig{display:flex;align-items:center;gap:12px;background:linear-gradient(#e9f7ef,#d4efdf);border:2px solid #7cc79a;border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.dsbig i{font-style:normal;font-size:40px}.dsbig b{display:block;font-size:30px;color:#14633a}.dsbig small{font-size:15.5px;font-weight:700;color:#2d5a40}
+.dsrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px dashed #d4e2e8;font-size:17px;font-weight:700}.dsrow b{color:#14303d;font-size:18px}
+.dsmap{display:flex;text-align:center;text-decoration:none;margin-top:8px}
+.dsq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.dsq button{background:#fff;border:1.5px solid #cfe2ea;border-radius:14px;padding:10px 6px;font-weight:700;font-size:15.5px;font-family:inherit;color:#14303d;box-shadow:0 3px 0 #cfe2ea;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=26"></script><script src="zdata.js?v=26"></script><script src="zyada.js?v=26"></script>
+<script src="data.js?v=26"></script><script src="zdata.js?v=26"></script><script src="zyada.js?v=26"></script><script src="masafa.js?v=27"></script>
 <script>
 (function(){
-var APP_VER='26';
+var APP_VER='27';
 var DESIGNER='تصميم: علاء المطوري';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -439,6 +456,7 @@ function kPress(k){var ops={'÷':'/','×':'*','−':'-','+':'+'};
 function ratesV(){return top('💵 سعر الدولار اليوم','العراق وإيران وتركيا',1)+'<div class="wrap">'+fxBoard()+'</div>'+foot()}
 function calV(){return top('🧮 حاسبة الدينار','الدينار العراقي كم يساوي بالتومان والليرة',1)+'<div class="wrap">'+fxCalc()+'</div>'+foot()}
 function beforeV(){return top('🧭 أدوات المسافر','القبلة، الصلاة، الجو، الطوارئ، الكلمات، وتجهيز السفر',1)+'<div class="wrap"><div class="hg2">'
+ +'<button class="tile t2 dst" data-go="dist"><i>📏</i><b>المسافات بين المدن</b><small>من البصرة إلى بغداد… كم كيلومتر وكم ساعة</small></button>'
  +'<button class="tile t1" data-mx="pr"><i>🕋</i><b>القبلة وأوقات الصلاة</b><small>بأي دولة ومدينة</small></button>'
  +'<button class="tile t3" data-mx="wx"><i>🌤️</i><b>الجو</b><small>حار لو بارد لو مطر</small></button>'
  +'<button class="tile t7" data-mx="sos"><i>🆘</i><b>الطوارئ والسفارة</b><small>أرقام الشرطة والإسعاف</small></button>'
@@ -446,6 +464,7 @@ function beforeV(){return top('🧭 أدوات المسافر','القبلة، �
  +'<button class="tile t5" data-go="pack"><i>🎒</i><b>أغراض السفر</b><small>قائمة تأشّر عليها</small></button>'
  +'<button class="tile t6" data-go="tips"><i>💡</i><b>نصائح المسافر</b><small>قبل السفر وأثناءه</small></button>'
  +'</div></div>'+foot()}
+function distV(){return top('📏 المسافات بين المدن','اكتب من وين وإلى وين','before')+'<div class="wrap">'+MSF.view()+'</div>'+foot()}
 function mhxV(){
  var cid=S.mxC||'iq',c=cOf(cid),cs=c.cities.map(function(x){return x.n}),city=cs.indexOf(S.mxT)>=0?S.mxT:(cs[0]||'');
  var h=top('🧭 أدوات المسافر','اختار الدولة والمدينة','before')+'<div class="wrap"><div class="card"><label>🌍 الدولة</label><select id="mxC">'+C.filter(function(x){return x.cities.length}).map(function(x){return '<option value="'+x.id+'"'+(x.id===cid?' selected':'')+'>'+x.f+' '+x.n+'</option>'}).join('')+'</select>'
@@ -753,7 +772,7 @@ function editMk(cur){
 }
 
 function render(){
- var f={home:home,kalc:kalcV,rates:ratesV,cal:calV,before:beforeV,trips:tripsV,calc:calcV,guide:guideV,gc:gcV,pack:packV,tips:tipsV}[V.s];
+ var f={home:home,kalc:kalcV,rates:ratesV,cal:calV,before:beforeV,dist:distV,trips:tripsV,calc:calcV,guide:guideV,gc:gcV,pack:packV,tips:tipsV}[V.s];
  if(f)app.innerHTML=f();
  else if(V.s==='mhx')mhxV();
  else if(V.s==='new')form(V.cid?{cid:V.cid,city:'',amt:'',unit:'iqd',days:'',start:new Date().toISOString().slice(0,10),ppl:1}:null);
@@ -763,6 +782,7 @@ function render(){
  if(cv)wireConv(cv);
  var di=document.getElementById('dcA');if(di){di.oninput=function(){dcSet(num(di.value))};di.onblur=function(){di.value=(S.hA||0).toLocaleString('en')}}
  if(V.s==='kalc'){KX='';kShow()}
+ if(V.s==='dist')MSF.wire();
  if(V.s==='pack'){var pa=document.getElementById('pkA');pa.onclick=function(){var v=document.getElementById('pkN').value.trim().slice(0,50);if(!v)return;S.pack.my.push(v);save();render()}}
 }
 function wireConv(c){

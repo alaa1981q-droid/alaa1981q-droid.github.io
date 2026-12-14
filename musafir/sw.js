@@ -1,5 +1,5 @@
-const CACHE='musafir-v26';
-const FILES=['./','index.html','data.js?v=26','zdata.js?v=26','zyada.js?v=26','manifest.json','icon-192.png','icon-512.png','cairo-ar.woff2','cairo-la.woff2'];
+const CACHE='musafir-v27';
+const FILES=['./','index.html','data.js?v=26','zdata.js?v=26','zyada.js?v=26','masafa.js?v=27','manifest.json','icon-192.png','icon-512.png','cairo-ar.woff2','cairo-la.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.indexOf('musafir')===0&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
