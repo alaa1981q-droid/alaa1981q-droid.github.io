@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#5b8fb9">
+<title>عالمي — تطبيق مساعد لأطفال التوحد</title>
+<meta name="description" content="«عالمي» تطبيق عربي مجاني يساعد أطفال التوحد: بطاقات صور للكلام، جدول اليوم المصوّر، المشاعر، ركن الهدوء.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f4f7fb; --card:#ffffff; --ink:#2d3a4a; --soft:#6b7a8c;
+  --blue:#5b8fb9; --green:#7fb77e; --yellow:#f2c94c; --pink:#e8a0bf; --purple:#a594d6; --orange:#f2a65a;
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;user-select:none}
+button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+.screen{display:none;min-height:100%;padding:14px 14px 90px}
+.screen.on{display:block}
+header.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+header.top h2{margin:0;font-size:24px;flex:1}
+.back{background:var(--card);width:52px;height:52px;border-radius:16px;font-size:26px;box-shadow:0 2px 6px #0001}
+
+/* الرئيسية */
+.hero{text-align:center;padding:18px 0 8px}
+.hero .logo{font-size:64px;line-height:1}
+.hero h1{margin:6px 0 2px;font-size:40px;color:var(--blue)}
+.hero p{margin:0;color:var(--soft);font-size:16px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.menu button{background:var(--card);border-radius:var(--r);padding:22px 8px;box-shadow:0 3px 10px #0000000f;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:21px;font-weight:700;border-bottom:6px solid var(--c)}
+.menu button span{font-size:52px}
+.menu .wide{grid-column:span 2;flex-direction:row;justify-content:center;padding:16px;font-size:18px}
+.menu .wide span{font-size:32px}
+.note{margin-top:18px;background:#fff8e6;border-radius:16px;padding:12px 14px;font-size:14px;color:#7a6320;line-height:1.7}
+
+/* أتكلم */
+.sentence{background:var(--card);border-radius:var(--r);padding:10px;display:flex;align-items:center;gap:8px;min-height:86px;box-shadow:0 2px 8px #0001;position:sticky;top:6px;z-index:5}
+.sentence .words{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:60px}
+.sentence .words:empty::before{content:"اضغط على الصور حتى تسوي جملة";color:var(--soft);font-size:15px;padding-right:6px}
+.chip{background:#eef3f9;border-radius:12px;padding:4px 8px;font-size:17px;display:flex;align-items:center;gap:4px}
+.chip b{font-size:26px;font-weight:400}
+.sbtn{width:62px;height:62px;border-radius:18px;font-size:28px;color:#fff}
+.speak{background:var(--green)}
+.clear{background:#c9d3de}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;background:var(--card);border-radius:30px;padding:10px 16px;font-size:17px;font-weight:700;box-shadow:0 1px 4px #0001}
+.cats button.on{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:6px}
+.tile{background:var(--card);border-radius:20px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:18px;font-weight:700;box-shadow:0 2px 6px #0000000f;border:3px solid transparent;transition:transform .1s}
+.tile span{font-size:50px;line-height:1.1}
+.tile:active{transform:scale(.94)}
+.tile.flash{border-color:var(--green)}
+
+/* يومي */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{background:var(--card);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 6px #0000000f;font-size:21px;font-weight:700;opacity:.55}
+.step span.e{font-size:46px}
+.step .t{flex:1}
+.step .mark{font-size:30px}
+.step.now{opacity:1;border:4px solid var(--yellow);transform:scale(1.02)}
+.step.done{opacity:.8;background:#eef7ee}
+.bigbtn{display:block;width:100%;margin-top:16px;background:var(--green);color:#fff;border-radius:var(--r);padding:18px;font-size:23px;font-weight:700}
+.stars{text-align:center;font-size:34px;margin:6px 0 10px;min-height:40px}
+
+/* مشاعري */
+.feel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.feel button{background:var(--card);border-radius:var(--r);padding:16px 6px;font-size:20px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 2px 6px #0000000f;border-bottom:6px solid var(--c)}
+.feel button span{font-size:64px;line-height:1}
+.help{margin-top:16px;background:var(--card);border-radius:var(--r);padding:16px;display:none;box-shadow:0 2px 8px #0001}
+.help.on{display:block}
+.help h3{margin:0 0 10px;font-size:22px;text-align:center}
+.help .grid{grid-template-columns:repeat(3,1fr)}
+
+/* ركن الهدوء */
+#calm{background:linear-gradient(180deg,#dfe9f5,#e9e3f5);transition:background 3s}
+.breath{display:flex;flex-direction:column;align-items:center;margin-top:90px}
+.circle{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffffffcc,#a9c7e6);box-shadow:0 0 50px #a9c7e6;transition:transform 4s ease-in-out}
+.circle.big{transform:scale(1.5)}
+.btext{margin-top:80px;font-size:30px;font-weight:700;color:#4a6584;min-height:44px}
+.calmrow{display:flex;gap:10px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+.calmrow button{background:#ffffffaa;border-radius:18px;padding:14px 16px;font-size:18px;font-weight:700}
+.calmrow button.on{background:var(--purple);color:#fff}
+
+/* الأهل */
+.lockbox{text-align:center;margin-top:40px}
+.hold{width:170px;height:170px;border-radius:50%;background:var(--card);font-size:20px;font-weight:700;box-shadow:0 3px 12px #0002;position:relative;overflow:hidden}
+.hold i{position:absolute;inset:auto 0 0 0;height:0;background:#7fb77e55;transition:none}
+.panel{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:14px;box-shadow:0 2px 6px #0000000f}
+.panel h3{margin:0 0 10px;font-size:19px}
+.panel label{display:block;font-size:15px;color:var(--soft);margin:8px 0 4px}
+.panel input,.panel select{width:100%;padding:12px;border-radius:12px;border:2px solid #dfe6ee;font-size:18px;font-family:inherit;background:#fbfcfe}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.pbtn{background:var(--blue);color:#fff;border-radius:14px;padding:13px;font-size:17px;font-weight:700;width:100%;margin-top:10px}
+.list{display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;gap:4px;background:#f4f7fb;border-radius:12px;padding:6px 8px;font-size:16px}
+.li span{font-size:24px}
+.li .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li button{background:none;font-size:18px;padding:4px 2px}
+.tips{line-height:1.9;font-size:16px;margin:0;padding-right:20px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2d3a4aee;color:#fff;padding:12px 20px;border-radius:30px;font-size:17px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+@media (min-width:700px){.screen{max-width:760px;margin:0 auto}}
+</style>
+</head>
+<body>
+
+<!-- الرئيسية -->
+<section class="screen on" id="home">
+  <div class="hero">
+    <div class="logo">🌍</div>
+    <h1>عالمي</h1>
+    <p id="hello">أهلاً بيك</p>
+  </div>
+  <div class="menu">
+    <button style="--c:var(--green)" onclick="go('talk')"><span>🗣️</span>أتكلّم</button>
+    <button style="--c:var(--yellow)" onclick="go('day')"><span>📅</span>يومي</button>
+    <button style="--c:var(--pink)" onclick="go('feelings')"><span>😊</span>مشاعري</button>
+    <button style="--c:var(--purple)" onclick="go('calm')"><span>🌙</span>ركن الهدوء</button>
+    <button class="wide" style="--c:var(--blue)" onclick="go('parents')"><span>👨‍👩‍👧</span>للأهل</button>
+  </div>
+  <div class="note">💛 «عالمي» يساعد الطفل يتواصل ويرتّب يومه ويهدأ. هو مساعد للأهل، ومو بديل عن الطبيب أو أخصائي النطق والتأهيل.</div>
+</section>
+
+<!-- أتكلم -->
+<section class="screen" id="talk">
+  <header class="top"><button class="back" onclick="go('home')">➜</button><h2>🗣️ أتكلّم</h2></header>
+  <div class="sentence">
+    <div class="words" id="words"></div>
+    <button class="sbtn clear" onclick="clearSentence()" aria-label="امسح">⌫</button>
+    <button class="sbtn speak" onclick="speakSentence()" aria-label="احچي">🔊</button>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="tiles"></div>
+</section>
+
+<!-- يومي -->
+<section class="screen" id="day">
+  <header class="top"><button class="back" onclick="go('home')">➜</button><h2>📅 يومي</h2></header>
+  <div class="stars" id="stars"></div>
+  <div class="steps" id="steps"></div>
+  <button class="bigbtn" id="doneBtn" onclick="stepDone()">✔️ خلصت</button>
+</section>
+
+<!-- مشاعري -->
+<section class="screen" id="feelings">
+  <header class="top"><button class="back" onclick="go('home')">➜</button><h2>😊 شلون حاسّ؟</h2></header>
+  <div class="feel" id="feel"></div>
+  <div class="help" id="help">
+    <h3 id="helpTitle"></h3>
+    <div class="grid" id="helpTiles"></div>
+  </div>
+</section>
+
+<!-- ركن الهدوء -->
+<section class="screen" id="calm">
+  <header class="top"><button class="back" onclick="go('home')">➜</button><h2>🌙 ركن الهدوء</h2></header>
+  <div class="breath">
+    <div class="circle" id="circle"></div>
+    <div class="btext" id="btext">اضغط «ابدأ»</div>
+  </div>
+  <div class="calmrow">
+    <button id="breathBtn" onclick="toggleBreath()">🫧 ابدأ التنفّس</button>
+    <button id="rainBtn" onclick="toggleRain()">🌧️ صوت مطر</button>
+  </div>
+</section>
+
+<!-- للأهل -->
+<section class="screen" id="parents">
+  <header class="top"><button class="back" onclick="go('home')">➜</button><h2>👨‍👩‍👧 للأهل</h2></header>
+  <div id="lock" class="lockbox">
+    <p style="color:var(--soft);font-size:16px">هاي الصفحة للأهل بس.<br>اضغط على الدائرة وخلّي إصبعك 3 ثواني.</p>
+    <button class="hold" id="hold"><i id="holdFill"></i>🔒<br>اضغط وانتظر</button>
+  </div>
+  <div id="pbody" style="display:none">
+    <div class="panel">
+      <h3>👦 اسم الطفل</h3>
+      <div class="row"><input id="kidName" placeholder="مثلاً: علي"><button class="pbtn" style="flex:.5;margin:0" onclick="saveName()">حفظ</button></div>
+    </div>
+    <div class="panel">
+      <h3>➕ أضف بطاقة كلام</h3>
+      <div class="row">
+        <div><label>الصورة (إيموجي)</label><input id="nE" placeholder="🍌" maxlength="4"></div>
+        <div><label>الكلمة</label><input id="nT" placeholder="موز"></div>
+      </div>
+      <label>القسم</label><select id="nC"></select>
+      <button class="pbtn" onclick="addCard()">أضف البطاقة</button>
+      <label style="margin-top:14px">البطاقات اللي أضفتها</label>
+      <div class="list" id="myCards"></div>
+    </div>
+    <div class="panel">
+      <h3>📅 جدول اليوم</h3>
+      <div class="list" id="dayList"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="dE" placeholder="🛁" maxlength="4" style="flex:.35">
+        <input id="dT" placeholder="سبّاح">
+      </div>
+      <button class="pbtn" onclick="addStep()">أضف خطوة</button>
+      <button class="pbtn" style="background:#c9d3de;color:var(--ink)" onclick="resetDay()">ابدأ اليوم من جديد</button>
+    </div>
+    <div class="panel">
+      <h3>🔊 الصوت</h3>
+      <label>سرعة الكلام</label>
+      <select id="rate" onchange="saveRate()"><option value="0.7">بطيء</option><option value="0.85">متوسط</option><option value="1">عادي</option></select>
+      <button class="pbtn" onclick="say('هلا حبيبي، أنا عالمي')">جرّب الصوت</button>
+      <p id="voiceInfo" style="font-size:14px;color:var(--soft);margin:8px 0 0"></p>
+    </div>
+    <div class="panel">
+      <h3>💡 نصايح سريعة</h3>
+      <ul class="tips">
+        <li>علّموه بطاقة وحدة أو اثنين بالبداية، مو كلهن مرة وحدة.</li>
+        <li>كل ما يستعمل بطاقة، استجيبوا بسرعة حتى يفهم إن الصورة «تشتغل».</li>
+        <li>احچوا ويّاه بجمل قصيرة وواضحة، ونفس الكلمات كل مرة.</li>
+        <li>الجدول المصوّر يقلّل نوبات الزعل لأن الطفل يعرف شنو جاي.</li>
+        <li>الشاشة وحدها ما تكفي: التطبيق أداة ويّا جلسات النطق والتأهيل.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======== البيانات الأساسية ======== */
+const CATS = [
+  {id:'want', n:'أريد', e:'🙋'},
+  {id:'food', n:'أكل', e:'🍽️'},
+  {id:'drink',n:'شرب', e:'🥤'},
+  {id:'play', n:'لعب', e:'🧸'},
+  {id:'places',n:'أماكن',e:'🏠'},
+  {id:'people',n:'ناس', e:'👪'},
+  {id:'body', n:'جسمي', e:'🤕'},
+];
+const BASE = [
+  ['want','🙋','أريد'],['want','✅','إي'],['want','❌','لا'],['want','🆘','ساعدني'],['want','✋','كافي'],
+  ['want','➕','بعد'],['want','🚽','حمّام'],['want','😴','أنام'],['want','🤗','حضن'],['want','⏸️','استراحة'],
+  ['food','🍞','خبز'],['food','🍚','تمن'],['food','🍗','دجاج'],['food','🥚','بيض'],['food','🍎','تفاح'],
+  ['food','🍌','موز'],['food','🍪','بسكت'],['food','🧀','جبن'],
+  ['drink','💧','ماي'],['drink','🥛','حليب'],['drink','🧃','عصير'],['drink','🍵','چاي'],
+  ['play','⚽','طوبة'],['play','🧩','بزل'],['play','🖍️','ألوّن'],['play','📺','كارتون'],['play','🛝','مرجوحة'],['play','🧱','مكعبات'],
+  ['places','🏠','البيت'],['places','🏫','المدرسة'],['places','🌳','الحديقة'],['places','🚗','السيارة'],['places','🛒','السوق'],['places','🕌','الجامع'],
+  ['people','👩','ماما'],['people','👨','بابا'],['people','👦','أخوي'],['people','👧','أختي'],['people','👵','بيبي'],['people','👴','جدو'],['people','👩‍🏫','المعلمة'],
+  ['body','🤕','يوجعني'],['body','🦷','سني'],['body','👂','إذني'],['body','🤢','بطني'],['body','🥵','حار'],['body','🥶','بارد'],['body','🔊','عالي الصوت'],
+];
+const FEELS = [
+  {e:'😊',n:'فرحان',c:'var(--yellow)',h:[['🤸','ألعب'],['🎶','أغني'],['🤗','حضن']]},
+  {e:'😢',n:'زعلان',c:'var(--blue)',h:[['🤗','حضن'],['🌙','ركن الهدوء'],['🧸','لعبتي']]},
+  {e:'😠',n:'معصّب',c:'var(--orange)',h:[['🫧','أتنفس'],['🌙','ركن الهدوء'],['✋','كافي']]},
+  {e:'😨',n:'خايف',c:'var(--purple)',h:[['🤗','حضن'],['👩','ماما'],['🌙','ركن الهدوء']]},
+  {e:'😴',n:'تعبان',c:'var(--green)',h:[['😴','أنام'],['⏸️','استراحة'],['💧','ماي']]},
+  {e:'🤕',n:'يوجعني',c:'var(--pink)',h:[['🤕','يوجعني'],['👩','ماما'],['🆘','ساعدني']]},
+];
+const DEFAULT_DAY = [['⏰','أكعد من النوم'],['🚽','الحمّام'],['🪥','أغسل سناني'],['🍳','الريوك'],['👕','ألبس'],['🏫','المدرسة'],['🍽️','الغدا'],['🧸','ألعب'],['🛁','سبّاح'],['😴','أنام']];
+
+/* ======== الحفظ ======== */
+const K = 'alami_';
+const load = (k,d)=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save = (k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+let myCards = load('cards',[]);
+let day = load('day',DEFAULT_DAY);
+let dayPos = load('daypos',0);
+let rate = load('rate',0.85);
+let kid = load('name','');
+
+/* ======== الصوت ======== */
+let arVoice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  arVoice = vs.find(v=>/^ar[-_]IQ/i.test(v.lang)) || vs.find(v=>/^ar[-_]SA/i.test(v.lang)) || vs.find(v=>/^ar/i.test(v.lang)) || null;
+  const vi = document.getElementById('voiceInfo');
+  if(vi) vi.textContent = arVoice ? ('الصوت المستعمل: '+arVoice.name) : 'ما لكيت صوت عربي بهذا الجهاز. ثبّتوا «Google Text-to-Speech» وخلّوا العربي.';
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(t){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = arVoice ? arVoice.lang : 'ar-SA';
+  if(arVoice) u.voice = arVoice;
+  u.rate = rate;
+  speechSynthesis.speak(u);
+}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),1800)}
+
+/* ======== التنقل ======== */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  window.scrollTo(0,0);
+  if(id==='talk') renderTalk();
+  if(id==='day') renderDay();
+  if(id==='feelings') renderFeel();
+  if(id==='parents') lockParents();
+  if(id!=='calm'){ stopBreath(); stopRain(); }
+  history.replaceState(null,'','#'+id);
+}
+function renderHello(){ document.getElementById('hello').textContent = kid ? ('أهلاً '+kid+' 💛') : 'أهلاً بيك 💛'; }
+
+/* ======== أتكلم ======== */
+let curCat = 'want', sentence = [];
+function allCards(){ return BASE.map(c=>({c:c[0],e:c[1],t:c[2]})).concat(myCards); }
+function renderTalk(){
+  const cats = document.getElementById('cats');
+  cats.innerHTML = CATS.map(c=>`<button class="${c.id===curCat?'on':''}" onclick="curCat='${c.id}';renderTalk()">${c.e} ${c.n}</button>`).join('');
+  const tiles = document.getElementById('tiles');
+  tiles.innerHTML = '';
+  allCards().filter(c=>c.c===curCat).forEach(c=>{
+    const b = document.createElement('button');
+    b.className='tile'; b.innerHTML=`<span>${c.e}</span>${c.t}`;
+    b.onclick=()=>{ say(c.t); addWord(c); b.classList.add('flash'); setTimeout(()=>b.classList.remove('flash'),400); };
+    tiles.appendChild(b);
+  });
+  renderWords();
+}
+function addWord(c){ if(sentence.length>=6) sentence.shift(); sentence.push(c); renderWords(); }
+function renderWords(){ document.getElementById('words').innerHTML = sentence.map(c=>`<span class="chip"><b>${c.e}</b>${c.t}</span>`).join(''); }
+function clearSentence(){ sentence=[]; renderWords(); }
+function speakSentence(){ if(sentence.length) say(sentence.map(c=>c.t).join(' ')); }
+
+/* ======== يومي ======== */
+function renderDay(){
+  const el = document.getElementById('steps');
+  el.innerHTML = day.map((s,i)=>`<div class="step ${i<dayPos?'done':i===dayPos?'now':''}" onclick="say('${s[1].replace(/'/g,'')}')"><span class="e">${s[0]}</span><span class="t">${s[1]}</span><span class="mark">${i<dayPos?'✅':i===dayPos?'👈':''}</span></div>`).join('');
+  document.getElementById('stars').textContent = '⭐'.repeat(Math.min(dayPos,10));
+  const btn = document.getElementById('doneBtn');
+  if(dayPos>=day.length){ btn.textContent='🎉 خلّصت يومك! أحسنت'; btn.disabled=true; btn.style.opacity=.7; }
+  else { btn.textContent='✔️ خلصت: '+day[dayPos][1]; btn.disabled=false; btn.style.opacity=1; }
+  const now = el.querySelector('.now'); if(now) now.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function stepDone(){
+  if(dayPos>=day.length) return;
+  dayPos++; save('daypos',dayPos);
+  if(dayPos>=day.length) say('أحسنت! خلّصت يومك');
+  else say('أحسنت. هسه: '+day[dayPos][1]);
+  renderDay();
+}
+
+/* ======== مشاعري ======== */
+function renderFeel(){
+  document.getElementById('help').classList.remove('on');
+  document.getElementById('feel').innerHTML = FEELS.map((f,i)=>`<button style="--c:${f.c}" onclick="pickFeel(${i})"><span>${f.e}</span>${f.n}</button>`).join('');
+}
+function pickFeel(i){
+  const f = FEELS[i];
+  say('أنا '+f.n);
+  document.getElementById('helpTitle').textContent = 'أنا '+f.n+' '+f.e+' … شنو يساعدني؟';
+  const ht = document.getElementById('helpTiles'); ht.innerHTML='';
+  f.h.forEach(h=>{
+    const b=document.createElement('button'); b.className='tile'; b.innerHTML=`<span>${h[0]}</span>${h[1]}`;
+    b.onclick=()=>{ if(h[1]==='ركن الهدوء'){go('calm');return;} if(h[1]==='أتنفس'){go('calm');toggleBreath();return;} say(h[1]); };
+    ht.appendChild(b);
+  });
+  const hp=document.getElementById('help'); hp.classList.add('on'); hp.scrollIntoView({behavior:'smooth'});
+}
+
+/* ======== ركن الهدوء ======== */
+let breathT = null;
+function toggleBreath(){ breathT ? stopBreath() : startBreath(); }
+function startBreath(){
+  const c=document.getElementById('circle'), t=document.getElementById('btext'), b=document.getElementById('breathBtn');
+  b.classList.add('on'); b.textContent='⏹️ وقّف';
+  let inhale=true;
+  const tick=()=>{ c.classList.toggle('big',inhale); t.textContent = inhale?'شهيق… 🌬️':'زفير… 😌'; inhale=!inhale; };
+  tick(); breathT=setInterval(tick,4000);
+}
+function stopBreath(){
+  clearInterval(breathT); breathT=null;
+  const c=document.getElementById('circle'), b=document.getElementById('breathBtn');
+  if(c) c.classList.remove('big');
+  document.getElementById('btext').textContent='اضغط «ابدأ»';
+  b.classList.remove('on'); b.textContent='🫧 ابدأ التنفّس';
+}
+let actx=null, rainNode=null;
+function toggleRain(){ rainNode ? stopRain() : startRain(); }
+function startRain(){
+  actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+  const len = actx.sampleRate*2, buf = actx.createBuffer(1,len,actx.sampleRate), d = buf.getChannelData(0);
+  let last=0; for(let i=0;i<len;i++){ const w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.5; }
+  const src = actx.createBufferSource(); src.buffer=buf; src.loop=true;
+  const f = actx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900;
+  const g = actx.createGain(); g.gain.value=0; g.gain.linearRampToValueAtTime(0.6, actx.currentTime+2);
+  src.connect(f).connect(g).connect(actx.destination); src.start();
+  rainNode={src,g};
+  const b=document.getElementById('rainBtn'); b.classList.add('on'); b.textContent='⏹️ وقّف المطر';
+}
+function stopRain(){
+  if(!rainNode) return;
+  try{ rainNode.src.stop(); }catch(e){}
+  rainNode=null;
+  const b=document.getElementById('rainBtn'); b.classList.remove('on'); b.textContent='🌧️ صوت مطر';
+}
+
+/* ======== للأهل ======== */
+let holdT=null;
+function lockParents(){
+  document.getElementById('lock').style.display='block';
+  document.getElementById('pbody').style.display='none';
+}
+(function(){
+  const h=document.getElementById('hold'), fill=document.getElementById('holdFill');
+  const start=e=>{ e.preventDefault(); fill.style.transition='height 3s linear'; fill.style.height='100%';
+    holdT=setTimeout(openParents,3000); };
+  const end=()=>{ clearTimeout(holdT); fill.style.transition='none'; fill.style.height='0'; };
+  h.addEventListener('pointerdown',start); h.addEventListener('pointerup',end); h.addEventListener('pointerleave',end); h.addEventListener('pointercancel',end);
+  h.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+function openParents(){
+  document.getElementById('lock').style.display='none';
+  document.getElementById('pbody').style.display='block';
+  document.getElementById('kidName').value = kid;
+  document.getElementById('nC').innerHTML = CATS.map(c=>`<option value="${c.id}">${c.e} ${c.n}</option>`).join('');
+  document.getElementById('rate').value = String(rate);
+  pickVoice(); renderMyCards(); renderDayList();
+}
+function saveName(){ kid=document.getElementById('kidName').value.trim(); save('name',kid); renderHello(); toast('انحفظ الاسم ✅'); }
+function addCard(){
+  const e=document.getElementById('nE').value.trim()||'⭐', t=document.getElementById('nT').value.trim(), c=document.getElementById('nC').value;
+  if(!t){ toast('اكتب الكلمة أول'); return; }
+  myCards.push({c,e,t}); save('cards',myCards);
+  document.getElementById('nE').value=''; document.getElementById('nT').value='';
+  renderMyCards(); toast('انضافت البطاقة ✅');
+}
+function renderMyCards(){
+  const el=document.getElementById('myCards');
+  el.innerHTML = myCards.length ? myCards.map((c,i)=>`<div class="li"><span>${c.e}</span><span class="t">${c.t}</span><button onclick="delCard(${i})">🗑️</button></div>`).join('') : '<div style="color:var(--soft);font-size:15px">بعد ما أضفت شي</div>';
+}
+function delCard(i){ myCards.splice(i,1); save('cards',myCards); renderMyCards(); }
+function renderDayList(){
+  document.getElementById('dayList').innerHTML = day.map((s,i)=>`<div class="li"><span>${s[0]}</span><span class="t">${s[1]}</span>
+    <button onclick="moveStep(${i},-1)">⬆️</button><button onclick="moveStep(${i},1)">⬇️</button><button onclick="delStep(${i})">🗑️</button></div>`).join('');
+}
+function addStep(){
+  const e=document.getElementById('dE').value.trim()||'⭐', t=document.getElementById('dT').value.trim();
+  if(!t){ toast('اكتب اسم الخطوة'); return; }
+  day.push([e,t]); save('day',day); document.getElementById('dE').value=''; document.getElementById('dT').value=''; renderDayList();
+}
+function delStep(i){ day.splice(i,1); save('day',day); if(dayPos>day.length){dayPos=day.length;save('daypos',dayPos);} renderDayList(); }
+function moveStep(i,d){ const j=i+d; if(j<0||j>=day.length) return; [day[i],day[j]]=[day[j],day[i]]; save('day',day); renderDayList(); }
+function resetDay(){ dayPos=0; save('daypos',0); toast('بدا يوم جديد ☀️'); }
+function saveRate(){ rate=parseFloat(document.getElementById('rate').value); save('rate',rate); }
+
+/* تشغيل بلا إنترنت */
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+/* بداية */
+renderHello();
+const start = location.hash.slice(1);
+if(start && document.getElementById(start) && start!=='parents') go(start);
+</script>
+</body>
+</html>

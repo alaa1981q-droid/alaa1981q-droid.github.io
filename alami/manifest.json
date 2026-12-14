@@ -1,0 +1,2 @@
+{"name":"عالمي","short_name":"عالمي","description":"تطبيق مساعد لأطفال التوحد: التواصل بالصور، جدول اليوم، المشاعر، ركن الهدوء","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#f4f7fb","theme_color":"#5b8fb9","lang":"ar","dir":"rtl",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
