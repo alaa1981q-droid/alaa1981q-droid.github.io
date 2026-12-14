@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#0b6e99">
 <meta name="color-scheme" content="only light">
 <title>أنا مسافر — ميزانية السفر والأماكن السياحية</title>
+<link rel="canonical" href="https://alaa1981q-droid.github.io/musafir/">
+<meta property="og:title" content="أنا مسافر — ميزانية السفر والأماكن السياحية">
+<meta property="og:image" content="https://alaa1981q-droid.github.io/musafir/icon-512.png">
 <meta name="description" content="أنا مسافر: اكتب الدولة ومبلغك وعدد الأيام، فيعطيك جدول صرف يومي بالدينار العراقي وعملة البلد، والأماكن السياحية والفنادق.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -256,6 +259,7 @@ a.btn{text-decoration:none}
 .nt .niq{align-self:flex-start;margin-top:3px;font-size:11.5px;font-weight:800;background:rgba(0,0,0,.28);padding:1px 6px;border-radius:8px}.ntt{font-size:13.5px;color:var(--mu);margin:10px 0 0}
 .hft{flex:none;text-align:center;font-size:12.5px;color:var(--mu)}
 .hft .updB{padding:2px 8px;font-size:12.5px}
+.hft .inB{background:linear-gradient(#ffc93c,#e8a300);color:#3a2a00;box-shadow:0 3px 0 #b07c00}
 .hf .apkbar{margin:0;flex:none;padding:8px;font-size:14px}
 
 .hg{grid-template-rows:repeat(4,1fr);gap:9px}
@@ -304,7 +308,7 @@ a.btn{text-decoration:none}
 <script src="data.js?v=26"></script><script src="zdata.js?v=26"></script><script src="zyada.js?v=26"></script><script src="masafa.js?v=27"></script>
 <script>
 (function(){
-var APP_VER='29';
+var APP_VER='30';
 var DESIGNER='تصميم: علاء المطوري';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -438,7 +442,7 @@ function home(){
   +'<button class="tile t7" data-go="kalc"><i>🔢</i><b>الحاسبة</b></button>'
   +'<button class="tile t8" data-shapp><i>📤</i><b>شارك التطبيق</b></button>'
   +'</div>';
- h+='<div class="hft">الإصدار '+APP_VER+(APKV?' — التطبيق '+APKV:'')+' — '+DESIGNER+' <button class="updB" data-upd>🔄 تحديث</button></div>';
+ h+='<div class="hft">الإصدار '+APP_VER+(APKV?' — التطبيق '+APKV:'')+' — '+DESIGNER+' <button class="updB" data-upd>🔄 تحديث</button>'+(instOK()?' <button class="updB inB" data-inst>📲 ثبّت التطبيق</button>':'')+'</div>';
  return h+'</div>'
 }
 function kalcV(){var keys=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','00','.','='];
@@ -830,7 +834,8 @@ function wireConv(c){
  a.oninput=run;f.onchange=run;document.getElementById('cvS').onclick=function(){f.value=f.value==='iqd'?'loc':'iqd';run()};
 }
 app.addEventListener('click',function(e){
- var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-done],[data-undone],[data-delid],[data-cl],[data-clr],[data-mx],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-k],[data-shapp],[data-dc],[data-dcv],[data-lc],[data-lcv],[data-lu],[data-cc],[data-gq]');if(!b)return;
+ var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-done],[data-undone],[data-delid],[data-cl],[data-clr],[data-mx],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-k],[data-shapp],[data-dc],[data-dcv],[data-lc],[data-lcv],[data-lu],[data-cc],[data-gq],[data-inst]');if(!b)return;
+ if(b.hasAttribute('data-inst')){instGo();return}
  var t=S.trips.filter(function(x){return x.id===V.id})[0];
  function byId(id){return S.trips.filter(function(x){return x.id===id})[0]}
  if(e.target.closest('[data-pkx]')){var j=+e.target.closest('[data-pkx]').dataset.pkx;delete S.pack.ok[S.pack.my[j]];S.pack.my.splice(j,1);save();render();return}
@@ -886,6 +891,18 @@ function hard(){var p=[];if(window.caches)p.push(caches.keys().then(function(k){
  Promise.all(p).then(function(){location.replace(location.pathname+'?upd='+Date.now())})}
 if(/[?&]upd=/.test(location.search))history.replaceState(null,'',location.pathname);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+// v30 التثبيت من المتصفح (بدون سوق بلاي)
+var BIP=null;
+function instOK(){return !window.MusafirApp&&!INWV&&!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)&&!navigator.standalone&&!localStorage.getItem('msf_inst')}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e});
+window.addEventListener('appinstalled',function(){localStorage.setItem('msf_inst','1');BIP=null;toast('✅ تثبّت التطبيق، تلقاه بشاشة موبايلك');render()});
+function instGo(){
+ if(BIP){BIP.prompt();BIP.userChoice.then(function(c){if(c&&c.outcome==='accepted')localStorage.setItem('msf_inst','1');BIP=null;render()});return}
+ var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),how;
+ if(ios)how='<p>1️⃣ افتح الرابط بمتصفح <b>سفاري</b>.</p><p>2️⃣ اضغط زر المشاركة ⬆️ تحت الشاشة.</p><p>3️⃣ اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة».</p>';
+ else if(/Android/.test(ua))how='<p>1️⃣ افتح الرابط بمتصفح <b>كروم</b>.</p><p>2️⃣ اضغط النقاط الثلاث ⋮ فوق.</p><p>3️⃣ اختر <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية».</p>';
+ else how='<p>1️⃣ افتح الرابط بمتصفح <b>كروم</b> أو <b>إيدج</b>.</p><p>2️⃣ اضغط أيقونة التثبيت 🖥️⬇️ بآخر شريط العنوان فوق، أو النقاط الثلاث ⋮ ← «تثبيت أنا مسافر».</p>';
+ sheet('<h3>📲 ثبّت «أنا مسافر» على جهازك</h3>'+how+'<p>🌐 الرابط: <b dir="ltr">alaa1981q-droid.github.io/musafir</b></p><p>بعدها تلقى أيقونته بشاشتك، وينفتح مثل أي تطبيق ويشتغل حتى بلا إنترنت.</p>')}
 render();getLive();getAu();
 document.addEventListener('visibilitychange',function(){if(!document.hidden){getLive();getAu()}});
 window.__MS={S:S,calc:calc,rate:rate,go:go};
