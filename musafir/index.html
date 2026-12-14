@@ -138,6 +138,7 @@ label{font-size:17px;font-weight:700}
 .stc{display:inline-block;color:#fff;border-radius:9px;padding:0 9px;font-size:13px;font-weight:700;margin-bottom:2px}
 .trip b{display:block}.arr{font-size:24px;color:#9bb}
 .sec{margin:16px 4px 8px;font-size:19px;font-weight:800;color:var(--bd)}
+.iqg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.iqg div{background:#f3f9fc;border:1px solid var(--ln);border-radius:14px;padding:9px;text-align:center;box-shadow:0 2px 0 #d3e2ea}.iqg .mk{background:#fff5e8;border-color:#f4d9a5}.iqg b{display:block;font-size:24px;font-weight:800;color:var(--bd)}.iqg small{display:block;color:var(--mu);font-size:14px}
 .rbox{display:flex;align-items:center;gap:10px}.rbox span{flex:1}.rbox b{font-size:19px}
 .big2{font-size:19px;padding:15px}
 textarea{width:100%;padding:12px;border:2px solid var(--ln);border-radius:13px;background:#fbfdfe;font:inherit;font-size:17px;resize:vertical}
@@ -163,10 +164,10 @@ textarea:focus{outline:0;border-color:var(--b)}
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 (function(){
-var APP_VER='2';
+var APP_VER='3';
 var DESIGNER='تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a>';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -183,6 +184,26 @@ function ask(msg,yes,cb){sheet('<h3>'+msg+'</h3><div class="nav"><button class="
 
 /* ===== الأسعار ===== */
 function iqd(){return S.mk.IQD||window.MS_IQD}
+function cbk(){return S.cb||1550}
+function h100(v){return nf(Math.round(v*100/1000*10)/10)+' ألف'} // سعر الـ100 دولار بالألف
+function iqIn(v){v=num(v);return v<1000?v*10:v>=10000?v/100:v} // 165 أو 1650 أو 165000 → دينار للدولار
+function dayAgo(t){if(!t)return '';var d=Math.floor((Date.now()-t)/864e5);return d<=0?'اليوم':d===1?'أمس':'قبل '+nf(d)+' أيام'}
+function iqCard(){var old=!S.mkT||Date.now()-S.mkT>3*864e5;
+ return '<div class="card iqc"><h2>💵 سعر الدولار في العراق</h2><div class="iqg"><div><small>🏦 البنك المركزي</small><b>'+h100(cbk())+'</b><small>للـ100 دولار</small></div><div class="mk"><small>💱 السوق (الصرافة)</small><b>'+h100(iqd())+'</b><small>للـ100 دولار</small></div></div>'
+ +'<div class="hint">'+(S.mkT?'عدّلت سعر السوق '+dayAgo(S.mkT)+'. ':'')+'كل الحسابات بالتطبيق تكون بسعر السوق.</div>'
+ +(old?'<div class="tip" style="margin-top:8px">⚠️ سعر السوق يتغيّر كل يوم؛ اكتب سعر اليوم حتى يكون الحساب صحيحًا.</div>':'')
+ +'<div class="nav"><button class="btn o" data-mk="IQD">✏️ اكتب سعر السوق اليوم</button><button class="btn w sm" data-cb>🏦 سعر البنك</button></div></div>'}
+function editIQ(cb){
+ var v=cb?cbk():iqd();
+ sheet('<h3>'+(cb?'🏦 سعر البنك المركزي':'💱 سعر الدولار بالسوق اليوم')+'</h3><p class="hint">اكتب سعر الـ100 دولار بالألف، مثل ما نقول بالسوق: مثلًا 165 يعني 100 دولار = 165 ألف دينار.</p><input id="mA" inputmode="decimal" value="'+(Math.round(v/10*10)/10)+'"><div class="out" id="mO"></div><div class="nav"><button class="btn g" id="mOk">✅ احفظ</button><button class="btn w" id="mX">رجوع</button></div>',function(el,close){
+  var o=el.querySelector('#mO'),a=el.querySelector('#mA');
+  function sh(){var r=iqIn(a.value);o.innerHTML=r?'100 دولار = '+nf(Math.round(r*100))+' دينار<div class="hint">الدولار الواحد = '+nf(Math.round(r))+' دينار</div>':''}
+  a.oninput=sh;sh();
+  el.querySelector('#mX').onclick=close;
+  el.querySelector('#mOk').onclick=function(){var r=iqIn(a.value);if(!(r>500&&r<10000)){toast('اكتب سعرًا صحيحًا، مثل 165');return}
+   if(cb)S.cb=r;else{S.mk.IQD=r;S.mkT=Date.now()}save();close();render();toast('✅ تم حفظ السعر')}
+ })
+}
 function rate(cur){ // كم وحدة من العملة لكل دولار
  if(cur==='USD')return 1;
  var c=null;for(var i=0;i<C.length;i++)if(C[i].cur===cur){c=C[i];break}
@@ -252,7 +273,7 @@ function home(){
   +'</div>';
  var up=S.trips.filter(function(t){return stOf(t)==='u'}).sort(function(a,b){return a.start<b.start?-1:1})[0];
  if(up)h+='<h3 class="sec">🗓️ رحلتك القادمة</h3>'+tripCard(up);
- h+='<div class="card rbox"><span>💵 الدولار في العراق</span><b>'+nf(iqd())+' دينار</b><button class="btn w sm" data-mk="IQD">✏️ عدّل</button></div>';
+ h+=iqCard();
  return h+'</div>'+foot()
 }
 function tripsV(){
@@ -331,7 +352,7 @@ function tbV(t,k){
 }
 function cuV(t,k){
  var c=k.c,r=rate(c.cur)/(c.div||1),h='<div class="card"><h2>💱 أسعار العملة</h2>';
- h+='<div class="rt"><span>💵 1 دولار في العراق</span><b>'+nf(iqd())+' دينار</b></div>';
+ h+='<div class="rt"><span>💵 100 دولار بالسوق في العراق</span><b>'+h100(iqd())+' دينار</b></div><div class="rt"><span>🏦 100 دولار بالبنك المركزي</span><b>'+h100(cbk())+' دينار</b></div>';
  if(c.cur!=='USD'){
   h+='<div class="rt"><span>💵 1 دولار في '+c.n+'</span><b>'+nf(r,r<10?3:0)+' '+c.cn+'</b></div>';
   var p=r/iqd()*1000;
@@ -408,7 +429,7 @@ function cvBox(c){return '<div class="card"><h2>🧮 حاسبة سريعة</h2><
 function calcV(){
  var cid=V.cid||S.lastC||'ir',c=cOf(cid),r=rate(c.cur)/(c.div||1);
  var h=top('💱 حاسبة العملات','حوّل بين الدينار العراقي وعملة أي دولة',1)+'<div class="wrap"><div class="card"><label>🌍 اختر الدولة</label><select id="ccS">'+C.filter(function(x){return x.cur!=='USD'}).map(function(x){return '<option value="'+x.id+'"'+(x.id===cid?' selected':'')+'>'+x.f+' '+x.n+' — '+x.cn+'</option>'}).join('')+'</select>';
- h+='<div class="rt"><span>💵 1 دولار في العراق</span><b>'+nf(iqd())+' دينار</b></div><div class="rt"><span>💵 1 دولار في '+c.n+'</span><b>'+nf(r,r<10?3:0)+' '+c.cn+'</b></div><div class="rt"><span>🇮🇶 1000 دينار</span><b>'+nf(r/iqd()*1000,r/iqd()*1000<10?2:0)+' '+c.cn+'</b></div><div class="hint">'+srcOf(c)+'</div>';
+ h+='<div class="rt"><span>💵 100 دولار بالسوق في العراق</span><b>'+h100(iqd())+' دينار</b></div><div class="rt"><span>💵 1 دولار في '+c.n+'</span><b>'+nf(r,r<10?3:0)+' '+c.cn+'</b></div><div class="rt"><span>🇮🇶 1000 دينار</span><b>'+nf(r/iqd()*1000,r/iqd()*1000<10?2:0)+' '+c.cn+'</b></div><div class="hint">'+srcOf(c)+'</div>';
  h+='<div class="nav"><button class="btn w sm" data-mk="IQD">✏️ سعر الدولار بالعراق</button><button class="btn w sm" data-mk="'+c.cur+'">✏️ سعر '+c.cn+'</button></div><div style="margin-top:10px"><button class="btn sm" data-live>🔄 حدّث الأسعار من الإنترنت</button></div></div>'+cvBox(c);
  return h+'</div>'+foot()
 }
@@ -461,6 +482,7 @@ function listSp(t,i){
  })
 }
 function editMk(cur){
+ if(cur==='IQD')return editIQ(0);
  var c=null;C.forEach(function(x){if(x.cur===cur)c=x});
  var isI=cur==='IQD',cur0=isI?iqd():rate(cur)/(c.div||1),nm=isI?'دينار':c.cn;
  sheet('<h3>✏️ '+(isI?'سعر الدولار في العراق':'سعر '+c.cn)+'</h3><p class="hint">اكتب كم '+nm+' تأخذ مقابل 1 دولار من الصرافة اليوم.</p><input id="mA" inputmode="decimal" value="'+Math.round(cur0*1000)/1000+'"><div class="nav"><button class="btn g" id="mOk">✅ احفظ</button>'+(S.mk[cur]?'<button class="btn w" id="mR">↩️ السعر الافتراضي</button>':'')+'<button class="btn w" id="mX">رجوع</button></div>',function(el,close){
@@ -488,7 +510,7 @@ function wireConv(c){
  a.oninput=run;f.onchange=run;document.getElementById('cvS').onclick=function(){f.value=f.value==='iqd'?'loc':'iqd';run()};
 }
 app.addEventListener('click',function(e){
- var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst]');if(!b)return;
+ var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb]');if(!b)return;
  var t=S.trips.filter(function(x){return x.id===V.id})[0];
  function byId(id){return S.trips.filter(function(x){return x.id===id})[0]}
  if(e.target.closest('[data-pkx]')){var j=+e.target.closest('[data-pkx]').dataset.pkx;delete S.pack.ok[S.pack.my[j]];S.pack.my.splice(j,1);save();render();return}
@@ -510,6 +532,7 @@ app.addEventListener('click',function(e){
  else if(b.hasAttribute('data-edit'))go('edit',{id:t.id});
  else if(b.hasAttribute('data-del'))ask('تحذف رحلة '+cOf(t.cid).n+' مع مصاريفها ومفكرتها؟ لا ترجع بعد الحذف.','🗑️ نعم، احذفها',function(){S.trips=S.trips.filter(function(x){return x.id!==t.id});save();go('trips')});
  else if(b.dataset.mk)editMk(b.dataset.mk);
+ else if(b.hasAttribute('data-cb'))editIQ(1);
  else if(b.hasAttribute('data-live'))getLive(1);
  else if(b.hasAttribute('data-upd'))updChk();
 });
