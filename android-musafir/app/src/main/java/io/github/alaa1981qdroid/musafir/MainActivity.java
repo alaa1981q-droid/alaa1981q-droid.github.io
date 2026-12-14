@@ -1,6 +1,7 @@
 package io.github.alaa1981qdroid.musafir;
 
-import android.app.Activity;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -15,7 +16,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 /** «أنا مسافر»: يفتح الموقع داخل التطبيق، ويعمل بلا إنترنت بعد أول فتح (ذاكرة الموقع). */
-public class MainActivity extends Activity {
+public class MainActivity extends ComponentActivity {
     static final String SITE = "https://alaa1981q-droid.github.io/musafir/";
     WebView web;
 
@@ -55,12 +56,12 @@ public class MainActivity extends Activity {
         });
         // علامة للصفحة: إحنا داخل التطبيق، فزر الرجوع يمرّ من الصفحة نفسها
         web.addJavascriptInterface(new Object() {
-            @JavascriptInterface public String ver() { return "3"; }
+            @JavascriptInterface public String ver() { return "4"; }
         }, "MusafirApp");
-        if (Build.VERSION.SDK_INT >= 33) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
-        }
+        // زر الرجوع (الطريقة الرسمية الحديثة، تشتغل مع كل نسخ أندرويد ومع الرجوع بالسحب)
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { goBack(); }
+        });
         if (b != null) web.restoreState(b); else web.loadUrl(SITE);
     }
 
@@ -82,6 +83,4 @@ public class MainActivity extends Activity {
             finish();
         });
     }
-    @SuppressWarnings("deprecation")
-    @Override public void onBackPressed() { goBack(); }
 }

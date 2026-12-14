@@ -204,6 +204,7 @@ textarea:focus{outline:0;border-color:var(--b)}
 .ctry button{border-radius:18px;padding:10px 4px;box-shadow:0 4px 0 #cfdde6}
 .sec{display:flex;align-items:center;gap:8px}
 .sec::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#b9d9ea)}
+.apkbar{display:block;margin:0 14px 10px;background:#fdecea;border:2px solid #e9a19b;color:#8c1d16;border-radius:16px;padding:12px;font-weight:800;text-align:center;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.top .pl{animation:none}}
 </style>
 </head>
@@ -212,7 +213,7 @@ textarea:focus{outline:0;border-color:var(--b)}
 <script src="data.js?v=5"></script>
 <script>
 (function(){
-var APP_VER='8';
+var APP_VER='9';
 var DESIGNER='تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a>';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -312,7 +313,10 @@ window.msBack=msBack;
 window.addEventListener('popstate',function(){if(window.MusafirApp)return;if(msBack())history.pushState({s:1},'')});
 
 function top(title,sub,back){return '<div class="top"><span class="pl">✈️</span>'+(back?'<button class="back" data-bk="'+(back===1?'home':back)+'">→ رجوع</button>':'')+'<h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
-function foot(){return '<div class="foot">أنا مسافر · الإصدار '+APP_VER+' <button class="updB" data-upd>🔄 تحديث</button><br>'+DESIGNER+'</div>'}
+var APKV=(window.MusafirApp&&MusafirApp.ver&&+MusafirApp.ver())||0,INWV=/; wv\)/.test(navigator.userAgent);
+var APKURL='https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/musafir/musafir.apk';
+function apkBar(){return INWV&&APKV<4?'<a class="apkbar" href="'+APKURL+'">📥 نزّل نسخة التطبيق الجديدة حتى يشتغل زر الرجوع بالهاتف — اضغط هنا ثم ثبّتها</a>':''}
+function foot(){return apkBar()+'<div class="foot">أنا مسافر · الإصدار '+APP_VER+(APKV?' · التطبيق '+APKV:'')+' <button class="updB" data-upd>🔄 تحديث</button><br>'+DESIGNER+'</div>'}
 function stOf(t){var i=todayIdx(t);return i<0?'u':i<t.days?'n':'d'}
 var STN={u:['🗓️','رحلة قادمة','#0b6e99'],n:['🟢','رحلتك الآن','#1f9d6b'],d:['📔','رحلة سابقة','#8a5a1c']};
 function tripCard(t){var k=calc(t),c=k.c,st=stOf(t),sn=STN[st],ti=todayIdx(t),dn=0;for(var i in (t.dy||{}))if(t.dy[i].tx||(t.dy[i].pv||[]).length)dn++;
@@ -321,7 +325,7 @@ function tripCard(t){var k=calc(t),c=k.c,st=stOf(t),sn=STN[st],ti=todayIdx(t),dn
 function sorted(){return S.trips.slice().sort(function(a,b){return a.start<b.start?1:-1})}
 
 function home(){
- var h=top('✈️ أنا مسافر','ميزانيتك، عملة البلد، الأماكن والفنادق، ومفكرة رحلاتك')+'<div class="wrap">';
+ var h=top('✈️ أنا مسافر','ميزانيتك، عملة البلد، الأماكن والفنادق، ومفكرة رحلاتك')+'<div class="wrap">'+apkBar().replace('apkbar"','apkbar" style="margin:0 0 12px"');
  h+=fxBoard();
  var now=S.trips.filter(function(t){return stOf(t)==='n'})[0];
  if(now){var k=calc(now),c=k.c,ti=k.ti,sp=k.dsp[ti]||0,al=k.spent?k.rec:k.base;
