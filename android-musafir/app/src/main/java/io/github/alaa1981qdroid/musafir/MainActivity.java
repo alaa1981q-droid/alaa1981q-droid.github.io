@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Window;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -42,6 +43,14 @@ public class MainActivity extends Activity {
                     "text/html", "utf-8", null);
             }
         });
+        // علامة للصفحة: إحنا داخل التطبيق، فزر الرجوع يمرّ من الصفحة نفسها
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface public String ver() { return "2"; }
+        }, "MusafirApp");
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        }
         if (b != null) web.restoreState(b); else web.loadUrl(SITE);
     }
 
@@ -55,5 +64,14 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+    /** زر الرجوع بالهاتف: الصفحة ترجع خطوة وحدة (تسدّ النافذة أو ترجع للشاشة السابقة)، وبالواجهة يطلع من التطبيق. */
+    void goBack() {
+        web.evaluateJavascript("window.msBack?String(msBack()):'x'", v -> {
+            if (v != null && v.contains("true")) return;
+            if (v != null && v.contains("x") && web.canGoBack()) { web.goBack(); return; }
+            finish();
+        });
+    }
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() { goBack(); }
 }

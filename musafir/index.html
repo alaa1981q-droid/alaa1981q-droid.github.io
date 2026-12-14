@@ -183,6 +183,27 @@ textarea:focus{outline:0;border-color:var(--b)}
 .oth{background:linear-gradient(#fff,#eef5f9);color:var(--bd);box-shadow:0 4px 0 #b9cfdb;border:1px solid var(--ln);margin-bottom:6px;font-size:16.5px}
 .crow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px dashed var(--ln);background:none;padding:10px 2px;font:inherit;text-align:start;cursor:pointer;color:var(--ink)}
 .crow.iqr{background:#fff7ec;border-radius:12px;padding:10px 8px;cursor:default}.crow:last-child{border-bottom:0}.crow .fl{font-size:32px}.crow .cn{flex:1}.crow .cn b{display:block;font-size:18px}.crow .cn small,.crow .cv small{color:var(--mu);font-size:13.5px;display:block}.crow .cv{text-align:left}.crow .cv b{font-size:16px;color:var(--bd)}
+
+/* v7: أزرار أجمل */
+.tiles{gap:14px}
+.tile{position:relative;overflow:hidden;background:#fff;border:1.5px solid var(--d);border-radius:24px;padding:18px 10px 16px;box-shadow:0 6px 0 var(--d),0 12px 22px rgba(20,60,80,.13)}
+.tile::before{content:"";position:absolute;inset:auto -20% 62% -20%;height:120%;background:radial-gradient(ellipse at top,var(--c),transparent 70%);opacity:.9;z-index:0}
+.tile>*{position:relative;z-index:1}
+.tile i{width:72px;height:72px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;background:linear-gradient(145deg,#fff,var(--c));box-shadow:inset 0 -4px 0 rgba(0,0,0,.06),0 4px 10px rgba(0,0,0,.12)}
+.tile b{font-size:19.5px;color:#14303d}
+.t1{--c:#bff0d8;--d:#5fbf92}.t2{--c:#ffdcb3;--d:#e39a4c}.t3{--c:#cfe5fb;--d:#6ea6dd}.t4{--c:#ddd2fb;--d:#9b86da}.t5{--c:#fbd0dc;--d:#d97d96}.t6{--c:#fff0a8;--d:#d6b43c}
+.fxb .nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fxb .nav .btn{padding:10px 4px;font-size:15px;border-radius:14px;flex:none}
+.oth{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:start;background:linear-gradient(135deg,#0e8ac0,#0b6e99);color:#fff;border:0;box-shadow:0 5px 0 #074d6b,0 10px 18px rgba(0,60,90,.22);border-radius:20px;padding:14px 16px;font-size:17px;line-height:1.4}
+.oth i{font-style:normal;font-size:34px}
+.oth span{flex:1}.oth small{display:block;font-weight:600;opacity:.9;font-size:14px}
+.oth .ar{font-size:26px;opacity:.85}
+.btn{border-radius:16px;letter-spacing:0}
+.back{border-radius:14px;padding:7px 14px;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.tabs button{border-radius:16px;padding:9px 2px}
+.ctry button{border-radius:18px;padding:10px 4px;box-shadow:0 4px 0 #cfdde6}
+.sec{display:flex;align-items:center;gap:8px}
+.sec::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#b9d9ea)}
 @media (prefers-reduced-motion:reduce){.top .pl{animation:none}}
 </style>
 </head>
@@ -191,7 +212,7 @@ textarea:focus{outline:0;border-color:var(--b)}
 <script src="data.js?v=5"></script>
 <script>
 (function(){
-var APP_VER='6';
+var APP_VER='7';
 var DESIGNER='تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a>';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -278,10 +299,19 @@ function calc(t){
 
 /* ===== الشاشات ===== */
 var V={s:'home'};
-function go(s,o){V=Object.assign({s:s},o||{});render();scrollTo(0,0);if(s!=='home')history.pushState({s:1},'')}
-window.addEventListener('popstate',function(){var ov=document.querySelector('.ov');if(ov){ov.remove();history.pushState({s:1},'');return}if(V.s!=='home'){V={s:'home'};render()}});
+var NAV=[],SCY={};
+function key(v){return v.s+'|'+(v.id||'')+'|'+(v.cid||'')}
+function go(s,o){if(s==='home'){NAV=[];V={s:'home'};render();scrollTo(0,0);return}
+ SCY[key(V)]=scrollY;NAV.push(V);if(NAV.length>30)NAV.shift();V=Object.assign({s:s},o||{});render();scrollTo(0,0);history.pushState({s:1},'')}
+// رجوع خطوة وحدة: يسدّ النافذة المفتوحة، أو يرجع للشاشة السابقة. يرجّع false إذا إحنا بالواجهة (يطلع من التطبيق)
+function msBack(){var ov=document.querySelector('.ov');if(ov){ov.remove();return true}
+ if(V.s==='home')return false;
+ var p=NAV.pop()||{s:'home'};if(p.s==='new'||p.s==='edit')p=NAV.pop()||{s:'home'};
+ V=p;render();var y=SCY[key(V)]||0;setTimeout(function(){scrollTo(0,y)},0);return true}
+window.msBack=msBack;
+window.addEventListener('popstate',function(){if(window.MusafirApp)return;if(msBack())history.pushState({s:1},'')});
 
-function top(title,sub,back){return '<div class="top"><span class="pl">✈️</span>'+(back?'<button class="back" data-go="'+(back===1?'home':back)+'">→ رجوع</button>':'')+'<h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
+function top(title,sub,back){return '<div class="top"><span class="pl">✈️</span>'+(back?'<button class="back" data-bk="'+(back===1?'home':back)+'">→ رجوع</button>':'')+'<h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
 function foot(){return '<div class="foot">أنا مسافر · الإصدار '+APP_VER+' <button class="updB" data-upd>🔄 تحديث</button><br>'+DESIGNER+'</div>'}
 function stOf(t){var i=todayIdx(t);return i<0?'u':i<t.days?'n':'d'}
 var STN={u:['🗓️','رحلة قادمة','#0b6e99'],n:['🟢','رحلتك الآن','#1f9d6b'],d:['📔','رحلة سابقة','#8a5a1c']};
@@ -347,6 +377,7 @@ function form(t){
   if(m){e.textContent='⚠️ '+m;e.style.display='block';return}
   var nt={id:t.id||Date.now().toString(36),cid:cid,city:cs?cs.value:'',amt:a,unit:unit,days:d,ppl:p,start:s,sp:t.sp||{}};
   if(t.id)S.trips=S.trips.map(function(x){return x.id===t.id?nt:x});else S.trips.push(nt);
+  var tp=NAV[NAV.length-1];if(tp&&tp.s==='trip'&&tp.id===nt.id)NAV.pop();
   save();V={s:'trip',id:nt.id,tab:'tb'};render();scrollTo(0,0)
  }
 }
@@ -475,10 +506,10 @@ function fxBoard(){
  h+='<div class="fxr"><div class="fl">🇮🇷</div><div class="fx1"><b>إيران</b><small>للدولار الواحد</small></div><div class="fx3"><b>'+vL(rate('IRR')/10)+'</b> <small>تومان</small></div></div>';
  h+='<div class="fxr"><div class="fl">🇹🇷</div><div class="fx1"><b>تركيا</b><small>للدولار الواحد</small></div><div class="fx3"><b>'+vL(rate('TRY'))+'</b> <small>ليرة</small></div></div>';
  h+=man?'<div class="hint">✏️ سعر سوق العراق كتبته أنت '+dayAgo(S.mkt.IQD)+'.'+(auT('iq')?' <a href="#" data-auto style="color:#0b6e99">ارجع للسعر التلقائي</a>':'')+'</div>':S.au&&S.au.iq?'<div class="hint">📡 الأسعار تتحدّث وحدها. سوق العراق من بورصة الكفاح ببغداد، آخر سعر '+fDate(auT('iq'))+'.</div>':'<div class="hint">اتصل بالإنترنت حتى تتحدّث الأسعار وحدها.</div>';
- h+='<div class="nav"><button class="btn sm" data-au>🔄 حدّث الأسعار</button><button class="btn w sm" data-mk="IQD">✏️ سعر صرّافك</button><button class="btn w sm" data-cb>🏦 سعر البنك</button></div></div>';
+ h+='<div class="nav"><button class="btn sm" data-au>🔄 حدّث</button><button class="btn w sm" data-mk="IQD">✏️ صرّافك</button><button class="btn w sm" data-cb>🏦 البنك</button></div></div>';
  h+='<div class="fx1k"><div><span>🇮🇶 1000 دينار</span><b>= '+vL(per1k(ir))+' تومان</b></div><div><span>🇮🇶 1000 دينار</span><b>= '+vL(per1k(tr))+' ليرة تركية</b></div></div>';
  h+=dcBox([ir,tr]);
- h+='<button class="btn full oth" data-go="calc">🌍 عملات باقي الدول: سوريا، لبنان، الإمارات، السعودية… ‹</button>';
+ h+='<button class="btn full oth" data-go="calc"><i>🌍</i><span>عملات باقي الدول<small>سوريا، لبنان، الإمارات، السعودية، الأردن…</small></span><b class="ar">‹</b></button>';
  return h
 }
 function calcV(){
@@ -569,11 +600,12 @@ function wireConv(c){
  a.oninput=run;f.onchange=run;document.getElementById('cvS').onclick=function(){f.value=f.value==='iqd'?'loc':'iqd';run()};
 }
 app.addEventListener('click',function(e){
- var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-dc],[data-dcv],[data-cc]');if(!b)return;
+ var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-dc],[data-dcv],[data-cc]');if(!b)return;
  var t=S.trips.filter(function(x){return x.id===V.id})[0];
  function byId(id){return S.trips.filter(function(x){return x.id===id})[0]}
  if(e.target.closest('[data-pkx]')){var j=+e.target.closest('[data-pkx]').dataset.pkx;delete S.pack.ok[S.pack.my[j]];S.pack.my.splice(j,1);save();render();return}
- if(b.dataset.go)go(b.dataset.go);
+ if(b.dataset.bk){if(NAV.length)msBack();else go(b.dataset.bk)}
+ else if(b.dataset.go)go(b.dataset.go);
  else if(b.dataset.open)go('trip',{id:b.dataset.open,tab:'tb'});
  else if(b.dataset.tab){V.tab=b.dataset.tab;render()}
  else if(b.dataset.add!=null)addSp(t,+b.dataset.add);
@@ -589,7 +621,7 @@ app.addEventListener('click',function(e){
  else if(b.hasAttribute('data-bak'))bak();
  else if(b.hasAttribute('data-rst'))rst();
  else if(b.hasAttribute('data-edit'))go('edit',{id:t.id});
- else if(b.hasAttribute('data-del'))ask('تحذف رحلة '+cOf(t.cid).n+' مع مصاريفها ومفكرتها؟ لا ترجع بعد الحذف.','🗑️ نعم، احذفها',function(){S.trips=S.trips.filter(function(x){return x.id!==t.id});save();go('trips')});
+ else if(b.hasAttribute('data-del'))ask('تحذف رحلة '+cOf(t.cid).n+' مع مصاريفها ومفكرتها؟ لا ترجع بعد الحذف.','🗑️ نعم، احذفها',function(){S.trips=S.trips.filter(function(x){return x.id!==t.id});NAV=NAV.filter(function(v){return v.id!==t.id});save();V={s:'trips'};render();scrollTo(0,0)});
  else if(b.dataset.mk)editMk(b.dataset.mk);
  else if(b.hasAttribute('data-cb'))editIQ(1);
  else if(b.hasAttribute('data-au')){getAu(1);getLive(1)}
