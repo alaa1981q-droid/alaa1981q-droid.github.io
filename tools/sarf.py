@@ -53,6 +53,14 @@ try:
 except Exception as e:
     print('ir error', e)
 
+# --- باقي العملات (السعر العام مقابل الدولار)
+try:
+    j = json.loads(get('https://open.er-api.com/v6/latest/USD'))
+    W = ['TRY','SYP','LBP','JOD','EGP','AED','SAR','QAR','OMR','KWD','GEL','AZN','MYR','THB','RUB','GBP','EUR','INR','IQD','IRR']
+    out['fx'] = {k: j['rates'][k] for k in W if k in j.get('rates', {})}
+except Exception as e:
+    print('fx error', e)
+
 print(json.dumps(out, ensure_ascii=False))
 if 'iq' not in out and 'ir' not in out:
     sys.exit(1)
@@ -78,7 +86,7 @@ if tok and repo:
     old = api('GET', '/contents/sarf.json?ref=sarf')
     if old:  # نحتفظ بآخر سعر معروف إذا فشل أحد المصدرين هذه المرة
         prev = json.loads(base64.b64decode(old['content']))
-        for k in ('iq', 'ir'):
+        for k in ('iq', 'ir', 'fx'):
             if k not in out and k in prev:
                 out[k] = prev[k]
     body = {'message': 'sarf ' + time.strftime('%Y-%m-%d %H:%M'), 'branch': 'sarf',
