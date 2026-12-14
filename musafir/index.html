@@ -114,6 +114,7 @@ input:focus,select:focus{outline:0;border-color:var(--b)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17242c;color:#fff;padding:10px 16px;border-radius:12px;z-index:80;font-size:14.5px;max-width:90vw}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .map{color:var(--b);font-weight:700;text-decoration:none;white-space:nowrap;font-size:14px;border:1px solid #b9d9ea;border-radius:10px;padding:4px 8px;background:#f0f8fc}
+.fab{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.fab button{flex:1 1 30%;border:1px solid var(--ln);background:#fff;border-radius:11px;padding:8px 4px;font:inherit;font-size:15px;font-weight:700;color:var(--ink)}.fab button.on{background:var(--b);color:#fff;border-color:var(--b)}
 .chip{display:inline-block;background:#e3f4fc;color:var(--bd);border-radius:10px;padding:2px 9px;font-size:13px;font-weight:700;margin:2px}
 
 /* v2: خط أكبر وأوضح + الواجهة الجديدة */
@@ -308,7 +309,7 @@ a.btn{text-decoration:none}
 <script src="data.js?v=26"></script><script src="zdata.js?v=26"></script><script src="zyada.js?v=26"></script><script src="masafa.js?v=27"></script>
 <script>
 (function(){
-var APP_VER='30';
+var APP_VER='31';
 var DESIGNER='تصميم: علاء المطوري';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -535,7 +536,7 @@ function tripV(){
  var k=calc(t),c=k.c,tab=V.tab||'tb';
  var h=top(c.f+' '+esc(c.n)+(tCs(t).length?' — '+esc(cityTxt(t)):''),nf(t.days)+' أيام، '+nf(t.ppl)+(t.ppl>1?' مسافرين':' مسافر')+'، '+dTxt(dOf(t,0))+' ← '+dTxt(dOf(t,t.days-1)),'trips')+'<div class="wrap">';
  h+='<div class="tabs t3">'+[['tb','📅','الجدول'],['dy','📔','المفكرة'],['mh','🧭','مهم'],['cu','💱','العملة'],['pl','📍','الأماكن'],['ho','🏨','الفنادق']].map(function(x){return '<button data-tab="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'"><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div>';
- if(tab==='tb')h+=tbV(t,k);else if(tab==='dy')h+=dyV(t,k);else if(tab==='cu')h+=cuV(t,k);else if(tab==='mh')h+=ZY.mh(c,tCs(t)[0]||'',t);else h+=plV(t,k,tab);
+ if(tab==='tb')h+=tbV(t,k)+(t.done||stOf(t)==='d'?'':hjzV(t,k));else if(tab==='dy')h+=dyV(t,k);else if(tab==='cu')h+=cuV(t,k);else if(tab==='mh')h+=ZY.mh(c,tCs(t)[0]||'',t);else h+=(tab==='ho'&&!t.done?'<div class="card">'+hjzHo(t,k.c,hjzTo(t,k.c))+'</div>':'')+plV(t,k,tab);
  h+=(t.done?'<div class="nav"><button class="btn w sm" data-undone>↩️ أرجعها رحلتي الحالية</button></div>':'<button class="btn g full" data-done style="margin-top:12px">✅ انتهت الرحلة — احفظها</button>');
  h+='<div class="nav"><button class="btn w sm" data-edit>✏️ عدّل الرحلة</button><button class="btn w sm" data-del>🗑️ احذف الرحلة</button></div>';
  app.innerHTML=h+'</div>'+foot();
@@ -584,6 +585,48 @@ function cuV(t,k){
 }
 function tCs(t){return t.cs||(t.city?[t.city]:[])}
 function cityTxt(t){return tCs(t).join('، ')}
+// v31 حجز الطيران والفندق: أزرار تفتح Skyscanner / جوجل / Booking جاهزة بالرحلة (الحجز والدفع بموقعهم)
+var HJZ_FROM=[['BGW','بغداد','Baghdad'],['BSR','البصرة','Basra'],['NJF','النجف','Najaf'],['EBL','أربيل','Erbil'],['ISU','السليمانية','Sulaymaniyah']];
+var HJZ={'أربيل':['EBL','Erbil'],'مصايف أربيل':['EBL','Shaqlawa'],'دهوك':['EBL','Duhok'],'مصايف دهوك':['EBL','Duhok'],'السليمانية':['ISU','Sulaymaniyah'],'مصايف السليمانية':['ISU','Sulaymaniyah'],'دوكان ورانية ودربندخان':['ISU','Dukan'],'كربلاء والنجف':['NJF','Karbala'],'بغداد':['BGW','Baghdad'],'بابل والجنوب':['NJF','Hillah'],
+'مشهد':['MHD','Mashhad'],'شمال إيران: رامسر وتنكابن':['RZR','Ramsar'],'شمال إيران: كلاردشت وچالوس':['NSH','Chalus'],'شمال إيران: رشت وماسوله وأنزلي':['RAS','Rasht'],'شمال إيران: آستارا وساري وبابلسر':['SRY','Babolsar'],'شمال إيران: فيلبند ودماوند':['IKA','Damavand'],'جزيرة كيش':['KIH','Kish Island'],'تبريز وكاشان ويزد':['TBZ','Tabriz'],'قم':['IKA','Qom'],'طهران':['IKA','Tehran'],'أصفهان':['IFN','Isfahan'],'شيراز':['SYZ','Shiraz'],
+'إسطنبول':['IST','Istanbul'],'طرابزون':['TZX','Trabzon'],'بورصة':['IST','Bursa'],'أنطاليا':['AYT','Antalya'],'صبنجة ومعشوقية':['SAW','Sapanca'],'بولو وأبانت':['SAW','Bolu'],'كبادوكيا':['NAV','Cappadocia'],'يالوفا':['IST','Yalova'],'بودروم وفتحية وباموكالة':['BJV','Bodrum'],
+'دمشق':['DAM','Damascus'],'الساحل السوري':['LTK','Latakia'],'بلودان والزبداني':['DAM','Bloudan'],'حلب وحماة':['ALP','Aleppo'],
+'بيروت':['BEY','Beirut'],'الجبل والجنوب':['BEY','Lebanon'],'جبيل وفاريا':['BEY','Byblos'],
+'عمّان':['AMM','Amman'],'البتراء ووادي رم':['AQJ','Petra'],'البحر الميت والعقبة':['AQJ','Aqaba'],'جرش وعجلون وماعين':['AMM','Jerash'],
+'القاهرة':['CAI','Cairo'],'شرم الشيخ والغردقة':['SSH','Sharm El Sheikh'],'الإسكندرية':['HBE','Alexandria'],'الأقصر وأسوان':['LXR','Luxor'],'سيوة والفيوم':['CAI','Fayoum'],
+'دبي':['DXB','Dubai'],'أبوظبي':['AUH','Abu Dhabi'],'رأس الخيمة والشارقة':['SHJ','Sharjah'],'الفجيرة وحتا':['DXB','Fujairah'],
+'مكة المكرمة':['JED','Makkah'],'المدينة المنورة':['MED','Madinah'],'الطائف والعلا':['TIF','Taif'],'أبها وجدة':['AHB','Abha'],
+'الدوحة':['DOH','Doha'],'مسقط وصلالة':['MCT','Muscat'],'الجبل الأخضر ونزوى':['MCT','Nizwa'],'مدينة الكويت':['KWI','Kuwait City'],
+'تبليسي':['TBS','Tbilisi'],'باتومي وكازبيجي':['BUS','Batumi'],'بورجومي وبكورياني':['TBS','Borjomi'],'غوداوري وسغناغي':['TBS','Gudauri'],
+'باكو':['GYD','Baku'],'قبالا وشكي':['GYD','Gabala'],'قوبا وشاهداغ':['GYD','Quba'],
+'كوالالمبور':['KUL','Kuala Lumpur'],'لنكاوي وبينانغ':['LGK','Langkawi'],'كاميرون هايلاندز':['KUL','Cameron Highlands'],'كوتا كينابالو (صباح)':['BKI','Kota Kinabalu'],
+'بانكوك':['BKK','Bangkok'],'بوكيت':['HKT','Phuket'],'باتايا وشيانغ ماي':['BKK','Pattaya'],'كرابي':['KBV','Krabi'],
+'موسكو':['SVO','Moscow'],'سانت بطرسبورغ':['LED','Saint Petersburg'],'قازان وسوتشي':['KZN','Kazan'],
+'لندن':['LHR','London'],'إدنبرة ومانشستر':['MAN','Manchester'],'برلين':['BER','Berlin'],'ميونخ':['MUC','Munich'],'الغابة السوداء':['STR','Black Forest'],
+'نيودلهي':['DEL','New Delhi'],'مومباي وتشيناي':['BOM','Mumbai'],'كيرلا وغوا':['COK','Kerala'],'كشمير وجايبور':['SXR','Srinagar']};
+function hjzTo(t,c){var L=tCs(t),i,x;for(i=0;i<L.length;i++){x=HJZ[L[i]];if(x)return {a:x[0],e:x[1],n:L[i]}}
+ x=c.cities&&c.cities[0]&&HJZ[c.cities[0].n];return {a:x?x[0]:'',e:L[0]||(x?x[1]:c.n),n:L[0]||c.n}}
+function ymd(d){return d.toISOString().slice(0,10)}
+function hjzV(t,k){
+ var c=k.c,to=hjzTo(t,c),fr=S.hfr||'BGW',F=HJZ_FROM.filter(function(x){return x[0]===fr})[0]||HJZ_FROM[0],
+  d1=dOf(t,0),d2=dOf(t,Math.max(1,t.days-1)),p=Math.max(1,+t.ppl||1),y=function(d){return ymd(d).slice(2).replace(/-/g,'')},
+  same=to.a===F[0],h='<div class="card"><h2>✈️ احجز طيارتك وفندقك</h2>';
+ if(c.id!=='iq'||!same){
+  h+='<div class="hint" style="margin:-4px 0 8px">تطلع من وين؟</div><div class="fab">'+HJZ_FROM.map(function(x){return '<button data-fa="'+x[0]+'" class="'+(x[0]===F[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+  if(same)h+='<div class="hint">المطار نفسه، اختار مطار ثاني.</div>';
+  else{var bl=c.id==='ir'||c.id==='sy',ky=to.a&&!bl?'https://www.kayak.com/flights/'+F[0]+'-'+to.a+'/'+ymd(d1)+'/'+ymd(d2)+'/'+p+'adults?sort=price_a':'',
+   gq='https://www.google.com/search?hl=ar&q='+encodeURIComponent('حجز طيران من '+F[1]+' إلى '+to.n+' '+c.n);
+   h+='<div class="hint" style="margin:6px 0">✈️ <b>'+F[1]+'</b> ← <b>'+esc(to.n)+'</b>'+(to.a?' <span class="ltr">('+to.a+')</span>':'')+'، رايح '+dTxt(d1)+' وراجع '+dTxt(d2)+'، '+nf(p)+(p>1?' مسافرين':' مسافر')+'</div>';
+   if(ky)h+='<a class="btn full" target="_blank" rel="noopener" href="'+ky+'">✈️ قارن أسعار كل شركات الطيران</a><div class="hint" style="margin:4px 0 8px">يفتح موقع Kayak، الأسعار بالدولار، رتّبها من الأرخص.</div>';
+   if(bl)h+='<div class="warn" style="margin-bottom:8px">⚠️ مواقع الحجز العالمية ما تبيع تذاكر وفنادق '+c.n+' بسبب العقوبات. احجز من مكتب سفريات، أو من موقع الخطوط الجوية العراقية:</div><a class="btn full" target="_blank" rel="noopener" href="https://iraqiairways.com.iq/">✈️ الخطوط الجوية العراقية</a><div style="height:8px"></div>';
+   h+='<a class="btn w full" target="_blank" rel="noopener" href="'+gq+'">🔎 ابحث بجوجل عن الطيارات</a>'}
+  h+='<div style="height:8px"></div>'}
+ h+=hjzHo(t,c,to)+'<div class="hint" style="margin-top:8px">التطبيق يفتح لك المواقع جاهزة برحلتك، والحجز والدفع يصير بموقع الشركة نفسها. قارن الأسعار قبل لا تدفع.</div></div>';
+ return h}
+function hjzHo(t,c,to){var p=Math.max(1,+t.ppl||1);
+ if(c.id==='ir'||c.id==='sy')return '<a class="btn g full" target="_blank" rel="noopener" href="'+mp('hotels '+to.e+' '+(HJZ_CE[c.id]||''))+'">🏨 فنادق '+esc(to.n)+' على الخريطة (أرقامهم للحجز)</a>';
+ return '<a class="btn g full" target="_blank" rel="noopener" href="https://www.booking.com/searchresults.ar.html?ss='+encodeURIComponent(to.e+(c.id==='xx'?'':', '+(HJZ_CE[c.id]||c.n)))+'&checkin='+ymd(dOf(t,0))+'&checkout='+ymd(dOf(t,Math.max(1,t.days-1)))+'&group_adults='+p+'&no_rooms=1&group_children=0">🏨 احجز فندق في '+esc(to.n)+' (Booking)</a>'}
+var HJZ_CE={iq:'Iraq',ir:'Iran',tr:'Turkey',sy:'Syria',lb:'Lebanon',jo:'Jordan',eg:'Egypt',ae:'United Arab Emirates',sa:'Saudi Arabia',qa:'Qatar',om:'Oman',kw:'Kuwait',ge:'Georgia',az:'Azerbaijan',my:'Malaysia',th:'Thailand',ru:'Russia',gb:'United Kingdom',de:'Germany','in':'India'};
 function mp(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
 function plV(t,k,tab){
  var c=k.c,my=tCs(t),pre=c.cities.map(function(x){return x.n}),h='',P=tab==='pl';
@@ -834,7 +877,8 @@ function wireConv(c){
  a.oninput=run;f.onchange=run;document.getElementById('cvS').onclick=function(){f.value=f.value==='iqd'?'loc':'iqd';run()};
 }
 app.addEventListener('click',function(e){
- var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-done],[data-undone],[data-delid],[data-cl],[data-clr],[data-mx],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-k],[data-shapp],[data-dc],[data-dcv],[data-lc],[data-lcv],[data-lu],[data-cc],[data-gq],[data-inst]');if(!b)return;
+ var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-done],[data-undone],[data-delid],[data-cl],[data-clr],[data-mx],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-k],[data-shapp],[data-dc],[data-dcv],[data-lc],[data-lcv],[data-lu],[data-cc],[data-gq],[data-inst],[data-fa]');if(!b)return;
+ if(b.dataset.fa){S.hfr=b.dataset.fa;save();render();return}
  if(b.hasAttribute('data-inst')){instGo();return}
  var t=S.trips.filter(function(x){return x.id===V.id})[0];
  function byId(id){return S.trips.filter(function(x){return x.id===id})[0]}
