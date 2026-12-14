@@ -226,6 +226,7 @@ a.btn{text-decoration:none}
 .hg .tile b{font-size:18px}
 .hg .tile.tw{grid-column:1/-1;flex-direction:row;gap:14px}.hg .tile.tw i{margin-bottom:0}.hg .tile.tw span{flex:none;display:flex;flex-direction:column;text-align:right}.hg .tile.tw small{font-size:14px;color:var(--mu);font-weight:700}
 .arw{position:relative}.arx{position:absolute;left:12px;bottom:12px;border:1.5px solid #e7b9b9;background:#fff5f5;color:#b03030;border-radius:12px;padding:3px 10px;font:inherit;font-size:13.5px;font-weight:800}
+.mcol{display:flex;flex-direction:column;align-items:stretch;flex:none}.clb{display:block;margin-top:5px;border:1.5px solid #e7c9c9;background:#fff;color:#a03a3a;border-radius:10px;padding:2px 8px;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap}.clr{display:block;width:100%;margin-top:8px;border:1.5px dashed #d9b3b3;background:#fff8f8;color:#8a3030;border-radius:12px;padding:6px;font:inherit;font-size:13.5px;font-weight:800}
 .hg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ntn{color:var(--mu);font-size:13.5px;margin:2px 0 10px}.nts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nt{position:relative;overflow:hidden;border:0;border-radius:10px;aspect-ratio:1.85/1;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;text-align:right;color:#fff;font-family:inherit;background:radial-gradient(circle at 78% 50%,rgba(255,255,255,.35) 0 22%,transparent 23%),repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 4px,transparent 4px 9px),linear-gradient(135deg,var(--g),color-mix(in srgb,var(--g) 55%,#000));box-shadow:0 3px 0 color-mix(in srgb,var(--g) 50%,#000),0 4px 10px rgba(0,0,0,.18),inset 0 0 0 3px rgba(255,255,255,.35),inset 0 0 0 5px color-mix(in srgb,var(--g) 70%,#000)}
@@ -261,7 +262,7 @@ a.btn{text-decoration:none}
 <script src="data.js?v=15"></script>
 <script>
 (function(){
-var APP_VER='20';
+var APP_VER='21';
 var DESIGNER='تصميم: علاء المطوري';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -533,9 +534,11 @@ function plV(t,k,tab){
  cs.forEach(function(ct){if(typeof ct==='string')return own(ct);var mine=my.indexOf(ct.n)>=0;
   if(my.length&&!mine&&!oth){oth=1;h+='<h3 class="sec">🧭 مدن ثانية في '+c.n+'</h3>'}
   h+='<div class="card"><div class="city">🏙️ '+ct.n+(mine?' <span class="chip">مدينتك</span>':'')+'</div>';
-  if(P)ct.p.forEach(function(p){var vz=t.vis&&t.vis[p[0]];h+='<div class="pl"><span class="ic">'+(vz?'✅':'📍')+'</span><div><b>'+p[0]+(vz?' <span class="lv lv1">زرته</span>':'')+'</b><small>'+p[1]+'</small></div><a class="map" target="_blank" rel="noopener" href="'+mp(p[2])+'">🗺️ الخريطة</a></div>'});
-  else{ct.h.forEach(function(x){var lv=['','اقتصادي','متوسط','فاخر'][x[1]];h+='<div class="pl"><span class="ic">🏨</span><div><b>'+x[0]+' <span class="lv lv'+x[1]+'">'+lv+'</span></b><small>كلفة الليلة تقريبًا: '+fLoc(c.c[x[1]-1]*.4*2,c)+' للغرفة</small></div><a class="map" target="_blank" rel="noopener" href="'+mp(x[2])+'">🗺️ الخريطة</a></div>'});
+  var cl=S.cl||{},hd=0,ck=function(nm){return (P?'p':'h')+'|'+ct.n+'|'+nm};
+  if(P)ct.p.forEach(function(p){if(cl[ck(p[0])]){hd++;return}var vz=t.vis&&t.vis[p[0]];h+='<div class="pl"><span class="ic">'+(vz?'✅':'📍')+'</span><div><b>'+p[0]+(vz?' <span class="lv lv1">زرته</span>':'')+'</b><small>'+p[1]+'</small></div><span class="mcol"><a class="map" target="_blank" rel="noopener" href="'+mp(p[2])+'">🗺️ الخريطة</a><button class="clb" data-cl="'+esc(ck(p[0]))+'">🚫 مسكّر؟</button></span></div>'});
+  else{ct.h.forEach(function(x){if(cl[ck(x[0])]){hd++;return}var lv=['','اقتصادي','متوسط','فاخر'][x[1]];h+='<div class="pl"><span class="ic">🏨</span><div><b>'+x[0]+' <span class="lv lv'+x[1]+'">'+lv+'</span></b><small>كلفة الليلة تقريبًا: '+fLoc(c.c[x[1]-1]*.4*2,c)+' للغرفة</small></div><span class="mcol"><a class="map" target="_blank" rel="noopener" href="'+mp(x[2])+'">🗺️ الخريطة</a><button class="clb" data-cl="'+esc(ck(x[0]))+'">🚫 مسكّر؟</button></span></div>'});
    h+='<div class="hint">الأسعار تقريبية وتتغيّر حسب الموسم؛ تأكد من السعر عند الحجز.</div>'}
+  if(hd)h+='<button class="clr" data-clr="'+esc((P?'p':'h')+'|'+ct.n+'|')+'">🚫 أخفيت '+nf(hd)+(P?' مكان':' فندق')+' لأنه مسكّر — اضغط لإظهاره</button>';
   h+='<a class="more" target="_blank" rel="noopener" href="'+mp(q(ct.n))+'">🔎 '+(P?'أماكن أكثر':'فنادق أكثر')+' في '+ct.n+' على الخريطة</a></div>'});
  return h
 }
@@ -728,7 +731,7 @@ function wireConv(c){
  a.oninput=run;f.onchange=run;document.getElementById('cvS').onclick=function(){f.value=f.value==='iqd'?'loc':'iqd';run()};
 }
 app.addEventListener('click',function(e){
- var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-done],[data-undone],[data-delid],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-k],[data-shapp],[data-dc],[data-dcv],[data-cc],[data-gq]');if(!b)return;
+ var b=e.target.closest('[data-go],[data-open],[data-tab],[data-add],[data-list],[data-edit],[data-del],[data-done],[data-undone],[data-delid],[data-cl],[data-clr],[data-mk],[data-live],[data-upd],[data-dy],[data-qadd],[data-qdy],[data-share],[data-gc],[data-newc],[data-pk],[data-pkr],[data-bak],[data-rst],[data-cb],[data-au],[data-auto],[data-bk],[data-k],[data-shapp],[data-dc],[data-dcv],[data-cc],[data-gq]');if(!b)return;
  var t=S.trips.filter(function(x){return x.id===V.id})[0];
  function byId(id){return S.trips.filter(function(x){return x.id===id})[0]}
  if(e.target.closest('[data-pkx]')){var j=+e.target.closest('[data-pkx]').dataset.pkx;delete S.pack.ok[S.pack.my[j]];S.pack.my.splice(j,1);save();render();return}
@@ -752,6 +755,8 @@ app.addEventListener('click',function(e){
  else if(b.hasAttribute('data-bak'))bak();
  else if(b.hasAttribute('data-rst'))rst();
  else if(b.hasAttribute('data-done')){t.done=1;t.de=new Date().toISOString().slice(0,10);save();NAV=[];V={s:'trips'};render();scrollTo(0,0);toast('📔 انتهت رحلتك وانحفظت في رحلاتي')}
+ else if(b.dataset.cl){S.cl=S.cl||{};S.cl[b.dataset.cl]=1;save();render();toast('🚫 أخفيناه عندك. إذا تريد نشيله للكل، بلّغ المصمّم')}
+ else if(b.dataset.clr){var pf=b.dataset.clr;for(var kk in (S.cl||{}))if(kk.indexOf(pf)===0)delete S.cl[kk];save();render()}
  else if(b.dataset.delid){var dt=byId(b.dataset.delid);if(dt)ask('تحذف رحلة '+cOf(dt.cid).n+' من الأرشيف مع مفكرتها ومصاريفها؟ لا ترجع بعد الحذف.','🗑️ نعم، احذفها',function(){S.trips=S.trips.filter(function(x){return x.id!==dt.id});save();render();toast('🗑️ انحذفت الرحلة')})}
  else if(b.hasAttribute('data-undone')){delete t.done;save();render();toast('🧳 رجعت رحلتك الحالية')}
  else if(b.hasAttribute('data-edit'))go('edit',{id:t.id});
