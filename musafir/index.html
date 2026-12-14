@@ -295,6 +295,8 @@ a.btn{text-decoration:none}
 .dsq button{background:#fff;border:1.5px solid #cfe2ea;border-radius:14px;padding:10px 6px;font-weight:700;font-size:15.5px;font-family:inherit;color:#14303d;box-shadow:0 3px 0 #cfe2ea;cursor:pointer}
 .lcu{display:flex;gap:8px;justify-content:center;margin:2px 0 10px}.lcu button{border:2px solid var(--ln);background:#fff;border-radius:12px;padding:6px 16px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}.lcu button.on{border-color:#1b7fa8;background:#e6f4fa;color:#0d5a7a}
 .dcr.lci{background:#eef9f1;border-color:#9fd5b1}.dcr.lci b{color:#14633a}
+.tw .twl{display:block;font-weight:800;font-size:17px;margin:6px 2px}.tw .twi{width:100%;box-sizing:border-box;text-align:center;direction:ltr;font-size:28px;font-weight:800;padding:12px;border:2px solid #b9d3df;border-radius:16px;font-family:inherit}
+.tw .twi:focus{outline:0;border-color:#e08a2c;background:#fffaf2}.tw .twm{text-align:center;font-size:24px;color:#1b7fa8;margin:4px 0 -4px}.tw .twx{margin-top:10px;font-size:15px;font-weight:700;color:#3c4a57;text-align:center}
 </style>
 </head>
 <body>
@@ -302,7 +304,7 @@ a.btn{text-decoration:none}
 <script src="data.js?v=26"></script><script src="zdata.js?v=26"></script><script src="zyada.js?v=26"></script><script src="masafa.js?v=27"></script>
 <script>
 (function(){
-var APP_VER='28';
+var APP_VER='29';
 var DESIGNER='تصميم: علاء المطوري';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -572,7 +574,7 @@ function cuV(t,k){
  }
  h+='<div class="nav"><button class="btn w sm" data-mk="IQD">✏️ عدّل سعر الدولار بالعراق</button>'+(c.cur!=='USD'?'<button class="btn w sm" data-mk="'+c.cur+'">✏️ عدّل سعر '+c.cn+'</button>':'')+'</div>';
  h+='<div style="margin-top:10px"><button class="btn sm" data-live>🔄 حدّث الأسعار من الإنترنت</button></div></div>';
- h+=lcBox(c)+cvBox(c)+noteBox(c);
+ h+=twBox(c)+lcBox(c)+cvBox(c)+noteBox(c);
  h+='<div class="tip">💡 '+esc(c.tip)+'</div>';
  return h
 }
@@ -668,6 +670,23 @@ function lcBox(c){if(!c||c.cur==='IQD')return '';var u=lcU(c),ch=lcChips(c),a=(S
   +'<div class="dcin"><button class="pm" data-lc="+">＋</button><input id="lcA" inputmode="numeric" value="'+a.toLocaleString('en')+'"><button class="pm" data-lc="-">−</button></div><div class="dcu">'+c.f+' '+esc(u.n)+'</div><div class="chips">'+ch.map(function(v){return '<button data-lcv="'+v+'" class="'+(v===a?'on':'')+'">'+nf(v)+'</button>'}).join('')+'</div><div id="lcR">'+lcRows(c,a)+'</div></div>'}
 function lcSet(a){var c=cOf(V.lcC),u=lcU(c);a=Math.max(0,Math.min(1e12,Math.round(a)));S.lA=S.lA||{};S.lA[c.cur+u.k]=a;save();var i=document.getElementById('lcA');if(i&&document.activeElement!==i)i.value=a.toLocaleString('en');
  document.getElementById('lcR').innerHTML=lcRows(c,a);document.querySelectorAll('[data-lcv]').forEach(function(b){b.classList.toggle('on',+b.dataset.lcv===a)})}
+// v29: خانتان — اكتب بالعراقي يطلع بعملة البلد، أو اكتب بعملة البلد يطلع بالعراقي (أي رقم، مثل 17,000)
+function twBox(c){if(!c||c.cur==='IQD')return '';var u=lcU(c),q=S.twQ||25000;V.twC=c.id;
+ var tg=c.cur==='IRR'?[['t','تومان'],['r','ريال']]:c.cur==='SYP'&&!S.mk.SYP?[['o','ليرة قديمة'],['n','ليرة جديدة']]:null;
+ return '<div class="card tw"><h2>✍️ اكتب أي رقم</h2><p class="hint">اكتب بالخانة العراقية يطلعلك بـ«'+esc(u.n)+'»، أو اكتب بخانة '+esc(c.n)+' يطلعلك بالعراقي.</p>'+(tg?'<div class="lcu">'+tg.map(function(x){return '<button data-lu="'+x[0]+'" class="'+(u.k===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>':'')
+  +'<label class="twl">🇮🇶 دينار عراقي</label><input id="twQ" class="twi" inputmode="numeric" value="'+twF(q>=10000?Math.round(q/250)*250:q)+'">'
+  +'<div class="twm">⇅</div>'
+  +'<label class="twl">'+c.f+' '+esc(u.n)+' ('+esc(c.n)+')</label><input id="twL" class="twi" inputmode="numeric" value="'+twF(twToL(c,q))+'">'
+  +'<div class="twx" id="twX">'+twInfo(q)+'</div></div>'}
+function twK(c){return rate(c.cur)/(c.div||1)/lcU(c).f} // كم وحدة لكل دولار
+function twToL(c,q){return q/iqd()*twK(c)}
+function twF(v){v=v>=100?Math.round(v):Math.round(v*100)/100;return v.toLocaleString('en',{maximumFractionDigits:2})}
+function twInfo(q){var d=q/iqd();return 'بسعر صرف السوق، ويساوي تقريبًا '+vL(d)+' دولار'}
+function twWire(){var a=document.getElementById('twQ'),b=document.getElementById('twL');if(!a)return;var c=cOf(V.twC);
+ function fmt(el){var r=el.value.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\d.]/g,'');var n=parseFloat(r)||0;var p=r.split('.');el.value=p[0]?(+p[0]).toLocaleString('en')+(p.length>1?'.'+p[1].slice(0,2):''):'';return n}
+ a.oninput=function(){var q=fmt(a);S.twQ=q;save();b.value=q?twF(twToL(c,q)):'';document.getElementById('twX').innerHTML=twInfo(q)};
+ b.oninput=function(){var l=fmt(b);var q=l/twK(c)*iqd();S.twQ=q;save();a.value=l?twF(q>=10000?Math.round(q/250)*250:q):'';document.getElementById('twX').innerHTML=twInfo(q)};
+ [a,b].forEach(function(x){x.onfocus=function(){setTimeout(function(){x.select()},0)}})}
 function lcStp(a,up){var s=Math.pow(10,Math.floor(Math.log10(Math.max(a,1))));if(!up&&a<=s&&s>1)s/=10;return up?a+s:Math.max(1,a-s)}
 function stp(a,up){var s=a<10000?1000:a<100000?10000:a<1000000?100000:1000000;if(!up&&a<=s&&s>1000)s/=10;return up?a+s:Math.max(1000,a-s)}
 function fxBoard(){
@@ -724,7 +743,7 @@ function calcV(){
  if(c.cur==='IQD')return top('🇮🇶 الدينار العراقي','عملة العراق وسعر الدولار','calc')+'<div class="wrap"><div class="card"><div class="rt"><span>💵 100 دولار بالسوق</span><b>'+h100(iqd())+' دينار</b></div><div class="rt"><span>🏦 100 دولار بالبنك المركزي</span><b>'+h100(cbk())+' دينار</b></div></div>'+noteBox(c)+'</div>'+foot();
  var h=top(c.f+' '+c.cn,c.n+' — مقابل الدينار العراقي','calc')+'<div class="wrap"><div class="card">';
  var syo=c.cur==='SYP'&&!S.mk.SYP?'ليرة قديمة':c.cn;h+='<div class="rt"><span>💵 1 دولار في '+c.n+'</span><b>'+vL(r)+' '+syo+'</b></div><div class="rt"><span>🇮🇶 1000 دينار</span><b>'+vL(per1k(c))+' '+syo+'</b></div><div class="rt"><span>'+c.f+' 1 '+c.cn+'</span><b>'+vL(1000/per1k(c))+' دينار</b></div>'+(c.cur==='SYP'&&!S.mk.SYP?'<div class="rt"><span>🆕 1000 دينار بالليرة الجديدة</span><b>'+vL(per1k(c)/100)+' ليرة جديدة</b></div><div class="rt"><span>🆕 1 دولار بالليرة الجديدة</span><b>'+vL(r/100)+' ليرة جديدة</b></div>':'')+'<div class="hint">'+srcOf(c)+'</div>';
- h+='<div class="nav"><button class="btn w sm" data-mk="'+c.cur+'">✏️ عدّل سعر '+c.cn+'</button></div></div>'+noteBox(c)+dcBox([c],'الدينار العراقي كم يساوي بالـ'+c.cn+'؟')+lcBox(c);
+ h+='<div class="nav"><button class="btn w sm" data-mk="'+c.cur+'">✏️ عدّل سعر '+c.cn+'</button></div></div>'+twBox(c)+noteBox(c)+dcBox([c],'الدينار العراقي كم يساوي بالـ'+c.cn+'؟')+lcBox(c);
  return h+'<div class="tip">💡 '+esc(c.tip)+'</div></div>'+foot()
 }
 function guideV(){
@@ -796,6 +815,7 @@ function render(){
  else tripV();
  var cv=V.s==='calc'&&V.cid?cOf(V.cid):V.s==='gc'&&V.tab==='cu'?cOf(V.cid):V.s==='trip'&&V.tab==='cu'?cOf((S.trips.filter(function(x){return x.id===V.id})[0]||{}).cid):null;
  if(cv)wireConv(cv);
+ twWire();
  var li=document.getElementById('lcA');if(li){li.oninput=function(){lcSet(num(li.value))};li.onblur=function(){var c=cOf(V.lcC);li.value=((S.lA||{})[c.cur+lcU(c).k]||0).toLocaleString('en')}}
  var di=document.getElementById('dcA');if(di){di.oninput=function(){dcSet(num(di.value))};di.onblur=function(){di.value=(S.hA||0).toLocaleString('en')}}
  if(V.s==='kalc'){KX='';kShow()}
