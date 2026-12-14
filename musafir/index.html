@@ -182,7 +182,7 @@ textarea:focus{outline:0;border-color:var(--b)}
 .dcr.us{background:#fff;}.dcr.us b{font-size:19px}
 .oth{background:linear-gradient(#fff,#eef5f9);color:var(--bd);box-shadow:0 4px 0 #b9cfdb;border:1px solid var(--ln);margin-bottom:6px;font-size:16.5px}
 .crow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px dashed var(--ln);background:none;padding:10px 2px;font:inherit;text-align:start;cursor:pointer;color:var(--ink)}
-.crow:last-child{border-bottom:0}.crow .fl{font-size:32px}.crow .cn{flex:1}.crow .cn b{display:block;font-size:18px}.crow .cn small,.crow .cv small{color:var(--mu);font-size:13.5px;display:block}.crow .cv{text-align:left}.crow .cv b{font-size:16px;color:var(--bd)}
+.crow.iqr{background:#fff7ec;border-radius:12px;padding:10px 8px;cursor:default}.crow:last-child{border-bottom:0}.crow .fl{font-size:32px}.crow .cn{flex:1}.crow .cn b{display:block;font-size:18px}.crow .cn small,.crow .cv small{color:var(--mu);font-size:13.5px;display:block}.crow .cv{text-align:left}.crow .cv b{font-size:16px;color:var(--bd)}
 @media (prefers-reduced-motion:reduce){.top .pl{animation:none}}
 </style>
 </head>
@@ -191,7 +191,7 @@ textarea:focus{outline:0;border-color:var(--b)}
 <script src="data.js?v=5"></script>
 <script>
 (function(){
-var APP_VER='5';
+var APP_VER='6';
 var DESIGNER='تصميم: علاء المطوري · <a href="tel:07729000455">07729000455</a>';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -483,6 +483,7 @@ function fxBoard(){
 }
 function calcV(){
  if(!V.cid){var h=top('🌍 عملات الدول','اختر الدولة حتى تعرف عملتها مقابل الدينار',1)+'<div class="wrap"><div class="card">';
+  h+='<div class="crow iqr"><span class="fl">🇮🇶</span><span class="cn"><b>العراق</b><small>دينار عراقي</small></span><span class="cv"><b>100 دولار = '+h100(iqd())+'</b><small>بالسوق، والبنك المركزي '+h100(cbk())+'</small></span></div>';
   C.filter(function(x){return x.cur!=='USD'}).forEach(function(c){h+='<button class="crow" data-cc="'+c.id+'"><span class="fl">'+c.f+'</span><span class="cn"><b>'+c.n+'</b><small>'+c.cn+'</small></span><span class="cv"><b>'+(per1k(c)<10?'1 '+c.cn+' = '+vL(1000/per1k(c))+' دينار':'1000 دينار = '+vL(per1k(c)))+'</b><small>الدولار = '+vL(rate(c.cur)/(c.div||1))+' '+c.cn+'</small></span><span class="arr">‹</span></button>'});
   return h+'</div></div>'+foot()}
  var c=cOf(V.cid),r=rate(c.cur)/(c.div||1);
