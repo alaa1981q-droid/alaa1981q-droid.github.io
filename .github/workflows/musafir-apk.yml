@@ -1,0 +1,29 @@
+name: Build «أنا مسافر» APK
+on:
+  push:
+    branches: [main]
+    paths: ['android-musafir/**', '.github/workflows/musafir-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Build
+        working-directory: android-musafir
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android-musafir/app/build/outputs/apk/release/app-release.apk musafir.apk
+          gh release delete musafir --yes --cleanup-tag || true
+          gh release create musafir musafir.apk --title "أنا مسافر - تطبيق أندرويد" --notes "حمّل ملف musafir.apk وثبّته على هاتف أندرويد."

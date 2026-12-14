@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.alaa1981qdroid.musafir'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.alaa1981qdroid.musafir'
+        minSdk 21
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            storeFile file('musafir.keystore')
+            storePassword 'musafir2026'
+            keyAlias 'musafir'
+            keyPassword 'musafir2026'
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
