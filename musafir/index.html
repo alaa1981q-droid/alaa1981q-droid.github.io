@@ -86,6 +86,7 @@ input:focus,select:focus{outline:0;border-color:var(--b)}
 .pl{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--ln)}
 .pl:last-child{border-bottom:0}
 .pl .ic{font-size:24px;line-height:1}
+.pimg{position:relative;flex:none;width:76px;height:76px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#e6eef3;box-shadow:0 3px 8px rgba(0,0,0,.18);cursor:pointer}.pimg img{width:100%;height:100%;object-fit:cover;display:block}.pimg i{position:absolute;bottom:2px;left:2px;font-style:normal;font-size:16px;background:#fff;border-radius:50%;line-height:1;padding:2px}
 .pl div{flex:1}
 .pl b{display:block}
 .pl small{color:var(--mu)}
@@ -322,10 +323,10 @@ a.btn{text-decoration:none}
 <p>إيران، تركيا، سوريا، لبنان، الأردن، مصر، الإمارات، السعودية، قطر، عُمان، الكويت، جورجيا، أذربيجان، ماليزيا، تايلاند، روسيا، بريطانيا، ألمانيا، الهند.</p>
 <p>يعمل على الموبايل والحاسبة، بلا إعلانات وبلا تسجيل.</p>
 </div></div>
-<script src="data.js?v=26"></script><script src="zdata.js?v=26"></script><script src="zyada.js?v=26"></script><script src="masafa.js?v=27"></script>
+<script src="data.js?v=26"></script><script src="zdata.js?v=26"></script><script src="zyada.js?v=26"></script><script src="masafa.js?v=27"></script><script src="pics.js?v=33"></script>
 <script>
 (function(){
-var APP_VER='32';
+var APP_VER='33';
 var DESIGNER='تصميم: علاء المطوري';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -643,7 +644,11 @@ function hjzHo(t,c,to){var p=Math.max(1,+t.ppl||1);
  if(c.id==='ir'||c.id==='sy')return '<a class="btn g full" target="_blank" rel="noopener" href="'+mp('hotels '+to.e+' '+(HJZ_CE[c.id]||''))+'">🏨 فنادق '+esc(to.n)+' على الخريطة (أرقامهم للحجز)</a>';
  return '<a class="btn g full" target="_blank" rel="noopener" href="https://www.booking.com/searchresults.ar.html?ss='+encodeURIComponent(to.e+(c.id==='xx'?'':', '+(HJZ_CE[c.id]||c.n)))+'&checkin='+ymd(dOf(t,0))+'&checkout='+ymd(dOf(t,Math.max(1,t.days-1)))+'&group_adults='+p+'&no_rooms=1&group_children=0">🏨 احجز فندق في '+esc(to.n)+' (Booking)</a>'}
 var HJZ_CE={iq:'Iraq',ir:'Iran',tr:'Turkey',sy:'Syria',lb:'Lebanon',jo:'Jordan',eg:'Egypt',ae:'United Arab Emirates',sa:'Saudi Arabia',qa:'Qatar',om:'Oman',kw:'Kuwait',ge:'Georgia',az:'Azerbaijan',my:'Malaysia',th:'Thailand',ru:'Russia',gb:'United Kingdom',de:'Germany','in':'India'};
-function mp(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
+// صور الأماكن السياحية (pics.js: بحث الخريطة → [رابط الصورة المصغّرة في ويكيميديا، عنوان مقالة ويكيبيديا])
+function picU(v,s){return v[0].replace(/\/\d+px-/,'/'+(s?250:960)+'px-')}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pimg]');if(!b)return;var v=PICS[b.dataset.pimg];if(!v)return;
+ sheet('<h3>📷 '+esc(b.dataset.pn)+'</h3><img src="'+picU(v,0)+'" alt="" style="width:100%;border-radius:14px;display:block;background:#eef3f6;min-height:160px" onerror="this.src=\''+picU(v,1)+'\'"><div class="hint" style="margin-top:6px">الصورة من <a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/'+encodeURIComponent(v[1].replace(/ /g,'_'))+'">ويكيبيديا</a> · تحتاج إنترنت حتى تظهر</div><div class="nav"><a class="btn" target="_blank" rel="noopener" href="'+mp(b.dataset.pimg)+'">🗺️ الخريطة</a><button class="btn w" data-x>إغلاق</button></div>',function(el,close){el.querySelector('[data-x]').onclick=close})});
+function mp(q){return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
 function plV(t,k,tab){
  var c=k.c,my=tCs(t),pre=c.cities.map(function(x){return x.n}),h='',P=tab==='pl';
  function q(n){return (P?'tourist attractions ':'hotels ')+n+' '+c.n}
@@ -657,7 +662,7 @@ function plV(t,k,tab){
   if(my.length&&!mine&&!oth){oth=1;h+='<h3 class="sec">🧭 مدن ثانية في '+c.n+'</h3>'}
   h+='<div class="card"><div class="city">🏙️ '+ct.n+(mine?' <span class="chip">مدينتك</span>':'')+'</div>';
   var cl=S.cl||{},hd=0,ck=function(nm){return (P?'p':'h')+'|'+ct.n+'|'+nm};
-  if(P)ct.p.forEach(function(p){if(cl[ck(p[0])]){hd++;return}var vz=t.vis&&t.vis[p[0]];h+='<div class="pl"><span class="ic">'+(vz?'✅':'📍')+'</span><div><b>'+p[0]+(vz?' <span class="lv lv1">زرته</span>':'')+'</b><small>'+p[1]+'</small></div><span class="mcol"><a class="map" target="_blank" rel="noopener" href="'+mp(p[2])+'">🗺️ الخريطة</a><button class="clb" data-cl="'+esc(ck(p[0]))+'">🚫 مسكّر؟</button></span></div>'});
+  if(P)ct.p.forEach(function(p){if(cl[ck(p[0])]){hd++;return}var vz=t.vis&&t.vis[p[0]],pu=window.PICS&&PICS[p[2]];h+='<div class="pl">'+(pu?'<button class="pimg" data-pimg="'+esc(p[2])+'" data-pn="'+esc(p[0])+'"><img loading="lazy" alt="" src="'+picU(pu,1)+'" onerror="this.parentNode.outerHTML=\'<span class=ic>📍</span>\'">'+(vz?'<i>✅</i>':'')+'</button>':'<span class="ic">'+(vz?'✅':'📍')+'</span>')+'<div><b>'+p[0]+(vz?' <span class="lv lv1">زرته</span>':'')+'</b><small>'+p[1]+'</small></div><span class="mcol"><a class="map" target="_blank" rel="noopener" href="'+mp(p[2])+'">🗺️ الخريطة</a><button class="clb" data-cl="'+esc(ck(p[0]))+'">🚫 مسكّر؟</button></span></div>'});
   else{ct.h.forEach(function(x){if(cl[ck(x[0])]){hd++;return}var lv=['','اقتصادي','متوسط','فاخر'][x[1]];h+='<div class="pl"><span class="ic">🏨</span><div><b>'+x[0]+' <span class="lv lv'+x[1]+'">'+lv+'</span></b><small>كلفة الليلة تقريبًا: '+fLoc(c.c[x[1]-1]*.4*2,c)+' للغرفة</small></div><span class="mcol"><a class="map" target="_blank" rel="noopener" href="'+mp(x[2])+'">🗺️ الخريطة</a><button class="clb" data-cl="'+esc(ck(x[0]))+'">🚫 مسكّر؟</button></span></div>'});
    h+='<div class="hint">الأسعار تقريبية وتتغيّر حسب الموسم؛ تأكد من السعر عند الحجز.</div>'}
   if(hd)h+='<button class="clr" data-clr="'+esc((P?'p':'h')+'|'+ct.n+'|')+'">🚫 أخفيت '+nf(hd)+(P?' مكان':' فندق')+' لأنه مسكّر — اضغط لإظهاره</button>';
