@@ -200,12 +200,19 @@ body.one .hero{padding-bottom:16px}body.one .hero .big{font-size:34px;margin-bot
 body.one .hw{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;padding-bottom:10px;width:100%;box-sizing:border-box}
 body.one .card{margin:0}body.one .tc{margin-top:-12px}
 .hint.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;margin:4px 0 8px}
-.strip{display:block;width:100%;text-align:start;border:0;border-radius:14px;padding:9px 12px;font:700 14px Cairo,sans-serif;background:#fff4d6;color:#7a5200;box-shadow:0 3px 0 #ecd28c;cursor:pointer;margin-top:-6px}
-.tiles{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
-.tile{border:0;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line),0 6px 14px rgba(0,0,0,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;font-family:Cairo,sans-serif;cursor:pointer;min-height:0}
+.strip{display:block;width:100%;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;border-radius:14px;padding:9px 12px;font:700 14px Cairo,sans-serif;background:#fff4d6;color:#7a5200;box-shadow:0 3px 0 #ecd28c;cursor:pointer;margin-top:-6px}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:10px;max-height:220px}
+.tile{border:0;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line),0 6px 14px rgba(0,0,0,.06);display:flex;align-items:center;gap:10px;padding:8px 12px;font-family:Cairo,sans-serif;cursor:pointer;min-height:0;overflow:hidden;text-align:start}
 .tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.tile .ci{width:40px;height:40px}.tile b{font-size:15.5px}.tile span:last-child{font-size:12.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-@media (max-height:700px){body.one .hero .big{font-size:28px;margin-bottom:4px}body.one .hero{padding-bottom:14px}body.one .hero .boxes{display:none}body.one .hw{gap:8px}.tile{flex-direction:row;gap:8px}.tile .ci{width:30px;height:30px}.tile b{font-size:14.5px}.tile span:last-child{display:none}.hint.one{margin:2px 0 6px}}
+.tile .ci{width:40px;height:40px;flex:none}.tile .tt{display:flex;flex-direction:column;min-width:0}
+.tile b{font-size:16px;line-height:1.3}.tile em{font-style:normal;font-size:12.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.t3 span{display:block;font-size:12.5px;color:var(--mut)}.t3 b{font-size:20px;font-weight:800;line-height:1.3}
+body.one .hint.one{background:none;padding:0;text-align:center;color:var(--mut)}
+body.one .btns{margin-top:6px}
+body.one.f1 .hero .boxes{display:none}body.one.f1 .hero{padding-bottom:16px}
+body.one.f2 .hero .big{font-size:28px;margin-bottom:2px}body.one.f2 .btns .btn{min-height:48px}body.one.f2 .tile em{display:none}body.one.f2 .card{padding:12px}
+body.one.f3 .hint.one{display:none}body.one.f3 header.top .bar{padding:2px 0 4px}body.one.f3 .tile .ci{width:32px;height:32px}
 header.top .d{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .vb{border:0;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;font:700 12.5px Cairo,sans-serif;padding:3px 10px;cursor:pointer}
 .strip.nv{background:#d6f3e4;color:#0c6b47;box-shadow:0 3px 0 #93d4b4}
@@ -217,7 +224,7 @@ header.top .d{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 <div id="toast" role="status"></div>
 <script>
 {
-const APP_VER='1.4', APP_DATE='2026-12-17';
+const APP_VER='1.5', APP_DATE='2026-12-17';
 const UPD_URL='https://alaa1981q-droid.github.io/qasati/index.html', APK_URL='https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/qasati/qasati.apk';
 let NEWV=null;
 const vNum=v=>String(v).split('.').map(Number).reduce((a,n)=>a*1000+(n||0),0);
@@ -334,12 +341,12 @@ function dayInfo(){
   const billsTotal=S.settings.sub?bills.reduce((a,b)=>a+(b.paid>0?b.paid:b.plan),0):0;
   const fixedIds=new Set(fixedCats().map(c=>c.id));
   const isFix=t=>S.settings.sub&&fixedIds.has(t.cat);
-  const spentToday=S.tx.filter(t=>t.t==='out'&&t.date===d&&t.box!=='extra'&&!isFix(t)).reduce((a,t)=>a+t.amt,0);
+  const spentToday=S.tx.filter(t=>t.t==='out'&&t.date===d&&!isFix(t)).reduce((a,t)=>a+t.amt,0);
   const spentAllToday=S.tx.filter(t=>t.t==='out'&&t.date===d).reduce((a,t)=>a+t.amt,0);
   const unpaid=S.settings.sub?bills.reduce((a,b)=>a+b.due,0):0;
   // الفلوس الموجودة بصندوق الراتب من بداية اليوم (+ الفلوس اللي بديت بيها)
-  const inBox=S.tx.filter(t=>t.t==='in'&&t.box!=='extra'&&t.date<=d).reduce((a,t)=>a+t.amt,0);
-  const outBefore=S.tx.filter(t=>t.t==='out'&&t.box!=='extra'&&(t.date<d||(t.date===d&&isFix(t)))).reduce((a,t)=>a+t.amt,0);
+  const inBox=S.tx.filter(t=>t.t==='in'&&t.date<=d).reduce((a,t)=>a+t.amt,0);
+  const outBefore=S.tx.filter(t=>t.t==='out'&&(t.date<d||(t.date===d&&isFix(t)))).reduce((a,t)=>a+t.amt,0);
   const have=openAmt()+inBox-outBefore;
   const np=nextPay(d), dLeft=Math.max(1,Math.round((np-parseD(d))/864e5));
   const per=Math.max(0,have-unpaid)/dLeft;
@@ -358,9 +365,13 @@ const credit=()=>'<div class="credit"><a href="tel:'+TEL+'">'+DESIGNER+'</a></di
 function render(){
   const a=$('app');
   if(!S.setup){a.innerHTML=welcome();return}
-  a.innerHTML=({home,rec,arc,set,mon,bill}[view]||home)()+nav();document.body.classList.toggle('one',view==='home');
+  a.innerHTML=({home,rec,arc,set,mon,bill}[view]||home)()+nav();document.body.classList.toggle('one',view==='home');fitHome();
   window.scrollTo(0,0);
 }
+function fitHome(){const b=document.body;b.classList.remove('f1','f2','f3');if(view!=='home')return;
+  const tl=document.querySelector('.tiles');if(!tl)return;
+  for(const c of ['f1','f2','f3']){if(tl.getBoundingClientRect().height>=120)break;b.classList.add(c)}}
+addEventListener('resize',()=>fitHome());
 function welcome(){
   return '<div class="welcome"><div class="logo">'+ic('safe')+'</div><h1>قاصتي</h1>'+
   '<p>قاصة بيتك بجيبك: راتبك، الوارد الإضافي، مصروف كل يوم، والأرشيف الشهري والسنوي.</p>'+
@@ -379,23 +390,25 @@ function home(){
   // تنبيه واحد بس
   const lb=S.settings.lastBackup, ago=lb?Math.floor((Date.now()-parseD(lb))/864e5):999;
   if(NEWV)h+='<button class="strip nv" data-a="upd">🆕 وصل الإصدار '+NEWV+'، اضغط هنا وحدّث ›</button>';
-  else if(!S.settings.open&&!S.tx.some(t=>t.t==='in'&&t.box!=='extra'))h+='<button class="strip" data-a="openSet">💰 اكتب الفلوس الموجودة عندك هسه حتى أقسمها على الأيام ›</button>';
+  else if(!S.settings.open&&!S.tx.some(t=>t.t==='in'))h+='<button class="strip" data-a="openSet">💰 اكتب الفلوس الموجودة عندك هسه حتى أقسمها على الأيام ›</button>';
   else if(!I.salRec&&S.settings.salary&&now.getDate()>=(S.settings.payDay||1)&&!(S.settings.open&&S.settings.open.date>=ymd(new Date(now.getFullYear(),now.getMonth(),S.settings.payDay||1))))h+='<button class="strip" data-a="addSalary">💵 نزّلت راتب '+MONTHS[now.getMonth()]+'؟ سجّله هنا ›</button>';
   else if(S.tx.length>=5&&ago>=14)h+='<button class="strip" data-a="go" data-v="set">💾 '+(lb?'صار '+ago+' يوم ما حفظت نسخة احتياطية':'احفظ نسخة احتياطية')+' ›</button>';
   // مصروف اليوم
   const left=I.per-I.spentToday, pct=I.per?Math.min(100,I.spentToday/I.per*100):(I.spentToday?100:0);
-  h+='<section class="card lift tc"><div class="today-top"><div><div class="mut" style="font-size:13px">'+(left>=0?'باقي لك تصرف اليوم':'زدت اليوم')+'</div><div class="left '+(left>=0?'inc':'exp')+'">'+fmt(Math.abs(left))+' <small>د.ع</small></div></div>'+
-  '<div style="text-align:left"><div class="mut" style="font-size:13px">مصروفك اليومي</div><b>'+fmt(I.per)+'</b><div class="mut" style="font-size:12px">صرفت '+fmt(I.spentToday)+'</div></div></div>'+
+  h+='<section class="card lift tc"><div class="t3">'+
+   '<div><span>مصروفك اليومي</span><b>'+fmt(I.per)+'</b></div>'+
+   '<div><span>صرفت اليوم</span><b class="exp">'+fmt(I.spentToday)+'</b></div>'+
+   '<div><span>'+(left>=0?'باقي لك اليوم':'زدت اليوم')+'</span><b class="'+(left>=0?'inc':'exp')+'">'+fmt(Math.abs(left))+'</b></div></div>'+
   '<div class="bar-o"><i class="'+(pct>=100?'over':pct>=80?'warn':'')+'" style="width:'+pct+'%"></i></div>'+
-  '<div class="hint one">'+(I.have>0?fmt(Math.max(0,I.have-I.unpaid))+' موجودة ÷ '+I.dLeft+' يوم لحد الراتب الجاي':'القاصة فارغة، سجّل الفلوس اللي عندك')+'</div>'+
+  '<div class="hint one">'+(I.have>0?'الفلوس الموجودة ÷ '+I.dLeft+' يوم لحد الراتب الجاي':'سجّل الفلوس اللي عندك حتى أقسمها')+'</div>'+
   '<div class="btns"><button class="btn r" data-a="add" data-k="out">'+ic('cart')+'صرفت</button><button class="btn g" data-a="add" data-k="in">'+ic('coin')+'دخل</button></div></section>';
   // أزرار الأقسام
   const bills=billsOf(I.ym), unp=bills.filter(b=>!b.paid).length;
-  const T=(a,v,icn,col,t,sub)=>'<button class="tile" data-a="'+a+'"'+(v?' data-v="'+v+'"':'')+'><span class="ci" style="background:'+col+'">'+ic(icn)+'</span><b>'+t+'</b><span>'+sub+'</span></button>';
+  const T=(a,v,icn,col,t,sub)=>'<button class="tile" data-a="'+a+'"'+(v?' data-v="'+v+'"':'')+'><span class="ci" style="background:'+col+'">'+ic(icn)+'</span><span class="tt"><b>'+t+'</b><em>'+sub+'</em></span></button>';
   h+='<div class="tiles">'+
-   T('go','mon','chart','#2c7be5','هذا الشهر','دخل '+fmt(I.ms.in)+' · صرف '+fmt(I.ms.out))+
-   T('go','bill','bolt','#d35400','الفواتير',bills.length?(unp?unp+' ما مدفوعة':'كلها مدفوعة ✅'):'ما بيها فواتير')+
-   T('noteDay','','list','#8e44ad','شنو سوينا اليوم؟',(S.notes[I.d]||'').trim()?'مكتوبة ✅':'اكتب يومك')+
+   T('go','mon','chart','#2c7be5','هذا الشهر','صرفت '+fmt(I.ms.out))+
+   T('go','bill','bolt','#d35400','الفواتير',bills.length?(unp?unp+' ما مدفوعة':'كلها مدفوعة'):'ماكو')+
+   T('noteDay','','list','#8e44ad','يومياتي',(S.notes[I.d]||'').trim()?'كتبت اليوم ✓':'شنو سوينا اليوم؟')+
    T('go','rec','wallet','#16a085','الحركات',S.tx.length+' حركة')+
   '</div></div></div>';
   return h;
@@ -408,7 +421,7 @@ function mon(){
   '<div class="stat"><span>الوارد الإضافي</span><b class="inc">'+fmt(ms.ext)+'</b></div>'+
   '<div class="stat"><span>المصروف</span><b class="exp">'+fmt(ms.out)+'</b></div>'+
   '<div class="stat"><span>الباقي</span><b class="'+(ms.net<0?'exp':'')+'">'+fmt(ms.net)+'</b></div></div></section>';
-  h+='<section class="card"><h3>مصروفك اليومي</h3><div class="row"><span>الفلوس الموجودة بصندوق الراتب</span>'+money(I.have)+'</div>'+
+  h+='<section class="card"><h3>مصروفك اليومي</h3><div class="row"><span>كل الفلوس الموجودة (الراتب + الوارد)</span>'+money(I.have)+'</div>'+
   (I.unpaid?'<div class="row"><span>فواتير ما مدفوعة (محجوزة)</span>'+money(I.unpaid)+'</div>':'')+
   '<div class="row"><span>الأيام لحد الراتب الجاي ('+dateName(ymd(I.np))+')</span><b>'+I.dLeft+'</b></div>'+
   '<div class="row"><b>تكدر تصرف باليوم</b><b class="inc">'+fmt(I.per)+'</b></div></section>';
