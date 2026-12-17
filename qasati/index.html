@@ -206,6 +206,9 @@ body.one .card{margin:0}body.one .tc{margin-top:-12px}
 .tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .tile .ci{width:40px;height:40px}.tile b{font-size:15.5px}.tile span:last-child{font-size:12.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media (max-height:700px){body.one .hero .big{font-size:28px;margin-bottom:4px}body.one .hero{padding-bottom:14px}body.one .hero .boxes{display:none}body.one .hw{gap:8px}.tile{flex-direction:row;gap:8px}.tile .ci{width:30px;height:30px}.tile b{font-size:14.5px}.tile span:last-child{display:none}.hint.one{margin:2px 0 6px}}
+header.top .d{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.vb{border:0;border-radius:99px;background:rgba(255,255,255,.2);color:#fff;font:700 12.5px Cairo,sans-serif;padding:3px 10px;cursor:pointer}
+.strip.nv{background:#d6f3e4;color:#0c6b47;box-shadow:0 3px 0 #93d4b4}
 </style>
 </head>
 <body>
@@ -214,7 +217,17 @@ body.one .card{margin:0}body.one .tc{margin-top:-12px}
 <div id="toast" role="status"></div>
 <script>
 {
-const APP_VER='1.3', APP_DATE='2026-12-17';
+const APP_VER='1.4', APP_DATE='2026-12-17';
+const UPD_URL='https://alaa1981q-droid.github.io/qasati/index.html', APK_URL='https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/qasati/qasati.apk';
+let NEWV=null;
+const vNum=v=>String(v).split('.').map(Number).reduce((a,n)=>a*1000+(n||0),0);
+async function updFetch(){try{const r=await fetch(UPD_URL+'?chk='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VER='([\d.]+)'/);return m?m[1]:null}catch(e){return null}}
+async function updCheck(quiet){const v=await updFetch();
+  if(!v){if(!quiet)toast('ما كدرت أوصل للإنترنت، جرّب بعدين');return}
+  if(vNum(v)>vNum(APP_VER)){NEWV=v;if(!quiet)updAsk();else if(view==='home'&&!$('sheetBg').classList.contains('on'))render()}
+  else if(!quiet){NEWV=null;openSheet('<h3>✅ عندك آخر إصدار</h3><p>إصدار قاصتي عندك: <b>'+APP_VER+'</b></p><button class="btn full" data-a="closeS">تمام</button>')}}
+function updAsk(){openSheet('<h3>🆕 وصل إصدار جديد ('+NEWV+')</h3><p>إصدارك هسه '+APP_VER+'.'+(window.QasatiApp?' اضغط «نزّل التحديث»، ينزل ملف التطبيق، افتحه واضغط «تثبيت». حساباتك تبقى ما تنمسح.':'')+'</p><button class="btn full" data-a="updGo">⬇️ نزّل التحديث</button><button class="btn ghost full" style="margin-top:8px" data-a="closeS">بعدين</button>')}
+
 const DESIGNER='تصميم: علاء المطوري · 07729000455', TEL='07729000455';
 const KEY='qasati.v1';
 const MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
@@ -360,12 +373,13 @@ function welcome(){
 }
 function home(){
   const I=dayInfo(), all=sums(()=>true), now=new Date();all.net+=openAmt();all.sal+=openAmt();
-  let h='<div class="hs"><header class="top"><div class="wrap"><div class="bar"><h1>قاصتي</h1><div class="d">'+dateName(I.d)+'</div></div>'+
+  let h='<div class="hs"><header class="top"><div class="wrap"><div class="bar"><h1>قاصتي</h1><div class="d">'+dateName(I.d)+'<button class="vb" data-a="upd">الإصدار '+APP_VER+' 🔄</button></div></div>'+
   '<div class="hero"><div class="lbl">الباقي بالقاصة</div><div class="big">'+fmt(all.net)+' <small>د.ع</small></div>'+
   '<div class="boxes"><div><span>صندوق الراتب</span><b>'+fmt(all.sal-all.outSal)+'</b></div><div><span>صندوق الوارد الإضافي</span><b>'+fmt(all.ext-all.outExt)+'</b></div></div></div></div></header><div class="wrap hw">';
   // تنبيه واحد بس
   const lb=S.settings.lastBackup, ago=lb?Math.floor((Date.now()-parseD(lb))/864e5):999;
-  if(!S.settings.open&&!S.tx.some(t=>t.t==='in'&&t.box!=='extra'))h+='<button class="strip" data-a="openSet">💰 اكتب الفلوس الموجودة عندك هسه حتى أقسمها على الأيام ›</button>';
+  if(NEWV)h+='<button class="strip nv" data-a="upd">🆕 وصل الإصدار '+NEWV+'، اضغط هنا وحدّث ›</button>';
+  else if(!S.settings.open&&!S.tx.some(t=>t.t==='in'&&t.box!=='extra'))h+='<button class="strip" data-a="openSet">💰 اكتب الفلوس الموجودة عندك هسه حتى أقسمها على الأيام ›</button>';
   else if(!I.salRec&&S.settings.salary&&now.getDate()>=(S.settings.payDay||1)&&!(S.settings.open&&S.settings.open.date>=ymd(new Date(now.getFullYear(),now.getMonth(),S.settings.payDay||1))))h+='<button class="strip" data-a="addSalary">💵 نزّلت راتب '+MONTHS[now.getMonth()]+'؟ سجّله هنا ›</button>';
   else if(S.tx.length>=5&&ago>=14)h+='<button class="strip" data-a="go" data-v="set">💾 '+(lb?'صار '+ago+' يوم ما حفظت نسخة احتياطية':'احفظ نسخة احتياطية')+' ›</button>';
   // مصروف اليوم
@@ -489,7 +503,7 @@ function set(){
   '<div class="btns"><button class="btn p" data-a="export">احفظ نسخة</button><button class="btn" data-a="import">رجّع نسخة</button></div>'+
   '<button class="btn ghost full" style="margin-top:10px" data-a="copyBk">انسخ النسخة كنص</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></section>';
   h+='<section class="card"><h3>مسح الكل</h3><p class="mut" style="margin:0 0 8px;font-size:14px">يمسح كل الحركات والملاحظات من هذا الموبايل.</p><button class="btn r full" data-a="wipe">امسح كل البيانات</button></section>';
-  h+=credit()+'<div class="ver">قاصتي · الإصدار '+APP_VER+' · '+APP_DATE+'</div></div>';
+  h+=credit()+'<div class="ver">قاصتي · الإصدار '+APP_VER+' · '+APP_DATE+'</div><button class="btn full" style="margin:8px 0 14px" data-a="upd">🔄 افحص التحديث</button></div>';
   return h;
 }
 
@@ -536,6 +550,9 @@ const A={
   start:()=>{S.settings.salary=toNum($('w-sal').value);const o=toNum($('w-open').value);if(o)S.settings.open={amt:o,date:today()};S.settings.payDay=Math.min(28,Math.max(1,toNum($('w-pay').value)||1));S.setup=1;save();render();toast('هلا بيك بقاصتك')},
   openSet:()=>{openSheet('<h3>شكد فلوس عندك هسه؟</h3><p class="mut" style="margin:0 0 8px">كل الفلوس الموجودة عندك اليوم للمصروف. أقسمها على الأيام لحد الراتب الجاي.</p><input id="o-amt" class="amt" type="text" inputmode="numeric" data-money value="'+(openAmt()?fmt(openAmt()):'')+'" placeholder="مثلاً 600,000"><label class="f" for="o-pay">يوم استلام الراتب بالشهر</label><input id="o-pay" type="number" inputmode="numeric" min="1" max="28" value="'+(S.settings.payDay||1)+'"><button class="btn full" data-a="openSave">احفظ</button>');setTimeout(()=>$('o-amt').focus(),200)},
   openSave:()=>{const o=toNum($('o-amt').value);S.settings.open=o?{amt:o,date:today()}:null;S.settings.payDay=Math.min(28,Math.max(1,toNum($('o-pay').value)||1));save();closeSheet();render();toast('تمام، قسّمتها على الأيام')},
+  upd:()=>{if(NEWV)updAsk();else{toast('أفحص التحديث…');updCheck(0)}},
+  updGo:()=>{closeSheet();if(window.QasatiApp){location.href=APK_URL}else{location.replace(location.pathname+'?u='+Date.now())}},
+  closeS:()=>{closeSheet();if(view==='home')render()},
   noteDay:()=>{const d=today();openSheet('<h3>شنو سوينا اليوم؟</h3><textarea id="dayNote" data-note="'+d+'" placeholder="اكتب شنو صرفت وشنو سويت اليوم..." style="min-height:180px">'+esc(S.notes[d]||'')+'</textarea><button class="btn full" data-a="noteDone">تمام</button>');setTimeout(()=>$('dayNote').focus(),200)},
   noteDone:()=>{const t=$('dayNote');if(t){const v=t.value;if(v.trim())S.notes[t.dataset.note]=v;else delete S.notes[t.dataset.note];save()}closeSheet();render()},
   add:b=>{txSheet();if(b.dataset.k==='in'){ed.t='in';ed.box='extra';drawTx()}},
@@ -594,6 +611,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheetBg').classList.contains('on'))closeSheet()});
 // تحديث اليوم إذا بقى التطبيق مفتوح لليوم الثاني
+setTimeout(()=>updCheck(1),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck(1)});
 window.qsBack=function(){if($('sheetBg').classList.contains('on')){closeSheet();return true}if(view!=='home'){view='home';render();scrollTo(0,0);return true}return false};
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();if(!$('sheetBg').classList.contains('on'))render()}},60000);
 
