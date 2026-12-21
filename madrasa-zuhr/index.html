@@ -910,7 +910,7 @@ const liveInc=()=>Object.entries(S.income||{}).filter(([,e])=>!e.void);
 const liveMgr=()=>Object.entries(S.mgr||{}).filter(([,e])=>!e.void);
 const inT=t=>t==="st"||t==="wr"||t==="mr";
 const MVL={st:"قسط",wr:"وارد",sal:"راتب",exp:"مصروف",mw:"سحب المدير",mr:"إرجاع من المدير"};
-const APP_VER="117";
+const APP_VER="118";
 /* زر «🔄 تحديث» بجانب اسم المصمّم (الشيخ 2026-12-12): يفحص الإصدار على الإنترنت، وإذا أكو أحدث يحدّث بنفسه */
 function updMsg(h,b){var d=document.createElement('div');d.className='updOv';d.innerHTML='<div class="updBx"><p>'+h+'</p><div class="updR">'+b+'<button type="button" class="updN">إغلاق</button></div></div>';document.body.appendChild(d);d.onclick=function(e){if(e.target===d||e.target.className==='updN')d.remove();if(e.target.className==='updY'){d.remove();updHard()}};return d}
 function updHard(){var w=updMsg('⏳ يحدّث التطبيق…','');w.querySelector('.updN').remove();var F=location.pathname.split('/')[1]||'';
@@ -3015,4 +3015,5 @@ document.addEventListener("pointerdown",ev=>{const b=ev.target.closest(".navb,.k
  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,x=document.createElement("span");x.className="rip";
  x.style.cssText=`width:${d}px;height:${d}px;left:${ev.clientX-r.left-d/2}px;top:${ev.clientY-r.top-d/2}px`;b.appendChild(x);setTimeout(()=>x.remove(),600)},{passive:true});
 })()</script>
+<script src="/khatm/khatm.js" defer></script>
 </body></html>
