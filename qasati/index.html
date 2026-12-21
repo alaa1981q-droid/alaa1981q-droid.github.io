@@ -224,7 +224,7 @@ header.top .d{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 <div id="toast" role="status"></div>
 <script>
 {
-const APP_VER='1.6', APP_DATE='2026-12-21';
+const APP_VER='1.7', APP_DATE='2026-12-21';
 const UPD_URL='https://alaa1981q-droid.github.io/qasati/index.html', APK_URL='https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/qasati/qasati.apk';
 let NEWV=null;
 const vNum=v=>String(v).split('.').map(Number).reduce((a,n)=>a*1000+(n||0),0);
@@ -235,7 +235,7 @@ async function updCheck(quiet){const v=await updFetch();
   else if(!quiet){NEWV=null;openSheet('<h3>✅ عندك آخر إصدار</h3><p>إصدار قاصتي عندك: <b>'+APP_VER+'</b></p><button class="btn full" data-a="closeS">تمام</button>')}}
 function updAsk(){openSheet('<h3>🆕 وصل إصدار جديد ('+NEWV+')</h3><p>إصدارك هسه '+APP_VER+'.'+(window.QasatiApp?' اضغط «نزّل التحديث»، ينزل ملف التطبيق، افتحه واضغط «تثبيت». حساباتك تبقى ما تنمسح.':'')+'</p><button class="btn full" data-a="updGo">⬇️ نزّل التحديث</button><button class="btn ghost full" style="margin-top:8px" data-a="closeS">بعدين</button>')}
 
-const DESIGNER='تصميم: علاء المطوري · 07729000455', TEL='07729000455';
+const DESIGNER='07729000455', TEL='07729000455';
 const KEY='qasati.v1';
 const MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
