@@ -536,7 +536,7 @@ var lateW=function(n){return moTxt(n,'قسط')+(n>=3&&n<=10?' متأخرة':' م
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 
 var S={stock:[],buys:[],hawala:[],docs:null,docsFor:'',cashTab:'prf',cmonth:todayISO().slice(0,7),expenses:[],income:[],staff:[],salaries:[],hist:[],customers:[],sales:[],payments:[],shop:{},ready:{c:false,s:false,p:false,h:false},admin:false,canWrite:true,view:'home',cid:null,q:'',mode:'month',day:todayISO(),wk:'',month:todayISO().slice(0,7),year:new Date().getFullYear(),timeout:false,err:''};
-var APP_VER='47.5',APP_DATE='2026-12-21';
+var APP_VER='47.6',APP_DATE='2026-12-21';
 /* زر «🔄 تحديث» بجانب اسم المصمّم (الشيخ 2026-12-12): يفحص الإصدار على الإنترنت، وإذا أكو أحدث يحدّث بنفسه */
 function updMsg(h,b){var d=document.createElement('div');d.className='updOv';d.innerHTML='<div class="updBx"><p>'+h+'</p><div class="updR">'+b+'<button type="button" class="updN">إغلاق</button></div></div>';document.body.appendChild(d);d.onclick=function(e){if(e.target===d||e.target.className==='updN')d.remove();if(e.target.className==='updY'){d.remove();updHard()}};return d}
 function updHard(){var w=updMsg('⏳ يحدّث التطبيق…','');w.querySelector('.updN').remove();var F=location.pathname.split('/')[1]||'';
@@ -1855,6 +1855,21 @@ function hwPayForm(x){var r=hwRem(x),pd=hwPd(x);
   $('#hfull').onclick=function(){go(r)};
   $('#hpa').oninput=function(){var a=num(this.value);$('#hpn').innerHTML=a>0?(a>=r?'هذا المبلغ يسدّد الحوالة كاملة ✅':'يبقى عليه بعدها: <b>'+money(r-a)+'</b>'):''};
   $('#hpart').onclick=function(){var a=num($('#hpa').value);if(!(a>0)){$('#hpa').classList.add('bad');toast('اكتب المبلغ الذي دفعه');return}if(a>r+0.5){$('#hpa').classList.add('bad');toast('المبلغ أكبر من الباقي عليه ('+fmt(r)+')');return}go(Math.min(a,r))}}
+/* (v47.6) تسديد كل حوالات الشخص مرة واحدة: كامل، أو مبلغ يوزَّع على الأقدم أولًا */
+function hwPayAll(M){var t=0;M.forEach(function(h){t+=hwRem(h)});
+  openModal('<h3>💵 تسديد كل حوالات '+esc(M[0].name)+'</h3><div class="card" style="background:#fff8ec;border-color:#b45309">'+M.map(function(h){return '<div class="kv"><span>🧾 حوالة رقم '+esc(h.no||'—')+' · '+fdate(h.date)+'</span><b>'+money(hwRem(h))+'</b></div>'}).join('')+'<div class="kv" style="font-size:18px"><span>المجموع عليه</span><b style="color:#b02a1c">'+money(t)+'</b></div></div>'+
+    '<button class="btn block" id="hall" style="margin-top:10px">✅ سدّد الحوالات كلها ('+fmt(t)+')</button>'+
+    '<div class="card" style="margin-top:10px"><b>💵 أو سدّد جزءًا منها</b><label>المبلغ الذي دفعه الآن</label><input type="text" inputmode="decimal" id="hpa" placeholder="مثال: 100,000" style="font-size:18px;font-weight:700"><div class="mut sm" id="hpn"></div><button class="btn sec block" id="hpart" style="margin-top:8px">💵 سجّل الجزء المدفوع</button><div class="mut sm" style="margin-top:4px">يُسدَّد به الأقدم فالأحدث.</div></div>'+
+    '<div class="mut sm" style="margin-top:6px">لا يدخل القاصة ولا الأرباح.</div><button class="btn gray block" data-act="close" style="margin-top:8px">إلغاء</button>');
+  function plan(a){var P=[];M.forEach(function(h){var r=hwRem(h);if(a>0.5&&r>0){var g=Math.min(a,r);P.push([h,g]);a-=g}});return P}
+  async function go(a){var P=plan(a);closeModal();for(var i=0;i<P.length;i++){var h=P[i][0],g=P[i][1],L=(h.pays&&h.pays.length)?h.pays.slice():(h.paid?[{a:+h.amt||0,d:h.paid.d,t:h.paid.t,by:h.paid.by}]:[]);L.push({a:g,d:todayISO(),t:Date.now(),by:roleBy()});
+      var s=0;L.forEach(function(p){s+=+p.a||0});var done=s>=(+h.amt||0)-0.5;
+      await hwMark(h,{pays:L,paid:done?{d:todayISO(),t:Date.now(),by:roleBy()}:null},(done?'✅ سُدِّدت كاملة':'💵 سدّد جزءًا')+' ضمن تسديد الكل '+fmt(g))}
+    toast(P.length&&a>=t-0.5?'✅ سُدِّدت حوالاته كلها':'تمّ')}
+  $('#hall').onclick=function(){go(t)};
+  $('#hpa').oninput=function(){var a=num(this.value);if(!(a>0)){$('#hpn').innerHTML='';return}if(a>=t-0.5){$('#hpn').innerHTML='هذا المبلغ يسدّد الحوالات كلها ✅';return}
+    var P=plan(a);$('#hpn').innerHTML=P.map(function(z){return 'حوالة رقم '+esc(z[0].no||'—')+': '+fmt(z[1])+(z[1]>=hwRem(z[0])-0.5?' (تُسدَّد كاملة)':'')}).join('<br>')+'<br>يبقى عليه بعدها: <b>'+money(t-a)+'</b>'};
+  $('#hpart').onclick=function(){var a=num($('#hpa').value);if(!(a>0)){$('#hpa').classList.add('bad');toast('اكتب المبلغ الذي دفعه');return}if(a>t+0.5){$('#hpa').classList.add('bad');toast('المبلغ أكبر من المجموع عليه ('+fmt(t)+')');return}go(Math.min(a,t))}}
 function hwDays(x){return Math.max(0,dayDiff(x.date||todayISO(),todayISO()))}
 /* (v46.4) حوالات الشخص نفسه (نفس الهاتف، وإلا نفس الاسم) تُجمع معًا وكلٌّ بتاريخها ورقمها */
 function hwKey(x){var p=phN(x.phone);return p?'p'+p:'n'+AN(x.name||'')}
@@ -1875,7 +1890,7 @@ function hwGrp(M){var x=M[M.length-1],t=0;M.forEach(function(h){t+=hwRem(h)});
       (h.pays&&h.pays.length?'<div class="hwps">'+h.pays.map(function(p){return '<span>💵 '+fdate(p.d)+': <b>'+fmt(p.a)+'</b></span>'}).join('')+'</div>':'')+
       '<div class="row wrap lmeta">'+(h.sent?'<span class="tag done">📨 أُرسل إشعارها</span>':'')+(waNum(h.phone)?'<button class="btn wa sm" data-act="hwwa" data-k="s" data-id="'+esc(h.id)+'">💬 أرسل هذه الحوالة</button>':'')+
       (S.canWrite?'<button class="btn sm" data-act="hwpay" data-id="'+esc(h.id)+'">💵 سدّد</button>'+(h.pays&&h.pays.length?'<button class="btn gray sm" data-act="hwunpay" data-id="'+esc(h.id)+'">↩️ امسح آخر دفعة</button>':'')+'<button class="btn gray sm" data-act="hwedit" data-id="'+esc(h.id)+'">✏️</button><button class="btn gray sm" data-act="hwvoid" data-id="'+esc(h.id)+'">❌</button>':'')+'</div></div>'}).join('')+
-    '<div class="row wrap lmeta">'+(x.rem?'<span class="tag done">🔔 ذُكِّر '+x.rem+' مرة</span>':'')+(waNum(x.phone)?'<button class="btn wa sm" data-act="hwwa" data-k="r" data-id="'+esc(x.id)+'">🔔 ذكّره بالحوالات كلها</button>':'<span class="mut sm">أضف رقم الهاتف حتى ترسل له بالواتساب</span>')+(x.phone?'<a class="btn sec sm" data-act="ext" href="tel:'+esc(x.phone)+'">📞 اتصال</a>':'')+'</div></div>'}
+    (S.canWrite?'<button class="btn block" style="margin-top:8px" data-act="hwpayall" data-id="'+esc(x.id)+'">💵 سدّد الحوالات كلها ('+fmt(t)+')</button>':'')+'<div class="row wrap lmeta">'+(x.rem?'<span class="tag done">🔔 ذُكِّر '+x.rem+' مرة</span>':'')+(waNum(x.phone)?'<button class="btn wa sm" data-act="hwwa" data-k="r" data-id="'+esc(x.id)+'">🔔 ذكّره بالحوالات كلها</button>':'<span class="mut sm">أضف رقم الهاتف حتى ترسل له بالواتساب</span>')+(x.phone?'<a class="btn sec sm" data-act="ext" href="tel:'+esc(x.phone)+'">📞 اتصال</a>':'')+'</div></div>'}
 function hwCard(x,T){var d=hwDays(x),old=T==='o'&&d>=7;
     return '<div class="lcard hwc'+(x.void?' hwv':'')+'"><div class="row"><div class="hwi">💸</div><div class="grow"><h3>'+esc(x.name)+'</h3><div class="mut sm">📞 '+esc(x.phone||'لا يوجد رقم')+(x.no?' · حوالة رقم '+esc(x.no):'')+(x.date?' · 📅 '+fdate(x.date):'')+(x.note?' · '+esc(x.note):'')+'</div></div><div class="lreq"><b style="color:'+(x.paid||x.void?'#555':'#b45309')+'">'+money(x.paid||x.void?x.amt:hwRem(x))+'</b><span>'+(x.void?'❌ ملغاة':x.paid?'✅ سُدِّدت':hwPd(x)>0?'⏳ الباقي من '+fmt(x.amt):'⏳ لم تُسدَّد')+'</span></div></div>'+(x.pays&&x.pays.length&&!x.void?'<div class="hwps">'+x.pays.map(function(p,i){return '<span>💵 '+fdate(p.d)+': <b>'+fmt(p.a)+'</b></span>'}).join('')+(x.paid?'':'<span style="color:#b02a1c">الباقي: <b>'+fmt(hwRem(x))+'</b></span>')+'</div>':'')+
       (x.void?'<div class="mut sm" style="margin-top:6px">سبب الإلغاء: '+esc(x.void.why||'')+'</div>':
@@ -2585,6 +2600,7 @@ document.addEventListener('click',async function(e){
     if(!S.canWrite)return;
     if(a==='hwedit'){hwForm(hx);return}
     if(a==='hwpay'){hwPayForm(hx);return}
+    if(a==='hwpayall'){var hm2=hwMates(hx);if(hm2.length>1)hwPayAll(hm2);else hwPayForm(hx);return}
     if(a==='hwunpay'){var hl=hx.pays&&hx.pays.length?hx.pays[hx.pays.length-1]:null;if(await aConfirm(hl?'مسح آخر دفعة ('+fmt(hl.a)+' بتاريخ '+fdate(hl.d)+')؟':'إرجاع الحوالة إلى «لم تُسدَّد»؟','نعم، امسحها'))hwMark(hx,hl?{pays:hx.pays.slice(0,-1).length?hx.pays.slice(0,-1):null,paid:null}:{paid:null},hl?'↩️ مُسحت دفعة '+fmt(hl.a):'↩️ أُرجعت إلى غير مسدَّدة');return}
     if(a==='hwvoid'){var hy=await askWhy();if(hy)hwMark(hx,{void:{why:hy,t:Date.now(),by:roleBy()}},'❌ أُلغيت ('+hy+')');return}
     return}
