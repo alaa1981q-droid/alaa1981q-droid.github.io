@@ -224,7 +224,7 @@ header.top .d{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 <div id="toast" role="status"></div>
 <script>
 {
-const APP_VER='1.7', APP_DATE='2026-12-21';
+const APP_VER='1.8', APP_DATE='2026-12-21';
 const UPD_URL='https://alaa1981q-droid.github.io/qasati/index.html', APK_URL='https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/qasati/qasati.apk';
 let NEWV=null;
 const vNum=v=>String(v).split('.').map(Number).reduce((a,n)=>a*1000+(n||0),0);
@@ -462,7 +462,7 @@ function rec(){
   days.forEach(d=>{const its=list.filter(t=>t.date===d),out=its.filter(t=>t.t==='out').reduce((a,t)=>a+t.amt,0);
     h+='<div style="margin-top:10px"><div class="dayh"><span>'+dateName(d)+'</span>'+(out?'<span class="exp" dir="ltr">−'+fmt(out)+'</span>':'')+'</div>'+
     (S.notes[d]&&recFilter==='all'?'<div class="dnote">'+esc(S.notes[d])+'</div>':'')+its.map(t=>txRow(t,1)).join('')+'</div>'});
-  h+='</section>'+credit()+'</div>';
+  h+='</section>'+credit()+'<div data-khatm></div></div>';
   return h;
 }
 function arc(){
@@ -648,6 +648,6 @@ document.addEventListener("pointerdown",function(ev){var b=ev.target.closest&&ev
  x.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(ev.clientX-r.left-d/2)+"px;top:"+(ev.clientY-r.top-d/2)+"px";b.appendChild(x);setTimeout(function(){x.remove()},600)},{passive:true});
 })()</script>
 
-<script src="/khatm/khatm.js" defer></script>
+<script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

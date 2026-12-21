@@ -125,6 +125,7 @@ header.top h2{margin:0;font-size:24px;flex:1}
     <button class="wide" style="--c:var(--blue)" onclick="go('parents')"><span>👨‍👩‍👧</span>للأهل</button>
   </div>
   <div class="note">💛 «عالمي» يساعد الطفل يتواصل ويرتّب يومه ويهدأ. هو مساعد للأهل، ومو بديل عن الطبيب أو أخصائي النطق والتأهيل.</div>
+  <div data-khatm></div>
 </section>
 
 <!-- أتكلم -->
@@ -451,6 +452,6 @@ renderHello();
 const start = location.hash.slice(1);
 if(start && document.getElementById(start) && start!=='parents') go(start);
 </script>
-<script src="/khatm/khatm.js" defer></script>
+<script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

@@ -326,7 +326,7 @@ a.btn{text-decoration:none}
 <script src="data.js?v=26"></script><script src="zdata.js?v=26"></script><script src="zyada.js?v=26"></script><script src="masafa.js?v=27"></script><script src="pics.js?v=33"></script>
 <script>
 (function(){
-var APP_VER='35';
+var APP_VER='36';
 var DESIGNER='<a href="tel:07729000455" dir="ltr" style="color:inherit">07729000455</a>';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
@@ -460,7 +460,7 @@ function home(){
   +'<button class="tile t7" data-go="kalc"><i>🔢</i><b>الحاسبة</b></button>'
   +'<button class="tile t8" data-shapp><i>📤</i><b>شارك التطبيق</b></button>'
   +'</div>';
- h+='<div class="hft">الإصدار '+APP_VER+(APKV?' — التطبيق '+APKV:'')+' — '+DESIGNER+' <button class="updB" data-upd>🔄 تحديث</button>'+(instOK()?' <button class="updB inB" data-inst>📲 ثبّت التطبيق</button>':'')+'</div>';
+ h+='<div class="hft">الإصدار '+APP_VER+(APKV?' — التطبيق '+APKV:'')+' — '+DESIGNER+' <button class="updB" data-upd>🔄 تحديث</button>'+(instOK()?' <button class="updB inB" data-inst>📲 ثبّت التطبيق</button>':'')+'</div>';h+='<div data-khatm></div>';
  return h+'</div>'
 }
 function kalcV(){var keys=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','00','.','='];
@@ -974,6 +974,6 @@ window.__MS={S:S,calc:calc,rate:rate,go:go};
 window.MS={get S(){return S},get V(){return V},save:save,render:render,sheet:sheet,toast:toast,nf:nf,esc:esc,fLoc:fLoc,calc:calc,tCs:tCs,MOOD:MOOD,dTxt:dTxt,dOf:dOf,todayIdx:todayIdx};
 })();
 </script>
-<script src="/khatm/khatm.js" defer></script>
+<script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

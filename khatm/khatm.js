@@ -1,9 +1,13 @@
-/* ختم «الشيخ علاء» — يظهر زغير بأسفل كل تطبيق.
+/* ختم «الشيخ علاء» — يظهر زغير بأسفل الصفحة الرئيسية للتطبيق.
    يختار النسخة البيضاء على الخلفية الغامقة، والكحلية على الفاتحة.
-   الاستعمال: <script src="/khatm/khatm.js" defer></script>  (ممنوع بلعبة شركة المقاولات) */
+   الاستعمال: <script src="/khatm/khatm.js" data-home defer></script> + <div data-khatm></div> بآخر الواجهة الرئيسية
+   (بلا data-home يطلع بآخر الصفحة — للمواقع ذات الصفحة الوحدة). ممنوع بلعبة شركة المقاولات */
 (function () {
   if (window.__alaaKhatm) return; window.__alaaKhatm = 1;
   var me = document.currentScript, base = me ? me.src.replace(/[^\/]*$/, '') : '/khatm/';
+  // (2026-12-21، الشيخ: «الختم بمكان واحد بس، الصفحة الرئيسية») التطبيق اللي يحط data-home على هذا السطر:
+  // الختم يطلع بس داخل عنصر [data-khatm] بواجهته الرئيسية، وبباقي الصفحات ما يطلع.
+  var HOME = !!(me && me.hasAttribute('data-home'));
   function rgb(el) {
     while (el) {
       var c = getComputedStyle(el).backgroundColor, m = c && c.match(/[\d.]+/g);
@@ -49,8 +53,9 @@
   }
   function put() {
     var b = document.body; if (!b) return;
-    var host = document.querySelector('[data-khatm]') || b; // تطبيق يگدر يحدد مكانه بـ data-khatm
+    var host = document.querySelector('[data-khatm]') || (HOME ? null : b); // تطبيق يگدر يحدد مكانه بـ data-khatm
     var k = document.getElementById('alaaKhatm');
+    if (!host) { if (k) k.remove(); return; }
     if (!(k && k.parentNode === host)) { if (k) k.remove(); k = make(); host.appendChild(k); }
     lift(k);
   }
