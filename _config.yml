@@ -1,1 +1,2 @@
 include: [".well-known"]
+exclude: [CLAUDE.md, tools, android-musafir, android-qasati]

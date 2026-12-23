@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds madrasa-zuhr/ («القسم الظهري») from madrasa/ — run after EVERY change to madrasa/:
 #   sh .dev/make-zuhr.sh
-# Same app, but: its own cloud path school_z/ (rules: only zuhr@school.com), its own localStorage keys
+# Same app, but: its own cloud path school_z/ (rules: only its own login), its own localStorage keys
 # (schoolz_…), its own offline cache, title/badge «القسم الظهري», receipts verify on the zuhr link.
 set -e
 cd "$(dirname "$0")/.."

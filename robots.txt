@@ -1,5 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /skills/
+Disallow: /tools/
+Disallow: /usool-deeni/CLAUDE.md
+Disallow: /usool-deeni/tools/
+Disallow: /usool-deeni/android/
 
 Sitemap: https://alaa1981q-droid.github.io/sitemap.xml
 Sitemap: https://alaa1981q-droid.github.io/usool-deeni/sitemap.xml

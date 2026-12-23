@@ -1,8 +1,0 @@
-{
-  "rules": {
-    "school": {
-      ".read": "auth != null && (auth.token.email === 'hashd@school.com')",
-      ".write": "auth != null && (auth.token.email === 'hashd@school.com')"
-    }
-  }
-}
