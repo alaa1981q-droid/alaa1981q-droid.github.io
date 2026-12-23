@@ -1,16 +1,16 @@
 {
   "rules": {
     "school": {
-      ".read": "auth != null && auth.token.email != 'zuhr@school.com'",
-      ".write": "auth != null && auth.token.email != 'zuhr@school.com'"
-    },
-    "cross": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && (auth.token.email === 'awael@school.com')",
+      ".write": "auth != null && (auth.token.email === 'awael@school.com')"
     },
     "school_z": {
-      ".read": "auth != null && auth.token.email == 'zuhr@school.com'",
-      ".write": "auth != null && auth.token.email == 'zuhr@school.com'"
+      ".read": "auth != null && (auth.token.email === 'zuhr@school.com')",
+      ".write": "auth != null && (auth.token.email === 'zuhr@school.com')"
+    },
+    "cross": {
+      ".read": "auth != null && (auth.token.email === 'awael@school.com' || auth.token.email === 'zuhr@school.com')",
+      ".write": "auth != null && (auth.token.email === 'awael@school.com' || auth.token.email === 'zuhr@school.com')"
     }
   }
 }
