@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="scr" id="s-home"><div class="body"><div id="hero"><div><h1>ارسم خارطة بيتك</h1><p>انطي القياسات، وشوف بيتك قبل ما تبنيه.</p></div></div>
-<div class="in"><button class="go" id="new">بيت جديد</button><h2 id="lh" hidden>بيوتي</h2><div id="list"></div>
-<button id="upd">تحديث التطبيق</button><div id="sig"><img class="lt" src="dark.png" alt="ختم الشيخ علاء"><img class="dk" src="white.png" alt="ختم الشيخ علاء"></div></div></div></div>
+<div class="in"><button class="go" id="new">بيت جديد</button><button id="newb">ارسم بإيدك من الصفر</button><h2 id="lh" hidden>بيوتي</h2><div id="list"></div>
+<div class="row" id="foot"><button id="bak">نسخة احتياطية ورابط بيت</button><button id="upd">تحديث التطبيق</button></div><div id="sig"><img class="lt" src="dark.png" alt="ختم الشيخ علاء"><img class="dk" src="white.png" alt="ختم الشيخ علاء"></div></div></div></div>
 
 <div class="scr" id="s-form" hidden><header><button class="ib" data-back aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h1 id="ft">بيت جديد</h1><span id="stp"></span></header>
 <form class="body" id="form"><div class="in" id="g1">
@@ -19,18 +19,18 @@
 <div id="m-dims"><div class="two" id="dims"><label id="la">المساحة (م²)<input id="area" type="text" inputmode="decimal" autocomplete="off"></label><label>العرض (متر)<input id="w" type="text" inputmode="decimal" autocomplete="off"></label><label>العمق (متر)<input id="d" type="text" inputmode="decimal" autocomplete="off"></label></div></div>
 <div id="m-sides"><div class="two"><label>ضلع الشارع (متر)<input id="F" type="text" inputmode="decimal" autocomplete="off"></label><label>الضلع الورة (متر)<input id="B" type="text" inputmode="decimal" autocomplete="off"></label><label>الضلع اليمين (متر)<input id="R" type="text" inputmode="decimal" autocomplete="off"></label><label>الضلع اليسار (متر)<input id="L" type="text" inputmode="decimal" autocomplete="off"></label></div><label style="margin-top:10px">القُطر، إذا تعرفه<input class="tx" id="G" type="text" inputmode="decimal" autocomplete="off"></label><p class="note">اليمين واليسار وإنت واگف بالشارع وتباوع على القطعة. القُطر من يسار الشارع ليمين الورة، ويخلي الشكل مضبوط أكثر.</p></div>
 <p class="note" id="lotnote"></p><p id="err" role="alert" hidden></p><div id="lotpic"></div>
-<h2 id="dl">الشارع من يا جهة؟</h2><div class="seg" id="dir" role="group" aria-labelledby="dl"><button type="button" data-v="s">جنوب</button><button type="button" data-v="n">شمال</button><button type="button" data-v="e">شرق</button><button type="button" data-v="g">غرب</button></div>
+<h2 id="dl">الشارع من يا جهة؟</h2><div class="seg" id="dir" role="group" aria-labelledby="dl"><button type="button" data-v="n">شمال</button><button type="button" data-v="s">جنوب</button><button type="button" data-v="e">شرق</button><button type="button" data-v="g">غرب</button><button type="button" data-v="ne">شمال شرق</button><button type="button" data-v="nw">شمال غرب</button><button type="button" data-v="se">جنوب شرق</button><button type="button" data-v="sw">جنوب غرب</button></div>
 </div><div class="in" id="g2" hidden>
 <p class="note" id="sum" style="margin-top:0"></p><div id="steps"></div>
-<h2>تريد بيه</h2><div id="cks"></div>
+<div id="want"><h2>تريد بيه</h2><div id="cks"></div></div>
 <div class="box" id="warn" hidden><p id="why"></p><div class="row" id="fix"></div></div>
 </div></form><div class="bar"><button class="go" id="make">التالي</button></div></div>
 
 <div class="scr" id="s-house" hidden><header><button class="ib" data-back aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h1 id="hn"></h1><button class="ib" id="share" aria-label="حفظ ومشاركة"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.4M8.4 13.2l7.2 4.4"/></svg></button><button id="menu">خيارات</button></header>
-<div id="tabs"><button data-t="plan">الخارطة</button><button data-t="d3">المجسم</button><button data-t="qty">الكلفة</button></div>
-<div class="view" id="v-plan"><div class="tools" id="opts"></div><div class="tools" id="pt" style="padding-top:0"></div><div id="stage"></div><button id="fit" type="button">كلها</button></div>
+<div id="tabs"><button data-t="plan">الخارطة</button><button data-t="d3">المجسم</button><button data-t="qty">الكلفة</button><button data-t="led">الدفتر</button></div>
+<div class="view" id="v-plan"><div class="tools" id="opts"></div><div class="tools" id="pt" style="padding-top:0"></div><div id="stage"></div><button id="fit" type="button">كلها</button><div id="eb" hidden></div></div>
 <div class="view" id="v-d3" hidden><div class="tools" id="dt"></div><div class="tools" id="fs" style="padding-top:0"></div><div id="three"></div><div id="walk" hidden><b id="wn"></b><div id="joy" aria-label="عصا المشي"><i></i></div></div></div>
-<div class="view body" id="v-qty" hidden><div class="in" id="qb"></div></div></div>
+<div class="view body" id="v-qty" hidden><div class="in" id="qb"></div></div><div class="view body" id="v-led" hidden><div class="in" id="lb"></div></div></div>
 <div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="paper"></div><div id="toast" role="status" hidden></div>
-<script src="tahdith.js"></script><script src="engine.js"></script><script src="furn.js"></script><script src="plan2d.js"></script><script src="prices.js"></script><script src="quant.js"></script><script src="app.js"></script><script src="three.min.js"></script><script src="view3d.js"></script>
+<script src="tahdith.js"></script><script src="engine.js"></script><script src="sun.js"></script><script src="furn.js"></script><script src="plan2d.js"></script><script src="prices.js"></script><script src="quant.js"></script><script src="edit.js"></script><script src="mep.js"></script><script src="layers.js"></script><script src="pack.js"></script><script src="link.js"></script><script src="app.js"></script><script src="three.min.js"></script><script src="view3d.js"></script>
 </body></html>

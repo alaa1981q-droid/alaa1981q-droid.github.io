@@ -4,7 +4,7 @@ function furn(p, fl) {
   const box = (x, y, w, h, z1, c, o = {}) => { if (w > 0.05 && h > 0.05) out.push({ k: 'box', g: gid, x, y, w, h, z0: 0, z1, c, f: '#fff', rx: 0.06, ...o }); };
   const cyl = (x, y, r, z1, c, o = {}) => out.push({ k: 'cyl', g: gid, x, y, r, z0: 0, z1, c, f: '#fff', ...o });
   const plant = (x, y, r = 0.24) => { cyl(x, y, r * 0.7, 0.4, '#b5653c', { f: '#e3b79d' }); out.push({ k: 'ball', g: gid, x, y, r, z0: 0.35, z1: 1.1, c: '#4f9a4a', f: '#9fcf7f' }); };
-  const doors = F.doors;
+  const doors = F.doors, side = wcSide(p); // المرافق ما تواجه القبلة ولا تستدبرها
   // هل المكان فاضي من باب؟
   const clear = (x, y, w, h) => !doors.some(q => { const a = q.c - q.w / 2, b = q.c + q.w / 2, g = 0.85, r = q.o === 'h' ? [a, q.at - g, b, q.at + g] : [q.at - g, a, q.at + g, b]; return x < r[2] - 0.02 && x + w > r[0] + 0.02 && y < r[3] - 0.02 && y + h > r[1] + 0.02; });
   for (const r of F.rooms) {
@@ -20,7 +20,7 @@ function furn(p, fl) {
       put(0.1, bw + 0.1, 0, oy - 0.05, 1.1, wood, { f: '#d8b48c' }); put(2, bw, 0.1, oy, 0.45, white); put(1.35, bw + 0.02, 0.76, oy - 0.01, 0.52, col, { f: main ? '#b9cff5' : '#c9ddf0' });
       put(0.42, bw / 2 - 0.12, 0.18, oy + 0.07, 0.6, white); put(0.42, bw / 2 - 0.12, 0.18, oy + bw / 2 + 0.05, 0.6, white);
       if (oy >= 0.5) put(0.42, 0.42, 0, 0.02, 0.5, wood, { f: '#ecd9c0' }); opt(0.42, 0.42, 0, oy + bw + 0.08, 0.5, wood, { f: '#ecd9c0' });
-      if (W > 3.1) { const h = Math.min(2.2, H - 1.45); if (h > 0.7) { G('الكنتور'); box(L ? x1 - 0.6 : x0, Y(h), 0.6, h, 2.2, '#c9a377', { f: '#f0e0cb', line: 'h' }); } }
+      if (W > 3.1) { const h = Math.min(2.2, H - 1.45); if (h > 0.7) { G('الكنتور'); const wx = L ? x1 - 0.6 : x0; let c = null; for (const k of [h, h * 0.75, h * 0.55]) for (const yy of [Y(k), front ? y1 - k : y0, (y0 + y1 - k) / 2]) if (!c && k > 0.7 && clear(wx, yy, 0.6, k)) c = [yy, k]; c = c || [Y(h), h]; box(wx, c[0], 0.6, c[1], 2.2, '#c9a377', { f: '#f0e0cb', line: 'h' }); } }
       G('الميز'); if (W > 4.2 && H > 3.2) opt(1.1, 0.42, 2.5, 0, 0.75, wood, { f: '#ecd9c0' });
     } else if (r.t === 'kids') {
       G('الزولية'); put(Math.min(1.8, W - 0.4), Math.min(1.4, H - 1.6), 1.0, 0.7, 0.02, '#f6c9a8', { f: '#fde6d6', rx: 0.3, flat: 1 });
@@ -36,16 +36,16 @@ function furn(p, fl) {
       const st = F.rooms.find(q => q.t === 'stairs');
       if (p.V.small) { const h = Math.min(2.2, H - 0.9); G('القنفة'); box(x0, y1 - h, 0.8, h, 0.42, '#7d93b5', { f: '#d3dff0', rx: 0.15 }); box(x0, y1 - h, 0.2, h, 0.85, '#7d93b5', { f: '#d3dff0', rx: 0.1 }); if (W > 3.4) { G('الميز'); box(x0 + 1.15, y1 - h / 2 - 0.4, 0.5, 0.8, 0.4, wood, { f: '#ecd9c0' }); } }
       else {
-        const e = st.x > r.x, SX = (w, off = 0) => e ? x0 + off : x1 - w - off, h = Math.min(2.6, H - 1.2), my = r.y + (r.h - h) / 2, c = '#4f7a78', f = '#cfe3e0';
+        const e = !st || st.x > r.x, SX = (w, off = 0) => e ? x0 + off : x1 - w - off, h = Math.min(2.6, H - 1.2), my = r.y + (r.h - h) / 2, c = '#4f7a78', f = '#cfe3e0';
         G('الزولية'); if (W > 4) box(SX(Math.min(2.7, W * 0.42), 0.4), my - 0.2, Math.min(2.7, W * 0.42), h + 0.4, 0.02, '#c98d6a', { f: '#f7e2c0', rx: 0.05, flat: 1 });
         G('القنفة'); box(SX(0.85), my, 0.85, h, 0.42, c, { f, rx: 0.15 }); box(SX(0.22), my, 0.22, h, 0.85, c, { f, rx: 0.1 });
         G('الميز'); if (W > 4) box(SX(0.6, 1.25), r.y + r.h / 2 - 0.5, 0.6, 1, 0.4, wood, { f: '#ecd9c0', rx: 0.05 });
         if (W > 6.5) { const cx = SX(1.6, W - 2.5) + 0.8, cy = r.y + r.h / 2 + 0.35; if (!F.rooms.some(q => q.t === 'dining') && r.h > 4) { G('ميز الأكل'); cyl(cx, cy, 0.6, 0.74, wood, { f: '#ecd9c0' }); for (const a of [0, 1, 2, 3]) { const t = a * Math.PI / 2 + 0.78; box(cx + Math.cos(t) * 0.85 - 0.2, cy + Math.sin(t) * 0.85 - 0.2, 0.4, 0.4, 0.46, '#d7b58c', { f: '#fff', rx: 0.1 }); } } }
-        G('الزرع'); plant(SX(0.4) + 0.2, y0 + 0.25, 0.22);
+        G('الزرع'); if (clear(SX(0.4), y0 + 0.05, 0.4, 0.4)) plant(SX(0.4) + 0.2, y0 + 0.25, 0.22); else if (clear(SX(0.4), y1 - 0.45, 0.4, 0.4)) plant(SX(0.4) + 0.2, y1 - 0.25, 0.22);
       }
     } else if (r.t === 'kitchen') {
       const ln = Math.max(1.2, W - 1.05), kh = Math.min(2.6, H - 1.35), ct = '#8f6a4a', top = '#e9e4da', cab = (w, h, ox, oy) => { put(w, h, ox, oy, 0.86, ct, { f: '#fff' }); put(w, h, ox, oy, 0.9, top, { z0: 0.86, f: '#fff' }); };
-      cab(ln, 0.6, 0, 0); cab(0.6, kh, 0, 0.6); put(0.6, 0.4, 1.2, 0.1, 0.91, '#9aa6b2', { z0: 0.88, f: '#dbe6f2', rx: 0.08 }); put(0.5, 0.55, 0.05, 1.15, 0.92, '#333', { z0: 0.9, f: '#d9d9d9' });
+      cab(ln, 0.6, 0, 0); cab(0.6, kh, 0, 0.6); put(0.6, 0.4, 1.2, 0.1, 0.91, '#9aa6b2', { z0: 0.88, f: '#dbe6f2', rx: 0.08, fx: 'sink' }); put(0.5, 0.55, 0.05, 1.15, 0.92, '#333', { z0: 0.9, f: '#d9d9d9' });
       for (const a of [0.17, 0.42]) for (const b of [1.29, 1.56]) cyl(X(0, a), Y(0, b), 0.09, 0.93, '#777', { z0: 0.9, f: '#fff' });
       put(0.7, 0.68, 0, Math.max(0.6, 0.6 + kh - 0.68), 1.8, '#d5dade', { f: '#e4eaf0' });
       if (W > 3.9 && H > 3.3) { G('جزيرة المطبخ'); put(1.6, 0.75, 1.7, 1.5, 0.88, ct, { f: '#fff' }); put(1.7, 0.85, 1.65, 1.45, 0.93, top, { z0: 0.88, f: '#fff' }); }
@@ -61,11 +61,11 @@ function furn(p, fl) {
     } else if (r.t === 'bath' || r.t === 'mbath') {
       // المغاسل على الجهة البعيدة عن الباب
       const o = r.t === 'mbath' ? L : (p.V.small ? false : L), Q = (w, off = 0) => o ? x0 + off : x1 - w - off, c = '#f7fbfc';
-      if (r.t === 'mbath') { const B = (h, k = 0) => front ? y0 + k : y1 - h - k; box(Q(0.8), B(Math.min(1.6, H - 1.6)), 0.8, Math.min(1.6, H - 1.6), 0.55, c, { rx: 0.25 }); box(Q(0.4, 0.95), B(0.55), 0.38, 0.55, 0.42, c, { rx: 0.18 }); box(Q(0.42), B(0.8, 1.7), 0.42, 0.7, 0.85, wood, { f: '#fff' }); }
-      else { box(Q(0.75), y0, 0.75, 0.55, 0.08, '#dfeef2', { rx: 0.03 }); box(Q(0.38, 0.06), y1 - 0.58, 0.38, 0.55, 0.42, c, { rx: 0.18 }); if (W > 1.3) box(Q(0.5, 0.6), y1 - 0.38, 0.5, 0.36, 0.85, c, { rx: 0.12 }); }
+      if (r.t === 'mbath') { const B = (h, k = 0) => front ? y0 + k : y1 - h - k; const tb = Math.max(0.9, Math.min(1.6, H - 1.6)); box(Q(0.8), B(tb), 0.8, tb, 0.55, c, { rx: 0.25, fx: 'shower' }); if (side && H > tb + 1.45) box(Q(0.55), B(0.38, tb + 0.92), 0.55, 0.38, 0.42, c, { rx: 0.18, fx: 'wc', face: 'x' }); else box(Q(0.4, 0.95), B(0.55), 0.38, 0.55, 0.42, c, { rx: 0.18, fx: 'wc', face: 'y' }); box(Q(0.42), B(0.7, tb + 0.1), 0.42, 0.7, 0.85, wood, { f: '#fff', fx: 'basin' }); }
+      else { box(Q(0.75), y0, 0.75, 0.55, 0.08, '#dfeef2', { rx: 0.03, fx: 'shower' }); if (side && H > 1.4) { box(Q(0.55), y1 - 0.42, 0.55, 0.38, 0.42, c, { rx: 0.18, fx: 'wc', face: 'x' }); box(Q(0.34), y0 + 0.6, 0.34, 0.4, 0.85, c, { rx: 0.12, fx: 'basin' }); } else { box(Q(0.38, 0.06), y1 - 0.58, 0.38, 0.55, 0.42, c, { rx: 0.18, fx: 'wc', face: 'y' }); if (W > 1.3) box(Q(0.5, 0.6), y1 - 0.38, 0.5, 0.36, 0.85, c, { rx: 0.12, fx: 'basin' }); } }
     } else if (r.t === 'wc') {
-      const Q = (w, off = 0) => L ? x0 + off : x1 - w - off; box(Q(0.45, 0.08), y0 + 0.05, 0.45, 0.6, 0.05, '#f7fbfc', { rx: 0.15 }); box(Q(0.55, 0.05), y1 - 0.4, 0.55, 0.38, 0.85, '#f7fbfc', { rx: 0.12 });
-    } else if (r.t === 'wash') { const Q = (w, off = 0) => L ? x0 + off : x1 - w - off; box(Q(0.6), y1 - 0.6, 0.6, 0.6, 0.85, '#eef1f4'); cyl(Q(0.6) + 0.3, y1 - 0.3, 0.19, 0.87, '#9ab', { f: '#dbe6f2' }); }
+      const Q = (w, off = 0) => L ? x0 + off : x1 - w - off; if (side) box(Q(0.6, 0.05), y0 + 0.08, 0.6, 0.45, 0.05, '#f7fbfc', { rx: 0.15, fx: 'wc', face: 'x' }); else box(Q(0.45, 0.08), y0 + 0.05, 0.45, 0.6, 0.05, '#f7fbfc', { rx: 0.15, fx: 'wc', face: 'y' }); box(Q(0.55, 0.05), y1 - 0.4, 0.55, 0.38, 0.85, '#f7fbfc', { rx: 0.12, fx: 'basin' });
+    } else if (r.t === 'wash') { const Q = (w, off = 0) => L ? x0 + off : x1 - w - off; box(Q(0.6), y1 - 0.6, 0.6, 0.6, 0.85, '#eef1f4', { fx: 'washer' }); cyl(Q(0.6) + 0.3, y1 - 0.3, 0.19, 0.87, '#9ab', { f: '#dbe6f2' }); }
     else if (r.t === 'store') { const Q = w => L ? x0 : x1 - w; box(Q(0.4), y0, 0.4, H, 1.8, '#c7b299', { f: '#f3efe8', line: 'h' }); }
     else if (r.t === 'terrace' && W > 2.4) { G('الجلسة'); const cx = r.x + r.w / 2, cy = front ? y0 + 1 : y1 - 1; cyl(cx, cy, 0.4, 0.72, white); for (const s of [-1, 1]) box(cx + s * 0.75 - 0.22, cy - 0.22, 0.44, 0.44, 0.44, '#c98f6b', { rx: 0.1 }); plant(X(0.5) + 0.25, Y(0.5) + 0.25, 0.3); }
     else if (r.t === 'balcony') { plant(x0 + 0.3, y0 + 0.3, 0.25); if (W > 3) plant(x1 - 0.3, y0 + 0.3, 0.25); }
@@ -99,4 +99,4 @@ function furnBad(p, fl, g) {
 // الممشى من الشارع للباب
 function walkway(p) { const F = p.floors[0], e = F.doors.find(q => q.kind === 'main'); return e && p.d.f > 0.3 ? { x: e.c - 0.7, y: 0, w: 1.4, h: p.d.f } : null; }
 // مفصلة الباب واتجاه فتحه
-function leaf(q) { const i = q.into, mid = q.o === 'h' ? i.y + i.h / 2 : i.x + i.w / 2, s = mid > q.at ? 1 : -1, rm = q.o === 'h' ? i.x + i.w / 2 : i.y + i.h / 2, hb = q.c > rm; return { s, h: hb ? q.c + q.w / 2 : q.c - q.w / 2, o: hb ? q.c - q.w / 2 : q.c + q.w / 2 }; }
+function leaf(q) { const i = q.into, mid = q.o === 'h' ? i.y + i.h / 2 : i.x + i.w / 2, s = mid > q.at ? 1 : -1, rm = q.o === 'h' ? i.x + i.w / 2 : i.y + i.h / 2, hb = (q.c > rm) !== !!q.hf; return { s, h: hb ? q.c + q.w / 2 : q.c - q.w / 2, o: hb ? q.c - q.w / 2 : q.c + q.w / 2 }; }

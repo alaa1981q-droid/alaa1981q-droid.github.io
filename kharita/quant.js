@@ -51,6 +51,6 @@ function quantities(p, mat = 'brick') {
   [[extA, m.ext], [intA, m.int]].forEach(([A, [k, n]], i) => { raw[k] += A * n / 1000; cem += A * m.cem[i]; raw.sand += A * m.sand[i]; sk[0] += A * m.work[i][0]; un[0] += A * m.work[i][1]; });
   sk[0] += conc * WORK.conc[0]; un[0] += conc * WORK.conc[1];
   [[plaster, WORK.plaster], [tiles, WORK.tile], [built, WORK.elec], [baths, WORK.bath], [face, WORK.face]].forEach(([q, w]) => { sk[1] += q * w[0]; un[1] += q * w[1]; });
-  Object.assign(raw, { steel: Object.keys(vol).reduce((s, k) => s + vol[k] * RATE.kg[k], 0) / 1000, cement: cem / 1000, gravel: conc * RATE.gravel, plaster, tiles, doorA, winA, baths, built, top, face, sk1: sk[0], un1: un[0], sk2: sk[1], un2: un[1] });
+  Object.assign(raw, { steel: Object.keys(vol).reduce((s, k) => s + vol[k] * RATE.kg[k], 0) / 1000, cement: cem / 1000, gravel: conc * RATE.gravel, plaster, tiles, doorA, winA, baths, built, top, face, sk1: sk[0], un1: un[0], sk2: sk[1], un2: un[1], ept: p.floors.reduce((s, _, i) => s + elec(p, i).length, 0), ws: water(p).sup, wd: water(p).dr, mh: water(p).man.length });
   return { built, conc, vol, cols: S.cols.length, extA, intA, raw };
 }
