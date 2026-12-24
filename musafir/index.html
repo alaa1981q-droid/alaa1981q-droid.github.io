@@ -334,10 +334,10 @@ a.btn{text-decoration:none}
 <p>كل دول العالم: الدول العربية وآسيا وأوروبا وأفريقيا والأمريكتان وأوقيانوسيا، ومنها العراق وإيران وتركيا وسوريا ولبنان والأردن ومصر والسعودية والإمارات وماليزيا وفرنسا وإسبانيا والمغرب.</p>
 <p>يعمل على الهاتف والحاسوب، بلا إعلانات وبلا تسجيل.</p>
 </div></div>
-<script src="data.js?v=38"></script><script src="zdata.js?v=38"></script><script src="zyada.js?v=38"></script><script src="masafa.js?v=38"></script><script src="dunya.js?v=38"></script><script src="pics.js?v=33"></script>
+<script src="data.js?v=39"></script><script src="zdata.js?v=39"></script><script src="zyada.js?v=39"></script><script src="masafa.js?v=39"></script><script src="dunya.js?v=39"></script><script src="pics.js?v=33"></script>
 <script>
 (function(){
-var APP_VER='38';
+var APP_VER='39';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
 S.trips=S.trips||[];S.mk=S.mk||{};S.mkt=S.mkt||{};S.live=S.live||null;S.au=S.au||null;
@@ -498,8 +498,12 @@ var KX='';
 function kShow(res){var e=document.getElementById('kE'),r=document.getElementById('kR');if(!e)return;
  var pretty=KX.replace(/\d+(\.\d+)?/g,function(m){var p=m.split('.');return Number(p[0]).toLocaleString('en')+(p.length>1?'.'+p[1]:'')}).replace(/\*/g,' × ').replace(/\//g,' ÷ ').replace(/-/g,' − ').replace(/\+/g,' + ');
  if(res!=null){e.textContent=pretty+' =';r.textContent=res}else{e.textContent='';r.textContent=pretty||'0'}}
+// حساب بلا تشغيل نص كبرنامج (قفل الأمان يمنعه): الضرب والقسمة أولًا، ثم الجمع والطرح
+function kEv(x){var i=0;function n(){var s=1;while(x[i]==='-'||x[i]==='+'){if(x[i]==='-')s=-s;i++}var m=/^\d*\.?\d*/.exec(x.slice(i))[0];if(!/\d/.test(m))throw 0;i+=m.length;var v=+m;while(x[i]==='%'){v/=100;i++}return s*v}
+ function t(){var v=n();while(x[i]==='*'||x[i]==='/'){var o=x[i++],w=n();v=o==='*'?v*w:v/w}return v}
+ var v=t();while(x[i]==='+'||x[i]==='-'){var o=x[i++],w=t();v=o==='+'?v+w:v-w}if(i<x.length)throw 0;return v}
 function kCalc(){var x=KX.replace(/[-+*\/.]+$/,'');if(!x)return null;if(!/^[0-9+\-*\/.%]+$/.test(x))return 'خطأ';
- x=x.replace(/(\d+(\.\d+)?)%/g,'($1/100)');try{var v=Function('return ('+x+')')();if(!isFinite(v))return 'خطأ';return (Math.round(v*1e8)/1e8).toLocaleString('en',{maximumFractionDigits:8})}catch(e){return 'خطأ'}}
+ try{var v=kEv(x);if(!isFinite(v))return 'خطأ';return (Math.round(v*1e8)/1e8).toLocaleString('en',{maximumFractionDigits:8})}catch(e){return 'خطأ'}}
 function kPress(k){var ops={'÷':'/','×':'*','−':'-','+':'+'};
  if(k==='C')KX='';else if(k==='⌫')KX=KX.slice(0,-1);
  else if(k==='='){var r=kCalc();if(r==null)return;kShow(r);KX=r==='خطأ'?'':r.replace(/,/g,'');return}
@@ -869,8 +873,30 @@ function bak(){var s=JSON.stringify({app:'musafir',v:1,t:Date.now(),d:S}),f='ana
 // ملف النسخة يجي من برّه: ننظّف كل نص ومفتاح جواه حتى ما يدخل كود للصفحة
 function clean(o,d){d=d||0;if(d>12)return null;if(typeof o==='string')return o.replace(/[<>]/g,'').replace(/"/g,'”').replace(/'/g,'’').replace(/&/g,'و').slice(0,4000);if(typeof o==='number')return isFinite(o)?o:0;if(Array.isArray(o))return o.slice(0,5000).map(function(x){return clean(x,d+1)});
  if(o&&typeof o==='object'){var r={};Object.keys(o).slice(0,5000).forEach(function(k){if(k!=='__proto__'&&k!=='constructor')r[clean(k)]=clean(o[k],d+1)});return r}return o===true||o===false?o:null}
+// ملف النسخة يأتي من خارج التطبيق: نأخذ منه الحقول المعروفة فقط وبأنواعها، حتى لا يعطّل ملف تالف التطبيق
+function fixS(d){
+ function O(o){return o&&typeof o==='object'&&!Array.isArray(o)?o:{}} function A(a,n){return Array.isArray(a)?a.slice(0,n):[]}
+ function T(v,n){return typeof v==='string'?v.slice(0,n):typeof v==='number'?String(v):''} function N(v){v=+v;return isFinite(v)&&Math.abs(v)<1e15?v:0}
+ function nums(o){var r={};o=O(o);Object.keys(o).slice(0,1000).forEach(function(k){var v=N(o[k]);if(v>0)r[k]=v});return r}
+ function txt(a,n,l){return A(a,n).map(function(x){return T(x,l)}).filter(Boolean)}
+ var id2=/^[a-z]{2}$/,ph=/^[\w-]{1,60}$/,R={};
+ function cid(v){return id2.test(v)&&C.some(function(c){return c.id===v})}
+ function day(v){return /^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(Date.parse(v))}
+ R.trips=A(d.trips,500).map(function(t){t=O(t);var n=Math.round(N(t.days));if(!/^\w{1,40}$/.test(t.id)||!cid(t.cid)||!day(t.start)||n<1||n>120)return null;
+  var r={id:String(t.id),cid:t.cid,city:T(t.city,60),cs:txt(t.cs,60,60),amt:Math.max(0,N(t.amt)),unit:T(t.unit,8),days:n,ppl:Math.min(99,Math.max(1,Math.round(N(t.ppl)||1))),start:t.start,sp:{}};
+  if(!r.cs.length)delete r.cs;if(cid(t.uc))r.uc=t.uc;if(t.done){r.done=1;if(day(t.de))r.de=t.de}
+  var sp=O(t.sp),dy=O(t.dy);for(var i=0;i<n;i++){
+   var L=A(sp[i],500).map(function(x){x=O(x);return{u:N(x.u),k:Math.min(3,Math.max(0,Math.round(N(x.k)))),n:T(x.n,40),a:N(x.a),cu:x.cu==='usd'||x.cu==='iqd'?x.cu:'loc'}});if(L.length)r.sp[i]=L;
+   if(dy[i]){var y=O(dy[i]),z={c:T(y.c,60),tx:T(y.tx,4000),pv:txt(y.pv,100,120)};if(y.m!=null&&MOOD[y.m]!=null)z.m=+y.m;z.ph=txt(y.ph,4,60).filter(function(k){return ph.test(k)});(r.dy=r.dy||{})[i]=z}}
+  if(t.vis){r.vis={};Object.keys(O(t.vis)).slice(0,1000).forEach(function(k){r.vis[k]=1})}
+  if(t.docs)r.docs=A(t.docs,60).map(O).filter(function(x){return ph.test(x.k)}).map(function(x){return{k:x.k,l:T(x.l,60)}});return r}).filter(Boolean);
+ R.hc=cid(d.hc)?d.hc:'iq';R.mk=nums(d.mk);R.mkt=nums(d.mkt);R.lA=nums(d.lA);['mkT','cb','twQ'].forEach(function(k){var v=N(d[k]);if(v>0)R[k]=v});
+ var pk=O(d.pack);R.pack={ok:{},my:txt(pk.my,300,50)};Object.keys(O(pk.ok)).slice(0,500).forEach(function(k){R.pack.ok[k]=1});
+ R.cl={};Object.keys(O(d.cl)).slice(0,2000).forEach(function(k){R.cl[k]=1});R.lU={};Object.keys(O(d.lU)).slice(0,20).forEach(function(k){R.lU[k]=T(d.lU[k],2)});
+ ['mxC','calcC'].forEach(function(k){if(cid(d[k]))R[k]=d[k]});['mxT','dsF','dsT','hfr'].forEach(function(k){if(typeof d[k]==='string')R[k]=d[k].slice(0,60)});
+ return R}
 function rst(){var i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=function(){var f=i.files[0];if(!f||f.size>5e6)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);if(j.app!=='musafir'||!j.d||!j.d.trips)throw 0;
- j=clean(j);ask('هل تسترجع النسخة؟ ('+nf(j.d.trips.length)+' رحلات). الرحلات الموجودة الآن تُستبدل بها.','↩️ نعم، استرجعها',function(){S=j.d;S.trips=(Array.isArray(S.trips)?S.trips:[]).filter(function(t){return t&&/^\w+$/.test(t.id)&&/^[a-z]{2}$/.test(t.cid)&&/^\d{4}-\d\d-\d\d$/.test(t.start)&&t.days>0&&t.days<=120});S.hc=/^[a-z]{2}$/.test(S.hc)?S.hc:'iq';S.trips.forEach(function(t){t.days=Math.round(+t.days);t.amt=+t.amt||0;t.ppl=Math.max(1,Math.round(+t.ppl||1))});S.mk=S.mk||{};save();location.reload()})}catch(e){toast('هذا الملف ليس نسخة من «أنا مسافر»')}};r.readAsText(f)};i.click()}
+ j=clean(j);ask('هل تسترجع النسخة؟ ('+nf(j.d.trips.length)+' رحلات). الرحلات الموجودة الآن تُستبدل بها.','↩️ نعم، استرجعها',function(){S=fixS(j.d);save();location.reload()})}catch(e){toast('هذا الملف ليس نسخة من «أنا مسافر»')}};r.readAsText(f)};i.click()}
 
 function addSp(t,i){
  var c=cOf(t.cid),cat=0,cu='loc';

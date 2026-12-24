@@ -86,7 +86,7 @@ function mh(c,city,t){
   h+='<div class="nav"><button class="btn g sm" data-zdadd="1">📷 صوّر ورقة</button><button class="btn sm" data-zdadd="0">🖼️ من الصور</button></div><div class="hint">🔒 تبقى الصور في هاتفك فقط، ولا تُرسل إلى أحد.</div></div>'}
  return h}
 function wxCard(c,city,t,sm){var p=ll(c,city);if(!p)return '';var cn=city||(c.cities&&c.cities[0]&&c.cities[0].n)||c.n;
- return '<div class="card'+(sm?' zwsm':'')+'" id="zs-wx"><h2>🌤️ الطقس '+(t&&t.start?'في أيام رحلتك ':'الآن ')+'في '+E(cn)+'</h2><div id="zwx" data-lat="'+p[0]+'" data-lng="'+p[1]+'" data-st="'+(t&&t.start?t.start:'')+'" data-dy="'+(t&&t.days?t.days:0)+'"><div class="hint">⏳ يجلب الطقس من الإنترنت…</div></div></div>'}
+ return '<div class="card'+(sm?' zwsm':'')+'" id="zs-wx"><h2>🌤️ الطقس '+(t&&t.start?'في أيام رحلتك ':'الآن ')+'في '+E(cn)+'</h2><div id="zwx" data-lat="'+p[0]+'" data-lng="'+p[1]+'" data-st="'+(t&&t.start?t.start:'')+'" data-dn="'+(t&&t.days?t.days:0)+'"><div class="hint">⏳ يجلب الطقس من الإنترنت…</div></div></div>'}
 var PCAT=0,GTL={fa:'fa',tr:'tr',ru:'ru',en:'en'};
 function openX(u){var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
 function gtu(sl,tl,tx){return 'https://translate.google.com/?sl='+sl+'&tl='+tl+(tx?'&text='+encodeURIComponent(tx):'')+'&op=translate'}
@@ -99,7 +99,7 @@ var WXC={};
 function wxIc(c){return c===0?['☀️','صحو']:c<=2?['🌤️','غائم جزئيًا']:c===3?['☁️','غائم']:c<=48?['🌫️','ضباب']:c<=57?['🌦️','رذاذ']:c<=67?['🌧️','مطر']:c<=77?['❄️','ثلج']:c<=82?['🌧️','زخّات مطر']:c<=86?['🌨️','ثلج']:['⛈️','عاصفة رعدية']}
 function wx(){var b=document.getElementById('zwx');if(!b||b.dataset.ok)return;b.dataset.ok=1;var la=b.dataset.lat,lo=b.dataset.lng,key=la+','+lo;
  function show(j){if(!j||!j.daily){b.innerHTML='<div class="hint">تعذّر جلب الطقس؛ تأكد من الإنترنت.</div>';return}
-  var D=j.daily,st=b.dataset.st,dy=+b.dataset.dy,idx=[];
+  var D=j.daily,st=b.dataset.st,dy=+b.dataset.dn,idx=[];
   if(st){for(var i=0;i<D.time.length;i++){var x=D.time[i];var e=new Date(st+'T00:00:00');e.setDate(e.getDate()+dy);if(x>=st&&new Date(x+'T00:00:00')<e)idx.push(i)}}
   var tl='';if(st&&!idx.length){var dd=Math.round((new Date(st+'T00:00:00')-new Date())/864e5);tl='<div class="hint">رحلتك بعد '+N(dd)+' يومًا؛ تظهر توقعات أيام رحلتك قبل السفر بأسبوعين. وهذا الطقس الآن:</div>';}
   if(!idx.length)idx=[0,1,2,3,4,5,6];

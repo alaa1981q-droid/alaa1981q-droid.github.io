@@ -5,8 +5,10 @@ const u64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += Str
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function packHouses(H, led) { const t = new TextEncoder().encode(JSON.stringify({ v: 1, h: H.map(h => { const { name, style, form, req, lot, V, mir, dir, free, ep, price } = h; return { name, style, form, req, lot, V, mir, dir, free, ep, ...(led ? { price, led: h.led, bud: h.bud } : {}) }; }) }, (k, v) => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v)); return typeof CompressionStream === 'function' ? 'z' + u64(await pipe(t, new CompressionStream('deflate-raw'))) : 'j' + u64(t); }
 // يقرا رابط أو كود ملصوق، ويرجّع بيوت نظيفة. الكود يجي من غيرنا، فما ناخذ منه إلا اللي نعرفه
+const MAXL = 2e6, MAXJ = 1e7; // حدود الرابط: ملف منفوخ ما يعلّق التلفون
+async function unzip(u) { const r = new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), P = []; let n = 0; for (;;) { const { done, value } = await r.read(); if (done) break; if ((n += value.length) > MAXJ) { r.cancel().catch(() => {}); throw new Error('big'); } P.push(value); } return new Uint8Array(await new Blob(P).arrayBuffer()); }
 async function readHouses(s) {
-  s = String(s).trim(); let J; if (s[0] === '{') J = JSON.parse(s); else { const m = s.match(/#b=([\w-]+)/) || s.match(/(?:^|\s)([zj][\w-]{40,})(?:\s|$)/); if (!m) return []; const u = un64(m[1].slice(1)); J = JSON.parse(new TextDecoder().decode(m[1][0] === 'z' ? await pipe(u, new DecompressionStream('deflate-raw')) : u)); }
+  s = String(s).trim(); if (s.length > MAXJ) return []; let J; if (s[0] === '{') J = JSON.parse(s); else { const m = s.match(/#b=([\w-]+)/) || s.match(/(?:^|\s)([zj][\w-]{40,})(?:\s|$)/); if (!m || m[1].length > MAXL) return []; const u = un64(m[1].slice(1)); J = JSON.parse(new TextDecoder().decode(m[1][0] === 'z' ? await unzip(u) : u)); }
   return (Array.isArray(J.h) ? J.h : []).slice(0, 200).map(cleanHouse).filter(Boolean);
 }
 function cleanHouse(h) {
