@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), A = window.BaytiApp, KEY = 'bayti-houses-1', VER = '1.4';
+const $ = i => document.getElementById(i), A = window.BaytiApp, KEY = 'bayti-houses-1', VER = '1.5';
 const PRE = [['50 م²', 5, 10], ['75 م²', 5, 15], ['100 م²', 5, 20], ['150 م²', 7.5, 20], ['200 م²', 10, 20], ['250 م²', 10, 25], ['300 م²', 12, 25], ['600 م²', 20, 30]];
 const STEP = [['floors', 'الطوابق', 1, 3], ['beds', 'غرف النوم', 1, 8], ['baths', 'الحمامات', 1, 6]];
 const CKS = [['recep', 'استقبال منفصل للخطار'], ['garage', 'كراج سيارة'], ['garden', 'حديقة'], ['ensuite', 'حمام داخل النوم الرئيسية'], ['balcony', 'بلكونة على الشارع']];
@@ -44,7 +44,7 @@ function home() {
 }
 $('list').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.d) { const i = +b.dataset.d; sheet(`<h2>تمسح «${esc(H[i].name)}»؟</h2><p>ما يرجع بعد المسح.</p><div class="row"><button class="go" id="yes">امسح</button><button id="no">لا، خلّيه</button></div>`); $('yes').onclick = () => { H.splice(i, 1); save(); shut(); home(); }; $('no').onclick = shut; } else openHouse(H[+b.dataset.i]); };
 const fresh = x => { S = { ...DEF, ...x }; editing = null; $('ft').textContent = x.scr ? 'ارسم بإيدك' : 'بيت جديد'; step = 1; form(true); go('form'); };
-$('new').onclick = () => fresh({}); $('newb').onclick = () => fresh({ scr: 1, touched: 1 });
+$('new').onclick = () => fresh({}); $('newb').onclick = () => KQ.free() ? pay() : fresh({ scr: 1, touched: 1 });
 
 // ---------- الطلب ----------
 $('pre').innerHTML = PRE.map((p, i) => `<button type="button" data-i="${i}">${p[0]}</button>`).join('');
@@ -87,7 +87,7 @@ $('make').onclick = () => {
 const planOf = h => { let p; if (h.free) p = thaw(h.free, h.V); else { p = makePlan(h.req, h.V); if (p && h.mir) p = flip(p); } if (p) { p.dir = h.dir; p.city = CS.city; p.ep = h.ep; } return p; };
 function openHouse(h, L) { $('toast').hidden = true; house = h; if (!L) L = h.form && h.form.scr ? [] : best3(h.req, 6); opts = L; hist = []; fl = 0; sel = null; view = null; d3 = { mode: 'out', fl: 0, labels: true }; fmode = emode = false; layer = ptSel = ''; es = {}; P = planOf(h); if (!P) { toast('ما گدرت أفتح هالبيت، ارسمه من جديد.'); return; } go('house'); setTab('plan'); if (!h.tip) { h.tip = 1; save(); } }
 const base = V => { const { adj, set, names, fm, fa, fd, fe, ...b } = V; return JSON.stringify(b); };
-function setTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); for (const k of ['plan', 'd3', 'qty', 'led']) $('v-' + k).hidden = k !== t; render(); }
+function setTab(t) { if (t !== 'plan' && KQ.free()) return pay(); tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); for (const k of ['plan', 'd3', 'qty', 'led']) $('v-' + k).hidden = k !== t; render(); }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); };
 const kitT = p => p.V.small ? 'بيت صغير' : p.V.kit === 'front' ? 'المطبخ على الشارع' : 'المطبخ ورة';
 function sub(p) { const h = p.floors[0].rooms.find(r => r.t === 'hall'), a = p.floors.length < 2 ? '' : p.V.g === 0 ? 'النوم فوگ، ' : p.V.g === 1 ? 'نوم جوّه، ' : p.V.g + ' نوم جوّه، '; return `${a}هول ${f1(net(h.w))}×${f1(net(h.h))}`; }
@@ -97,12 +97,12 @@ function render() {
 function plan() {
   $('opts').hidden = opts.length < 2 || emode || fmode || !!layer; $('opts').innerHTML = opts.map((p, i) => `<button type="button" data-i="${i}" class="${!house.free && base(p.V) === base(house.V) ? 'on' : ''}">${draw(p, 0, { mini: 1 })}<span><strong>تصميم ${i + 1}</strong><small>${kitT(p)}</small><small>${sub(p)}</small></span></button>`).join('');
   $('pt').innerHTML = (P.floors.length > 1 ? P.floors.map((_, i) => `<button type="button" data-f="${i}" class="${i === fl ? 'on' : ''}">${FLOORS[i]}</button>`).join('') : '') + `<button type="button" data-a="undo" ${hist.length ? '' : 'disabled'}>رجّع</button>` + (emode ? '<button type="button" data-a="edit" class="go">خلصت</button>' : fmode ? '<button type="button" data-a="furn" class="go">خلصت</button>' : layer ? `<button type="button" data-a="lx" class="on">${LAYERS[layer]} ✕</button><button type="button" data-a="lay">طبقة ثانية</button>` : `<button type="button" data-a="edit" class="go">عدّل بإيدك</button><button type="button" data-a="furn">أثّث البيت</button><button type="button" data-a="lay">كهرباء وماي وشمس</button><button type="button" data-a="rev">تقييم ${review(P).score}</button>`);
-  paint(); $('hint') && $('hint').remove(); const tip = fmode ? '' : emode || layer ? '' : house.tip > 1 ? '' : 'اضغط على أي غرفة حتى تبدّلها أو تكبّرها'; if (tip) $('stage').insertAdjacentHTML('beforeend', `<div id="hint">${tip}</div>`);
+  paint(); $('hint') && $('hint').remove(); const tip = fmode ? '' : emode || layer ? '' : house.tip > 1 || KQ.free() ? '' : 'اضغط على أي غرفة حتى تبدّلها أو تكبّرها'; if (tip) $('stage').insertAdjacentHTML('beforeend', `<div id="hint">${tip}</div>`);
   editBar(); $('stage').classList.toggle('fm', fmode); $('stage').classList.toggle('em', emode); if (!view) fitView(1); else place();
 }
 const paint = p => { const o = { dir: house.dir, poly: house.lot.poly, sides: house.lot.sides, bw, edit: !emode && !layer, sel: layer === 'elec' ? ptSel : sel, furn: fmode, fsel, layer, frame: layer === 'frame', pick: layer === 'elec', ed: emode ? { sel: es, h: Math.min(0.75, 19 / (view ? view.k : 30)) } : 0 }, d = document.createElement('div'); d.innerHTML = draw(p || P, fl, o); const n = d.firstElementChild, s = $('stage').firstElementChild; if (s && s.tagName === 'svg') s.replaceWith(n); else $('stage').prepend(n); if (view) place(); };
-$('opts').onclick = e => { const b = e.target.closest('button'); if (b) { const had = !!house.free; change({ V: opts[b.dataset.i].V, free: undefined, ...(had ? { mir: false } : {}) }); if (had) toast('رجعت للتصميم الجاهز. اضغط «رجّع» إذا تريد تعديلاتك.'); fl = Math.min(fl, P.floors.length - 1); plan(); } };
-$('pt').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) { fl = +b.dataset.f; sel = null; fsel = ''; plan(); } else ACT[b.dataset.a](); };
+$('opts').onclick = e => { const b = e.target.closest('button'); if (b && KQ.free()) pay(); else if (b) { const had = !!house.free; change({ V: opts[b.dataset.i].V, free: undefined, ...(had ? { mir: false } : {}) }); if (had) toast('رجعت للتصميم الجاهز. اضغط «رجّع» إذا تريد تعديلاتك.'); fl = Math.min(fl, P.floors.length - 1); plan(); } };
+$('pt').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) { fl = +b.dataset.f; sel = null; fsel = ''; plan(); } else if (KQ.free()) pay(); else ACT[b.dataset.a](); };
 const ACT = { undo() { const o = hist.pop(); Object.assign(house, o); P = planOf(house); if (es.k && es.k !== 'room' || es.key && !P.floors[fl].rooms.some(r => r.key === es.key)) es = {}; save(); plan(); }, furn() { fmode = !fmode; fsel = ''; $('toast').hidden = true; if (fmode) toast('اسحب القطعة لمكانها، واضغطها حتى تفترها أو تمسحها.'); plan(); }, edit() { emode = !emode; es = {}; $('toast').hidden = true; if (emode && !house.free) toast('اضغط غرفة أو باب أو شباك، واسحب.'); plan(); }, lx() { layer = ptSel = ''; plan(); }, lay() { sheet(`<h2>شنو تريد تشوف على الخارطة؟</h2>${Object.entries(LAYERS).map(([k, n]) => `<button class="full ${layer === k ? 'on' : ''}" data-ly="${k}">${n}</button>`).join('')}<button class="full" data-x="no">إلغاء</button>`); }, rev() { revSheet(); } };
 // حفظ مكان القطعة: يمين/عمق بالمتر، وربع لفّة
 function moveFurn(g, dx, dy, t) { if (g[0] === '+') return moveOwn(g.slice(1), dx, dy, t); const o = (house.V.fm || {})[g] || [0, 0, 0], m = house.mir ? -1 : 1, b0 = gbox(furn(P, fl).filter(i => i.g === g)); let n = [o[0] + dx * m, o[1] + dy, (o[2] + t + 4) % 4];
@@ -132,7 +132,7 @@ $('sheet').addEventListener('click', e => { const g = k => e.target.closest(`[da
 $('fit').onclick = () => { fitView(!whole ? 0 : 1); };
 // كل الخيارات بمكان واحد وبكلام واضح
 $('menu').onclick = () => { sheet(`<h2>خيارات</h2>${[['req', 'غيّر القياسات والغرف'], ['ren', 'غيّر اسم البيت'], ['flip', 'اقلب الخارطة يمين ويسار'], ['bw', bw ? 'رجّع الألوان' : 'خارطة أبيض وأسود'], ['rev', 'تقييم الخارطة'], ['lay', 'كهرباء وماي وشمس وأعمدة'], ['fur', 'الأثاث وأسعاره'], ['prn', 'اطبع الخارطة على A4'], ['pack', 'ملف كامل للأسطة'], ['send', 'ارسل البيت برابط'], ['no', 'إلغاء']].map(([k, n]) => `<button class="full" data-o="${k}">${n}</button>`).join('')}`); };
-$('sheet').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; const o = b.dataset.o; shut(); if (o === 'req') editReq(); else if (o === 'ren') rename(); else if (o === 'prn') printA4(); else if (o === 'flip') { if (house.free) change({ free: flipFree(house.free), V: mirV(vFree()) }); else change({ mir: !house.mir }); es = {}; render(); toast('انقلبت الخارطة.'); } else if (o === 'rev') revSheet(); else if (o === 'lay') ACT.lay(); else if (o === 'fur') furSheet(); else if (o === 'pack') printPack(); else if (o === 'send') sendHouse(); else if (o === 'bw') { bw = !bw; setTab('plan'); } });
+$('sheet').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; const o = b.dataset.o; shut(); if (KQ.free() && !['req', 'ren', 'bw', 'no'].includes(o)) pay(); else if (o === 'req') editReq(); else if (o === 'ren') rename(); else if (o === 'prn') printA4(); else if (o === 'flip') { if (house.free) change({ free: flipFree(house.free), V: mirV(vFree()) }); else change({ mir: !house.mir }); es = {}; render(); toast('انقلبت الخارطة.'); } else if (o === 'rev') revSheet(); else if (o === 'lay') ACT.lay(); else if (o === 'fur') furSheet(); else if (o === 'pack') printPack(); else if (o === 'send') sendHouse(); else if (o === 'bw') { bw = !bw; setTab('plan'); } });
 // يطبّق التغيير إذا يصير، ويحفظ القديم للرجوع
 function change(c) { const old = { V: house.V, mir: house.mir, free: house.free, ep: house.ep }, t = { ...house, ...c }, p = planOf(t); if (!p) return false; hist.push(old); if (hist.length > 40) hist.shift(); Object.assign(house, c); P = p; save(); return true; }
 let whole = false;
@@ -201,7 +201,7 @@ function place() { const s = $('stage').firstElementChild, w = +s.dataset.w, h =
   let gw = 0; new ResizeObserver(() => { if (tab !== 'plan' || cur !== 'house' || !view) return; const w = G.clientWidth; if (w === gw) place(); else fitView(1); gw = w; }).observe(G); }
 
 // ---------- تعديل غرفة ----------
-function roomSheet(key) {
+function roomSheet(key) { if (KQ.free()) return pay();
   if (house.tip < 2) { house.tip = 2; save(); } if (house.free) { emode = true; es = { k: 'room', key }; plan(); return; } sel = key; plan(); const r = P.floors[fl].rooms.find(q => q.key === key); if (!r) return; const band = r.band || 'B', V = house.V, k = fl ? 1 : 0;
   const can = r.slot ? KINDS[k].filter(t => t !== r.t && makePlan(house.req, { ...V, set: { ...V.set, [key]: t } }) && !(r.t === 'kitchen' && P.floors.flatMap(f => f.rooms).filter(q => q.t === 'kitchen').length < 2)) : [];
   const adj = d => ({ ...V, adj: { ...V.adj, [band]: r2(((V.adj || {})[band] || 0) + d) } }), okP = !!makePlan(house.req, adj(0.2)), okM = !!makePlan(house.req, adj(-0.2)), ot = r.slot ? P.floors[fl].rooms.filter(q => q.slot && q.key !== key && q.t !== r.t && makePlan(house.req, { ...V, set: { ...V.set, [key]: q.t, [q.key]: r.t } })) : [];
@@ -298,7 +298,7 @@ async function printPages(get, nm = 'خارطة') {
     $('paper').innerHTML = L.map(u => `<img alt="" src="${u}">`).join(''); await Promise.all([...$('paper').children].map(m => m.decode())); $('toast').hidden = true; window.print(); } catch (e) { toast('ما گدرت أجهّز الطباعة. جرّب مرة ثانية.'); }
 }
 const file = s => (house.name + ' ' + s).replace(/[\\/:*?"<>|]/g, ' ');
-$('share').onclick = () => {
+$('share').onclick = () => { if (KQ.free()) return pay();
   const i = tab === 'd3'; sheet(`<h2>حفظ ومشاركة</h2><button class="full ${i ? '' : 'go'}" data-x="prn">اطبع الخارطة على ورق A4</button>${i ? '<button class="full go" data-x="s3">شارك صورة المجسم</button><button class="full" data-x="v3">احفظ صورة المجسم بالموبايل</button>' : ''}<button class="full" data-x="spdf">شارك الخارطة ملف PDF (كل الطوابق)</button><button class="full" data-x="simg">شارك صورة الطابق ${FLOORS[fl]}</button><button class="full" data-x="vimg">احفظ صورة الطابق ${FLOORS[fl]} بالموبايل</button><button class="full" data-x="no">إلغاء</button>`);
   if (!A) $('sheet').innerHTML = `<h2>صورة ${i ? 'المجسم' : 'الخارطة'}</h2><p class="note">اضغط ضغطة طويلة على الصورة حتى تحفظها أو تشاركها.</p>${i ? '' : '<button class="full go" data-x="prn" style="margin-bottom:12px">اطبع الخارطة على ورق A4</button>'}<div id="pv">لحظة…</div><button class="full" data-x="no">تم</button>`;
   if (!A) (i ? Promise.resolve(v3.shot()) : png(fl)).then(u => { if ($('pv')) $('pv').innerHTML = `<img alt="صورة للحفظ" src="${u}">`; }, () => { if ($('pv')) $('pv').textContent = 'ما گدرت أسوّي الصورة.'; });
@@ -346,6 +346,15 @@ function rename() { sheet(`<h2>اسم البيت</h2><input class="tx" id="nn" m
 function editReq() { S = oldForm(house.form); step = 1; editing = house; $('ft').textContent = 'غيّر الطلب'; form(true); go('form'); if (house.free || house.V.set || house.V.adj || house.V.names) toast('إذا ترسم من جديد، تبديلات الغرف ترجع من البداية.'); }
 // التحديث: يقارن نسختنا ويا النسخة المنشورة
 const HOME = 'https://alaa1981q-droid.github.io/kharita/';
+// ---------- النسخة الكاملة ----------
+function pay() {
+  sheet(`<h2>هذي بالنسخة الكاملة</h2><p>الخارطة البسيطة مجانية. النسخة الكاملة تفتحلك:</p><ul class="pl">${['بيتك مجسّم ثلاثي الأبعاد، من برّه ومن جوّه', 'كلفة البناء ودفتر المصاريف', 'تصاميم وخرائط أكثر لنفس القطعة', 'تعديل الغرف والحيطان بإيدك', 'الأثاث وأسعاره', 'كهرباء وماي وشمس، وملف كامل للأسطة'].map(t => `<li>${t}</li>`).join('')}</ul>
+  <div class="cost"><span>رقم جهازك</span><b dir="ltr">${KQ.dev}</b></div><p class="note">${QUFL_CALL || 'ارسلنا رقم جهازك حتى يوصلك رمز التفعيل.'} الرمز يشتغل على هالجهاز بس.</p><button class="full" id="qc">انسخ رقم الجهاز</button>
+  <h2 style="margin-top:16px">عندك رمز؟</h2><textarea id="qi" rows="3" dir="ltr" placeholder="الصق الرمز هنا" aria-label="رمز التفعيل"></textarea><p id="qe" class="neg" role="alert"></p><button class="full go" id="qo">فعّل</button><button class="full" data-x="no">إلغاء</button>`);
+  $('qc').onclick = async () => { try { await navigator.clipboard.writeText(KQ.dev); $('qc').textContent = 'انتسخ'; } catch (e) { $('qc').textContent = 'اكتبه بإيدك: ' + KQ.dev; } };
+  $('qo').onclick = async () => { const r = await KQ.enter($('qi').value); if (r === 'ok') { shut(); if (cur === 'house') render(); toast('تفعّلت النسخة الكاملة، ' + KQ.till() + '.'); } else if ($('qe')) $('qe').textContent = r === 'old' ? 'هالرمز خلصت مدته.' : 'الرمز مو صحيح، أو لجهاز ثاني. انسخه كله والصقه.'; };
+}
+KQ.changed = () => { if (cur === 'house' && $('shade').hidden) render(); };
 $('upd').onclick = async () => {
   if (!A && !window.baytiUpdate) return location.reload();
   toast('أدوّر على نسخة جديدة…', 1); let r;
