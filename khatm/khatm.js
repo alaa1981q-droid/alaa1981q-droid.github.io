@@ -1,4 +1,4 @@
-/* ختم «الشيخ علاء» — يظهر زغير بأسفل الصفحة الرئيسية للتطبيق.
+/* ختم الشيخ علاء (من 2026-12-24: لوگو A و L المتداخلين، المصدر Documents/shiar-alaa/al-2026-12-24) — يظهر زغير بأسفل الصفحة الرئيسية للتطبيق.
    يختار النسخة البيضاء على الخلفية الغامقة، والكحلية على الفاتحة.
    الاستعمال: <script src="/khatm/khatm.js" data-home defer></script> + <div data-khatm></div> بآخر الواجهة الرئيسية
    (بلا data-home يطلع بآخر الصفحة — للمواقع ذات الصفحة الوحدة). ممنوع بلعبة شركة المقاولات */
@@ -8,33 +8,31 @@
   // (2026-12-21، الشيخ: «الختم بمكان واحد بس، الصفحة الرئيسية») التطبيق اللي يحط data-home على هذا السطر:
   // الختم يطلع بس داخل عنصر [data-khatm] بواجهته الرئيسية، وبباقي الصفحات ما يطلع.
   var HOME = !!(me && me.hasAttribute('data-home'));
-  function rgb(el) {
-    while (el) {
-      var c = getComputedStyle(el).backgroundColor, m = c && c.match(/[\d.]+/g);
-      if (m && (m.length < 4 || +m[3] > 0.5)) return m.map(Number);
-      el = el.parentElement;
+  // لون الخلفية اللي ورا الختم فعلاً: نصعد من مكانه، وبكل عنصر نشوف التدرّج أول (أول لون بيه) وبعده اللون.
+  // (2026-12-24: قبلها كان يشوف خلفية الصفحة بس، فبميادين النصر طلع أبيض على رملي فاتح)
+  function behind(el) {
+    for (; el; el = el.parentElement) {
+      var s = getComputedStyle(el), a = ((s.backgroundImage || '').match(/rgba?\([^)]+\)/g) || []).concat(s.backgroundColor);
+      for (var i = 0; i < a.length; i++) {
+        var m = a[i].match(/[\d.]+/g);
+        if (m && m.length > 2 && (m.length < 4 || +m[3] > 0.5)) return m.map(Number);
+      }
     }
     return [255, 255, 255];
   }
-  function isDark() {
-    var b = document.body, s = getComputedStyle(b), c;
-    // إذا الخلفية صورة أو تدرّج نشوف أول لون بيها
-    var g = (s.backgroundImage || '').match(/rgba?\([^)]+\)|#[0-9a-f]{3,6}\b/i);
-    if (rgb(b).join() === '255,255,255' && g) {
-      var t = document.createElement('i'); t.style.color = g[0]; document.body.appendChild(t);
-      c = getComputedStyle(t).color.match(/[\d.]+/g).map(Number); t.remove();
-    } else c = rgb(b);
+  function isDark(el) {
+    var c = behind(el);
     return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) < 140;
   }
-  function make() {
+  function make(host) {
     var d = document.createElement('div');
     d.id = 'alaaKhatm';
     d.setAttribute('aria-label', 'الشيخ علاء');
     d.style.cssText = 'text-align:center;padding:6px 0 calc(12px + env(safe-area-inset-bottom,0px));clear:both;pointer-events:none;position:relative;z-index:1';
     var i = new Image();
     i.alt = 'الشيخ علاء';
-    i.src = base + (isDark() ? 'white.png' : 'dark.png');
-    i.style.cssText = 'height:42px;width:auto;opacity:.95;display:inline-block';
+    i.src = base + (isDark(host) ? 'al-white.png' : 'al-dark.png');
+    i.style.cssText = 'height:50px;width:auto;opacity:.95;display:inline-block';
     i.onerror = function () { d.remove(); };
     d.appendChild(i);
     return d;
@@ -56,7 +54,7 @@
     var host = document.querySelector('[data-khatm]') || (HOME ? null : b); // تطبيق يگدر يحدد مكانه بـ data-khatm
     var k = document.getElementById('alaaKhatm');
     if (!host) { if (k) k.remove(); return; }
-    if (!(k && k.parentNode === host)) { if (k) k.remove(); k = make(); host.appendChild(k); }
+    if (!(k && k.parentNode === host)) { if (k) k.remove(); k = make(host); host.appendChild(k); }
     lift(k);
   }
   function go() {
