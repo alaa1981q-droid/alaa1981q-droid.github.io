@@ -22,7 +22,10 @@ de:[['برلين','',52.52,13.40],['ميونخ','',48.14,11.58],['هامبورغ
 in:[['نيودلهي','دلهي',28.61,77.21],['مومباي','بومباي',19.08,72.88],['أغرا','تاج محل',27.18,78.01],['جايبور','',26.91,75.79],['حيدر آباد','',17.39,78.49],['بنغالور','',12.97,77.59],['تشيناي','',13.08,80.27],['كلكتا','',22.57,88.36],['لكناو','',26.85,80.95],['سرينغار','كشمير',34.08,74.80],['غوا','',15.50,73.83],['كوتشي','كيرلا',9.93,76.27]]
 };
 (function(){
-var LAND={iq:1,ir:1,tr:1,sy:1,lb:1,jo:1,kw:1,sa:1,ae:1,qa:1,om:1,ge:1,az:1,ru:1};
+var LAND={};// نفس الرقم = بينهم طريق بري
+'iq ir tr sy lb jo ps kw sa bh ae qa om ye ge az ru am'.split(' ').forEach(function(k){LAND[k]=1});
+'fr es pt it de at ch nl be lu li mc ad sm va cz sk pl hu ro bg gr al ba me rs hr si mk xk lt lv ee dk se'.split(' ').forEach(function(k){LAND[k]=2});
+function isl(id){return window.COUNTRIES.some(function(c){return c.id===id&&c.isl})}
 var ALL=[];
 function norm(s){return String(s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/گ/g,'ك').replace(/\s+/g,' ').trim()}
 function build(){if(ALL.length)return;var C=window.COUNTRIES||[];
@@ -30,37 +33,38 @@ function build(){if(ALL.length)return;var C=window.COUNTRIES||[];
   D[cid].forEach(function(r,i){ALL.push({k:cid+':'+i,cid:cid,n:r[0],a:r[1],la:r[2],lo:r[3],cn:c.n,f:c.f,s:norm(r[0]+' '+r[1]+' '+c.n)})})})}
 function find(q){build();q=norm(q);if(!q)return [];var w=q.split(' ').map(function(x){return x.replace(/^ال/,'')}).filter(Boolean);
  var r=ALL.filter(function(p){return w.every(function(x){return p.s.indexOf(x)>=0})});
- r.sort(function(a,b){var A=norm(a.n).replace(/^ال/,'').indexOf(w[0])===0?0:1,B=norm(b.n).replace(/^ال/,'').indexOf(w[0])===0?0:1;return A-B||(a.cid==='iq'?-1:0)-(b.cid==='iq'?-1:0)});
+ r.sort(function(a,b){var A=norm(a.n).replace(/^ال/,'').indexOf(w[0])===0?0:1,B=norm(b.n).replace(/^ال/,'').indexOf(w[0])===0?0:1;return A-B||(a.cid===MS.hc().id?-1:0)-(b.cid===MS.hc().id?-1:0)});
  return r.slice(0,8)}
 function byK(k){build();for(var i=0;i<ALL.length;i++)if(ALL[i].k===k)return ALL[i];return null}
 function hav(a,b){var R=6371,r=Math.PI/180,dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.min(1,Math.sqrt(x)))}
 function hm(h){var H=Math.floor(h),M=Math.round((h-H)*60/5)*5;if(M===60){H++;M=0}var t=[];if(H)t.push(H===1?'ساعة':H===2?'ساعتين':MS.nf(H)+(H>10?' ساعة':' ساعات'));if(M)t.push(MS.nf(M)+' دقيقة');return t.join(' و')||'أقل من 5 دقائق'}
 function lbl(p){return p.f+' '+p.n+(p.a?' — '+p.a:'')+'، '+p.cn}
 function res(){var S=MS.S,F=byK(S.dsF),T=byK(S.dsT);
- if(!F||!T)return '<div class="card dsr0">اكتب «من» و«إلى» واختار من القائمة اللي تطلع تحت الخانة، وأعطيك المسافة 👆</div>';
- if(F.k===T.k)return '<div class="card dsr0">نفس المكان 🙂 اختار مكانين مختلفين.</div>';
- var d=hav(F,T),car=(F.cid===T.cid||(LAND[F.cid]&&LAND[T.cid]))&&d<3800,rd=Math.round(d*1.25/5)*5,h='';
+ if(!F||!T)return '<div class="card dsr0">اكتب «من» و«إلى» واختر من القائمة التي تظهر تحت الخانة، لتعرف المسافة 👆</div>';
+ if(F.k===T.k)return '<div class="card dsr0">المكان نفسه 🙂 اختر مكانين مختلفين.</div>';
+ var d=hav(F,T),car=((F.cid===T.cid&&!isl(F.cid))||(LAND[F.cid]&&LAND[F.cid]===LAND[T.cid]&&!isl(F.cid)&&!isl(T.cid)))&&d<3800,rd=Math.round(d*1.25/5)*5,h='';
  h+='<div class="card dsres"><div class="dsft">'+MS.esc(F.f+' '+F.n)+' <span>⬅️</span> '+MS.esc(T.f+' '+T.n)+'</div>';
- if(car)h+='<div class="dsbig"><i>🚗</i><div><b>'+MS.nf(rd)+' كم</b><small>بالسيارة تقريبًا — حوالي '+hm(rd/85)+' سياقة</small></div></div>';
+ if(car)h+='<div class="dsbig"><i>🚗</i><div><b>'+MS.nf(rd)+' كم</b><small>بالسيارة تقريبًا — نحو '+hm(rd/85)+' قيادة</small></div></div>';
  h+='<div class="dsrow"><span>📏 خط مستقيم (فوق الأرض)</span><b>'+MS.nf(Math.round(d))+' كم</b></div>';
  if(d>=300)h+='<div class="dsrow"><span>✈️ بالطائرة (طيران مباشر)</span><b>'+hm(d/780+.5)+'</b></div>';
- if(!car)h+='<div class="dsrow"><span>🚗 بالسيارة</span><b>بعيد كلش — الأحسن طيارة</b></div>';
- h+='<p class="hint">المسافة بالسيارة تقريبية (الطريق أطول من الخط المستقيم بحوالي الربع). للطريق الدقيق وزحمة اليوم افتح خرائط جوجل 👇</p>';
- h+='<a class="btn g dsmap" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+F.la+','+F.lo+'&destination='+T.la+','+T.lo+'&travelmode=driving">🗺️ شوف الطريق بخرائط جوجل</a></div>';
+ if(!car)h+='<div class="dsrow"><span>🚗 بالسيارة</span><b>بعيد أو لا يوجد طريق بري — الأفضل بالطائرة</b></div>';
+ h+='<p class="hint">المسافة بالسيارة تقريبية (الطريق أطول من الخط المستقيم بحوالي الربع). للطريق الدقيق وزحام اليوم افتح خرائط جوجل 👇</p>';
+ h+='<a class="btn g dsmap" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+F.la+','+F.lo+'&destination='+T.la+','+T.lo+'&travelmode=driving">🗺️ شاهد الطريق في خرائط جوجل</a></div>';
  return h}
 var QK=[['iq:1','iq:0'],['iq:0','iq:3'],['iq:12','iq:11'],['iq:1','iq:12'],['iq:0','ir:1'],['iq:1','tr:0'],['iq:0','sy:0'],['iq:1','ir:0']];
+function qk(){var h=MS.hc().id;if(h==='iq')return QK;var n=ALL.filter(function(p){return p.cid===h}).length,r=[];for(var i=1;i<n&&i<7;i++)r.push([h+':0',h+':'+i]);return r}
 function view(){build();var S=MS.S,F=byK(S.dsF),T=byK(S.dsT);
- var h='<div class="card dsbox"><label>🔵 من وين؟</label><div class="dsin"><input id="dsF" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="مثلًا: البصرة" value="'+MS.esc(F?lbl(F):'')+'"><div class="dsug" id="dsFs"></div></div>'
+ var h='<div class="card dsbox"><label>🔵 من أين؟</label><div class="dsin"><input id="dsF" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="مثلًا: اسم مدينتك" value="'+MS.esc(F?lbl(F):'')+'"><div class="dsug" id="dsFs"></div></div>'
   +'<button class="dssw" id="dsSw" title="بدّل">⇅ بدّل</button>'
-  +'<label>🔴 إلى وين؟</label><div class="dsin"><input id="dsT" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="مثلًا: بغداد" value="'+MS.esc(T?lbl(T):'')+'"><div class="dsug" id="dsTs"></div></div></div>';
+  +'<label>🔴 إلى أين؟</label><div class="dsin"><input id="dsT" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="مثلًا: إسطنبول" value="'+MS.esc(T?lbl(T):'')+'"><div class="dsug" id="dsTs"></div></div></div>';
  h+='<div id="dsR">'+res()+'</div>';
- h+='<h3 class="sec">⚡ مسافات يسألون عنها هواي</h3><div class="dsq">'+QK.map(function(q,i){var a=byK(q[0]),b=byK(q[1]);return '<button data-dsq="'+i+'">'+MS.esc(a.n)+' ⬅️ '+MS.esc(b.n)+'</button>'}).join('')+'</div>';
- h+='<p class="hint">فيها محافظات العراق ومنافذه الحدودية، ومحافظات ومدن كل الدول اللي بالتطبيق ('+MS.nf(ALL.length)+' مكان).</p>';
+ h+=''+(qk().length?'<h3 class="sec">⚡ مسافات قريبة منك</h3>':'')+'<div class="dsq">'+qk().map(function(q,i){var a=byK(q[0]),b=byK(q[1]);return '<button data-dsq="'+i+'">'+MS.esc(a.n)+' ⬅️ '+MS.esc(b.n)+'</button>'}).join('')+'</div>';
+ h+='<p class="hint">فيها مدن من كل دول العالم ('+MS.nf(ALL.length)+' مكان).</p>';
  return h}
 function wire(){var S=MS.S;
  function one(id,key){var inp=document.getElementById(id),box=document.getElementById(id+'s');
   function show(){var r=find(inp.value);if(!inp.value.trim()){box.innerHTML='';return}
-   box.innerHTML=r.length?r.map(function(p){return '<button data-k2="'+p.k+'"><b>'+MS.esc(p.f+' '+p.n)+'</b><small>'+MS.esc((p.a?p.a+'، ':'')+p.cn)+'</small></button>'}).join(''):'<div class="dsno">ما لقيناها 🤔 جرّب اسم المحافظة أو مركزها</div>'}
+   box.innerHTML=r.length?r.map(function(p){return '<button data-k2="'+p.k+'"><b>'+MS.esc(p.f+' '+p.n)+'</b><small>'+MS.esc((p.a?p.a+'، ':'')+p.cn)+'</small></button>'}).join(''):'<div class="dsno">لم نجدها 🤔 جرّب اسم المدينة الكبيرة القريبة</div>'}
   inp.oninput=function(){S[key]='';save1();document.getElementById('dsR').innerHTML=res();show()};
   inp.onfocus=function(){if(S[key]){inp.select()}};
   box.onclick=function(e){var b=e.target.closest('[data-k2]');if(!b)return;S[key]=b.dataset.k2;MS.save();box.innerHTML='';inp.value=lbl(byK(S[key]));inp.blur();document.getElementById('dsR').innerHTML=res();
@@ -68,6 +72,6 @@ function wire(){var S=MS.S;
  function save1(){MS.save()}
  one('dsF','dsF');one('dsT','dsT');
  document.getElementById('dsSw').onclick=function(){var t=S.dsF;S.dsF=S.dsT;S.dsT=t;MS.save();MS.render()};
- document.querySelectorAll('[data-dsq]').forEach(function(b){b.onclick=function(){var q=QK[+b.dataset.dsq];S.dsF=q[0];S.dsT=q[1];MS.save();MS.render();var r=document.getElementById('dsR');if(r)r.scrollIntoView({block:'center',behavior:'smooth'})}})}
+ document.querySelectorAll('[data-dsq]').forEach(function(b){b.onclick=function(){var q=qk()[+b.dataset.dsq];S.dsF=q[0];S.dsT=q[1];MS.save();MS.render();var r=document.getElementById('dsR');if(r)r.scrollIntoView({block:'center',behavior:'smooth'})}})}
 window.MSF={view:view,wire:wire,find:find,hav:hav,byK:byK};
 })();

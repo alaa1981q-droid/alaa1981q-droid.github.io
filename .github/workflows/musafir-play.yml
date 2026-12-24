@@ -1,0 +1,45 @@
+name: «أنا مسافر» لسوق بلاي (AAB)
+# يدوي فقط: Actions ← هذا الاسم ← Run workflow.
+# بلا السر MUSAFIR_KEY_PASS يبني نسخة غير موقّعة للفحص فقط، ولا ينشر شيئًا.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    env:
+      MUSAFIR_KEY_PASS: ${{ secrets.MUSAFIR_KEY_PASS }}
+      PLAY_BUILD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Unlock the upload key
+        if: env.MUSAFIR_KEY_PASS != ''
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android-musafir/play-upload.jks.enc -out android-musafir/app/play-upload.jks -pass env:MUSAFIR_KEY_PASS
+      - name: Mark the Play build
+        run: |
+          F=android-musafir/app/src/main/java/io/github/alaa1981qdroid/musafir/MainActivity.java
+          sed -i 's/static final boolean PLAY = false;/static final boolean PLAY = true;/' $F
+          grep -q 'PLAY = true' $F
+      - name: Put the app files inside the package (works offline from the first open)
+        run: |
+          W=android-musafir/app/src/main/assets/www
+          mkdir -p $W/musafir $W/khatm
+          cp musafir/*.html musafir/*.js musafir/manifest.json musafir/*.png musafir/*.woff2 $W/musafir/
+          cp khatm/khatm.js khatm/*.png $W/khatm/
+      - name: Build AAB
+        working-directory: android-musafir
+        run: VERSION_CODE=$((GITHUB_RUN_NUMBER + 1000)) gradle --no-daemon :app:bundleRelease
+      - name: Publish
+        if: env.MUSAFIR_KEY_PASS != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f android-musafir/app/play-upload.jks
+          cp android-musafir/app/build/outputs/bundle/release/app-release.aab musafir-play.aab
+          gh release delete musafir-play --yes --cleanup-tag || true
+          gh release create musafir-play musafir-play.aab --prerelease --title "أنا مسافر - Google Play" --notes "ملف AAB يُرفع في Google Play Console فقط (لا يُثبَّت على الهاتف)."

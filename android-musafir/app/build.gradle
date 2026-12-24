@@ -7,7 +7,7 @@ android {
         minSdk 21
         targetSdk 36
         versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
-        versionName '1.0'
+        versionName '2.0'
     }
     signingConfigs {
         release {
@@ -17,10 +17,21 @@ android {
             keyPassword 'musafir2026'
         }
     }
-    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    // نسخة سوق بلاي (PLAY_BUILD=1): تُوقَّع بمفتاح رفع خاص غير منشور، ولا تُوقَّع أبدًا بالمفتاح أعلاه لأن كلمة سره عامة
+    def play = System.getenv('PLAY_BUILD') == '1', key = file('play-upload.jks')
+    if (key.exists()) signingConfigs {
+        upload {
+            storeFile key
+            storePassword System.getenv('MUSAFIR_KEY_PASS')
+            keyAlias 'upload'
+            keyPassword System.getenv('MUSAFIR_KEY_PASS')
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig play ? (key.exists() ? signingConfigs.upload : null) : signingConfigs.release } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
+    implementation 'androidx.core:core:1.13.1'
     implementation 'androidx.activity:activity:1.9.3'
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
 }

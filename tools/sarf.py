@@ -56,8 +56,8 @@ except Exception as e:
 # --- باقي العملات (السعر العام مقابل الدولار)
 try:
     j = json.loads(get('https://open.er-api.com/v6/latest/USD'))
-    W = ['TRY','SYP','LBP','JOD','EGP','AED','SAR','QAR','OMR','KWD','GEL','AZN','MYR','THB','RUB','GBP','EUR','INR','IQD','IRR']
-    out['fx'] = {k: j['rates'][k] for k in W if k in j.get('rates', {})}
+    # كل عملات العالم (التطبيق صار لكل الدول)
+    out['fx'] = {k: v for k, v in j.get('rates', {}).items() if re.match(r'^[A-Z]{3}$', k) and isinstance(v, (int, float)) and v > 0}
 except Exception as e:
     print('fx error', e)
 

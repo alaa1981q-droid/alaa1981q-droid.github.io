@@ -15,6 +15,12 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.13' }
+      - name: Put the app files inside the package (works offline from the first open)
+        run: |
+          W=android-musafir/app/src/main/assets/www
+          mkdir -p $W/musafir $W/khatm
+          cp musafir/*.html musafir/*.js musafir/manifest.json musafir/*.png musafir/*.woff2 $W/musafir/
+          cp khatm/khatm.js khatm/*.png $W/khatm/
       - name: Build
         working-directory: android-musafir
         env:

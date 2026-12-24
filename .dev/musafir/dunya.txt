@@ -1,0 +1,1097 @@
+@ps|3
+#القدس|Jerusalem|
+المسجد الأقصى وقبة الصخرة|أولى القبلتين وثالث الحرمين|Al-Aqsa Mosque
+البلدة القديمة|أسواق وأبواب تاريخية|Old City of Jerusalem
+#الخليل|Hebron|
+الحرم الإبراهيمي|مقام النبي إبراهيم عليه السلام|Ibrahimi Mosque
+البلدة القديمة في الخليل|أسواق مسقوفة وبيوت حجرية|Hebron Old City
+#أريحا|Jericho|
+قصر هشام|فسيفساء أموية شهيرة|Hisham's Palace
+تلفريك أريحا|إطلالة على غور الأردن|Jericho Cable Car
+#نابلس|Nablus|
+سوق نابلس القديم|الكنافة والصابون النابلسي|Nablus Old City
+@bh|5
+#المنامة|Manama|BAH
+جامع الفاتح|أكبر جوامع البحرين|Al Fateh Grand Mosque
+قلعة البحرين|موقع تراث عالمي على البحر|Qal'at al-Bahrain
+متحف البحرين الوطني|تاريخ دلمون والبحرين|Bahrain National Museum
+سوق المنامة وباب البحرين|سوق شعبي قديم|Bab Al Bahrain
+#المحرّق|Al Muharraq|BAH
+مسار اللؤلؤ|بيوت قديمة وتراث عالمي|Pearling Path Muharraq
+شجرة الحياة|شجرة معمّرة وسط الصحراء|Tree of Life Bahrain
+@ye|2
+#صنعاء|Sanaa|SAH
+صنعاء القديمة|بيوت طينية عالية وتراث عالمي|Old City of Sanaa
+دار الحجر|قصر فوق صخرة|Dar al-Hajar
+#عدن|Aden|ADE
+صهاريج الطويلة|خزانات ماء أثرية|Cisterns of Tawila
+قلعة صيرة|قلعة تطل على البحر|Sira Fortress
+#سيئون|Sayyun|GXF
+قصر سيئون|قصر طيني أبيض كبير|Seiyun Palace
+شبام حضرموت|ناطحات سحاب من الطين|Shibam Hadramawt
+@ma|3
+#مراكش|Marrakesh|RAK
+ساحة جامع الفنا|قلب المدينة ليلًا ونهارًا|Jemaa el-Fnaa
+حديقة ماجوريل|حديقة زرقاء مشهورة|Jardin Majorelle
+جامع الكتبية|مئذنة تاريخية|Koutoubia Mosque
+شلالات أوزود|شلالات عالية قرب مراكش|Ouzoud Falls
+#الدار البيضاء|Casablanca|CMN
+مسجد الحسن الثاني|على المحيط وبمئذنة شاهقة|Hassan II Mosque
+كورنيش عين الذياب|نزهة ومطاعم على البحر|Ain Diab Corniche
+#فاس|Fes|FEZ
+جامع القرويين|من أقدم جامعات العالم|University of al-Qarawiyyin
+المدينة القديمة والمدابغ|أزقة تاريخية وحرف|Chouara Tannery
+#شفشاون|Chefchaouen|TTU
+المدينة الزرقاء|بيوت زرقاء في الجبل|Chefchaouen Medina
+@dz|2
+#الجزائر العاصمة|Algiers|ALG
+القصبة|حي تاريخي وتراث عالمي|Casbah of Algiers
+جامع الجزائر|أعلى مئذنة في العالم|Djamaa el Djazair
+حديقة التجارب|حديقة نباتية كبيرة|Jardin d'Essai du Hamma
+#قسنطينة|Constantine|CZL
+الجسور المعلّقة|جسور فوق وادٍ عميق|Sidi M'Cid Bridge
+جامع الأمير عبد القادر|جامع كبير بمنارتين|Emir Abdelkader Mosque Constantine
+#وهران|Oran|ORN
+قلعة سانتا كروز|إطلالة على المدينة والبحر|Fort Santa Cruz Oran
+#تلمسان|Tlemcen|TLM
+الجامع الكبير وقلعة المشور|آثار إسلامية|Great Mosque of Tlemcen
+@tn|3
+#تونس العاصمة|Tunis|TUN
+جامع الزيتونة والمدينة العتيقة|أسواق قديمة وجامع تاريخي|Al-Zaytuna Mosque
+سيدي بوسعيد|قرية بيضاء وزرقاء على البحر|Sidi Bou Said
+آثار قرطاج|موقع تراث عالمي|Carthage ruins
+#القيروان|Kairouan|MIR
+جامع عقبة بن نافع|من أقدم جوامع المغرب العربي|Great Mosque of Kairouan
+#سوسة|Sousse|MIR
+الشاطئ والمدينة العتيقة|بحر وسور قديم|Medina of Sousse
+#حومة السوق (جربة)|Houmt Souk|DJE
+جزيرة جربة|شواطئ وأسواق تقليدية|Djerba
+@ly|3
+#طرابلس (ليبيا)|Tripoli|MJI
+السرايا الحمراء|قلعة تاريخية وسط المدينة|Red Castle Tripoli
+قوس ماركوس أوريليوس|أثر روماني|Arch of Marcus Aurelius Tripoli
+#الخمس|Al Khums|
+لبدة الكبرى|مدينة رومانية كاملة|Leptis Magna
+#غدامس|Ghadamis|LTD
+مدينة غدامس القديمة|لؤلؤة الصحراء|Old Town of Ghadames
+@sd|1
+#بورتسودان|Port Sudan|PZU
+ساحل البحر الأحمر|غوص وشعاب مرجانية|Sanganeb Reef
+#الخرطوم|Khartoum|KRT
+ملتقى النيلين|لقاء النيل الأزرق والأبيض|Confluence of the Blue and White Nile Khartoum
+#شندي|Shendi|
+أهرامات مروي|أهرامات سودانية قديمة|Meroe Pyramids
+@mr|2
+#نواكشوط|Nouakchott|NKC
+سوق السمك (بورت دو بيش)|قوارب ملوّنة على المحيط|Port de Peche Nouakchott
+#أطار|Atar|ATR
+شنقيط|مدينة المخطوطات القديمة|Chinguetti Mosque
+@so|2
+#مقديشو|Mogadishu|MGQ
+شاطئ ليدو|شاطئ المدينة الأشهر|Lido Beach Mogadishu
+مسجد التضامن الإسلامي|أكبر جوامع الصومال|Mosque of Islamic Solidarity
+#هرجيسا|Hargeysa|HGA
+كهوف لاس جيل|رسوم صخرية قديمة|Laas Geel
+@dj|3
+#جيبوتي|Djibouti|JIB
+بحيرة عسل|أخفض نقطة في أفريقيا|Lake Assal Djibouti
+خليج تاجورة|شواطئ وغوص|Gulf of Tadjoura
+@km|3
+#موروني|Moroni|HAH
+جامع الجمعة القديم|جامع أبيض على الميناء|Ancienne mosquee du Vendredi Moroni
+بركان كارتالا|بركان ومسارات مشي|Mount Karthala
+@af|1
+#كابل|Kabul|KBL
+حدائق بابر|حدائق تاريخية|Gardens of Babur
+#مزار شريف|Mazar-e Sharif|MZR
+الروضة الشريفة (المسجد الأزرق)|جامع بقاشاني أزرق|Blue Mosque Mazar-i-Sharif
+#هرات|Herat|HEA
+الجامع الكبير في هرات|تحفة من الفن الإسلامي|Great Mosque of Herat
+@pk|1
+#إسلام آباد|Islamabad|ISB
+مسجد فيصل|من أكبر مساجد العالم|Faisal Mosque
+تلال مارغالا|إطلالة على المدينة|Margalla Hills
+#لاهور|Lahore|LHE
+مسجد بادشاهي|مسجد مغولي عظيم|Badshahi Mosque
+قلعة لاهور|موقع تراث عالمي|Lahore Fort
+حدائق شاليمار|حدائق مغولية|Shalimar Gardens Lahore
+#كراتشي|Karachi|KHI
+شاطئ كليفتون|نزهة على البحر|Clifton Beach Karachi
+#غلغت|Gilgit|GIL
+وادي هونزا|جبال ثلجية وبحيرات|Hunza Valley
+@bd|1
+#دكا|Dhaka|DAC
+قلعة لالباغ|قلعة مغولية|Lalbagh Fort
+مسجد النجوم|مسجد مزيّن بالنجوم|Star Mosque Dhaka
+#كوكس بازار|Cox's Bazar|CXB
+شاطئ كوكس بازار|من أطول الشواطئ الرملية|Cox's Bazar Beach
+#خولنا|Khulna|JSR
+غابات سونداربانس|موطن النمر البنغالي|Sundarbans
+@lk|2
+#كولومبو|Colombo|CMB
+الجامع الأحمر|جامع بلونين الأحمر والأبيض|Jami Ul-Alfar Mosque
+واجهة غالي الخضراء|ممشى على البحر|Galle Face Green
+#كاندي|Kandy|CMB
+الحديقة النباتية الملكية|أشجار وأوركيد|Royal Botanic Gardens Peradeniya
+قطار إيلا|من أجمل رحلات القطار|Nine Arch Bridge Ella
+#سيجيريا|Sigiriya|CMB
+صخرة سيجيريا|قلعة فوق صخرة عالية|Sigiriya Rock
+@np|1
+#كاتماندو|Kathmandu|KTM
+ساحة دوربار|قصور ومبانٍ تاريخية|Kathmandu Durbar Square
+#بوخارا|Pokhara|PKR
+بحيرة فيوا|قوارب وإطلالة على الهيمالايا|Phewa Lake
+سارانغكوت|شروق الشمس على الجبال|Sarangkot
+#بهاراتبور|Bharatpur|BHR
+متنزه تشيتوان|حيوانات ووحيد القرن|Chitwan National Park
+@bt|4
+#بارو|Paro|PBH
+قلعة بارو|قلعة بيضاء فوق النهر|Rinpung Dzong
+مسار عش النمر|مشي جبلي بإطلالة عالية|Paro Taktsang
+#تيمفو|Thimphu|PBH
+قلعة تاشيتشو|قلعة وحدائق|Tashichho Dzong
+@mv|5
+#ماليه|Male|MLE
+الجامع الكبير|قبة ذهبية وسط العاصمة|Islamic Centre Maldives
+مسجد الجمعة القديم|مسجد من الحجر المرجاني|Malé Friday Mosque
+#مافوشي|Maafushi|MLE
+شاطئ مافوشي|جزيرة اقتصادية ورحلات غطس|Maafushi Bikini Beach
+منتجعات الجزر|فلل فوق الماء|water villa resorts Maldives
+@id|2
+#جاكرتا|Jakarta|CGK
+مسجد الاستقلال|أكبر مساجد جنوب شرق آسيا|Istiqlal Mosque Jakarta
+النصب الوطني موناس|برج وساحة كبيرة|National Monument Jakarta
+#دينباسار (بالي)|Denpasar|DPS
+مدرّجات الأرز تيغالالانغ|حقول خضراء مدرّجة|Tegallalang Rice Terrace
+شاطئ نوسا دوا|شاطئ هادئ ومنتجعات|Nusa Dua Beach
+#باندونغ|Bandung|BDO
+فوهة كاوه بوتيه|بحيرة بركانية بيضاء|Kawah Putih
+#بوغور|Bogor|CGK
+تامان سفاري|حديقة حيوانات بالسيارة|Taman Safari Bogor
+منطقة بونشاك|جبال ومزارع شاي|Puncak Bogor
+#ماتارام (لومبوك)|Mataram|LOP
+جزر جيلي|ماء صافٍ وغطس|Gili Trawangan
+@sg|6
+#سنغافورة|Singapore|SIN
+حدائق الخليج|أشجار عملاقة مضيئة|Gardens by the Bay
+جزيرة سنتوسا|شواطئ ومدن ألعاب|Sentosa
+مسجد السلطان وشارع العرب|حي عربي ومطاعم حلال|Sultan Mosque Singapore
+حديقة الحيوانات|والسفاري الليلي|Singapore Zoo
+@bn|4
+#بندر سري بكاوان|Bandar Seri Begawan|BWN
+مسجد عمر علي سيف الدين|قبة ذهبية وسط بحيرة|Omar Ali Saifuddien Mosque
+القرية المائية|بيوت فوق النهر|Kampong Ayer
+@ph|2
+#مانيلا|Manila|MNL
+حي إنتراموروس|سور وحصن إسباني|Intramuros
+المسجد الذهبي|في حي كيابو ومطاعم حلال|Golden Mosque Manila
+#سيبو|Cebu City|CEB
+شلالات كاواسان|ماء أزرق وغابة|Kawasan Falls
+تلال الشوكولاتة (بوهول)|تلال مدوّرة غريبة|Chocolate Hills
+#بويرتو برنسيسا (بالاوان)|Puerto Princesa|PPS
+النهر الجوفي|رحلة قارب داخل كهف|Puerto Princesa Underground River
+إل نيدو|جزر وصخور وماء فيروزي|El Nido Palawan
+@vn|2
+#هانوي|Hanoi|HAN
+بحيرة هوان كيم|وسط الحي القديم|Hoan Kiem Lake
+خليج ها لونغ|آلاف الجزر الصخرية|Ha Long Bay
+#دا نانغ|Da Nang|DAD
+الجسر الذهبي (با نا)|جسر تحمله يدان عملاقتان|Golden Bridge Ba Na Hills
+مدينة هوي آن القديمة|فوانيس وبيوت صفراء|Hoi An Ancient Town
+#هوشي منه|Ho Chi Minh City|SGN
+سوق بن ثانه|سوق شعبي كبير|Ben Thanh Market
+دلتا الميكونغ|قوارب وقرى نهرية|Mekong Delta tour
+@la|2
+#فيينتيان|Vientiane|VTE
+قوس باتوكساي|قوس نصر وإطلالة|Patuxai
+#لوانغ برابانغ|Luang Prabang|LPQ
+شلالات كوانغ سي|برك فيروزية|Kuang Si Falls
+السوق الليلي|حرف يدوية|Luang Prabang Night Market
+@kh|2
+#سيام ريب|Siem Reap|SAI
+آثار أنغكور|موقع أثري ضخم وتراث عالمي|Angkor Wat
+قرى بحيرة تونلي ساب|بيوت عائمة|Tonle Sap
+#بنوم بنه|Phnom Penh|KTI
+القصر الملكي|قصر على النهر|Royal Palace Phnom Penh
+@mm|2
+#يانغون|Yangon|RGN
+بحيرة كانداوجي|نزهة وسط المدينة|Kandawgyi Lake
+#نيونغ أو (باغان)|Nyaungu|NYU
+سهل باغان الأثري|آلاف المباني القديمة|Bagan Archaeological Zone
+@cn|3
+#بكين|Beijing|PEK
+سور الصين العظيم|من عجائب العالم|Mutianyu Great Wall
+المدينة المحرّمة|قصور الأباطرة|Forbidden City
+مسجد نيوجيه|أقدم مساجد بكين|Niujie Mosque
+#شنغهاي|Shanghai|PVG
+واجهة البوند|ناطحات سحاب على النهر|The Bund Shanghai
+برج شنغهاي|إطلالة من أعلى برج|Shanghai Tower
+#غوانزو|Guangzhou|CAN
+برج كانتون|برج مضيء على النهر|Canton Tower
+مسجد هوايشنغ|من أقدم مساجد الصين|Huaisheng Mosque
+#شيآن|Xi'an|XIY
+جيش الطين|آلاف التماثيل المدفونة|Terracotta Army
+الجامع الكبير والحي الإسلامي|طعام حلال كثير|Great Mosque of Xi'an
+#تشانغجياجيه|Zhangjiajie|DYG
+جبال أفاتار|أعمدة صخرية وجسر زجاجي|Zhangjiajie National Forest Park
+@hk|6
+#هونغ كونغ|Hong Kong|HKG
+قمة فيكتوريا|إطلالة على المدينة|Victoria Peak
+مسجد كولون|جامع كبير في كولون|Kowloon Mosque
+تلفريك نغونغ بينغ|فوق الجبال والبحر|Ngong Ping 360
+@mo|5
+#ماكاو|Macau|MFM
+أطلال سانت بول وساحة سينادو|وسط تاريخي|Senado Square
+برج ماكاو|إطلالة وقفز|Macau Tower
+@tw|4
+#تايبيه|Taipei|TPE
+برج تايبيه 101|إطلالة على المدينة|Taipei 101
+جامع تايبيه الكبير|أقدم جوامع تايوان|Taipei Grand Mosque
+#هوالين|Hualien City|HUN
+وادي تاروكو|وادٍ من الرخام|Taroko National Park
+#نانتو|Nantou|RMQ
+بحيرة الشمس والقمر|بحيرة جبلية وقوارب|Sun Moon Lake
+@jp|5
+#طوكيو|Tokyo|HND
+برج سكاي تري|أعلى برج في اليابان|Tokyo Skytree
+تقاطع شيبويا|أزحم تقاطع في العالم|Shibuya Crossing
+جامع طوكيو|جامع بطراز عثماني|Tokyo Camii
+#كيوتو|Kyoto|KIX
+غابة الخيزران أراشياما|ممر بين الخيزران|Arashiyama Bamboo Grove
+قلعة نيجو|قصر وحدائق|Nijo Castle
+#أوساكا|Osaka|KIX
+قلعة أوساكا|قلعة وحدائق الكرز|Osaka Castle
+شارع دوتونبوري|لوحات مضيئة ومطاعم|Dotonbori
+#فوجيكاواغوتشيكو|Fujikawaguchiko|HND
+جبل فوجي وبحيرة كاواغوتشي|أشهر جبل في اليابان|Lake Kawaguchi
+@kr|5
+#سيول|Seoul|ICN
+قصر غيونغبوك|قصر ملكي قديم|Gyeongbokgung Palace
+برج نامسان|إطلالة ليلية|N Seoul Tower
+جامع سيول المركزي|حي إيتوان ومطاعم حلال|Seoul Central Mosque
+جزيرة نامي|أشجار وممرات قرب سيول|Nami Island
+#بوسان|Busan|PUS
+شاطئ هايونداي|شاطئ مشهور|Haeundae Beach
+قرية غامتشون|بيوت ملوّنة على التل|Gamcheon Culture Village
+#مدينة جيجو|Jeju City|CJU
+جبل هالا|بركان ومشي|Hallasan
+@kp|4
+#بيونغ يانغ|Pyongyang|FNJ
+قوس النصر وساحة كيم إيل سونغ|الزيارة بجولة منظّمة فقط|Kim Il-sung Square
+@mn|2
+#أولان باتور|Ulan Bator|UBN
+ساحة سوخباتار|قلب العاصمة|Sukhbaatar Square
+تمثال جنكيز خان|تمثال فروسية ضخم|Genghis Khan Equestrian Statue
+متنزه تيرلج|جبال وخيام تقليدية|Gorkhi-Terelj National Park
+@kz|2
+#ألماتي|Almaty|ALA
+مرتفعات شيمبولاك|تلفريك وتزلّج|Shymbulak
+بحيرة ألماتي الكبيرة|بحيرة فيروزية|Big Almaty Lake
+وادي شارين|وادٍ صخري أحمر|Charyn Canyon
+#أستانا|Astana|NQZ
+برج بايتيريك|رمز العاصمة|Baiterek Tower
+الجامع الكبير|من أكبر جوامع آسيا الوسطى|Astana Grand Mosque
+#تركستان|Turkestan|HSA
+ضريح أحمد يسوي|موقع تراث عالمي|Mausoleum of Khoja Ahmed Yasawi
+@uz|2
+#سمرقند|Samarkand|SKD
+ساحة ريجستان|ثلاث مدارس بقاشاني أزرق|Registan Samarkand
+مجمّع شاه زنده|أضرحة مزخرفة|Shah-i-Zinda
+ضريح الإمام البخاري|قرب سمرقند|Imam Bukhari Mausoleum
+#بخارى|Bukhara|BHK
+مجمّع بوي كلان|جامع ومئذنة تاريخية|Po-i-Kalyan
+قلعة أرك|قلعة أمراء بخارى|Ark of Bukhara
+#طشقند|Tashkent|TAS
+مجمّع حضرة إمام|جامع ومصحف قديم|Hazrati Imam Complex
+سوق تشورسو|سوق بقبة زرقاء|Chorsu Bazaar
+#خيوة|Xiva|UGC
+إيتشان قلعة|مدينة داخل سور طيني|Itchan Kala
+@tm|3
+#عشق آباد|Ashgabat|ASB
+المدينة البيضاء|مبانٍ من الرخام|Independence Monument Ashgabat
+حفرة دروازة|حفرة نار وسط الصحراء|Darvaza gas crater
+@kg|2
+#بيشكك|Bishkek|BSZ
+ساحة آلا تو|وسط العاصمة|Ala-Too Square
+متنزه آلا أرتشا|جبال ونهر قرب المدينة|Ala Archa National Park
+#تشولبون آتا|Cholpon-Ata|IKU
+بحيرة إيسيك كول|بحيرة جبلية كبيرة|Issyk-Kul
+#أوش|Osh|OSS
+جبل سليمان|جبل مقدّس وسط المدينة|Sulayman Mountain
+@tj|2
+#دوشنبه|Dushanbe|DYU
+حديقة رودكي|حديقة وقصر وسط المدينة|Rudaki Park Dushanbe
+قلعة حصار|قلعة تاريخية|Hisor Fortress
+#بنجكنت|Panjakent|SKD
+البحيرات السبع|بحيرات جبلية ملوّنة|Seven Lakes Tajikistan
+@tl|3
+#ديلي|Dili|DIL
+جزيرة أتاورو|غوص وشعاب|Atauro Island
+@am|2
+#يريفان|Yerevan|EVN
+ساحة الجمهورية|نوافير راقصة|Republic Square Yerevan
+المسجد الأزرق|جامع من القرن الثامن عشر|Blue Mosque Yerevan
+#ديليجان|Dilijan|EVN
+متنزه ديليجان|غابات وجبال|Dilijan National Park
+#سيفان|Sevan|EVN
+بحيرة سيفان|بحيرة جبلية واسعة|Lake Sevan
+@cy|4
+#لارنكا|Larnaca|LCA
+تكية هالة سلطان|جامع ومقام على البحيرة|Hala Sultan Tekke
+ممشى فينيكوديس|شاطئ ومقاهٍ|Finikoudes Beach
+#أيا نابا|Ayia Napa|LCA
+شاطئ نيسي|ماء فيروزي|Nissi Beach
+#بافوس|Paphos|PFO
+المتنزه الأثري|فسيفساء رومانية|Paphos Archaeological Park
+@fr|5
+#باريس|Paris|CDG
+برج إيفل|المعلم الأشهر في فرنسا|Eiffel Tower
+متحف اللوفر|أكبر متاحف العالم|Louvre Museum
+المسجد الكبير في باريس|جامع بطراز أندلسي|Grand Mosque of Paris
+ديزني لاند باريس|مدينة ألعاب كبيرة|Disneyland Paris
+قصر فرساي|قصر وحدائق ملكية|Palace of Versailles
+#نيس|Nice|NCE
+ممشى الإنجليز|كورنيش على البحر|Promenade des Anglais
+#ستراسبورغ|Strasbourg|SXB
+حي بوتيت فرانس|بيوت خشبية وقنوات|Petite France Strasbourg
+#شاموني|Chamonix|GVA
+تلفريك إيغوي دو ميدي|إطلالة على جبل مون بلان|Aiguille du Midi
+@it|4
+#روما|Rome|FCO
+الكولوسيوم|مدرّج روماني عظيم|Colosseum
+نافورة تريفي|أشهر نوافير العالم|Trevi Fountain
+الجامع الكبير في روما|من أكبر جوامع أوروبا|Mosque of Rome
+#البندقية|Venice|VCE
+ساحة سان ماركو|قلب مدينة القنوات|Piazza San Marco
+القناة الكبرى|جولة بالقارب|Grand Canal Venice
+#فلورنسا|Florence|FLR
+جسر فيكيو|جسر قديم بمحلات|Ponte Vecchio
+#ميلانو|Milan|MXP
+غاليريا فيتوريو|سوق مسقوف فخم|Galleria Vittorio Emanuele II
+بحيرة كومو|بحيرة وجبال|Lake Como
+@es|4
+#مدريد|Madrid|MAD
+القصر الملكي|قصر ضخم وحدائق|Royal Palace of Madrid
+حديقة الريتيرو|بحيرة وقصر زجاجي|El Retiro Park
+#برشلونة|Barcelona|BCN
+حديقة غويل|حديقة ملوّنة بإطلالة|Park Guell
+شارع لا رامبلا|مشي ومطاعم|La Rambla Barcelona
+#غرناطة|Granada|GRX
+قصر الحمراء|درّة الأندلس|Alhambra
+#قرطبة|Cordoba|SVQ
+جامع قرطبة|أعمدة وأقواس أندلسية|Mosque-Cathedral of Cordoba
+مدينة الزهراء|آثار مدينة الخلفاء|Medina Azahara
+#إشبيلية|Sevilla|SVQ
+قصر المورق (الكازار)|قصر وحدائق أندلسية|Real Alcazar Seville
+@pt|4
+#لشبونة|Lisbon|LIS
+برج بيليم|برج على النهر|Belem Tower
+قلعة سان جورج|قلعة تطل على المدينة|Sao Jorge Castle
+#سينترا|Sintra|LIS
+قصر بينا وحصن المسلمين|قصر ملوّن وقلعة أندلسية|Castle of the Moors Sintra
+#بورتو|Porto|OPO
+ضفة ريبيرا|بيوت ملوّنة على النهر|Ribeira Porto
+#ألبوفيرا|Albufeira|FAO
+شواطئ الغارف|كهوف وصخور ذهبية|Benagil Cave
+@nl|5
+#أمستردام|Amsterdam|AMS
+القنوات المائية|جولة قوارب|Amsterdam canal cruise
+متحف رايكس|لوحات وتاريخ|Rijksmuseum
+قرية زانسه سخانس|طواحين هواء|Zaanse Schans
+حدائق كوكنهوف|زهور التوليب في الربيع|Keukenhof
+#روتردام|Rotterdam|RTM
+البيوت المكعبة والسوق|عمارة غريبة|Markthal Rotterdam
+@be|5
+#بروكسل|Brussels|BRU
+الساحة الكبرى|من أجمل ساحات أوروبا|Grand Place Brussels
+الأتوميوم|مجسّم ذرّة عملاق|Atomium
+#بروج|Bruges|BRU
+البلدة القديمة|قنوات وبيوت قديمة|Bruges Markt
+@lu|6
+#لوكسمبورغ|Luxembourg|LUX
+كهوف بوك والممشى|أجمل شرفة في أوروبا|Bock Casemates
+قلعة فياندن|قلعة فوق النهر|Vianden Castle
+@ch|6
+#زيورخ|Zurich|ZRH
+البلدة القديمة والبحيرة|نزهة وقوارب|Zurich Old Town
+#إنترلاكن|Interlaken|BRN
+قمة يونغفراو|قطار إلى الثلج الدائم|Jungfraujoch
+وادي لاوتربرونن|شلالات وجبال|Lauterbrunnen
+#لوسيرن|Luzern|ZRH
+جسر الكنيسة الخشبي والبحيرة|جسر قديم مزهّر|Chapel Bridge Lucerne
+#جنيف|Geneve|GVA
+نافورة جنيف|نافورة شاهقة في البحيرة|Jet d'Eau Geneva
+@at|5
+#فيينا|Vienna|VIE
+قصر شونبرون|قصر وحدائق وحديقة حيوان|Schonbrunn Palace
+حديقة براتر|دولاب قديم وألعاب|Prater Vienna
+#سالزبورغ|Salzburg|SZG
+قلعة هوهن سالزبورغ|قلعة فوق المدينة|Hohensalzburg Fortress
+قرية هالشتات|قرية على بحيرة|Hallstatt
+#زيل أم سي|Zell am See|SZG
+بحيرة زيل وكابرون|بحيرة وجبل ثلجي|Kitzsteinhorn
+@cz|4
+#براغ|Prague|PRG
+جسر تشارلز|جسر حجري تاريخي|Charles Bridge
+قلعة براغ|من أكبر القلاع القديمة|Prague Castle
+#كارلوفي فاري|Karlovy Vary|PRG
+ينابيع العلاج|ماء معدني حار|Karlovy Vary colonnade
+#تشسكي كروملوف|Cesky Krumlov|PRG
+البلدة والقلعة|بلدة من القرون الوسطى|Cesky Krumlov Castle
+@sk|3
+#براتيسلافا|Bratislava|BTS
+قلعة براتيسلافا|تطل على الدانوب|Bratislava Castle
+#بوبراد|Poprad|TAT
+جبال تاترا العليا|بحيرات وتزلّج|Strbske Pleso
+@pl|3
+#وارسو|Warsaw|WAW
+البلدة القديمة|تراث عالمي أعيد بناؤه|Warsaw Old Town
+#كراكوف|Krakow|KRK
+ساحة السوق الرئيسية|أكبر ساحة قديمة|Main Market Square Krakow
+منجم ملح فيليتشكا|قاعات من الملح تحت الأرض|Wieliczka Salt Mine
+#زاكوباني|Zakopane|KRK
+بحيرة مورسكي أوكو|بحيرة بين الجبال|Morskie Oko
+@hu|3
+#بودابست|Budapest|BUD
+مبنى البرلمان والدانوب|جولة نهرية ليلية|Hungarian Parliament Building
+حمّامات سيتشيني|ماء حار طبيعي|Szechenyi Thermal Bath
+ضريح كل بابا|أثر عثماني|Tomb of Gul Baba
+@ro|3
+#بوخارست|Bucharest|OTP
+قصر البرلمان|من أضخم المباني|Palace of the Parliament
+#براشوف|Brasov|GHV
+قلعة بران|قلعة على صخرة|Bran Castle
+قلعة بيليش|قصر وسط الجبال|Peles Castle
+#كونستانتا|Constanta|CND
+الجامع الكبير وشاطئ مامايا|على البحر الأسود|Grand Mosque of Constanta
+@bg|3
+#صوفيا|Sofia|SOF
+جامع بانيا باشي|جامع عثماني|Banya Bashi Mosque
+جبل فيتوشا|مشي وثلج قرب المدينة|Vitosha
+#بلوفديف|Plovdiv|PDV
+المدينة القديمة والمسرح الروماني|بيوت ملوّنة|Ancient Theatre of Philippopolis
+#فارنا|Varna|VAR
+الرمال الذهبية|شاطئ ومنتجعات|Golden Sands Bulgaria
+@gr|4
+#أثينا|Athens|ATH
+الأكروبوليس|أشهر آثار اليونان|Acropolis of Athens
+حي بلاكا|أزقة ومقاهٍ|Plaka Athens
+#سانتوريني|Fira|JTR
+قرية أويا|بيوت بيضاء وغروب مشهور|Oia Santorini
+#سالونيك|Thessaloniki|SKG
+البرج الأبيض|على كورنيش المدينة|White Tower Thessaloniki
+#رودس|Rodos|RHO
+مدينة رودس القديمة|سور وجوامع عثمانية|Rhodes Old Town
+@al|2
+#تيرانا|Tirana|TIA
+ساحة إسكندر بيه وجامع أدهم بيه|وسط العاصمة|Et'hem Bey Mosque
+تلفريك دايتي|جبل يطل على المدينة|Dajti Ekspres
+#ساراندا|Sarande|CFU
+شاطئ كساميل|ماء فيروزي|Ksamil Beach
+العين الزرقاء|نبع أزرق عميق|Blue Eye Albania
+#بيرات|Berat|TIA
+مدينة الألف نافذة|بيوت عثمانية|Berat Castle
+@ba|2
+#سراييفو|Sarajevo|SJJ
+باشتشارشيا|سوق عثماني قديم|Bascarsija
+جامع الغازي خسرو بك|أشهر جوامع البوسنة|Gazi Husrev-beg Mosque
+نبع بوسنة|ماء وأشجار وعربات خيل|Vrelo Bosne
+#موستار|Mostar|OMO
+الجسر القديم|جسر عثماني شهير|Stari Most
+شلالات كرافيتسا|شلالات وبركة سباحة|Kravica Waterfall
+#ترافنيك|Travnik|SJJ
+القلعة والجامع الملوّن|مدينة الوزراء|Travnik Fortress
+@me|3
+#كوتور|Kotor|TIV
+خليج كوتور|بحر بين الجبال|Bay of Kotor
+#بودفا|Budva|TIV
+البلدة القديمة وسفيتي ستيفان|شواطئ وجزيرة|Sveti Stefan
+#بودغوريتسا|Podgorica|TGD
+شلالات نياغارا المصغّرة|قرب العاصمة|Niagara Falls Montenegro
+@rs|3
+#بلغراد|Belgrade|BEG
+قلعة كاليمغدان|ملتقى نهرين|Belgrade Fortress
+جامع بيرقلي|جامع عثماني|Bajrakli Mosque Belgrade
+#نوفي ساد|Novi Sad|BEG
+قلعة بتروفارادين|على الدانوب|Petrovaradin Fortress
+@hr|4
+#دوبروفنيك|Dubrovnik|DBV
+سور المدينة القديمة|مشي فوق السور على البحر|Walls of Dubrovnik
+#زغرب|Zagreb|ZAG
+البلدة العليا|وسط قديم ومقاهٍ|Upper Town Zagreb
+بحيرات بليتفيتسه|بحيرات وشلالات متدرّجة|Plitvice Lakes
+#سبليت|Split|SPU
+قصر دقلديانوس|قصر روماني حي|Diocletian's Palace
+@si|4
+#ليوبليانا|Ljubljana|LJU
+الجسور الثلاثة والقلعة|وسط هادئ على النهر|Ljubljana Castle
+#بليد|Bled|LJU
+بحيرة بليد|بحيرة وجزيرة وقلعة|Lake Bled
+كهف بوستوينا|قطار داخل كهف|Postojna Cave
+@mk|2
+#سكوبيه|Skopje|SKP
+السوق القديم|سوق عثماني وجوامع|Old Bazaar Skopje
+وادي ماتكا|وادٍ وبحيرة وقوارب|Matka Canyon
+#أوهريد|Ohrid|OHD
+بحيرة أوهريد|من أقدم بحيرات أوروبا|Lake Ohrid
+@xk|2
+#بريشتينا|Pristina|PRN
+الجامع الملكي|جامع السلطان محمد الفاتح|Imperial Mosque Pristina
+#بريزرن|Prizren|PRN
+جامع سنان باشا والقلعة|مدينة عثمانية جميلة|Sinan Pasha Mosque Prizren
+@ua|2
+#لفيف|Lviv|LWO
+ساحة السوق|وسط قديم وتراث عالمي|Rynok Square Lviv
+#كييف|Kyiv|KBP
+ميدان الاستقلال|قلب العاصمة|Maidan Nezalezhnosti
+جامع الرحمة|جامع مطل على المدينة|Ar-Rahma Mosque Kyiv
+@by|3
+#مينسك|Minsk|MSQ
+المكتبة الوطنية|مبنى على شكل ألماسة|National Library of Belarus
+#نيسفيج|Nyasvizh|MSQ
+قلعة نيسفيج|قصر وبحيرات|Nesvizh Castle
+@md|2
+#كيشيناو|Chisinau|RMO
+حديقة ستيفان العظيم|وسط العاصمة|Stephen the Great Central Park
+أورهيول القديمة|منحدرات وكهوف|Orheiul Vechi
+@ee|4
+#تالين|Tallinn|TLL
+البلدة القديمة|سور وأبراج|Tallinn Old Town
+قصر كادريورغ|قصر وحديقة|Kadriorg Palace
+@lv|4
+#ريغا|Riga|RIX
+البلدة القديمة|عمارة جميلة|House of the Black Heads
+#يورمالا|Jurmala|RIX
+شاطئ يورمالا|شاطئ طويل وغابة صنوبر|Majori beach Jurmala
+@lt|3
+#فيلنيوس|Vilnius|VNO
+برج غيديميناس|يطل على المدينة|Gediminas Castle Tower
+قلعة تراكاي|قلعة وسط بحيرة|Trakai Island Castle
+@fi|5
+#هلسنكي|Helsinki|HEL
+قلعة سومنلينا|جزر وحصن بحري|Suomenlinna
+#روفانييمي|Rovaniemi|RVN
+لابلاند والشفق القطبي|ثلج وزلاجات|Rovaniemi northern lights
+@se|5
+#ستوكهولم|Stockholm|ARN
+البلدة القديمة غاملا ستان|أزقة ملوّنة|Gamla Stan
+متحف سفينة فاسا|سفينة من القرن السابع عشر|Vasa Museum
+#غوتنبرغ|Goteborg|GOT
+مدينة ألعاب ليسبيري|الأكبر في إسكندنافيا|Liseberg
+#مالمو|Malmo|CPH
+جامع مالمو وجسر أوريسند|جسر إلى الدنمارك|Oresund Bridge
+@no|6
+#أوسلو|Oslo|OSL
+دار الأوبرا|تمشي فوق سطحها|Oslo Opera House
+#برغن|Bergen|BGO
+رصيف بريغن|بيوت خشبية ملوّنة|Bryggen
+مضيق سوغنه|أطول مضايق النرويج|Sognefjord
+#ترومسو|Tromso|TOS
+الشفق القطبي|من أفضل أماكن مشاهدته|Tromso northern lights
+@dk|6
+#كوبنهاغن|Copenhagen|CPH
+نيهافن|ميناء ببيوت ملوّنة|Nyhavn
+حدائق تيفولي|مدينة ألعاب قديمة|Tivoli Gardens
+#بيلوند|Billund|BLL
+ليغو لاند|مدينة الليغو للأطفال|Legoland Billund
+@is|6
+#ريكيافيك|Reykjavik|KEF
+البحيرة الزرقاء|ماء حار طبيعي|Blue Lagoon Iceland
+ينابيع غيسير|ماء حار يندفع عاليًا|Geysir
+شلال غولفوس|شلال عظيم|Gullfoss
+@ie|5
+#دبلن|Dublin|DUB
+قلعة دبلن|قلعة وسط المدينة|Dublin Castle
+#غالواي|Gaillimh|SNN
+منحدرات موهر|جروف عالية على المحيط|Cliffs of Moher
+@mt|4
+#فاليتا|Valletta|MLA
+حدائق باراكا العليا|إطلالة على الميناء|Upper Barrakka Gardens
+مدينة مدينا|المدينة الصامتة|Mdina
+جزيرة كومينو|بحيرة زرقاء|Blue Lagoon Comino
+@mc|6
+#موناكو|Monaco|NCE
+قصر الأمير|قصر فوق الصخرة|Prince's Palace of Monaco
+متحف المحيطات|أحواض أسماك|Oceanographic Museum Monaco
+@sm|4
+#سان مارينو|San Marino|RMI
+الأبراج الثلاثة|حصون فوق جبل|Guaita San Marino
+@va|4
+#الفاتيكان|Vatican City|FCO
+متاحف الفاتيكان|لوحات وتحف|Vatican Museums
+@ad|4
+#أندورا لا فيلا|Andorra la Vella|LEU
+تزلّج غراندفاليرا|جبال البرانس|Grandvalira
+منتجع كالديا|ماء حار|Caldea Andorra
+@li|6
+#فادوز|Vaduz|ZRH
+قلعة فادوز|قلعة الأمير|Vaduz Castle
+@ng|2
+#لاغوس|Lagos|LOS
+محمية ليكي|جسر معلّق وأشجار|Lekki Conservation Centre
+#أبوجا|Abuja|ABV
+المسجد الوطني|قبة ذهبية كبيرة|Abuja National Mosque
+صخرة زوما|صخرة ضخمة قرب العاصمة|Zuma Rock
+#كانو|Kano|KAN
+سوق كورمي والمدينة القديمة|سوق عمره قرون|Kurmi Market Kano
+@gh|2
+#أكرا|Accra|ACC
+المسجد الوطني|بطراز عثماني|Ghana National Mosque
+ميدان الاستقلال|على البحر|Independence Square Accra
+#كيب كوست|Cape Coast|ACC
+قلعة كيب كوست|موقع تراث عالمي|Cape Coast Castle
+متنزه كاكوم|جسور معلّقة فوق الغابة|Kakum National Park
+@ci|2
+#أبيدجان|Abidjan|ABJ
+متنزه بانكو|غابة وسط المدينة|Banco National Park
+غراند بسام|مدينة قديمة على البحر|Grand-Bassam
+@sn|2
+#داكار|Dakar|DSS
+جزيرة غوري|موقع تراث عالمي|Goree Island
+مسجد مسالك الجنان|من أكبر جوامع غرب أفريقيا|Massalikoul Djinane
+البحيرة الوردية|بحيرة ملح|Lake Retba
+#سانت لويس|Saint-Louis|DSS
+المدينة القديمة|جزيرة على النهر|Saint-Louis Senegal
+@ml|1
+#باماكو|Bamako|BKO
+المتحف الوطني|تاريخ مالي|National Museum of Mali
+#تمبكتو|Timbuktu|TOM
+جامع جنغرير|جامع طيني تاريخي|Djinguereber Mosque
+@bf|1
+#واغادوغو|Ouagadougou|OUA
+سوق الحرف|أعمال يدوية|Village Artisanal de Ouagadougou
+#بوبو ديولاسو|Bobo-Dioulasso|BOY
+الجامع الكبير الطيني|عمارة سودانية قديمة|Grand Mosque of Bobo-Dioulasso
+@ne|1
+#نيامي|Niamey|NIM
+الجامع الكبير|أهم معالم العاصمة|Grand Mosque of Niamey
+#أغاديز|Agadez|AJY
+جامع أغاديز|مئذنة طينية شاهقة|Agadez Mosque
+@tg|1
+#لومي|Lome|LFW
+السوق الكبير والشاطئ|سوق شعبي|Grand Marche Lome
+@bj|1
+#كوتونو|Cotonou|COO
+قرية غانفييه|بيوت فوق الماء|Ganvie
+#بورتو نوفو|Porto-Novo|COO
+الجامع الكبير الملوّن|عمارة غريبة|Great Mosque of Porto-Novo
+@gn|1
+#كوناكري|Conakry|CKY
+جامع فيصل الكبير|من أكبر جوامع أفريقيا|Grand Mosque of Conakry
+جزر لوس|شواطئ قرب العاصمة|Iles de Los
+@gw|1
+#بيساو|Bissau|OXB
+أرخبيل بيجاغوس|جزر وطبيعة|Bissagos Islands
+@sl|1
+#فريتاون|Freetown|FNA
+شاطئ ريفر رقم 2|رمل أبيض|River No. 2 Beach
+محمية تاكوغاما|شمبانزي|Tacugama Chimpanzee Sanctuary
+@lr|2
+#مونروفيا|Monrovia|ROB
+المتحف الوطني|تاريخ البلاد|Liberian National Museum
+@gm|1
+#بانجول|Banjul|BJL
+سوق ألبرت|سوق شعبي|Albert Market Banjul
+#سيريكوندا|Serekunda|BJL
+شواطئ كولولي|فنادق على المحيط|Kololi Beach
+@cv|3
+#برايا|Praia|RAI
+المدينة القديمة سيدادي فيليا|تراث عالمي|Cidade Velha
+#مينديلو|Mindelo|VXE
+شاطئ لاجينيا|شاطئ وميناء|Laginha Beach
+@cm|2
+#دوالا|Douala|DLA
+المتحف البحري|وسط المدينة|Douala Maritime Museum
+#ياوندي|Yaounde|NSI
+جبل فيبي|إطلالة على العاصمة|Mont Febe
+#ليمبي|Limbe|DLA
+الحديقة النباتية والشاطئ الأسود|قرب جبل الكاميرون|Limbe Botanic Garden
+@td|2
+#نجامينا|N'Djamena|NDJ
+الجامع الكبير|جامع الملك فيصل|Grand Mosque N'Djamena
+متنزه زاكوما|فيلة وحيوانات|Zakouma National Park
+@cf|2
+#بانغي|Bangui|BGF
+شلالات بوالي|قرب العاصمة|Boali Falls
+@ga|4
+#ليبرفيل|Libreville|LBV
+متنزه بونغارا|شواطئ وغابات|Pongara National Park
+@gq|4
+#مالابو|Malabo|SSG
+قمة بازيليه|بركان أخضر|Pico Basile
+@cg|3
+#برازافيل|Brazzaville|BZV
+منحدرات نهر الكونغو|على ضفة النهر|Congo River rapids Brazzaville
+@cd|3
+#كينشاسا|Kinshasa|FIH
+محمية لولا يا بونوبو|قرود البونوبو|Lola ya Bonobo
+#غوما|Goma|GOM
+متنزه فيرونغا|غوريلا وبراكين|Virunga National Park
+@ao|3
+#لواندا|Luanda|NBJ
+حصن ساو ميغيل|يطل على الخليج|Fortaleza de Sao Miguel Luanda
+#مالانجي|Malanje|NBJ
+شلالات كالاندولا|من أكبر شلالات أفريقيا|Kalandula Falls
+@zm|2
+#ليفينغستون|Livingstone|LVI
+شلالات فيكتوريا|من عجائب الطبيعة|Victoria Falls Zambia
+#لوساكا|Lusaka|LUN
+متنزه لوساكا الوطني|حيوانات قرب العاصمة|Lusaka National Park
+@zw|3
+#شلالات فيكتوريا|Victoria Falls|VFA
+شلالات فيكتوريا|جهة زيمبابوي بإطلالة كاملة|Victoria Falls National Park Zimbabwe
+#هراري|Harare|HRE
+صخور دومبوشاوا|صخور ورسوم قديمة|Domboshava
+#ماسفينغو|Masvingo|
+زيمبابوي العظمى|مدينة حجرية أثرية|Great Zimbabwe
+@mw|1
+#ليلونغوي|Lilongwe|LLW
+مركز الحياة البرية|حيوانات وأشجار|Lilongwe Wildlife Centre
+#مانغوتشي|Mangochi|BLZ
+بحيرة ملاوي|شواطئ ماء عذب|Cape Maclear
+@mz|2
+#مابوتو|Maputo|MPM
+محطة القطار القديمة|من أجمل المحطات|Maputo Railway Station
+#فيلانكولوس|Vilankulo|VNX
+أرخبيل بازاروتو|جزر وماء فيروزي|Bazaruto Archipelago
+@mg|2
+#أنتاناناريفو|Antananarivo|TNR
+قصر الملكة|يطل على العاصمة|Rova of Antananarivo
+#موروندافا|Morondava|MOQ
+شارع الباوباب|أشجار عملاقة غريبة|Avenue of the Baobabs
+#نوسي بي|Andoany|NOS
+جزيرة نوسي بي|شواطئ وغطس|Nosy Be
+@mu|4
+#بورت لويس|Port Louis|MRU
+الجامع الكبير والسوق المركزي|وسط العاصمة|Jummah Mosque Port Louis
+#غراند باي|Grand Baie|MRU
+شواطئ الشمال|رمل أبيض وقوارب|Grand Baie Beach
+الأرض الملوّنة (شاماريل)|رمال بسبعة ألوان|Seven Coloured Earth
+@sc|6
+#فيكتوريا (سيشل)|Victoria|SEZ
+شاطئ بو فالون|أشهر شواطئ ماهيه|Beau Vallon Beach
+شاطئ أنس سورس دارجان|صخور وماء فيروزي في لا ديغ|Anse Source d'Argent
+@na|3
+#ويندهوك|Windhoek|WDH
+متنزه إيتوشا|سفاري حول أحواض الماء|Etosha National Park
+#سواكوبموند|Swakopmund|WVB
+كثبان سوسوسفلي|كثبان حمراء عالية|Sossusvlei
+@bw|4
+#ماون|Maun|MUB
+دلتا أوكافانغو|قوارب وحيوانات|Okavango Delta
+#كاساني|Kasane|BBK
+متنزه تشوبي|أكبر قطعان الفيلة|Chobe National Park
+#غابورون|Gaborone|GBE
+محمية غابورون|حيوانات داخل العاصمة|Gaborone Game Reserve
+@za|3
+#كيب تاون|Cape Town|CPT
+جبل الطاولة|تلفريك وإطلالة|Table Mountain
+حي بو كاب|بيوت ملوّنة وجوامع قديمة|Bo-Kaap
+رأس الرجاء الصالح|طرف القارة|Cape of Good Hope
+#جوهانسبرغ|Johannesburg|JNB
+مسجد نظامية|جامع بطراز عثماني|Nizamiye Mosque
+#ديربان|Durban|DUR
+الواجهة البحرية وجامع الجمعة|شواطئ دافئة|Juma Masjid Durban
+#مبومبيلا|Mbombela|MQP
+متنزه كروغر|سفاري الخمسة الكبار|Kruger National Park
+@ls|2
+#ماسيرو|Maseru|MSU
+شلال ماليتسونياني|شلال عالٍ|Maletsunyane Falls
+@sz|2
+#مبابان|Mbabane|SHO
+وادي إيزولويني ومحمية مليلواني|طبيعة وحيوانات|Mlilwane Wildlife Sanctuary
+@ke|3
+#نيروبي|Nairobi|NBO
+متنزه نيروبي الوطني|سفاري قرب المدينة|Nairobi National Park
+مركز الزرافات|تطعم الزرافات بيدك|Giraffe Centre
+الجامع الكبير|جامع الجمعة وسط المدينة|Jamia Mosque Nairobi
+#ناروك|Narok|NBO
+ماساي مارا|هجرة الحيوانات الكبرى|Maasai Mara
+#مومباسا|Mombasa|MBA
+قلعة يسوع والمدينة القديمة|تاريخ عربي سواحلي|Fort Jesus Mombasa
+شاطئ دياني|رمل أبيض|Diani Beach
+@ug|2
+#كمبالا|Kampala|EBB
+المسجد الوطني|يطل على المدينة كلها|Uganda National Mosque
+#جينجا|Jinja|EBB
+منبع النيل|قوارب على بحيرة فيكتوريا|Source of the Nile Jinja
+#كابالي|Kabale|EBB
+غابة بويندي|مشاهدة الغوريلا|Bwindi Impenetrable National Park
+@tz|3
+#زنجبار|Zanzibar|ZNZ
+المدينة الحجرية|تاريخ عُماني وأسواق|Stone Town Zanzibar
+شاطئ نونغوي|رمل أبيض وغروب|Nungwi Beach
+#أروشا|Arusha|JRO
+سيرينغيتي|أشهر سفاري في العالم|Serengeti National Park
+فوهة نغورونغورو|حيوانات داخل فوهة|Ngorongoro Crater
+#دار السلام|Dar es Salaam|DAR
+سوق كيفوكوني|ميناء وسمك|Kivukoni Fish Market
+@rw|3
+#كيغالي|Kigali|KGL
+مركز مؤتمرات كيغالي|قبة مضيئة|Kigali Convention Centre
+#موسانزي|Musanze|KGL
+متنزه البراكين|الغوريلا الجبلية|Volcanoes National Park Rwanda
+@bi|1
+#بوجومبورا|Bujumbura|BJM
+بحيرة تنجانيقا|شاطئ وسط المدينة|Saga Beach Bujumbura
+@et|2
+#أديس أبابا|Addis Ababa|ADD
+المتحف الوطني|هيكل لوسي القديم|National Museum of Ethiopia
+جبل إنتوتو|هواء بارد وإطلالة|Entoto Park
+#هرر|Harar|DIR
+هرر جوغول|مدينة الجوامع والسور|Harar Jugol
+#بحر دار|Bahir Dar|BJR
+بحيرة تانا وشلالات النيل الأزرق|قوارب وشلالات|Blue Nile Falls
+@er|2
+#أسمرة|Asmara|ASM
+العمارة القديمة|تراث عالمي|Asmara Fiat Tagliero
+جامع الخلفاء الراشدين|وسط المدينة|Al Khulafa Al Rashiudin Mosque Asmara
+#مصوع|Massawa|MSW
+المدينة القديمة والبحر الأحمر|ميناء تاريخي|Massawa Old Town
+@ss|2
+#جوبا|Juba|JUB
+النيل الأبيض|جلسات على النهر|Juba Bridge
+@st|3
+#ساو تومي|Sao Tome|TMS
+قمة كاو غراندي|صخرة بركانية شاهقة|Pico Cao Grande
+@us|6
+#نيويورك|New York|JFK
+تمثال الحرية|رحلة بالعبّارة|Statue of Liberty
+ساحة تايمز|قلب المدينة المضيء|Times Square
+سنترال بارك|حديقة كبيرة|Central Park
+#واشنطن|Washington|IAD
+البيت الأبيض والمتاحف|متاحف سميثسونيان مجانية|Smithsonian National Museum of Natural History
+المركز الإسلامي|جامع تاريخي|Islamic Center of Washington
+#لوس أنجلوس|Los Angeles|LAX
+يونيفرسال ستوديوز|مدينة ألعاب الأفلام|Universal Studios Hollywood
+شاطئ سانتا مونيكا|رصيف وألعاب|Santa Monica Pier
+#أورلاندو|Orlando|MCO
+ديزني وورلد|أكبر مدينة ألعاب|Walt Disney World
+#ديربورن|Dearborn|DTW
+المركز الإسلامي في أمريكا|مدينة عربية ومطاعم حلال|Islamic Center of America
+#لاس فيغاس|Las Vegas|LAS
+الوادي الكبير (غراند كانيون)|وادٍ صخري عظيم|Grand Canyon
+@ca|5
+#تورونتو|Toronto|YYZ
+برج سي إن|إطلالة عالية|CN Tower
+شلالات نياغارا|أشهر شلالات العالم|Niagara Falls Canada
+#مونتريال|Montreal|YUL
+مونتريال القديمة|أزقة وميناء|Old Montreal
+#فانكوفر|Vancouver|YVR
+حديقة ستانلي|غابة على البحر|Stanley Park
+#بانف|Banff|YYC
+بحيرة لويز|بحيرة فيروزية بين الجبال|Lake Louise
+@mx|3
+#مكسيكو سيتي|Mexico City|MEX
+أهرامات تيوتيهواكان|أهرامات قديمة|Teotihuacan
+ساحة زوكالو|وسط العاصمة|Zocalo Mexico City
+#كانكون|Cancun|CUN
+شواطئ كانكون|رمل أبيض ومنتجعات|Playa Delfines Cancun
+هرم تشيتشن إيتزا|من عجائب الدنيا الجديدة|Chichen Itza
+@gt|2
+#أنتيغوا غواتيمالا|Antigua Guatemala|GUA
+المدينة القديمة والبراكين|تراث عالمي|Arco de Santa Catalina Antigua
+#فلوريس|Flores|FRS
+أهرامات تيكال|مدينة المايا في الغابة|Tikal
+@bz|4
+#بليز|Belize City|BZE
+الثقب الأزرق العظيم|غوص مشهور|Great Blue Hole
+@hn|2
+#سان بيدرو سولا|San Pedro Sula|SAP
+آثار كوبان|مدينة من حضارة المايا|Copan Ruinas
+#كوكسن هول (رواتان)|Coxen Hole|RTB
+جزيرة رواتان|شعاب وشواطئ|West Bay Beach Roatan
+@sv|3
+#سان سلفادور|San Salvador|SAL
+بركان سانتا آنا|مشي وبحيرة خضراء|Santa Ana Volcano
+@ni|2
+#غرناطة (نيكاراغوا)|Granada|MGA
+المدينة الملوّنة وبحيرة نيكاراغوا|جزر صغيرة|Isletas de Granada
+#ماناغوا|Managua|MGA
+بركان ماسايا|فوهة حمم|Masaya Volcano
+@cr|4
+#سان خوسيه|San Jose|SJO
+بركان بواس|فوهة وبحيرة|Poas Volcano
+#لا فورتونا|La Fortuna|SJO
+بركان أرينال وينابيعه|غابة وماء حار|Arenal Volcano
+@pa|4
+#مدينة بنما|Panama|PTY
+قناة بنما|سفن تعبر بين محيطين|Miraflores Locks
+البلدة القديمة|كاسكو فييخو|Casco Viejo Panama
+@cu|3
+#هافانا|Havana|HAV
+هافانا القديمة|سيارات كلاسيكية وبيوت ملوّنة|Old Havana
+كورنيش ماليكون|نزهة على البحر|Malecon Havana
+#فاراديرو|Varadero|VRA
+شاطئ فاراديرو|شاطئ طويل|Varadero Beach
+@jm|4
+#مونتيغو باي|Montego Bay|MBJ
+شلالات دانز ريفر|تتسلّقها مشيًا|Dunn's River Falls
+#كينغستون|Kingston|KIN
+الجبال الزرقاء|طبيعة وإطلالات|Blue Mountains Jamaica
+@ht|3
+#كاب هايسيان|Cap-Haitien|CAP
+قلعة لافيريير|حصن فوق جبل|Citadelle Laferriere
+#بورت أو برانس|Port-au-Prince|PAP
+متحف البانثيون الوطني|تاريخ البلاد|Musee du Pantheon National Haitien
+@do|3
+#بونتا كانا|Punta Cana|PUJ
+شاطئ بافارو|منتجعات شاملة|Bavaro Beach
+#سانتو دومينغو|Santo Domingo|SDQ
+المدينة الاستعمارية|تراث عالمي|Zona Colonial Santo Domingo
+@bs|6
+#ناساو|Nassau|NAS
+جزيرة باراديس|منتجعات وألعاب مائية|Paradise Island Bahamas
+شاطئ كيبل|رمل أبيض|Cable Beach Nassau
+@bb|5
+#بريدجتاون|Bridgetown|BGI
+كهف هاريسون|قطار داخل كهف|Harrison's Cave
+شاطئ كارلايل|سلاحف وغطس|Carlisle Bay Barbados
+@tt|4
+#بورت أوف سبين|Port of Spain|POS
+شاطئ ماراكاس|شاطئ بين الجبال|Maracas Beach
+مستنقع كاروني|طيور أبو منجل الحمراء|Caroni Bird Sanctuary
+@gd|4
+#سانت جورجز|Saint George's|GND
+شاطئ غراند أنس|أشهر شواطئ الجزيرة|Grand Anse Beach Grenada
+@lc|5
+#كاستريس|Castries|SLU
+قمم البيتون|جبلان على البحر|Pitons Saint Lucia
+@vc|4
+#كينغستاون|Kingstown|SVD
+جزر توباغو كايز|سلاحف وماء صافٍ|Tobago Cays
+@dm|4
+#روسو|Roseau|DOM
+البحيرة المغلية وشلالات ترافالغار|طبيعة بركانية|Trafalgar Falls Dominica
+@ag|5
+#سانت جونز|Saint John's|ANU
+خليج نلسون|ميناء تاريخي|Nelson's Dockyard
+@kn|5
+#باستير|Basseterre|SKB
+حصن بريمستون هيل|تراث عالمي|Brimstone Hill Fortress
+@co|2
+#بوغوتا|Bogota|BOG
+جبل مونسيرات|تلفريك وإطلالة|Monserrate
+مسجد أبو بكر|جامع في العاصمة|Mezquita Abou Bakr Alsiddiq Bogota
+#قرطاجنة|Cartagena|CTG
+المدينة المسوّرة|بيوت ملوّنة|Walled City of Cartagena
+#ميديلين|Medellin|MDE
+صخرة غواتابي|درج وإطلالة على بحيرات|Piedra del Penol
+@ve|3
+#كراكاس|Caracas|CCS
+تلفريك أفيلا|جبل فوق المدينة|Warairarepano cable car
+مسجد الشيخ إبراهيم|جامع كبير|Mosque of Sheikh Ibrahim Al-Ibrahim
+#سيوداد بوليفار|Ciudad Bolivar|CBL
+شلال آنجل|أعلى شلال في العالم|Angel Falls
+@ec|3
+#كيتو|Quito|UIO
+خط الاستواء|نصب منتصف العالم|Mitad del Mundo
+المدينة القديمة|تراث عالمي|Historic Center of Quito
+#بويرتو أيورا (غالاباغوس)|Puerto Ayora|GPS
+جزر غالاباغوس|سلاحف عملاقة|Charles Darwin Research Station
+@pe|2
+#كوسكو|Cusco|CUZ
+ماتشو بيتشو|مدينة الإنكا في الجبل|Machu Picchu
+جبل قوس قزح|جبل ملوّن|Vinicunca
+#ليما|Lima|LIM
+حي ميرافلوريس|منحدرات على المحيط|Miraflores Lima
+@bo|2
+#لا باز|La Paz|LPB
+تلفريك لا باز|أعلى شبكة تلفريك|Mi Teleferico
+#أويوني|Uyuni|UYU
+سهل الملح أويوني|أكبر مرآة طبيعية|Salar de Uyuni
+@br|3
+#ريو دي جانيرو|Rio de Janeiro|GIG
+جبل السكّر|تلفريك فوق الخليج|Sugarloaf Mountain
+شاطئ كوباكابانا|أشهر شواطئ البرازيل|Copacabana Beach
+#ساو باولو|Sao Paulo|GRU
+مسجد البرازيل|أول مساجد أمريكا اللاتينية|Mesquita Brasil
+حديقة إيبيرابويرا|حديقة كبيرة|Ibirapuera Park
+#فوز دو إيغواسو|Foz do Iguacu|IGU
+شلالات إيغواسو|مئات الشلالات|Iguazu Falls
+جامع عمر بن الخطاب|جالية عربية ومطاعم حلال|Mesquita Omar Ibn Al-Khattab Foz do Iguacu
+@py|2
+#أسونسيون|Asuncion|ASU
+قصر لوبيز|على النهر|Palacio de los Lopez
+@uy|4
+#مونتيفيديو|Montevideo|MVD
+الرامبلا|كورنيش طويل|Rambla of Montevideo
+#بونتا دل إستي|Punta del Este|PDP
+نصب اليد|أصابع من الرمل|La Mano Punta del Este
+@ar|3
+#بوينس آيرس|Buenos Aires|EZE
+حي لا بوكا|بيوت ملوّنة|Caminito
+مركز الملك فهد الإسلامي|أكبر جوامع أمريكا الجنوبية|Centro Cultural Islamico Rey Fahd
+#إل كالافاتي|El Calafate|FTE
+نهر بيريتو مورينو الجليدي|جبل من الجليد|Perito Moreno Glacier
+#أوشوايا|Ushuaia|USH
+قناة بيغل|أقصى مدن الجنوب|Beagle Channel Ushuaia
+@cl|4
+#سانتياغو|Santiago|SCL
+تل سان كريستوبال|تلفريك وإطلالة|San Cristobal Hill
+#كالاما (أتاكاما)|Calama|CJC
+صحراء أتاكاما|وادي القمر والنجوم|Valle de la Luna Atacama
+#بويرتو ناتاليس|Puerto Natales|PNT
+متنزه توريس ديل باين|جبال وبحيرات|Torres del Paine
+@gy|3
+#جورج تاون|Georgetown|GEO
+شلال كايتور|شلال عظيم في الغابة|Kaieteur Falls
+@sr|3
+#باراماريبو|Paramaribo|PBM
+المدينة الخشبية القديمة وجامع كيزرسترات|تراث عالمي|Keizerstraat Mosque
+@au|5
+#سيدني|Sydney|SYD
+دار الأوبرا|رمز أستراليا|Sydney Opera House
+شاطئ بونداي|شاطئ مشهور|Bondi Beach
+جامع غاليبولي في أوبرن|بطراز عثماني|Auburn Gallipoli Mosque
+#ملبورن|Melbourne|MEL
+طريق المحيط العظيم|صخور الرسل الاثني عشر|Twelve Apostles Victoria
+#كيرنز|Cairns|CNS
+الحاجز المرجاني العظيم|أكبر شعاب في العالم|Great Barrier Reef Cairns
+#غولد كوست|Gold Coast|OOL
+شاطئ سيرفرز بارادايس|ومدن ألعاب|Surfers Paradise Beach
+@nz|5
+#أوكلاند|Auckland|AKL
+برج سكاي|إطلالة على المدينة|Sky Tower Auckland
+قرية الهوبيت|موقع تصوير|Hobbiton Movie Set
+#كوينزتاون|Queenstown|ZQN
+مضيق ميلفورد|جبال وبحر|Milford Sound
+@fj|4
+#نادي|Nadi|NAN
+جزر ماماكوتا|شواطئ ومنتجعات|Mamanuca Islands
+#سوفا|Suva|SUV
+متحف فيجي|تاريخ الجزر|Fiji Museum
+@pg|4
+#بورت مورسبي|Port Moresby|POM
+متنزه الطبيعة|طيور الجنة|Port Moresby Nature Park
+@sb|4
+#هونيارا|Honiara|HIR
+شلالات ماتانيكو|غابة وكهف|Mataniko Falls
+@vu|4
+#بورت فيلا|Port Vila|VLI
+الشلالات الزرقاء|برك فيروزية|Mele Cascades
+@ws|3
+#آبيا|Apia|APW
+حفرة تو سوا|بركة عميقة على المحيط|To Sua Ocean Trench
+@to|4
+#نوكو ألوفا|Nuku'alofa|TBU
+نوافير البحر مابو آ فايا|ماء يندفع من الصخور|Mapu a Vaea Blowholes
+@ki|4
+#تاراوا|Tarawa|TRW
+بحيرة تاراوا|جزر مرجانية|Tarawa Lagoon
+@tv|4
+#فونافوتي|Funafuti|FUN
+محمية فونافوتي البحرية|شعاب مرجانية|Funafuti Conservation Area
+@nr|4
+#يارين|Yaren|INU
+خليج أنيباري|شاطئ الجزيرة الأشهر|Anibare Bay
+@pw|6
+#كورور|Koror|ROR
+بحيرة قناديل البحر|سباحة مع قناديل غير لاسعة|Jellyfish Lake
+الجزر الصخرية|تراث عالمي|Rock Islands Palau
+@fm|4
+#كولونيا (بوهنباي)|Kolonia|PNI
+مدينة نان مادول|آثار على الماء|Nan Madol
+@mh|4
+#ماجورو|Majuro|MAJ
+شاطئ لورا|شاطئ هادئ|Laura Beach Majuro
