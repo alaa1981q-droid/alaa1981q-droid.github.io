@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), A = window.BaytiApp, KEY = 'bayti-houses-1', VER = '1.5.1';
+const $ = i => document.getElementById(i), A = window.BaytiApp, KEY = 'bayti-houses-1', VER = '1.5.2';
 const PRE = [['50 م²', 5, 10], ['75 م²', 5, 15], ['100 م²', 5, 20], ['150 م²', 7.5, 20], ['200 م²', 10, 20], ['250 م²', 10, 25], ['300 م²', 12, 25], ['600 م²', 20, 30]];
 const STEP = [['floors', 'الطوابق', 1, 3], ['beds', 'غرف النوم', 1, 8], ['baths', 'الحمامات', 1, 6]];
 const CKS = [['recep', 'استقبال منفصل للخطار'], ['garage', 'كراج سيارة'], ['garden', 'حديقة'], ['ensuite', 'حمام داخل النوم الرئيسية'], ['balcony', 'بلكونة على الشارع']];
@@ -39,6 +39,7 @@ const todayS = () => { const d = new Date(); return new Date(d - d.getTimezoneOf
 
 // ---------- الرئيسية ----------
 function home() {
+  $('ver').textContent = 'الإصدار ' + VER;
   $('lh').hidden = !H.length;
   $('list').innerHTML = H.map((h, i) => { const p = planOf(h); return `<div class="hs"><button type="button" data-i="${i}"><span class="th">${p ? draw(p, 0, { mini: 1, poly: h.lot.poly }) : ''}</span><b>${esc(h.name)}</b><small>${Math.round(h.lot.area)} م²، ${h.req.floors === 1 ? 'طابق' : h.req.floors === 2 ? 'طابقين' : '3 طوابق'}</small></button><button type="button" class="del" data-d="${i}" aria-label="امسح ${esc(h.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`; }).join('');
 }

@@ -1,7 +1,7 @@
 // التحديث وحده: على الموقع (وداخل تطبيق الأندرويد) sw.js ينزّل النسخة الجديدة كاملة، وهنا نفتحها.
 // BUILD يكتبه site.js وقت النشر. فارغ = الرابط الخاص أو المعاينة، فما يشتغل شي.
 (function () {
-  var BUILD = '7770d29472';
+  var BUILD = '70dd0eefc7';
   if (!BUILD || !('serviceWorker' in navigator)) return;
   window.BAYTI_SITE = BUILD;
   var N = navigator.serviceWorker, hid = function (i) { return document.getElementById(i).hidden; }, timer = 0;
