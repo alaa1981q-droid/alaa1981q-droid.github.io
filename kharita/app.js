@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), A = window.BaytiApp, KEY = 'bayti-houses-1', VER = '1.5.3';
+const $ = i => document.getElementById(i), A = window.BaytiApp, KEY = 'bayti-houses-1', VER = '1.5.4', SHOP = !!(A && A.play && A.play()); // SHOP = نسخة سوق بلاي: ما تحچي عن الشراء وما تنزّل ملف تطبيق
 const PRE = [['50 م²', 5, 10], ['75 م²', 5, 15], ['100 م²', 5, 20], ['150 م²', 7.5, 20], ['200 م²', 10, 20], ['250 م²', 10, 25], ['300 م²', 12, 25], ['600 م²', 20, 30]];
 const STEP = [['floors', 'الطوابق', 1, 3], ['beds', 'غرف النوم', 1, 8], ['baths', 'الحمامات', 1, 6]];
 const CKS = [['recep', 'استقبال منفصل للخطار'], ['garage', 'كراج سيارة'], ['garden', 'حديقة'], ['ensuite', 'حمام داخل النوم الرئيسية'], ['balcony', 'بلكونة على الشارع']];
@@ -39,7 +39,7 @@ const todayS = () => { const d = new Date(); return new Date(d - d.getTimezoneOf
 
 // ---------- الرئيسية ----------
 function home() {
-  $('ver').textContent = 'الإصدار ' + VER;
+  $('ver').innerHTML = 'الإصدار ' + VER + (A && !SHOP ? '' : '. <a href="privacy.html">سياسة الخصوصية</a>');
   $('lh').hidden = !H.length;
   $('list').innerHTML = H.map((h, i) => { const p = planOf(h); return `<div class="hs"><button type="button" data-i="${i}"><span class="th">${p ? draw(p, 0, { mini: 1, poly: h.lot.poly }) : ''}</span><b>${esc(h.name)}</b><small>${Math.round(h.lot.area)} م²، ${h.req.floors === 1 ? 'طابق' : h.req.floors === 2 ? 'طابقين' : '3 طوابق'}</small></button><button type="button" class="del" data-d="${i}" aria-label="امسح ${esc(h.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`; }).join('');
 }
@@ -350,7 +350,7 @@ const HOME = 'https://alaa1981q-droid.github.io/kharita/';
 // ---------- النسخة الكاملة ----------
 function pay() {
   sheet(`<h2>هذي بالنسخة الكاملة</h2><p>الخارطة البسيطة مجانية. النسخة الكاملة تفتحلك:</p><ul class="pl">${['بيتك مجسّم ثلاثي الأبعاد، من برّه ومن جوّه', 'كلفة البناء ودفتر المصاريف', 'تصاميم وخرائط أكثر لنفس القطعة', 'تعديل الغرف والحيطان بإيدك', 'الأثاث وأسعاره', 'كهرباء وماي وشمس، وملف كامل للأسطة'].map(t => `<li>${t}</li>`).join('')}</ul>
-  <div class="cost"><span>رقم جهازك</span><b dir="ltr">${KQ.dev}</b></div><p class="note">${QUFL_CALL || 'ارسلنا رقم جهازك حتى يوصلك رمز التفعيل.'} الرمز يشتغل على هالجهاز بس.</p><button class="full" id="qc">انسخ رقم الجهاز</button>
+  <div class="cost"><span>رقم جهازك</span><b dir="ltr">${KQ.dev}</b></div><p class="note">${SHOP ? '' : (QUFL_CALL || 'ارسلنا رقم جهازك حتى يوصلك رمز التفعيل.') + ' '}الرمز يشتغل على هالجهاز بس.</p><button class="full" id="qc">انسخ رقم الجهاز</button>
   <h2 style="margin-top:16px">عندك رمز؟</h2><textarea id="qi" rows="3" dir="ltr" placeholder="الصق الرمز هنا" aria-label="رمز التفعيل"></textarea><p id="qe" class="neg" role="alert"></p><button class="full go" id="qo">فعّل</button><button class="full" data-x="no">إلغاء</button>`);
   $('qc').onclick = async () => { try { await navigator.clipboard.writeText(KQ.dev); $('qc').textContent = 'انتسخ'; } catch (e) { $('qc').textContent = 'اكتبه بإيدك: ' + KQ.dev; } };
   $('qo').onclick = async () => { const r = await KQ.enter($('qi').value); if (r === 'ok') { shut(); if (cur === 'house') render(); toast('تفعّلت النسخة الكاملة، ' + KQ.till() + '.'); } else if ($('qe')) $('qe').textContent = ({ old: 'هالرمز خلصت مدته.', other: `هالرمز طالع لجهاز ${KQ.to}، وجهازك هذا رقمه ${KQ.dev}. طلّع رمز لهذا الرقم.`, dev: 'هذا رقم الجهاز، مو الرمز. الرمز طويل، يجيك بعد ما ترسل رقم جهازك.', pw: 'هذي كلمة سر، مو رمز التفعيل.', cut: 'الرمز ناقص. انسخه كله من أوله لآخره.' })[r] || 'هذا مو رمز تفعيل. الرمز طويل، أربع سطور تقريباً. انسخه كله والصقه.'; };
@@ -361,7 +361,8 @@ $('upd').onclick = async () => {
   toast('أدوّر على نسخة جديدة…', 1); let r;
   if (window.baytiUpdate) { // نسخة الموقع: التعديل ينزل وحده بلا ملف
     const u = await baytiUpdate(); if (u === 'new') return toast('نزلت نسخة جديدة، وهسه تنفتح.', 1);
-    if (u === 'off') return toast('ماكو إنترنت. شبّك وجرّب مرة ثانية.'); if (!A) return toast('ماكو نسخة جديدة. عندك الإصدار ' + VER + '.'); }
+    if (u === 'off') return toast('ماكو إنترنت. شبّك وجرّب مرة ثانية.'); if (!A || SHOP) return toast('ماكو نسخة جديدة. عندك الإصدار ' + VER + '.'); }
+  if (SHOP) return toast('التحديث يوصلك من متجر بلاي.');
   try { r = await fetch(HOME + 'version.json?' + Date.now(), { cache: 'no-store' }); } catch (e) { return toast('ماكو إنترنت. شبّك وجرّب مرة ثانية.'); }
   let v = null; try { if (r.ok) v = await r.json(); } catch (e) {}
   if (!v || !(v.code > A.version())) return toast('ماكو نسخة جديدة. عندك الإصدار ' + VER + '.');

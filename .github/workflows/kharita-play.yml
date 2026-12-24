@@ -1,0 +1,38 @@
+name: «خارطة بيتك» لسوق بلاي (AAB)
+# يدوي فقط: Actions ← هذا الاسم ← Run workflow. يبني الملف ولا ينشر شيئًا في المتجر.
+# مفتاحه خاص به، وكلمة سره نفس كلمة سر «أنا مسافر» (السر MUSAFIR_KEY_PASS) حتى لا يحتاج الشيخ سرًّا ثانيًا.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    env:
+      KEY_PASS: ${{ secrets.MUSAFIR_KEY_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Unlock the upload key
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android-kharita/play-upload.jks.enc -out android-kharita/app/play-upload.jks -pass env:KEY_PASS
+      - name: Put the app files inside the package (works offline from the first open)
+        run: |
+          W=android-kharita/app/src/main/assets/app
+          mkdir -p $W/fonts
+          cp kharita/index.html kharita/privacy.html kharita/*.js kharita/*.css kharita/*.png kharita/*.jpg kharita/manifest.json $W/
+          cp kharita/fonts/* $W/fonts/
+          rm $W/sw.js
+      - name: Build AAB
+        working-directory: android-kharita
+        run: VERSION_CODE=$((GITHUB_RUN_NUMBER + 1000)) gradle --no-daemon :app:bundleRelease
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f android-kharita/app/play-upload.jks
+          cp android-kharita/app/build/outputs/bundle/release/app-release.aab kharita-play.aab
+          gh release delete kharita-play --yes --cleanup-tag || true
+          gh release create kharita-play kharita-play.aab --prerelease --title "خارطة بيتك - Google Play" --notes "ملف AAB يُرفع في Google Play Console فقط (لا يُثبَّت على الهاتف)."

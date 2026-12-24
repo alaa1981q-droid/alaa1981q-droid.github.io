@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+// نسخة سوق بلاي فقط (AAB). ملف kharitat-baytak.apk المباشر ينبني من حاسبة الشيخ بمفتاح آخر.
+android {
+    namespace 'io.github.alaa1981qdroid.kharita'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.alaa1981qdroid.kharita'
+        minSdk 24
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1000')
+        versionName '1.5'
+    }
+    def key = file('play-upload.jks')
+    if (key.exists()) signingConfigs {
+        upload {
+            storeFile key
+            storePassword System.getenv('KEY_PASS')
+            keyAlias 'upload'
+            keyPassword System.getenv('KEY_PASS')
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig key.exists() ? signingConfigs.upload : null } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+}

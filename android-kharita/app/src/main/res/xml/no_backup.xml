@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- صور الجواز والأوراق تبقى في الهاتف: لا نسخ سحابي -->
+<data-extraction-rules><cloud-backup><exclude domain="root" /></cloud-backup><device-transfer><exclude domain="root" /></device-transfer></data-extraction-rules>

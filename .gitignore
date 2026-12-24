@@ -7,3 +7,5 @@ keystore.properties
 *serviceAccount*.json
 *adminsdk*.json
 android-musafir/app/play-upload.jks
+android-kharita/app/play-upload.jks
+android-kharita/app/src/main/assets/
