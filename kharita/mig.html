@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>خارطة بيتك</title>
+<style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;font-family:sans-serif;background:#1d56b3;color:#fff;font-size:20px}</style></head><body>لحظة، ننقل بيوتك…
+<script>
+/* تنقل البيوت من نسخة 1.0 (داخل التطبيق) إلى عنوان الموقع. بالمتصفح العادي تفتح التطبيق فوراً.
+   ما نگول للتطبيق «خلص» إلا بالفتحة الثانية، لما نلگى العلامة محفوظة فعلاً بالذاكرة. */
+(function () {
+  var A = window.BaytiApp, s = null, K = 'bayti-houses-1', F = 'bayti-mig';
+  function go() { location.replace('./'); }
+  try { s = A && A.migGet ? A.migGet() : null; } catch (e) {}
+  if (!s) return go();
+  try {
+    if (localStorage.getItem(F)) { A.migDone(); return go(); }
+    var d = JSON.parse(s), read = function (t) { try { var a = JSON.parse(t || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+    Object.keys(d).forEach(function (k) {
+      if (k !== K) { if (localStorage.getItem(k) === null) localStorage.setItem(k, d[k]); return; }
+      var now = read(localStorage.getItem(K)), ids = now.map(function (h) { return h.id; });
+      localStorage.setItem(K, JSON.stringify(now.concat(read(d[K]).filter(function (h) { return ids.indexOf(h.id) < 0; }))));
+    });
+    localStorage.setItem(F, '1');
+  } catch (e) {}
+  go();
+})();
+</script></body></html>
