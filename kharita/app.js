@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), A = window.BaytiApp, KEY = 'bayti-houses-1', VER = '1.1.2';
+const $ = i => document.getElementById(i), A = window.BaytiApp, KEY = 'bayti-houses-1', VER = '1.2';
 const PRE = [['50 م²', 5, 10], ['75 م²', 5, 15], ['100 م²', 5, 20], ['150 م²', 7.5, 20], ['200 م²', 10, 20], ['250 م²', 10, 25], ['300 م²', 12, 25], ['600 م²', 20, 30]];
 const STEP = [['floors', 'الطوابق', 1, 3], ['beds', 'غرف النوم', 1, 8], ['baths', 'الحمامات', 1, 6]];
 const CKS = [['recep', 'استقبال منفصل للخطار'], ['garage', 'كراج سيارة'], ['garden', 'حديقة'], ['ensuite', 'حمام داخل النوم الرئيسية'], ['balcony', 'بلكونة على الشارع']];
@@ -8,7 +8,7 @@ const SMALL = { recep: false, garage: false, garden: false, ensuite: false, balc
 const SUN = { s: 'واجهتك جنوب: شمس الشتاء تدخل للغرف القدّامية وتدفّيها.', n: 'واجهتك شمال: الغرف القدّامية أبرد بالصيف.', e: 'واجهتك شرق: شمس الصبح على الغرف القدّامية، والعصر ظل.', g: 'واجهتك غرب: شمس العصر قوية على الغرف القدّامية، فتحتاج مظلة أو شبابيك أصغر.' };
 let H = []; try { H = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(H)); } catch (e) { toast('الذاكرة ممتلية، ما انحفظ البيت.'); } };
-let S = { ...DEF }, lot = null, editing = null, house = null, P = null, opts = [], fl = 0, tab = 'plan', hist = [], bw = false, sel = null, v3 = null, d3 = { mode: 'out', fl: 0, labels: true }, view = null, tt = 0;
+let S = { ...DEF }, lot = null, editing = null, house = null, P = null, opts = [], fl = 0, tab = 'plan', hist = [], bw = false, sel = null, v3 = null, d3 = { mode: 'out', fl: 0, labels: true }, fmode = false, frame = false, view = null, tt = 0;
 const toast = (s, keep) => { $('toast').textContent = s; $('toast').hidden = false; clearTimeout(tt); if (!keep) tt = setTimeout(() => $('toast').hidden = true, 2800); };
 const go = s => { for (const k of ['home', 'form', 'house']) $('s-' + k).hidden = k !== s; cur = s; if (s === 'home') home(); if (s === 'form') $('form').scrollTop = 0; }; let cur = 'home';
 const num = s => { const v = parseFloat(String(s).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[,،٬](?=\d{3}(\D|$))/g, '').replace(/[٫،,]/g, '.')); return v > 0 ? v : NaN; };
@@ -83,8 +83,8 @@ $('make').onclick = () => {
 
 // ---------- البيت ----------
 const planOf = h => { const p = makePlan(h.req, h.V); return p && h.mir ? flip(p) : p; };
-function openHouse(h, L) { $('toast').hidden = true; house = h; if (!L) L = best3(h.req, 6); opts = L; hist = []; fl = 0; sel = null; view = null; d3 = { mode: 'out', fl: 0, labels: true }; P = planOf(h); if (!P) { toast('ما گدرت أفتح هالبيت، ارسمه من جديد.'); return; } go('house'); setTab('plan'); if (!h.tip) { h.tip = 1; save(); } }
-const base = V => { const { adj, set, names, ...b } = V; return JSON.stringify(b); };
+function openHouse(h, L) { $('toast').hidden = true; house = h; if (!L) L = best3(h.req, 6); opts = L; hist = []; fl = 0; sel = null; view = null; d3 = { mode: 'out', fl: 0, labels: true }; fmode = frame = false; P = planOf(h); if (!P) { toast('ما گدرت أفتح هالبيت، ارسمه من جديد.'); return; } go('house'); setTab('plan'); if (!h.tip) { h.tip = 1; save(); } }
+const base = V => { const { adj, set, names, fm, ...b } = V; return JSON.stringify(b); };
 function setTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); for (const k of ['plan', 'd3', 'qty']) $('v-' + k).hidden = k !== t; render(); }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); };
 const kitT = p => p.V.small ? 'بيت صغير' : p.V.kit === 'front' ? 'المطبخ على الشارع' : 'المطبخ ورة';
@@ -94,27 +94,32 @@ function render() {
 }
 function plan() {
   $('opts').hidden = opts.length < 2; $('opts').innerHTML = opts.map((p, i) => `<button type="button" data-i="${i}" class="${base(p.V) === base(house.V) ? 'on' : ''}">${draw(p, 0, { mini: 1 })}<span><strong>تصميم ${i + 1}</strong><small>${kitT(p)}</small><small>${sub(p)}</small></span></button>`).join('');
-  $('pt').innerHTML = (P.floors.length > 1 ? P.floors.map((_, i) => `<button type="button" data-f="${i}" class="${i === fl ? 'on' : ''}">${FLOORS[i]}</button>`).join('') : '') + `<button type="button" data-a="undo" ${hist.length ? '' : 'disabled'}>رجّع آخر تغيير</button>`;
-  $('stage').innerHTML = draw(P, fl, { dir: house.dir, poly: house.lot.poly, sides: house.lot.sides, bw, edit: 1, sel }) + (house.tip > 1 ? '' : '<div id="hint">اضغط على أي غرفة حتى تبدّلها أو تكبّرها</div>');
-  if (!view) fitView(1); else place();
+  $('pt').innerHTML = (P.floors.length > 1 ? P.floors.map((_, i) => `<button type="button" data-f="${i}" class="${i === fl ? 'on' : ''}">${FLOORS[i]}</button>`).join('') : '') + `<button type="button" data-a="undo" ${hist.length ? '' : 'disabled'}>رجّع</button><button type="button" data-a="${frame ? 'x' : 'furn'}" ${frame ? 'hidden' : ''} class="${fmode ? 'on' : ''}">${fmode ? 'خلصت' : 'حرّك الأثاث'}</button>${frame ? '<button type="button" data-a="frame" class="on">الأعمدة ✕</button>' : ''}`;
+  $('stage').innerHTML = draw(P, fl, { dir: house.dir, poly: house.lot.poly, sides: house.lot.sides, bw, edit: 1, sel, furn: fmode, frame }) + (fmode ? '<div id="hint">اسحب القطعة بإصبعك، واضغطها حتى تفتر</div>' : house.tip > 1 ? '' : '<div id="hint">اضغط على أي غرفة حتى تبدّلها أو تكبّرها</div>');
+  $('stage').classList.toggle('fm', fmode); if (!view) fitView(1); else place();
 }
 $('opts').onclick = e => { const b = e.target.closest('button'); if (b) { change({ V: opts[b.dataset.i].V }); fl = Math.min(fl, P.floors.length - 1); plan(); } };
-$('pt').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) { fl = +b.dataset.f; sel = null; plan(); } else if (b.dataset.a === 'undo') { Object.assign(house, hist.pop()); P = planOf(house); save(); plan(); } };
+$('pt').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) { fl = +b.dataset.f; sel = null; plan(); } else if (b.dataset.a === 'undo') { Object.assign(house, hist.pop()); P = planOf(house); save(); plan(); } else if (b.dataset.a === 'furn') { fmode = !fmode; if (fmode) frame = false; $('toast').hidden = true; plan(); } else if (b.dataset.a === 'frame') { frame = false; plan(); } };
+// حفظ مكان القطعة: يمين/عمق بالمتر، وربع لفّة
+function moveFurn(g, dx, dy, t) { const o = (house.V.fm || {})[g] || [0, 0, 0], m = house.mir ? -1 : 1, b0 = gbox(furn(P, fl).filter(i => i.g === g)); let n = [o[0] + dx * m, o[1] + dy, (o[2] + t + 4) % 4];
+  change({ V: { ...house.V, fm: { ...house.V.fm, [g]: n } } }); const b1 = gbox(furn(P, fl).filter(i => i.g === g)); // اللي زاد عن الغرفة ما ينحسب
+  if (!t) { const ex = dx - (b1[0] - b0[0]), ey = dy - (b1[1] - b0[1]); house.V.fm[g] = [r2(n[0] - ex * m), r2(n[1] - ey), n[2]]; P = planOf(house); save(); }
+  plan(); const bad = furnBad(P, fl, g); if (bad) toast(bad); }
 $('fit').onclick = () => { fitView(!whole ? 0 : 1); };
 // كل الخيارات بمكان واحد وبكلام واضح
-$('menu').onclick = () => { sheet(`<h2>خيارات</h2>${[['req', 'غيّر القياسات والغرف'], ['ren', 'غيّر اسم البيت'], ['flip', 'اقلب الخارطة يمين ويسار'], ['bw', bw ? 'رجّع الألوان' : 'خارطة أبيض وأسود'], ['prn', 'اطبع على ورق A4'], ['no', 'إلغاء']].map(([k, n]) => `<button class="full" data-o="${k}">${n}</button>`).join('')}`); };
-$('sheet').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; const o = b.dataset.o; shut(); if (o === 'req') editReq(); else if (o === 'ren') rename(); else if (o === 'prn') printA4(); else if (o === 'flip') { change({ mir: !house.mir }); render(); toast('انقلبت الخارطة.'); } else if (o === 'bw') { bw = !bw; setTab('plan'); } });
+$('menu').onclick = () => { sheet(`<h2>خيارات</h2>${[['req', 'غيّر القياسات والغرف'], ['ren', 'غيّر اسم البيت'], ['flip', 'اقلب الخارطة يمين ويسار'], ['frame', 'الأعمدة والجسور'], ['bw', bw ? 'رجّع الألوان' : 'خارطة أبيض وأسود'], ['prn', 'اطبع على ورق A4'], ['no', 'إلغاء']].map(([k, n]) => `<button class="full" data-o="${k}">${n}</button>`).join('')}`); };
+$('sheet').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; const o = b.dataset.o; shut(); if (o === 'req') editReq(); else if (o === 'ren') rename(); else if (o === 'prn') printA4(); else if (o === 'flip') { change({ mir: !house.mir }); render(); toast('انقلبت الخارطة.'); } else if (o === 'frame') { frame = true; fmode = false; setTab('plan'); toast(`${structure(P).cols.length} عمود، والخطوط البنفسجية جسور. ترتيب أولي، والمهندس يثبّته.`); } else if (o === 'bw') { bw = !bw; setTab('plan'); } });
 // يطبّق التغيير إذا يصير، ويحفظ القديم للرجوع
 function change(c) { const old = { V: house.V, mir: house.mir }, t = { ...house, ...c }, p = planOf(t); if (!p) return false; hist.push(old); if (hist.length > 40) hist.shift(); Object.assign(house, c); P = p; save(); return true; }
 let whole = false;
 function fitView(wide) { whole = !wide; $('fit').textContent = whole ? 'قرّب' : 'كلها'; const s = $('stage').firstElementChild, w = +s.dataset.w, h = +s.dataset.h, W = $('stage').clientWidth, T = $('stage').clientHeight; if (!W) return; const kw = W / w, kh = T / h, k = wide && W < 700 ? kw : Math.min(kw, kh); $('fit').hidden = W >= 700 || h * kw <= T; view = { k, x: (W - w * k) / 2, y: h * k > T ? 0 : (T - h * k) / 2 }; place(); }
 function place() { const s = $('stage').firstElementChild, w = +s.dataset.w, h = +s.dataset.h, W = $('stage').clientWidth, T = $('stage').clientHeight, k = view.k; const cl = (v, sz, box) => sz <= box ? (box - sz) / 2 : Math.min(0, Math.max(box - sz, v)); view.x = cl(view.x, w * k, W); view.y = cl(view.y, h * k, T); s.style.width = w * k + 'px'; s.style.height = h * k + 'px'; s.style.transform = `translate(${view.x}px,${view.y}px)`; }
-{ const G = $('stage'), M = new Map(); let last, moved = 0, tgt = null; const st = () => { const a = [...M.values()]; return a.length < 2 ? { ...a[0], d: 0 } : { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) }; };
+{ const G = $('stage'), M = new Map(); let last, moved = 0, tgt = null, dg = null; const st = () => { const a = [...M.values()]; return a.length < 2 ? { ...a[0], d: 0 } : { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) }; };
   const pos = e => { const r = G.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const zoom = (f, c) => { const s = G.firstElementChild, min = Math.min(G.clientWidth / s.dataset.w, G.clientHeight / s.dataset.h) * 0.98, k = Math.max(min, Math.min(160, view.k * f)), r = k / view.k; view = { k, x: c.x - (c.x - view.x) * r, y: c.y - (c.y - view.y) * r }; };
-  G.addEventListener('pointerdown', e => { try { G.setPointerCapture(e.pointerId); } catch (_) {} if (!M.size) { moved = 0; tgt = e.target; } else moved = 99; M.set(e.pointerId, pos(e)); last = st(); });
-  G.addEventListener('pointermove', e => { if (!M.has(e.pointerId)) return; M.set(e.pointerId, pos(e)); const n = st(); moved += Math.abs(n.x - last.x) + Math.abs(n.y - last.y); if (moved < 8) return; view.x += n.x - last.x; view.y += n.y - last.y; if (n.d && last.d) zoom(n.d / last.d, n); last = n; place(); });
-  const up = e => { if (!M.delete(e.pointerId)) return; if (M.size) last = st(); else if (e.type === 'pointerup' && moved < 8 && tgt && tgt.dataset && tgt.dataset.key) roomSheet(tgt.dataset.key); }; G.addEventListener('pointerup', up); G.addEventListener('pointercancel', up);
+  G.addEventListener('pointerdown', e => { try { G.setPointerCapture(e.pointerId); } catch (_) {} if (!M.size) { moved = 0; tgt = e.target; const q = fmode && e.target.closest && e.target.closest('[data-g]'); dg = q ? { q, x: pos(e).x, y: pos(e).y, dx: 0, dy: 0 } : null; } else { moved = 99; if (dg) { dg.q.removeAttribute('transform'); dg = null; } } M.set(e.pointerId, pos(e)); last = st(); });
+  G.addEventListener('pointermove', e => { if (!M.has(e.pointerId)) return; M.set(e.pointerId, pos(e)); const n = st(); moved += Math.abs(n.x - last.x) + Math.abs(n.y - last.y); if (moved < 8) return; if (dg) { dg.dx = (n.x - dg.x) / view.k; dg.dy = (n.y - dg.y) / view.k; dg.q.setAttribute('transform', `translate(${dg.dx} ${dg.dy})`); last = n; return; } view.x += n.x - last.x; view.y += n.y - last.y; if (n.d && last.d) zoom(n.d / last.d, n); last = n; place(); });
+  const up = e => { if (!M.delete(e.pointerId)) return; if (M.size) last = st(); else if (dg) { const d = dg; dg = null; if (e.type !== 'pointerup') d.q.removeAttribute('transform'); else if (moved < 8) moveFurn(d.q.dataset.g, 0, 0, 1); else moveFurn(d.q.dataset.g, d.dx, -d.dy, 0); } else if (e.type === 'pointerup' && moved < 8 && tgt && tgt.dataset && tgt.dataset.key) roomSheet(tgt.dataset.key); }; G.addEventListener('pointerup', up); G.addEventListener('pointercancel', up);
   G.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 0.9 : 1.1, pos(e)); place(); }, { passive: false });
   new ResizeObserver(() => { if (tab === 'plan' && cur === 'house' && view) fitView(1); }).observe(G); }
 
@@ -141,39 +146,47 @@ $('shade').onclick = e => { if (e.target === $('shade')) shut(); };
 // ---------- المجسم ----------
 function three(keep) {
   const N = P.floors.length; d3.fl = Math.min(d3.fl, N - 1);
-  $('dt').innerHTML = `<button data-o="1" class="${d3.mode === 'out' ? 'on' : ''}">من برّه</button>` + P.floors.map((_, i) => `<button data-f="${i}" class="${d3.mode === 'in' && d3.fl === i ? 'on' : ''}">${N > 1 ? FLOORS[i] : 'من جوّه'}</button>`).join('') + (d3.mode === 'in' ? `<span class="sep"></span><button data-l="1" class="${d3.labels ? 'on' : ''}">الأسماء</button>` : '');
-  $('fs').hidden = d3.mode === 'in'; $('fs').innerHTML = Object.entries(FACADES).map(([k, q]) => `<button data-s="${k}" class="${house.style === k ? 'on' : ''}"><span class="sw" style="background:${q.dot}"></span>${q.n}</button>`).join('');
-  try { if (!v3) v3 = new View3D($('three')); v3.size(); v3.build(P, { ...d3, style: house.style, poly: house.lot.poly }, keep); } catch (e) { v3 = null; $('three').innerHTML = '<p class="in">هالجهاز ما يعرض المجسم. الخارطة تشتغل عادي.</p>'; }
+  const wk = d3.mode === 'walk'; $('walk').hidden = !wk;
+  if (wk) { $('dt').innerHTML = '<button data-o="1" class="go">اطلع</button>' + P.floors.map((_, i) => `<button data-j="${i}">${N > 1 ? FLOORS[i] : 'ادخل البيت'}</button>`).join('') + `<button data-n="1" class="${d3.night ? 'on' : ''}">ليل</button>`; } else $('dt').innerHTML = `<button data-w="1" class="go">تمشّى بالبيت</button><button data-o="1" class="${d3.mode === 'out' ? 'on' : ''}">من برّه</button>` + P.floors.map((_, i) => `<button data-f="${i}" class="${d3.mode === 'in' && d3.fl === i ? 'on' : ''}">${N > 1 ? FLOORS[i] : 'من جوّه'}</button>`).join('') + (d3.mode === 'in' ? `<span class="sep"></span><button data-l="1" class="${d3.labels ? 'on' : ''}">الأسماء</button>` : '');
+  $('fs').hidden = d3.mode !== 'out'; $('fs').innerHTML = `<button data-n="1" class="${d3.night ? 'on' : ''}">ليل</button>` + Object.entries(FACADES).map(([k, q]) => `<button data-s="${k}" class="${house.style === k ? 'on' : ''}"><span class="sw" style="background:${q.dot}"></span>${q.n}</button>`).join('');
+  try { if (!v3) v3 = new View3D($('three')); v3.size(); v3.build(P, { ...d3, style: house.style, poly: house.lot.poly }, keep); v3.onmove = where; if (wk) where(); } catch (e) { v3 = null; $('three').innerHTML = '<p class="in">هالجهاز ما يعرض المجسم. الخارطة تشتغل عادي.</p>'; }
 }
-$('dt').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) { d3.labels = !d3.labels; return three(true); } if (b.dataset.o) d3.mode = 'out'; else { d3.mode = 'in'; d3.fl = +b.dataset.f; } three(); };
-$('fs').onclick = e => { const b = e.target.closest('button'); if (b) { house.style = b.dataset.s; save(); three(true); } };
+function where() { const r = v3 && v3.at(); $('wn').textContent = !v3 || !v3.w ? '' : r ? r.name || NAMES[r.t] || '' : 'الشارع'; }
+// عصا المشي، والأسهم بالكيبورد
+{ const J = $('joy'), K = J.firstElementChild, R = 46, ks = {}; let id = null, c; const set = (x, y) => { K.style.transform = `translate(${x * R}px,${-y * R}px)`; if (v3 && v3.w) v3.go(x, y); };
+  J.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; J.setPointerCapture(id); const r = J.getBoundingClientRect(); c = [r.left + r.width / 2, r.top + r.height / 2]; mv(e); });
+  const mv = e => { if (e.pointerId !== id) return; let x = (e.clientX - c[0]) / R, y = -(e.clientY - c[1]) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } if (l < 0.15) x = y = 0; set(x, y); }; J.addEventListener('pointermove', mv);
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) J.addEventListener(t, e => { if (e.pointerId === id) { id = null; set(0, 0); } });
+  const key = d => e => { const k = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r' }[e.key]; if (!k || cur !== 'house' || tab !== 'd3' || d3.mode !== 'walk' || /INPUT|SELECT/.test(e.target.tagName)) return; e.preventDefault(); ks[k] = d; set((ks.r || 0) - (ks.l || 0), (ks.u || 0) - (ks.d || 0)); }; document.addEventListener('keydown', key(1)); document.addEventListener('keyup', key(0)); }
+$('dt').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.n) { d3.night = !d3.night; return three(true); } if (b.dataset.j) return v3 && v3.w && v3.jump(+b.dataset.j); if (b.dataset.w) { d3.mode = 'walk'; three(); if (!d3.tip) { d3.tip = 1; toast('الدائرة للمشي، واسحب الشاشة حتى تلتفت.'); } return; } if (b.dataset.l) { d3.labels = !d3.labels; return three(true); } if (b.dataset.o) d3.mode = 'out'; else { d3.mode = 'in'; d3.fl = +b.dataset.f; } three(); };
+$('fs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.n) { d3.night = !d3.night; three(true); } else if (b) { house.style = b.dataset.s; save(); three(true); } };
 
 // ---------- الكلفة والكميات ----------
-let CS = { lv: 'mid', by: 'self', city: 'iq', own: {} }; try { const c = JSON.parse(localStorage.getItem('bayti-cost-2')); if (c && LEVELS[c.lv] && PRICES.w[c.city] && c.own) CS = c; } catch (e) {}
+let CS = { lv: 'mid', by: 'self', mat: 'brick', city: 'iq', own: {} }; try { const c = JSON.parse(localStorage.getItem('bayti-cost-2')); if (c && LEVELS[c.lv] && PRICES.w[c.city] && c.own) CS = { ...CS, ...c }; if (!MASON[CS.mat]) CS.mat = 'brick'; } catch (e) {}
 // التطبيق يجيب آخر أسعار منشورة وحده، وتبقى محفوظة بلا إنترنت
 if (A || window.BAYTI_SITE) { try { takePrices(JSON.parse(localStorage.getItem('bayti-prices-1'))); } catch (e) {} fetch('https://alaa1981q-droid.github.io/kharita/prices.json?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : 0).then(n => { if (n && takePrices(n)) localStorage.setItem('bayti-prices-1', JSON.stringify(n)); }).catch(() => {}); }
 function qty() {
-  const q = quantities(P), gr = P.floors[0].rooms.filter(r => !OPEN.has(r.t)).reduce((a, r) => a + r.w * r.h, 0), pr = house.price || (house.price = {});
+  const q = quantities(P, CS.mat), gr = P.floors[0].rooms.filter(r => !OPEN.has(r.t)).reduce((a, r) => a + r.w * r.h, 0), pr = house.price || (house.price = {});
   $('qb').innerHTML = `<div class="big"><div><b>${f1(house.lot.area)} م²</b><span>الأرض</span></div><div><b>${Math.round(q.built)} م²</b><span>البناء كله</span></div><div><b>${Math.round(gr / house.lot.area * 100)}%</b><span>البناء من الأرض</span></div></div>
   <h2>شگد يكلف تقريباً؟</h2><div class="cost"><b id="cv"></b><span id="cn"></span></div>
-  <div class="seg" id="lv">${Object.entries(LEVELS).map(([k, q]) => `<button type="button" data-k="${k}">${q[0]}</button>`).join('')}</div><p class="note" id="ln"></p><div class="seg" id="by"><button type="button" data-k="self">أبني بنفسي</button><button type="button" data-k="con">ويا مقاول</button></div>
+  <div class="seg" id="lv">${Object.entries(LEVELS).map(([k, q]) => `<button type="button" data-k="${k}">${q[0]}</button>`).join('')}</div><p class="note" id="ln"></p><div class="seg" id="mat">${Object.entries(MASON).map(([k, m]) => `<button type="button" data-k="${k}">${m.n}</button>`).join('')}</div><div class="seg" id="by"><button type="button" data-k="self">أبني بنفسي</button><button type="button" data-k="con">ويا مقاول</button></div>
   <label style="margin-top:10px">أجور العمال حسب المحافظة<select id="city">${Object.entries(PRICES.w).map(([k, q]) => `<option value="${k}">${q[0]}</option>`).join('')}</select></label>
   <div id="ct"></div><button type="button" id="cr" class="full">رجّع الأسعار الأصلية</button>
-  <p class="note">أسعار المواد والأجور من نشرة هيأة الإحصاء العراقية، ${esc(PRICES.date)}. اللي عليه نجمة (*)، وأيام الشغل، تقدير من عدنا. السعر بالألف دينار، واضغط على أي سعر حتى تكتب سعر منطقتك. ما محسوب سعر الأرض والسياج وتغليف الواجهة والتبريد والأثاث، فخلّي 15% احتياط.</p>
+  <p class="note">أسعار المواد والأجور من نشرة هيأة الإحصاء العراقية، ${esc(PRICES.date)}. اللي عليه نجمة (*)، وأيام الشغل، تقدير من عدنا. السعر بالألف دينار، واضغط على أي سعر حتى تكتب سعر منطقتك. ما محسوب سعر الأرض والسياج والتبريد والأثاث، فخلّي 15% احتياط.</p>
   <details ${pr.a || pr.b ? 'open' : ''}><summary>عندك سعر من مقاول؟ اكتبه هنا</summary><div class="two"><label>متر الهيكل (دينار)<input id="p1" type="text" inputmode="numeric" autocomplete="off" value="${esc(pr.a || '')}"></label><label>متر التشطيب (دينار)<input id="p2" type="text" inputmode="numeric" autocomplete="off" value="${esc(pr.b || '')}"></label></div><p id="tot"></p></details>
-  <p class="note">الكميات محسوبة على حائط 24 سم وارتفاع 3 متر وسقف 20 سم. للتخمين بس، والمهندس يحسب الكميات المضبوطة.</p>
+  <p class="note">الكميات محسوبة على ${q.cols} عمود وجسور بينهن، حائط خارجي 24 سم وداخلي 12، ارتفاع 3 متر وسقف 20 سم. الكونكريت كله ${Math.round(q.conc)} م³. للتخمين بس، والمهندس يحسب الكميات المضبوطة.</p>
   ${P.floors.map((F, i) => `<h2>قياسات الطابق ${FLOORS[i]}</h2><table>${F.rooms.filter(r => r.name && !['corr', 'lobby', 'side', 'well'].includes(r.t)).map(r => `<tr><td>${esc(r.name)}</td><td dir="ltr">${f1(net(r.w))} × ${f1(net(r.h))}</td></tr>`).join('')}</table>`).join('')}
   <p class="note">${SUN[house.dir]}</p><p class="note">هاي خارطة أولية حتى ترتب أفكارك. قبل البناء لازم مهندس يوافق على الأساس والأعمدة والحديد، وتاخذ إجازة البناء.</p>`;
   const t = () => { const a = num($('p1').value) || 0, b = num($('p2').value) || 0; pr.a = a || ''; pr.b = b || ''; save(); const v = Math.round(q.built * (a + b) / 100000) * 100000; $('tot').textContent = v ? (v >= 1e6 ? (v / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' مليون دينار تقريباً' : v.toLocaleString('en-US') + ' دينار تقريباً') : ''; }; $('p1').oninput = $('p2').oninput = t; t();
   const nf = (v, d = 0) => v.toLocaleString('en-US', { maximumFractionDigits: d }), keep = () => { try { localStorage.setItem('bayti-cost-2', JSON.stringify(CS)); } catch (_) {} };
-  const show = tbl => { const c = costOf(q.raw, CS), mil = v => Math.round(v / 1000); // بالألف ← بالمليون
+  const show = tbl => { const c = costOf(q.raw, { ...CS, style: house.style }), mil = v => Math.round(v / 1000); // بالألف ← بالمليون
     $('cv').textContent = `${nf(mil(c.total))} مليون دينار تقريباً`; $('cn').textContent = `يعني بين ${nf(mil(c.total * 0.9))} و${nf(mil(c.total * 1.1))} مليون، والمتر ${nf(Math.round(c.total / q.built / 5) * 5)} ألف`; $('ln').textContent = LEVELS[CS.lv][1]; $('city').value = CS.city; $('cr').hidden = !Object.keys(CS.own).length;
-    for (const k of ['lv', 'by']) document.querySelectorAll(`#${k} button`).forEach(b => { b.classList.toggle('on', b.dataset.k === CS[k]); b.setAttribute('aria-pressed', b.dataset.k === CS[k]); });
+    for (const k of ['lv', 'by', 'mat']) document.querySelectorAll(`#${k} button`).forEach(b => { b.classList.toggle('on', b.dataset.k === CS[k]); b.setAttribute('aria-pressed', b.dataset.k === CS[k]); });
     if (tbl) $('ct').innerHTML = c.groups.map(g => `<h2>${g.name} <small data-g="${g.k}"></small></h2><div class="ctb"><i>البند</i><i>الكمية</i><i>السعر</i><i>بالمليون</i>${g.rows.map(w => `<b>${w.name}</b><span>${nf(w.qty, w.qty < 100 ? 1 : 0)} <small>${w.unit}</small></span><input id="pr-${w.k}" data-k="${w.k}" type="text" inputmode="decimal" autocomplete="off" aria-label="سعر ${esc(w.name)} بالألف" value="${nf(w.price, 1)}"><span class="s" data-s="${w.k}"></span>`).join('')}</div>`).join('') + '<table id="cx"></table>';
     for (const g of c.groups) { document.querySelector(`[data-g=${g.k}]`).textContent = nf(g.sum / 1000, 1) + ' مليون'; for (const w of g.rows) document.querySelector(`[data-s=${w.k}]`).textContent = nf(w.sum / 1000, 1); }
     $('cx').innerHTML = c.extra.map(x => `<tr><td>${x[0]}</td><td>${nf(x[1] / 1000, 1)} <small>مليون</small></td></tr>`).join(''); };
-  for (const k of ['lv', 'by']) $(k).onclick = e => { const b = e.target.closest('button'); if (b) { CS[k] = b.dataset.k; keep(); show(1); } };
-  $('ct').oninput = e => { const i = e.target, k = i.dataset.k, v = num(i.value), id = ownKey(k, CS); if (v) CS.own[id] = v; else delete CS.own[id]; keep(); show(); }; $('city').onchange = () => { CS.city = $('city').value; keep(); show(1); }; $('cr').onclick = () => { CS.own = {}; keep(); show(1); toast('رجعت الأسعار الأصلية.'); }; show(1);
+  for (const k of ['lv', 'by', 'mat']) $(k).onclick = e => { const b = e.target.closest('button'); if (b) { CS[k] = b.dataset.k; keep(); if (k === 'mat') { const y = $('v-qty').scrollTop; qty(); $('v-qty').scrollTop = y; } else show(1); } };
+  $('ct').oninput = e => { const i = e.target, k = i.dataset.k, v = num(i.value), id = ownKey(k, { ...CS, style: house.style }); if (v) CS.own[id] = v; else delete CS.own[id]; keep(); show(); }; $('city').onchange = () => { CS.city = $('city').value; keep(); show(1); }; $('cr').onclick = () => { CS.own = {}; keep(); show(1); toast('رجعت الأسعار الأصلية.'); }; show(1);
 }
 
 // ---------- الحفظ والمشاركة ----------
@@ -223,8 +236,8 @@ $('upd').onclick = async () => {
   $('toast').hidden = true; sheet(`<h2>نزلت نسخة جديدة: ${esc(v.name)}</h2><p>${esc(v.note || 'بيها تحسينات جديدة.')}</p><p class="note">ينزل ملف التطبيق، افتحه واختار «تحديث». بيوتك المحفوظة تبقى.</p><button class="full go" id="un">نزّل النسخة الجديدة</button><button class="full" data-x="no">بعدين</button>`);
   $('un').onclick = () => { shut(); location.href = HOME + 'kharitat-baytak.apk'; };
 };
-function back() { if (!$('shade').hidden) { shut(); return true; } if (cur === 'form') { if (step === 2) { step = 1; form(); $('form').scrollTop = 0; } else if (editing) { go('house'); render(); } else go('home'); return true; } if (cur === 'house') { go('home'); return true; } return false; }
-window.baytiBack = back; document.querySelectorAll('[data-back]').forEach(b => b.onclick = back);
+function back() { if (!$('shade').hidden) { shut(); return true; } if (cur === 'form') { if (step === 2) { step = 1; form(); $('form').scrollTop = 0; } else if (editing) { go('house'); render(); } else go('home'); return true; } if (cur === 'house' && tab === 'd3' && d3.mode === 'walk') { d3.mode = 'out'; three(); return true; } if (cur === 'house' && fmode) { fmode = false; plan(); return true; } if (cur === 'house') { go('home'); return true; } return false; }
+window.baytiBack = back; window.bayti3d = () => v3; window.baytiPlan = () => P; document.querySelectorAll('[data-back]').forEach(b => b.onclick = back);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
 home();
 // صورة الواجهة: hero.jpg مرسومة من نفس المجسم

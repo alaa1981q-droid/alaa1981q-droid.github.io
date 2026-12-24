@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>ارسم خارطة بيتك</title>
-<meta name="claude:search" content="تطبيق عربي يرسم خارطة بيت أولية. يكتب المستخدم المساحة والعرض فيطلع العمق وحده، أو يكتب أضلاع القطعة، ويختار عدد الطوابق والغرف، وتطلع له خرائط بالقياسات والأثاث، ومجسم من جوّه ومن برّه، وكلفة بناء تقريبية بالدينار، وكميات المواد. يقدر يبدّل الغرف ويحفظ بيوته.">
+<meta name="claude:search" content="تطبيق عربي يرسم خارطة بيت أولية. يكتب المستخدم المساحة والعرض فيطلع العمق وحده، أو يكتب أضلاع القطعة، ويختار عدد الطوابق والغرف، وتطلع له خرائط بالقياسات والأثاث، ومجسم من جوّه ومن برّه ويتمشى داخله، وكلفة بناء تقريبية بالدينار، وكميات المواد. يقدر يبدّل الغرف ويحفظ بيوته.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d56b3">
 <meta name="description" content="ارسم خارطة بيتك: اكتب مساحة القطعة وعدد الطوابق والغرف، وتطلع لك خرائط جاهزة بالقياسات والأثاث، ومجسم من جوّه ومن برّه، وكلفة بناء تقريبية بالدينار العراقي. مجاني.">
 <link rel="canonical" href="https://alaa1981q-droid.github.io/kharita/">
@@ -29,7 +29,7 @@
 <div class="scr" id="s-house" hidden><header><button class="ib" data-back aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h1 id="hn"></h1><button class="ib" id="share" aria-label="حفظ ومشاركة"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.4M8.4 13.2l7.2 4.4"/></svg></button><button id="menu">خيارات</button></header>
 <div id="tabs"><button data-t="plan">الخارطة</button><button data-t="d3">المجسم</button><button data-t="qty">الكلفة</button></div>
 <div class="view" id="v-plan"><div class="tools" id="opts"></div><div class="tools" id="pt" style="padding-top:0"></div><div id="stage"></div><button id="fit" type="button">كلها</button></div>
-<div class="view" id="v-d3" hidden><div class="tools" id="dt"></div><div class="tools" id="fs" style="padding-top:0"></div><div id="three"></div></div>
+<div class="view" id="v-d3" hidden><div class="tools" id="dt"></div><div class="tools" id="fs" style="padding-top:0"></div><div id="three"></div><div id="walk" hidden><b id="wn"></b><div id="joy" aria-label="عصا المشي"><i></i></div></div></div>
 <div class="view body" id="v-qty" hidden><div class="in" id="qb"></div></div></div>
 <div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div><div id="paper"></div><div id="toast" role="status" hidden></div>
 <script src="tahdith.js"></script><script src="engine.js"></script><script src="furn.js"></script><script src="plan2d.js"></script><script src="prices.js"></script><script src="quant.js"></script><script src="app.js"></script><script src="three.min.js"></script><script src="view3d.js"></script>

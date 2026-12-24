@@ -276,7 +276,7 @@ function rescue(inp) {
 function flip(p) {
   const q = JSON.parse(JSON.stringify({ W: p.W, D: p.D, BW: p.BW, V: p.V, d: p.d, unused: p.unused, score: p.score, floors: p.floors.map(f => ({ rooms: f.rooms })) }));
   for (const f of q.floors) { for (const r of f.rooms) { if (r.x < p.BW - 0.001) r.x = p.BW - r.x - r.w; } openings(f, q); }
-  return q;
+  q.mir = true; return q;
 }
 
 // القطعة بأربع أضلاع: گدام F، ورة B، يمين R، يسار L (والقطر من يسار گدام ليمين ورة إذا معروف)

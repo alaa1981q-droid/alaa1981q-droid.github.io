@@ -23,24 +23,30 @@ function draw(p, fl, o = {}) {
       if (r.t === 'stairs') { const lt = r.h - 1.95, x0 = r.x + 0.1, x1 = r.x + r.w - 0.1, c = r.x + r.w / 2; for (let i = 0; i <= 9; i++) out.push(seg('h', r.y + 1 + lt * i / 9, x0, x1, st)); out.push(seg('v', c, r.y + 1, r.y + 1 + lt, `stroke="${WL}" stroke-width=".09"`), `<path d="M${n3((x0 + c) / 2)} ${n3(y(r.y + 1.1))}V${n3(y(r.y + r.h - 0.45))}H${n3((x1 + c) / 2)}V${n3(y(r.y + 1.3))}m-.13-.18l.13.18.13-.18" fill="none" stroke="${o.bw ? '#111' : '#c94f1d'}" stroke-width=".05"/>`); }
       if (r.t === 'well') out.push(`<path d="M${r.x} ${y(r.y)}L${r.x + r.w} ${y(r.y + r.h)}M${r.x + r.w} ${y(r.y)}L${r.x} ${y(r.y + r.h)}" stroke="${o.bw ? '#aaa' : '#c9d6ea'}" stroke-width=".04"/>`);
     }
-    for (const i of furn(p, fl)) {
+    const FU = furn(p, fl); let cg = ''; const endG = () => { if (cg) out.push('</g>'); cg = ''; };
+    for (const i of FU) {
+      if (o.furn && (i.g || '') !== cg) { endG(); if (i.g) { cg = i.g; const q = gbox(FU.filter(z => z.g === cg)); out.push(`<g data-g="${esc(cg)}">`, rc(q[0] - 0.06, q[1] - 0.06, q[2] - q[0] + 0.12, q[3] - q[1] + 0.12, `fill="#c94f1d" fill-opacity=".1" stroke="#c94f1d" stroke-width=".05" stroke-dasharray=".16 .1" rx=".1"`)); } }
       const a = `fill="${o.bw ? '#fff' : i.f}" ${st}`;
       if (i.k === 'box') { if (o.bw && i.flat) continue; out.push(rc(i.x, i.y, i.w, i.h, a + ` rx="${i.rx}"`)); if (i.line) for (let k = 0.6; k < (i.line === 'h' ? i.h : i.w) - 0.2; k += 0.6) out.push(i.line === 'h' ? seg('h', i.y + k, i.x, i.x + i.w, st) : seg('v', i.x + k, i.y, i.y + i.h, st)); }
       else if (i.k === 'car') { const X = i.x - 0.9, Y = i.y - 2.15, g = fc('#c3d3ea'); out.push(rc(X, Y, 1.8, 4.3, a + ' rx=".5"'), rc(X + 0.2, Y + 2.75, 1.4, 0.7, `fill="${g}" ${st} rx=".15"`), rc(X + 0.25, Y + 0.55, 1.3, 0.5, `fill="${g}" ${st} rx=".12"`), rc(X + 0.2, Y + 1.2, 1.4, 1.4, `fill="none" ${st} rx=".1"`), rc(X + 0.12, Y + 4.08, 0.35, 0.14, `fill="${fc('#ffe08a')}"`), rc(X + 1.33, Y + 4.08, 0.35, 0.14, `fill="${fc('#ffe08a')}"`)); }
       else { out.push(`<circle cx="${n3(i.x)}" cy="${n3(y(i.y))}" r="${n3(i.r)}" ${a}/>`); if (i.k === 'tree') out.push(`<circle cx="${n3(i.x)}" cy="${n3(y(i.y))}" r="${n3(i.r * 0.55)}" fill="none" stroke="${o.bw ? gray : '#6ea34d'}" stroke-width=".04" stroke-dasharray=".12 .1"/>`); }
     }
+    endG();
   }
   const outd = t => ['garden', 'garage', 'yard', 'side', 'void'].includes(t);
-  for (const r of F.rooms) if (!outd(r.t)) out.push(rc(r.x, r.y, r.w, r.h, `fill="none" stroke="${WL}" stroke-width="${r.t === 'terrace' || r.t === 'balcony' ? 0.09 : 0.2}"`));
-  for (const r of F.rooms) if (!OPEN.has(r.t)) out.push(rc(r.x, r.y, r.w, r.h, `fill="none" stroke="${WL}" stroke-width=".2"`));
+  for (const r of F.rooms) if (!outd(r.t) && OPEN.has(r.t)) out.push(rc(r.x, r.y, r.w, r.h, `fill="none" stroke="${WL}" stroke-width=".09"`));
+  // الخارجي 24 سم والداخلي 12
+  for (const w of wallLines(F)) if (w.full) out.push(seg(w.o, w.at, w.a, w.b, `stroke="${WL}" stroke-width="${w.ext ? WT.ext : WT.int}" stroke-linecap="square"`));
   if (!o.poly) out.push(`<rect x="0" y="0" width="${W}" height="${D}" fill="none" stroke="${WL}" stroke-width=".12" ${fl ? 'stroke-dasharray=".4 .3"' : ''}/>`);
   for (const q of F.doors) {
-    const a = q.c - q.w / 2, c = q.c + q.w / 2, i = q.into; out.push(seg(q.o, q.at, a, c, `stroke="${fc(q.kind === 'open' ? '#fdf3dc' : col(i))}" stroke-width=".24"`)); if (q.kind === 'open' || o.mini) continue;
+    const a = q.c - q.w / 2, c = q.c + q.w / 2, i = q.into; out.push(seg(q.o, q.at, a, c, `stroke="${fc(q.kind === 'open' ? '#fdf3dc' : col(i))}" stroke-width=".26"`)); if (q.kind === 'open' || o.mini) continue;
     const l = leaf(q), P = (u, v) => q.o === 'h' ? [n3(u), n3(y(v))] : [n3(v), n3(y(u))], A = P(l.h, q.at), T = P(l.h, q.at + l.s * q.w), O = P(l.o, q.at), cr = (T[0] - A[0]) * (O[1] - A[1]) - (T[1] - A[1]) * (O[0] - A[0]), cl = o.bw ? '#111' : q.kind === 'main' ? '#c94f1d' : '#1d56b3';
     out.push(`<path d="M${T}A${q.w} ${q.w} 0 0 ${cr > 0 ? 1 : 0} ${O}" fill="none" stroke="${cl}" stroke-width=".035"/><path d="M${A}L${T}" stroke="${cl}" stroke-width=".08"/>`);
   }
   for (const q of F.wins) { const a = q.c - q.w / 2, c = q.c + q.w / 2; out.push(seg(q.o, q.at, a, c, 'stroke="#fff" stroke-width=".2"')); if (o.bw) { out.push(seg(q.o, q.at - 0.07, a, c, 'stroke="#111" stroke-width=".035"'), seg(q.o, q.at + 0.07, a, c, 'stroke="#111" stroke-width=".035"'), seg(q.o, q.at, a, c, 'stroke="#111" stroke-width=".03"')); } else out.push(seg(q.o, q.at, a, c, 'stroke="#2f8fd6" stroke-width=".09"')); }
   if (o.mini) return `<svg viewBox="${b.x0 - 0.2} -.2 ${b.x1 - b.x0 + 0.4} ${D + 0.4}" aria-hidden="true">${out.join('')}</svg>`;
+  const ST = structure(p); if (o.frame) for (const m of ST.beams[fl]) out.push(`<path d="M${n3(m.x0)} ${n3(y(m.y0))}L${n3(m.x1)} ${n3(y(m.y1))}" stroke="#8a2be2" stroke-width=".13" stroke-dasharray=".32 .2"/>`);
+  for (const c of ST.cols) out.push(`<rect x="${n3(c.x - 0.16)}" y="${n3(y(c.y) - 0.16)}" width=".32" height=".32" fill="${o.frame ? '#8a2be2' : WL}"/>`);
   // الكتابة
   const base = Math.min(0.46, Math.max(0.36, W * 0.034)), hot = o.bw ? '#111' : '#c94f1d';
   for (const r of F.rooms) {
@@ -56,7 +62,7 @@ function draw(p, fl, o = {}) {
     const T = t(n, dims ? -fs * 0.6 : 0, fs, 700, WL) + (dims ? t(`${f1(net(r.w))} × ${f1(net(r.h))}`, fs * 0.65, Math.min(fs * 0.86, (len - 0.2) / 5), 500, o.bw ? '#333' : '#2c4a7d', 1) : '');
     out.push(rot ? `<g transform="rotate(-90 ${n3(cx)} ${n3(y(cy))})">${T}</g>` : T);
   }
-  if (o.edit) for (const r of F.rooms) if (r.slot || r.t === 'hall') out.push(rc(r.x, r.y, r.w, r.h, `data-key="${r.key}" fill="${o.sel === r.key ? '#c94f1d' : '#000'}" fill-opacity="${o.sel === r.key ? 0.16 : 0}" ${o.sel === r.key ? 'stroke="#c94f1d" stroke-width=".14"' : ''}`));
+  if (o.edit && !o.furn) for (const r of F.rooms) if (r.slot || r.t === 'hall') out.push(rc(r.x, r.y, r.w, r.h, `data-key="${r.key}" fill="${o.sel === r.key ? '#c94f1d' : '#000'}" fill-opacity="${o.sel === r.key ? 0.16 : 0}" ${o.sel === r.key ? 'stroke="#c94f1d" stroke-width=".14"' : ''}`));
   // القياسات والشارع والشمال
   const tx = (s, x, yy, rot) => `<text x="${n3(x)}" y="${n3(yy)}" font-size="${base}" font-weight="700" fill="${hot}" text-anchor="middle" dominant-baseline="central" direction="rtl" stroke="#fff" stroke-width=".22" paint-order="stroke" ${rot ? `transform="rotate(${n3(rot)} ${n3(x)} ${n3(yy)})"` : ''}>${s}</text>`, ds = `stroke="${hot}" stroke-width=".05"`;
   if (o.poly) { const P = o.poly.map(q => [q[0], y(q[1])]), S = o.sides; [[0, 1, S.F, 0], [1, 2, S.R, 0.5], [2, 3, S.B, 0.5], [3, 0, S.L, 0.5]].forEach(([a, c, v, off]) => { if (!off) return; const A = P[a], B = P[c], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l; let g = Math.atan2(dy, dx) * 180 / Math.PI; if (g > 90) g -= 180; if (g < -89.9) g += 180; out.push(tx(f2(v) + ' متر', (A[0] + B[0]) / 2 + nx * off, (A[1] + B[1]) / 2 + ny * off, g || 0.001)); }); }

@@ -2,6 +2,9 @@
  "date": "تشرين الثاني 2026",
  "m": {
   "bricks": 195,
+  "blockB": 669,
+  "blockS": 561,
+  "thermo": 1964,
   "steel": 1150,
   "cement": 142,
   "sand": 21,
@@ -50,7 +53,15 @@
   ],
   "step": 32,
   "roof": 14,
-  "tank": 290
+  "tank": 290,
+  "face": {
+   "yellow": 18,
+   "red": 18,
+   "stone": 40,
+   "marble": 54,
+   "white": 6,
+   "grey": 8
+  }
  },
  "w": {
   "iq": [
