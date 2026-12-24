@@ -1,5 +1,5 @@
 // يخلي التطبيق يشتغل بلا إنترنت. لا تعدّل sw.js بإيدك: يطلع من sw.src.js بأمر node site.js
-const CACHE = 'kharita-1562742b4e', FILES = ["./","app.js","dark.png","engine.js","fonts/ar.woff2","fonts/la.woff2","furn.js","hero.jpg","icon-192.png","icon-512.png","manifest.json","plan2d.js","prices.js","quant.js","style.css","tahdith.js","three.min.js","view3d.js","white.png","sun.js","edit.js","mep.js","layers.js","pack.js","link.js","athath.js","qufl.js"], V = CACHE.slice(8);
+const CACHE = 'kharita-7770d29472', FILES = ["./","app.js","dark.png","engine.js","fonts/ar.woff2","fonts/la.woff2","furn.js","hero.jpg","icon-192.png","icon-512.png","manifest.json","plan2d.js","prices.js","quant.js","style.css","tahdith.js","three.min.js","view3d.js","white.png","sun.js","edit.js","mep.js","layers.js","pack.js","link.js","athath.js","qufl.js"], V = CACHE.slice(8);
 // كل الملفات تنزل سوا، وإذا واحد ما نزل تبقى النسخة القديمة كاملة
 self.addEventListener('install', e => e.waitUntil((async () => {
   const L = await Promise.all(FILES.map(async f => { const r = await fetch(f + '?v=' + V, { cache: 'reload' }); if (!r.ok) throw new Error(f); return [f, r]; }));

@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), A = window.BaytiApp, KEY = 'bayti-houses-1', VER = '1.5';
+const $ = i => document.getElementById(i), A = window.BaytiApp, KEY = 'bayti-houses-1', VER = '1.5.1';
 const PRE = [['50 م²', 5, 10], ['75 م²', 5, 15], ['100 م²', 5, 20], ['150 م²', 7.5, 20], ['200 م²', 10, 20], ['250 م²', 10, 25], ['300 م²', 12, 25], ['600 م²', 20, 30]];
 const STEP = [['floors', 'الطوابق', 1, 3], ['beds', 'غرف النوم', 1, 8], ['baths', 'الحمامات', 1, 6]];
 const CKS = [['recep', 'استقبال منفصل للخطار'], ['garage', 'كراج سيارة'], ['garden', 'حديقة'], ['ensuite', 'حمام داخل النوم الرئيسية'], ['balcony', 'بلكونة على الشارع']];
@@ -352,7 +352,7 @@ function pay() {
   <div class="cost"><span>رقم جهازك</span><b dir="ltr">${KQ.dev}</b></div><p class="note">${QUFL_CALL || 'ارسلنا رقم جهازك حتى يوصلك رمز التفعيل.'} الرمز يشتغل على هالجهاز بس.</p><button class="full" id="qc">انسخ رقم الجهاز</button>
   <h2 style="margin-top:16px">عندك رمز؟</h2><textarea id="qi" rows="3" dir="ltr" placeholder="الصق الرمز هنا" aria-label="رمز التفعيل"></textarea><p id="qe" class="neg" role="alert"></p><button class="full go" id="qo">فعّل</button><button class="full" data-x="no">إلغاء</button>`);
   $('qc').onclick = async () => { try { await navigator.clipboard.writeText(KQ.dev); $('qc').textContent = 'انتسخ'; } catch (e) { $('qc').textContent = 'اكتبه بإيدك: ' + KQ.dev; } };
-  $('qo').onclick = async () => { const r = await KQ.enter($('qi').value); if (r === 'ok') { shut(); if (cur === 'house') render(); toast('تفعّلت النسخة الكاملة، ' + KQ.till() + '.'); } else if ($('qe')) $('qe').textContent = r === 'old' ? 'هالرمز خلصت مدته.' : 'الرمز مو صحيح، أو لجهاز ثاني. انسخه كله والصقه.'; };
+  $('qo').onclick = async () => { const r = await KQ.enter($('qi').value); if (r === 'ok') { shut(); if (cur === 'house') render(); toast('تفعّلت النسخة الكاملة، ' + KQ.till() + '.'); } else if ($('qe')) $('qe').textContent = ({ old: 'هالرمز خلصت مدته.', other: `هالرمز طالع لجهاز ${KQ.to}، وجهازك هذا رقمه ${KQ.dev}. طلّع رمز لهذا الرقم.`, dev: 'هذا رقم الجهاز، مو الرمز. الرمز طويل، يجيك بعد ما ترسل رقم جهازك.', pw: 'هذي كلمة سر، مو رمز التفعيل.', cut: 'الرمز ناقص. انسخه كله من أوله لآخره.' })[r] || 'هذا مو رمز تفعيل. الرمز طويل، أربع سطور تقريباً. انسخه كله والصقه.'; };
 }
 KQ.changed = () => { if (cur === 'house' && $('shade').hidden) render(); };
 $('upd').onclick = async () => {

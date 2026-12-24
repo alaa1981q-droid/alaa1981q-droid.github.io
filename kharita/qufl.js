@@ -9,9 +9,9 @@ const KQ = (() => {
   const un32 = s => { const o = []; let v = 0, n = 0; for (const c of s) { const i = AB.indexOf(c); if (i < 0) return null; v = (v << 5 | i) & 0xfff; n += 5; if (n >= 8) { n -= 8; o.push(v >> n & 255); } } return new Uint8Array(o); };
   // الساعة ما ترجع لورة: نتذكر أبعد تاريخ شفناه
   const today = () => { const d = new Date(), t = d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(), l = Math.max(t, +get('bayti-day') || 0); if (l > +get('bayti-day')) set('bayti-day', l); return l; };
-  // الرمز: 6 أرقام للتاريخ (000000 = دائم) وبعدها التوقيع
+  // الرمز: 6 أرقام للتاريخ (000000 = دائم)، ورقم الجهاز، وبعدهم التوقيع
   async function read(code) {
-    const c = String(code).toUpperCase().replace(/[٠-٩]/g, z => '٠١٢٣٤٥٦٧٨٩'.indexOf(z)).replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'), sig = c.length === 109 && un32(c.slice(6)); if (!sig) return 'bad';
+    const c = String(code).toUpperCase().replace(/[٠-٩]/g, z => '٠١٢٣٤٥٦٧٨٩'.indexOf(z)).replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'), to = c.length === 117 ? c.slice(6, 14) : '', sig = (to || c.length === 109) && un32(c.slice(-103)); if (!sig) return c.length === 8 ? 'dev' : c.length === 24 ? 'pw' : c.length > 60 ? 'cut' : 'bad'; if (to && to !== dev) { K.to = to.slice(0, 4) + '-' + to.slice(4); return 'other'; }
     const day = c.slice(0, 6), k = await crypto.subtle.importKey('jwk', PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
     if (!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, sig.slice(0, 64), new TextEncoder().encode('kharita|' + dev + '|' + day))) return 'bad';
     if (day !== '000000' && today() > 20000000 + +day) return 'old'; K.exp = day; K.paid = true; set('bayti-code', c); K.changed(); return 'ok';
