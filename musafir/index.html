@@ -334,11 +334,10 @@ a.btn{text-decoration:none}
 <p>كل دول العالم: الدول العربية وآسيا وأوروبا وأفريقيا والأمريكتان وأوقيانوسيا، ومنها العراق وإيران وتركيا وسوريا ولبنان والأردن ومصر والسعودية والإمارات وماليزيا وفرنسا وإسبانيا والمغرب.</p>
 <p>يعمل على الهاتف والحاسوب، بلا إعلانات وبلا تسجيل.</p>
 </div></div>
-<script src="data.js?v=37"></script><script src="zdata.js?v=37"></script><script src="zyada.js?v=37"></script><script src="masafa.js?v=37"></script><script src="dunya.js?v=37"></script><script src="pics.js?v=33"></script>
+<script src="data.js?v=38"></script><script src="zdata.js?v=38"></script><script src="zyada.js?v=38"></script><script src="masafa.js?v=38"></script><script src="dunya.js?v=38"></script><script src="pics.js?v=33"></script>
 <script>
 (function(){
-var APP_VER='37';
-var DESIGNER='<a href="tel:07729000455" dir="ltr" style="color:inherit">07729000455</a>';
+var APP_VER='38';
 var K='msf_v1';
 var S;try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){S={}}
 S.trips=S.trips||[];S.mk=S.mk||{};S.mkt=S.mkt||{};S.live=S.live||null;S.au=S.au||null;
@@ -460,7 +459,7 @@ function top(title,sub,back){return '<div class="top"><span class="pl">✈️</s
 var APKV=(window.MusafirApp&&MusafirApp.ver&&+MusafirApp.ver())||0,INWV=/; wv\)/.test(navigator.userAgent),PLAY=!!(window.MusafirApp&&MusafirApp.play&&MusafirApp.play());
 var APKURL='https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/musafir/musafir.apk';
 function apkBar(){return INWV&&APKV<5&&!PLAY?'<a class="apkbar" href="'+APKURL+'">📥 نزّل نسخة التطبيق الجديدة حتى تعمل الصور وحفظ النسخة — اضغط هنا ثم ثبّتها</a>':''}
-function foot(){return apkBar()+'<div class="foot">أنا مسافر · الإصدار '+APP_VER+(APKV?' · التطبيق '+APKV:'')+'<br>'+DESIGNER+' · <a href="privacy.html" style="color:inherit">سياسة الخصوصية</a></div>'}
+function foot(){return apkBar()+'<div class="foot">أنا مسافر · الإصدار '+APP_VER+(APKV?' · التطبيق '+APKV:'')+'<br><a href="privacy.html" style="color:inherit">سياسة الخصوصية</a></div>'}
 function stOf(t){if(t.done)return 'd';var i=todayIdx(t);return i<0?'u':i<t.days?'n':'d'}
 var STN={u:['🗓️','رحلة قادمة','#0b6e99'],n:['🟢','رحلتك الآن','#1f9d6b'],d:['📔','رحلة سابقة','#8a5a1c']};
 function tripCard(t){var k=calc(t),c=k.c,st=stOf(t),sn=STN[st],ti=todayIdx(t),dn=0;for(var i in (t.dy||{}))if(t.dy[i].tx||(t.dy[i].pv||[]).length)dn++;
@@ -490,7 +489,7 @@ function home(){
   +'<button class="tile t7" data-go="kalc"><i>🔢</i><b>الحاسبة</b></button>'
   +'<button class="tile t8" data-shapp><i>📤</i><b>شارك التطبيق</b></button>'
   +'</div>';
- h+='<div class="hft">الإصدار '+APP_VER+(APKV?' — التطبيق '+APKV:'')+' — '+DESIGNER+' <button class="updB" data-upd>🔄 تحديث</button>'+(instOK()?' <button class="updB inB" data-inst>📲 ثبّت التطبيق</button>':'')+'</div>';h+='<div data-khatm></div>';
+ h+='<div class="hft">الإصدار '+APP_VER+(APKV?' — التطبيق '+APKV:'')+' <button class="updB" data-upd>🔄 تحديث</button>'+(instOK()?' <button class="updB inB" data-inst>📲 ثبّت التطبيق</button>':'')+'</div>';h+='<div data-khatm></div>';
  return h+'</div>'
 }
 function kalcV(){var keys=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','00','.','='];
