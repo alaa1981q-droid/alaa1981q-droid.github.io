@@ -26,7 +26,7 @@ function draw(p, fl, o = {}) {
     }
     const FU = furn(p, fl); let cg = ''; const endG = () => { if (cg) out.push('</g>'); cg = ''; };
     for (const i of FU) {
-      if (o.furn && (i.g || '') !== cg) { endG(); if (i.g) { cg = i.g; const q = gbox(FU.filter(z => z.g === cg)); out.push(`<g data-g="${esc(cg)}">`, rc(q[0] - 0.06, q[1] - 0.06, q[2] - q[0] + 0.12, q[3] - q[1] + 0.12, `fill="#c94f1d" fill-opacity=".1" stroke="#c94f1d" stroke-width=".05" stroke-dasharray=".16 .1" rx=".1"`)); } }
+      if (o.furn && (i.g || '') !== cg) { endG(); if (i.g) { cg = i.g; const q = gbox(FU.filter(z => z.g === cg)); out.push(`<g data-g="${esc(cg)}">`, rc(q[0] - 0.06, q[1] - 0.06, q[2] - q[0] + 0.12, q[3] - q[1] + 0.12, cg === o.fsel ? 'fill="#c94f1d" fill-opacity=".28" stroke="#c94f1d" stroke-width=".1" rx=".1"' : 'fill="#c94f1d" fill-opacity=".1" stroke="#c94f1d" stroke-width=".05" stroke-dasharray=".16 .1" rx=".1"')); } }
       const a = `fill="${o.bw ? '#fff' : i.f}" ${st}`;
       if (i.k === 'box') { if (o.bw && i.flat) continue; out.push(rc(i.x, i.y, i.w, i.h, a + ` rx="${i.rx}"`)); if (i.line) for (let k = 0.6; k < (i.line === 'h' ? i.h : i.w) - 0.2; k += 0.6) out.push(i.line === 'h' ? seg('h', i.y + k, i.x, i.x + i.w, st) : seg('v', i.x + k, i.y, i.y + i.h, st)); }
       else if (i.k === 'car') { const X = i.x - 0.9, Y = i.y - 2.15, g = fc('#c3d3ea'); out.push(rc(X, Y, 1.8, 4.3, a + ' rx=".5"'), rc(X + 0.2, Y + 2.75, 1.4, 0.7, `fill="${g}" ${st} rx=".15"`), rc(X + 0.25, Y + 0.55, 1.3, 0.5, `fill="${g}" ${st} rx=".12"`), rc(X + 0.2, Y + 1.2, 1.4, 1.4, `fill="none" ${st} rx=".1"`), rc(X + 0.12, Y + 4.08, 0.35, 0.14, `fill="${fc('#ffe08a')}"`), rc(X + 1.33, Y + 4.08, 0.35, 0.14, `fill="${fc('#ffe08a')}"`)); }

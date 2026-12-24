@@ -37,7 +37,7 @@ function review(p) {
   }
     if (R.some(r => ['bed', 'kids'].includes(r.t)) && !R.some(r => ['bath', 'mbath'].includes(r.t))) add(1, `الطابق ${FLOORS[fl]} بيه نوم وما بيه حمام.`, fl);
     for (const q of F.doors) { if (q.kind !== 'door') continue; const b = F.rooms.find(z => z !== q.into && touchR(z, q)), T = [q.into.t, (b || {}).t]; if (T.some(t => t === 'wc' || t === 'bath') && T.some(t => ['kitchen', 'dining', 'recep'].includes(t))) add(1, `باب «${nm(q.into)}» ينفتح على «${nm(b || q.into)}»، والأحسن على الهول أو الممر.`, fl, q.into); if (q.w < 0.68) add(1, `باب «${nm(q.into)}» ضيّق: ${Math.round(q.w * 100)} سم.`, fl, q.into); }
-    for (const g of new Set(furn(p, fl).map(i => i.g).filter(Boolean))) if (furnBad(p, fl, g) === 'هالقطعة تسد الباب.') { const r = F.rooms.find(q => q.key === g.split('/')[0]); add(1, `${g.split('/')[1]} يسد الباب بـ«${nm(r)}».`, fl, r); } });
+    for (const g of new Set(furn(p, fl).map(i => i.g).filter(Boolean))) if (furnBad(p, fl, g) === 'هالقطعة تسد الباب.') { const u = g[0] === '+' && p.V.fa.find(q => '+' + q.id === g), r = F.rooms.find(q => q.key === (u ? u.k : g.split('/')[0])); add(1, `${u ? '«' + FUR[u.t][1] + '»' : g.split('/')[1]} يسد الباب بـ«${nm(r)}».`, fl, r); } });
   if (!all.some(r => r.t === 'kitchen')) add(2, 'ماكو مطبخ.', 0); if (!all.some(r => WET.includes(r.t) && r.t !== 'wash')) add(2, 'ماكو حمام.', 0);
   const lot = p.W * p.D, g = inn[0].reduce((s, r) => s + r.w * r.h, 0) / lot; if (g > 0.88) add(1, `البناء ماخذ ${Math.round(g * 100)}% من الأرض، وما يبقى مكان للهوا والضوء.`, 0);
   const lb = Math.max(0, ...structure(p).beams.flat().map(b => b.l)); if (lb > 7) add(1, `أكو جسر طوله ${f1(lb)} متر، يحتاج حديد أكثر. اسأل المهندس.`, 0);
