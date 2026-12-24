@@ -11,6 +11,8 @@
 8. ما أرجع أطرح شي الشيخ رفضه أو خلصنا منه (مكتوب بالملاحظات).
 
 
+🔗 قاعدة الروابط (الشيخ 2026-12-24: «مو كل الناس منزّلة كلود… سوّيلي رابط كروم، ثبّت قاعدة عندك»): أي رابط أعطيه للشيخ يكون رابط موقع عادي ينفتح بكروم عند أي واحد (alaa1981q-droid.github.io أو web.app). 🛑 ممنوع أعطيه رابط claude.ai إلا إذا هو طلبه. أي شغل جديد ينفتح برابط: أنشره بالموقع أول.
+
 ## 🗣️ لغة الأجوبة (الشيخ 2026-12-11: «لازم ثبت وتحفظ ان اجوبتك كلها عربي»)
 EVERY reply to the owner — including short progress notes while working — is in Arabic (Iraqi dialect, Arabic script only, never Latin transliteration and never English sentences). Code, commit messages and CLAUDE.md notes may stay English.
 
