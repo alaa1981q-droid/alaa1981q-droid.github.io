@@ -7,7 +7,7 @@
 - `.github/workflows/musafir-play.yml`: يبني AAB (PLAY=true: لا رابط APK داخل نسخة المتجر). بلا السر يبني للفحص فقط.
 
 ## على الحاسبة ⬜ (بالترتيب)
-1. مفتاح الرفع: Claude يولّد `android-musafir/play-upload.jks.enc` (مثل جنّتي: PKCS12، alias upload، AES-256-CBC pbkdf2 200000) ويعطي الشيخ كلمة السر ليحفظها.
+1. ✅ (2026-12-24) انولد، SHA-256 88:DB:9B:19:36:8C:7F:02:AD:28:A1:0A:C1:20:CC:6A:B9:0E:DB:48:E3:6B:DF:AE:00:0C:06:04:16:FF:75:12، وكلمة السر عند الشيخ بملف. الخطة كانت: مفتاح الرفع: Claude يولّد `android-musafir/play-upload.jks.enc` (مثل جنّتي: PKCS12، alias upload، AES-256-CBC pbkdf2 200000) ويعطي الشيخ كلمة السر ليحفظها.
 2. الشيخ يضيف السر `MUSAFIR_KEY_PASS`: المستودع ← Settings ← Secrets and variables ← Actions. ثم Run workflow لـ musafir-play.
 3. Play Console ← Create app ← رفع AAB إلى Internal testing ← Play App Signing ← تعبئة النماذج أدناه.
 4. الحسابات الشخصية الجديدة قد يُطلب منها اختبار مغلق (عدد مختبرين لمدة أيام) قبل النشر: تُراجع الشروط الحالية وقتها.
