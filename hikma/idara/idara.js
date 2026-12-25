@@ -1,0 +1,66 @@
+(function () {
+  const $ = (s) => document.querySelector(s), KEY = "hikma_key";
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  // المفتاح يصل في رابط البريد بعد #، ويُحفظ في هذا الجهاز ثم يُزال من العنوان
+  const m = location.hash.match(/k=([0-9a-f]{64})/);
+  if (m) { localStorage.setItem(KEY, m[1]); history.replaceState(null, "", location.pathname); }
+  let B = [], tab = "wait", busy = 0;
+  const msg = (t) => ($("#msg").textContent = t);
+  const call = (o) => fetch(SITE.upload, { method: "POST", body: JSON.stringify({ ...o, k: localStorage.getItem(KEY) }) }).then((r) => r.json());
+
+  async function load() {
+    if (!SITE.upload) return msg("استقبال الكتب لم يُفتح بعد.");
+    if (!localStorage.getItem(KEY)) return msg("افتح هذه الصفحة من رابط الإدارة الذي وصل إلى بريد المكتبة.");
+    msg("جارٍ التحميل…");
+    try {
+      const r = await call({ a: "admin" });
+      if (r.er) return msg(r.er === "key" ? "هذا الرابط لم يعد صالحًا. افتح آخر رابط وصل إلى بريد المكتبة." : "تعذّر التحميل. اضغط «حدّث».");
+      B = r.b; draw();
+    } catch (e) { msg("تعذّر الاتصال. تأكد من الإنترنت ثم اضغط «حدّث»."); }
+  }
+  function draw() {
+    document.querySelectorAll("[data-t]").forEach((e) => {
+      const n = B.filter((b) => b.st === e.dataset.t).length;
+      e.textContent = { wait: "بانتظارك", ok: "منشور", back: "مُرجَع" }[e.dataset.t] + (n ? " (" + n + ")" : "");
+      e.setAttribute("aria-pressed", e.dataset.t === tab);
+    });
+    const L = B.filter((b) => b.st === tab);
+    msg(L.length ? "" : { wait: "لا يوجد كتاب ينتظر المراجعة.", ok: "لا يوجد كتاب منشور للزوار بعد.", back: "لا يوجد كتاب مُرجَع." }[tab]);
+    $("#list").innerHTML = L.map((b) => `<form class="card" data-id="${esc(b.id)}">
+      <small>${new Date(b.t).toLocaleDateString("ar-IQ")}، ${(b.size / 1048576).toFixed(1)} ميغابايت، ${b.me ? "رفعه المؤلف نفسه" : "رفعه شخص لمؤلف آخر"}</small>
+      ${b.st === "wait" ? `<label><span>العنوان</span><input name="title" maxlength="100" value="${esc(b.title)}"></label>
+      <label><span>المؤلف</span><input name="author" maxlength="60" value="${esc(b.author)}"></label>
+      <label><span>القسم</span><select name="cat">${[...new Set([...SITE.cats, b.cat])].map((c) => `<option${c === b.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label><span>النبذة</span><textarea name="desc" rows="2" maxlength="300">${esc(b.desc)}</textarea></label>`
+      : `<b>${esc(b.title)}</b><span>${esc(b.author)}، ${esc(b.cat)}</span>${b.note ? `<span>ملاحظتك: ${esc(b.note)}</span>` : ""}`}
+      <div class="acts">${b.f ? `<a class="btn" href="https://drive.google.com/file/d/${encodeURIComponent(b.f)}/view" target="_blank" rel="noopener">اقرأ الكتاب</a>` : ""}
+      ${b.st === "wait" ? '<button class="btn gold" data-do="ok">موافق، انشره</button><button class="btn" data-ask="back">أرجعه</button>' : ""}
+      ${b.st === "ok" ? '<button class="btn" data-do="wait">أوقف نشره</button>' : ""}
+      <button class="btn" data-ask="no">احذفه</button></div><div class="ask" hidden></div></form>`).join("");
+  }
+  document.querySelector("#tabs").onclick = (e) => { const t = e.target.dataset.t; if (t) { tab = t; draw(); } };
+  $("#re").onclick = (e) => { e.preventDefault(); load(); };
+  $("#list").onsubmit = (e) => e.preventDefault();
+  $("#list").onclick = async (e) => {
+    const t = e.target.closest("button"); if (!t || busy) return;
+    const F = t.closest("form"), A = F.querySelector(".ask"), k = t.dataset.ask;
+    if (k) {
+      A.hidden = false;
+      A.innerHTML = k === "back" ? '<label><span>ملاحظة لصاحب الكتاب</span><textarea name="note" rows="2" maxlength="300" placeholder="مثال: الملف ناقص، ارفعه كاملًا"></textarea></label><button class="btn gold" data-do="back">أرجِعه الآن</button> <button class="btn" data-x>تراجع</button>'
+        : '<p>هل تحذف هذا الكتاب من المكتبة؟</p><button class="btn gold" data-do="no">نعم، احذفه</button> <button class="btn" data-x>تراجع</button>';
+      return;
+    }
+    if ("x" in t.dataset) { A.hidden = true; return; }
+    if (!t.dataset.do) return;
+    busy = 1; F.style.opacity = 0.5; msg("لحظة…");
+    const o = { a: "do", id: F.dataset.id, st: t.dataset.do };
+    ["title", "author", "cat", "desc", "note"].forEach((n) => { if (F[n] && F[n].value !== undefined) o[n] = F[n].value; });
+    try {
+      const r = await call(o);
+      if (r.er) { F.style.opacity = 1; msg("لم يتمّ. اضغط «حدّث» ثم أعد المحاولة."); }
+      else { await load(); if (tab) msg({ ok: "✅ نُشر الكتاب في «مكتبات أخرى».", back: "✅ أُرجِع الكتاب، وتظهر ملاحظتك لصاحبه.", no: "✅ حُذف الكتاب.", wait: "✅ توقف نشر الكتاب." }[o.st]); }
+    } catch (x) { F.style.opacity = 1; msg("تعذّر الاتصال. تأكد من الإنترنت."); }
+    busy = 0;
+  };
+  load();
+})();

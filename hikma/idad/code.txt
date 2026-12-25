@@ -1,0 +1,138 @@
+// برنامج استلام الكتب — مكتبة الشيخ علاء المطوري
+// يعمل داخل حساب المكتبة: الكتاب يُحفظ في درايف مخفيًا، ولا يظهر للزوار إلا بعد الموافقة.
+var SITE = 'https://alaa1981q-droid.github.io/hikma/';
+var MAX_MB = 20, MAX_WAIT = 100, MAX_DAY = 60, PART = 3 * 1024 * 1024;
+
+// تُشغَّل مرة واحدة: تجهّز المجلد وترسل رابط الإدارة إلى بريد هذا الحساب.
+// إذا ضاع الرابط شغّلها مرة ثانية: يصلك رابط جديد ويتوقف القديم.
+function setup() {
+  folder_(); db_();
+  var key = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  PropertiesService.getScriptProperties().setProperty('key', sha_(key));
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'رابط إدارة مكتبة الشيخ علاء',
+    'هذا رابط الإدارة، وهو لك وحدك. لا ترسله لأحد:\n\n' + SITE + 'idara/#k=' + key);
+}
+
+function doGet() { return out_(run_({ a: 'list' })); }
+function doPost(e) {
+  var q; try { q = JSON.parse(e.postData.contents); } catch (x) { return out_({ er: 'bad' }); }
+  return out_(run_(q));
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function run_(q) {
+  try {
+    if (q.a === 'list') return { ok: 1, b: db_().filter(function (b) { return b.st === 'ok'; }).map(pub_).reverse() };
+    if (q.a === 'mine') {
+      var tk = (q.t || []).slice(0, 50).map(function (t) { return sha_(String(t)); });
+      return { ok: 1, b: db_().filter(function (b) { return b.st !== 'up' && tk.indexOf(b.tk) >= 0; })
+        .map(function (b) { return { title: b.title, st: b.st, note: b.note || '' }; }) };
+    }
+    if (q.a === 'new') return new_(q);
+    if (q.a === 'part') return part_(q);
+    if (q.a === 'end') return end_(q);
+    if (q.a === 'admin' || q.a === 'do') {
+      if (sha_(String(q.k || '')) !== PropertiesService.getScriptProperties().getProperty('key')) return { er: 'key' };
+      return q.a === 'admin' ? { ok: 1, b: db_().filter(function (b) { return b.st !== 'up' && b.st !== 'no'; }).map(adm_).reverse() } : do_(q);
+    }
+    return { er: 'bad' };
+  } catch (x) { console.error(x && x.stack || x); return { er: 'err' }; }
+}
+
+function txt_(s, n) { return String(s == null ? '' : s).replace(/[<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
+
+function new_(q) {
+  var b = { author: txt_(q.author, 60), title: txt_(q.title, 100), cat: txt_(q.cat, 30), desc: txt_(q.desc, 300), me: q.me ? 1 : 0, size: Number(q.size) || 0 };
+  if (!b.author || !b.title || !b.cat || q.ok !== true) return { er: 'bad' };
+  if (b.size < 100 || b.size > MAX_MB * 1048576) return { er: 'size' };
+  return lock_(function (d) {
+    var now = Date.now(), day = now - 864e5;
+    // رفع لم يكتمل منذ يوم: تُمسح أجزاؤه
+    d.filter(function (x) { return x.st === 'up' && x.t < day; }).forEach(function (x) { parts_(x.id).forEach(function (f) { f.setTrashed(true); }); });
+    d = d.filter(function (x) { return x.st !== 'up' || x.t >= day; });
+    if (d.filter(function (x) { return x.st === 'wait'; }).length >= MAX_WAIT || d.filter(function (x) { return x.t > day; }).length >= MAX_DAY) return { d: d, r: { er: 'full' } };
+    var tk = Utilities.getUuid();
+    b.id = Utilities.getUuid().replace(/-/g, '').slice(0, 16); b.tk = sha_(tk); b.t = now; b.st = 'up';
+    d.push(b);
+    return { d: d, r: { ok: 1, id: b.id, t: tk, part: PART } };
+  });
+}
+
+function mineUp_(q) { return db_().filter(function (x) { return x.id === q.id && x.st === 'up' && x.tk === sha_(String(q.t || '')); })[0]; }
+function parts_(id) {
+  var it = folder_().searchFiles("title contains 'part-" + id + "-'"), a = [];
+  while (it.hasNext()) { var f = it.next(); if (f.getName().indexOf('part-' + id + '-') === 0) a.push(f); }
+  return a;
+}
+
+function part_(q) {
+  var b = mineUp_(q), n = Number(q.i), s = String(q.d || '');
+  if (!b || !(n >= 0 && n < Math.ceil(b.size / PART)) || s.length > Math.ceil(PART / 3) * 4 || !/^[A-Za-z0-9+\/]+=*$/.test(s.slice(0, 60))) return { er: 'bad' };
+  var name = 'part-' + b.id + '-' + n, old = folder_().getFilesByName(name);
+  while (old.hasNext()) old.next().setTrashed(true); // إعادة إرسال الجزء نفسه بعد انقطاع النت
+  folder_().createFile(name, s, 'text/plain');
+  return { ok: 1 };
+}
+
+function end_(q) {
+  var b = mineUp_(q); if (!b) return { er: 'bad' };
+  var n = Math.ceil(b.size / PART), s = [], fs = [];
+  for (var i = 0; i < n; i++) {
+    var it = folder_().getFilesByName('part-' + b.id + '-' + i);
+    if (!it.hasNext()) return { er: 'miss' };
+    var p = it.next(); fs.push(p); s.push(p.getBlob().getDataAsString());
+  }
+  var by = Utilities.base64Decode(s.join('')); s = null;
+  if (by.length !== b.size) return { er: 'miss' };
+  if (by[0] !== 37 || by[1] !== 80 || by[2] !== 68 || by[3] !== 70) return { er: 'pdf' };
+  var f = folder_().createFile(Utilities.newBlob(by, 'application/pdf', b.title + ' - ' + b.author + '.pdf'));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); // الرابط سري، ولا يظهر إلا في صفحة الإدارة حتى الموافقة
+  var r = lock_(function (d) {
+    var x = d.filter(function (y) { return y.id === b.id && y.st === 'up'; })[0];
+    if (!x) { f.setTrashed(true); return { d: d, r: { er: 'bad' } }; }
+    x.st = 'wait'; x.f = f.getId(); x.t = Date.now();
+    return { d: d, r: { ok: 1 } };
+  });
+  fs.forEach(function (p) { p.setTrashed(true); });
+  if (r.ok) try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'كتاب جديد ينتظر مراجعتك: ' + b.title,
+      'العنوان: ' + b.title + '\nالمؤلف: ' + b.author + '\nالقسم: ' + b.cat + '\n\nافتح صفحة الإدارة:\n' + SITE + 'idara/');
+  } catch (x) { console.error(x); }
+  return r;
+}
+
+function do_(q) {
+  return lock_(function (d) {
+    var b = d.filter(function (x) { return x.id === q.id && x.st !== 'up' && x.st !== 'no'; })[0];
+    if (!b) return { d: d, r: { er: 'bad' } };
+    if (q.st === 'ok' && b.st !== 'back') {
+      b.author = txt_(q.author, 60) || b.author; b.title = txt_(q.title, 100) || b.title; b.cat = txt_(q.cat, 30) || b.cat; b.desc = txt_(q.desc, 300);
+      b.st = 'ok'; b.note = '';
+    } else if (q.st === 'wait' && b.st === 'ok') b.st = 'wait';
+    else if (q.st === 'back' && b.st === 'wait') { b.st = 'back'; b.note = txt_(q.note, 300); trash_(b); }
+    else if (q.st === 'no') { b.st = 'no'; trash_(b); }
+    else return { d: d, r: { er: 'bad' } };
+    return { d: d, r: { ok: 1 } };
+  });
+}
+function trash_(b) { if (b.f) { try { DriveApp.getFileById(b.f).setTrashed(true); } catch (x) {} b.f = ''; } }
+
+function pub_(b) { return { id: b.id, title: b.title, author: b.author, cat: b.cat, desc: b.desc, f: b.f }; }
+function adm_(b) { var o = pub_(b); o.st = b.st; o.t = b.t; o.me = b.me; o.size = b.size; o.note = b.note || ''; return o; }
+
+function sha_(s) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)); }
+function folder_() {
+  var P = PropertiesService.getScriptProperties(), id = P.getProperty('folder');
+  if (id) return DriveApp.getFolderById(id);
+  var f = DriveApp.createFolder('مكتبة الشيخ علاء - كتب الزوار'); P.setProperty('folder', f.getId()); return f;
+}
+function file_() {
+  var P = PropertiesService.getScriptProperties(), id = P.getProperty('db');
+  if (id) return DriveApp.getFileById(id);
+  var f = folder_().createFile('fihrist.json', '[]', 'application/json'); P.setProperty('db', f.getId()); return f;
+}
+function db_() { return JSON.parse(file_().getBlob().getDataAsString() || '[]'); }
+function lock_(fn) {
+  var L = LockService.getScriptLock(); L.waitLock(25000);
+  try { var x = fn(db_()); file_().setContent(JSON.stringify(x.d)); return x.r; } finally { L.releaseLock(); }
+}

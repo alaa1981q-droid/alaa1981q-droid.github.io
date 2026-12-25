@@ -5,7 +5,8 @@
   // البحث: بلا تشكيل، والهمزات والتاء المربوطة والياء موحّدة
   const norm = (s) => String(s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const all = S.books.concat(S.others);
+  let all = S.books.concat(S.others);
+  const cover = (b) => b.cover ? `<img src="${b.cover}" alt="" loading="lazy">` : `<div class="gen"><i>${esc(b.title)}</i><em>${esc(b.author)}</em></div>`;
   $("#soon").hidden = !!S.upload;
   $("#upF button").disabled = !S.upload;
 
@@ -26,7 +27,7 @@
       const t = norm([b.title, b.by, b.cat, b.desc, ...b.parts.map((p) => p[0])].join(" "));
       return (cat === "الكل" || b.cat === cat) && words.every((w) => t.includes(w));
     });
-    $("#shelf").innerHTML = list.map((b) => `<a class="book" href="#k-${b.id}"><span class="cv"><img src="${b.cover}" alt="" loading="lazy"></span><b>${esc(b.title)}</b><small>${esc(b.cat)}${count(b) ? "، " + count(b) : ""}</small></a>`).join("");
+    $("#shelf").innerHTML = list.map((b) => `<a class="book" href="#k-${b.id}"><span class="cv">${cover(b)}</span><b>${esc(b.title)}</b><small>${b.author ? esc(b.author) + "، " : ""}${esc(b.cat)}${count(b) ? "، " + count(b) : ""}</small></a>`).join("");
     $("#none").hidden = !!list.length || !words.length;
   }
   $("#tabs").onclick = (e) => { const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; cat = "الكل"; $("#q").value = ""; draw(); } };
@@ -36,7 +37,7 @@
   draw();
 
   function book(b) {
-    $("#book").innerHTML = `<div class="bk"><img src="${b.cover}" alt="غلاف ${esc(b.title)}"><div><h2>${esc(b.title)}</h2><p class="by">${esc(b.by)}</p><p>${esc(b.desc)}</p></div></div>
+    $("#book").innerHTML = `<div class="bk">${cover(b)}<div><h2>${esc(b.title)}</h2><p class="by">${esc(b.by)}</p><p>${esc(b.desc)}</p></div></div>
       <ul class="parts">${b.parts.map((p) => { const f = file(p[2]); return `<li><div><b>${ar(p[0])}</b><small>${ar(p[1])}</small></div><span><a class="btn gold" href="${f.read}" target="_blank" rel="noopener">اقرأ</a><a class="btn" href="${f.get}"${p[2][0] === "/" ? " download" : ' target="_blank" rel="noopener"'}>حمّل</a></span></li>`; }).join("")}</ul>`;
   }
   $("#aboutT").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");
@@ -70,10 +71,60 @@
   const f = $("#upF"), MAX = 20;
   f.who.forEach((r) => (r.onchange = () => { $("#uAl").textContent = f.who.value === "me" ? "اسمك كما يُكتب على الكتاب" : "اسم المؤلف"; }));
   f.pdf.onchange = () => { const x = f.pdf.files[0]; $("#uFn").textContent = x ? x.name + " — " + ar((x.size / 1048576).toFixed(1)) + " ميغابايت" : "اضغط لاختيار ملف PDF"; };
-  f.onsubmit = (e) => {
+  const call = (o) => fetch(S.upload, { method: "POST", body: JSON.stringify(o) }).then((r) => r.json());
+  // كل جزء يُعاد إرساله ثلاث مرات إذا انقطع الإنترنت
+  const again = async (o) => { for (let i = 0; ; i++) try { return await call(o); } catch (e) { if (i > 1) throw e; await new Promise((r) => setTimeout(r, 1500 * (i + 1))); } };
+  const b64 = (x) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = no; r.readAsDataURL(x); });
+  const TK = "hikma_sent", sent = () => { try { return JSON.parse(localStorage.getItem(TK)) || []; } catch (e) { return []; } };
+  const say = (t) => { $("#uMsg").textContent = t; $("#uMsg").className = t[0] === "✅" ? "good" : ""; };
+  let busy = false;
+  f.onsubmit = async (e) => {
     e.preventDefault();
+    if (busy || !S.upload) return;
     const x = f.pdf.files[0];
     const err = !f.author.value.trim() ? "اكتب اسم المؤلف." : !f.title.value.trim() ? "اكتب عنوان الكتاب." : !f.cat.value ? "اختر قسم الكتاب." : !x ? "اختر ملف الكتاب." : !/\.pdf$/i.test(x.name) ? "الملف يجب أن يكون PDF." : x.size > MAX * 1048576 ? `حجم الملف أكبر من ${ar(MAX)} ميغابايت.` : !f.ok.checked ? "أكّد أن الكتاب مسموح بنشره." : "";
-    $("#uMsg").textContent = err;
+    if (err) return say(err);
+    const btn = $("#upF button"), old = btn.textContent;
+    busy = btn.disabled = true; say("");
+    const W = { full: "المكتبة مشغولة الآن بمراجعة كتب كثيرة. أعد المحاولة غدًا.", size: "حجم الملف غير مناسب.", pdf: "هذا الملف ليس كتاب PDF صحيحًا." };
+    try {
+      btn.textContent = "جارٍ الإرسال…";
+      const n = await call({ a: "new", author: f.author.value, title: f.title.value, cat: f.cat.value, desc: f.desc.value, me: f.who.value === "me", size: x.size, ok: true });
+      if (n.er) throw n;
+      const N = Math.ceil(x.size / n.part);
+      for (let i = 0; i < N; i++) {
+        const r = await again({ a: "part", id: n.id, t: n.t, i, d: await b64(x.slice(i * n.part, (i + 1) * n.part)) });
+        if (r.er) throw r;
+        btn.textContent = `جارٍ الإرسال… ${ar(Math.round((i + 1) / N * 95))}٪`;
+      }
+      const r = await call({ a: "end", id: n.id, t: n.t });
+      if (r.er) throw r;
+      localStorage.setItem(TK, JSON.stringify([...sent(), n.t].slice(-50)));
+      f.reset(); f.pdf.onchange(); f.who[0].onchange();
+      say("✅ وصل كتابك إلى إدارة المكتبة. ترى هنا نتيجة المراجعة.");
+      mine();
+    } catch (r) { say(W[r.er] || "لم يكتمل الإرسال. تأكد من الإنترنت ثم أعد المحاولة."); }
+    btn.textContent = old; busy = btn.disabled = false;
   };
+  async function mine() {
+    if (!S.upload || !sent().length) return;
+    try {
+      const r = await call({ a: "mine", t: sent() });
+      if (r.b && r.b.length) $("#mine").innerHTML = "<b>كتبك المرسلة</b>" + r.b.map((b) => `<p>${esc(b.title)}: ${{ wait: "بانتظار المراجعة", ok: "✅ نُشر في المكتبة", back: "أُرجِع إليك" + (b.note ? "، والملاحظة: " + esc(b.note) : ""), no: "لم يُقبل" }[b.st] || ""}</p>`).join("");
+    } catch (e) {}
+  }
+  mine();
+
+  // كتب الزوار الموافق عليها: النسخة المحفوظة أولًا ثم الجديدة
+  const OT = "hikma_others";
+  const put = (L) => {
+    S.others = L.filter((b) => /^[\w-]{10,80}$/.test(b.f) && /^\w+$/.test(b.id)).map((b) => ({ id: "z" + b.id, title: b.title, author: b.author, by: "تأليف " + b.author, cat: b.cat, desc: b.desc, parts: [["الكتاب كاملًا", "ملف PDF", b.f]] }));
+    S.others.forEach((b) => { if (!S.cats.includes(b.cat)) S.cats.push(b.cat); });
+    all = S.books.concat(S.others); draw();
+    if (location.hash.startsWith("#k-z") && document.body.dataset.at !== "book") show();
+  };
+  if (S.upload) {
+    try { put(JSON.parse(localStorage.getItem(OT)) || []); } catch (e) {}
+    fetch(S.upload).then((r) => r.json()).then((r) => { if (r.b) { localStorage.setItem(OT, JSON.stringify(r.b)); put(r.b); } }).catch(() => {});
+  }
 })();

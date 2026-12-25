@@ -79,3 +79,11 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 #invite{margin:22px 0;padding:30px 20px;border:1px solid var(--gold);border-radius:16px;background:var(--panel);text-align:center}#invite h2{font-size:28px}#invite p{max-width:44ch;margin:8px auto 18px}
 #soon{padding:10px 14px;border:1px solid var(--gold);border-radius:12px;color:var(--gold2);font-weight:600}
 .btn:disabled{filter:grayscale(.7) brightness(.75);cursor:not-allowed}
+/* الإدارة وحالة الكتب المرسلة */
+.t3{grid-template-columns:repeat(3,1fr)!important}.t3 button{font-size:15.5px!important}
+.card{padding:16px;border:1px solid var(--line);border-radius:16px;background:#0f1e3f}.acts{display:flex;flex-wrap:wrap;gap:8px}
+.card small,.card>span{color:var(--soft)}#mine:not(:empty){margin:22px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px}#mine p{margin:4px 0}
+.gen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;padding:16px 12px;background:linear-gradient(#1f4a46,#123330);box-shadow:inset 0 0 0 6px #123330,inset 0 0 0 7px var(--gold);text-align:center;font-family:var(--serif)}
+.gen i{font:700 21px/1.4 var(--serif);color:var(--gold2)}.gen em{font-style:normal;font-size:15px;color:var(--ink)}
+.bk .gen{flex:none;width:min(36vw,220px);height:auto;aspect-ratio:5/7}
+#uMsg.good{color:#a9e5b4}
