@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""يبني hikma/ilm (كتب طلبة العلم ومكتبة ملا صدرا) من OpenITI: python3 -I .dev/hikma/ilm.py <مجلد openiti> [كتاب…]
+المتن فقط: تُحذف مقدمات المحققين وحواشيهم وأرقامها. العناوين من النص نفسه، والعنوان الطويل يُختصر بـ… ونصه باقٍ كاملًا تحته. القراءة والفهرس من hadith.py."""
+import sys,re,glob,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import hadith as H
+H.D='hikma/ilm';O=sys.argv[1]
+OR='(?:الأولى?|الاولى?|الثاني[ةه]?|الثالث[ةه]?|الرابع[ةه]?|الخامس[ةه]?|السادس[ةه]?|السابع[ةه]?|الثامن[ةه]?|التاسع[ةه]?|العاشر[ةه]?|الحادي[ةه]?|الحادى|الواحد[ةه]?|العشرون|\\(?\\d+\\)?)'
+KT=r'كتاب (?:الأمر بالمعروف والنهي عن المنكر|(?:ال|إحياء |الأيمان )\w+(?: و(?!النظر|الكلام|العلم|البحث|الصيغة|فيه)ال\w+)*)(?: وتوابعه)?'
+# المفتاح: (الملف، [(مستوى، نمط العنوان)]، نمط بداية المتن، نمط نهايته)
+B={
+'lumca':('0786ShahidAwwal.LumcaDimashqiyya.Shia000120',[(1,r'\(?\d*\)? ?\(?'+KT),(2,'الفصل '+OR)],0,0),
+'sharaic':('0676IbnHasanMuhaqqiqHilli.SharaicIslam.Shia000057Vols',[(1,KT),(2,f'(?:الفصل|الركن|المقصد|القسم|الباب|المطلب|البحث|النظر|الطرف|المقدمة) {OR}')],0,0),
+'makasib':('1281MurtadaAnsari.Makasib.Shia000376Vols',[(1,f'النوع {OR}|كتاب البيع|في الخيارات|القول في الخيار|القول في أقسام الخيار|القول في شرائط|القول في أحكام'),(2,rf'\[?المسألة\]? {OR}|\[?مسألة\]?|القول في|الكلام في|القسم {OR}')],r'# الحمد لله رب العالمين والصلاة والسلام على محمد وآله الطاهرين ولعنة',0),
+'kifaya':('1329MuhammadKazimAkhundKhurasani.KifayatUsul.Shia002773',[(1,f'المقصد {OR}|أما المقدمة ففي|(?:أما )?الخاتمة|خاتمة'),(2,f'فصل|الأمر {OR}|الامر {OR}|المقام {OR}')],0,0),
+'quduri':('0428AbuHusaynQuduri.Mukhtasar.Sham19Y',[],0,0),'hidaya':('0593BurhanDinFarghaniMarghinani.HidayaFiSharhBidaya.Shamela0011820',[],0,0),
+'risala':('0386IbnAbiZaydQayrawani.Risala.Shamela0011373',[],0,0),'khalil':('0767KhalilIbnIshaq.MukhtasarKhalil.Shamela',[],0,0),
+'shujac':('0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela',[],0,0),'minhaj':('0676Nawawi.MinhajTalibin.Shamela0012096',[],0,0),
+'cumda':('0620IbnQudamaMaqdisi.CumdatFiqh.Shamela',[],0,0),'zad':('0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.Shamela',[],0,0),
+'waraqat':('0478ImamHaramaynJuwayni.Waraqat.Shamela',[],0,0),'alfiyya':('0672IbnMalik.Alfiyya.Shamela0008522',[],0,0),
+'asfar':('1050SadrDinShirazi.HikmaMutacaliya.Shia',[(1,f'(?:المرحلة|الموقف|الباب|الفن) {OR}|المرحلة في علم|السفر الأول وهو|السفر من الخلق|السفر الثالث في|السفر الرابع في|واما المطالب|المنهج {OR}'),(2,f'فصل|الفصل {OR}')],0,'#####ENDNOTES#'),
+'mabda':('1050SadrDinShirazi.MabdaWaMacad.Shia',[(1,f'(?:الفن|المقالة) {OR}'),(2,'فصل')],0,0),
+'mashacir':('1050SadrDinShirazi.Mashacir.Shia',[(1,f'الفاتحة في|المنهج {OR}|المشعر الثامن في كيفية الجعل'),(2,f'المشعر {OR}|خاتمة')],0,0),
+'sadratafsir':('1050SadrDinShirazi.Tafsir.Tafsir',[],0,0)}
+VOL={1:4,2:1,3:7,4:3,5:9,6:5,7:2,8:6,9:8} # مجلدات الأسفار مبعثرة في المدوّنة، وهذا ترتيبها الصحيح
+PG=r'PageV\d+P\d+';one=lambda t:re.sub(r'\s+',' ',t).strip()
+def prep(k):
+    n,HD,st,en=B[k];f=[x for x in glob.glob(f'{O}/*/data/*/*/{n}*') if not x.endswith('.yml')];assert len(f)==1,(k,f)
+    s=open(f[0],encoding='utf8').read().split('#META#Header#End#')[1]
+    if st: i=re.search(st,s).start();s=s[i:]
+    if en: s=s[:s.index(en)]
+    s=re.sub(r'\bms\d+\b|NoteV\w+|\bAUTO\b|\bCHECK\b|\u200d|\ufeff','',s);s=re.sub(r'\n+(?:~~|(?!#|Page|\s*\n))',' ',s)
+    keep=lambda m:'\n# '+' '.join(re.findall(PG,m[0]))+'\n'
+    if k=='asfar': # أغلفة المجلدات، وخواتيم الناشر، وتعليقتان للقمشئي والسبزواري دخلتا في المتن بعد خطبة الكتاب
+        s=re.sub(r'\n# الحكمة المتعالية في ال[أا]سفار العقلية الأربعة لمؤلفه(?:(?!بسم الله الرحمن)[^\n])*?(?:PageV\d+P001|دار [اإ]حياء التراث العربي بيروت(?: PageV\d+P001)?)','\n# ¶\n# ',s)
+        a=s.index('# ملكه لا تسمى مقاما');z=s.index('# الجزء الأول من الأمور العامة');s=s[:a]+' '.join(re.findall(PG,s[a:z]))+'\n'+s[z:]
+        s=re.sub(r'\n# (?:إلى هنا تم القسم الأول من العلم|وقد بذلنا جهدنا في تصحيحه|إبراهيم الأميني - |ثم القسم الثاني من السفر الأول ويليه|ونرى من الواجب تقديم الشكر الجزيل والثناء|الناشر \(قم|على رعم ما بذلنا)[^\n]*',lambda m:keep(m)[:-1],s)
+    if k=='makasib': # غلاف كل مجلد وبطاقته، ومعجما المفردات، ومقدمة التحقيق
+        s=re.sub(r'\n# كتاب المكاسب PageV0(\d)P001.*?PageV0\1P004','',s,flags=re.S)
+        s=re.sub(r'\n# إلى هنا تم الجزء الثاني من المكاسب.*?PageV02P310','',s,flags=re.S);a=s.index('# معجم المفردات اشتمل');z=s.index('PageV04P400')+11;s=s[:a]+s[z:]
+        a=s.index('PageV05P005')+11;z=s.index('# القول في الخيار وأقسامه وأحكامه PageV05P009');s=s[:a]+'\n'+s[z:]
+        s=re.sub(r'\n# (?:تم الجزء|انتهى الجزء)[^\n]*',lambda m:keep(m)[:-1],s)
+    s=re.sub(r'<a\b[^>]*>|</?(?:a|span)>:?',' ',s);s=re.sub(r'(?<=\s)\*(?=\s)','',s)
+    s=re.sub(r'^(Page)',r'# \1',s,flags=re.M)
+    P=[] # [مستوى، نص]
+    for l in s.split('\n'):
+        l=l.strip()
+        m=re.match(r'### ?(\|+|\$)\s*(.*)',l)
+        if m:
+            t=one(re.sub(PG,'',m[2]));pg=' '.join(re.findall(PG,m[2]))
+            if re.fullmatch(r'\d+ ?-?\)?',t): P.append([0,t.rstrip(' -)')+' - '+pg,1]);continue # رقم بند لا عنوان
+            if re.search('[\u0621-\u064A]',t) or k=='sadratafsir': P.append([1 if m[1]=='|' else 2,t+(' '+pg if pg else ''),0])
+            continue
+        t=one(l.lstrip('#'))
+        if t=='¶': P.append([9,'',0]) # بداية مجلد: لا يتصل بما قبله
+        if not t or t=='¶': continue
+        if P and P[-1][0]==0 and (re.fullmatch(PG,t) or P[-1][2]): # علامة الصفحة تتبع ما قبلها، والرقم يتبعه بنده
+            P[-1][1]+=' '+t;P[-1][2]=P[-1][2] and bool(re.fullmatch(PG,t));continue
+        if k!='alfiyya' and P and P[-1][0]==0 and re.search(PG+'$',P[-1][1]) and not re.search(r'[.:؟!»"]$',re.sub(rf'(\s*{PG})+$','',P[-1][1])) and not (HD and any(re.match(h,t) for _,h in HD)): P[-1][1]+=' '+t;continue
+        P.append([0,t,0])
+    if k=='asfar':
+        P=[p for p in P if not re.search('عنينا بتصحيح|ولا يخفى على ذوي البصائر وأهل النظر انه قلما|^تم المجلد الثالث من كتاب',p[1])]
+        V={};v=9
+        for p in reversed(P): # علامة الصفحة تأتي في آخرها
+            g=re.findall(r'PageV(\d+)P',p[1])
+            if g: v=int(g[0])
+            V.setdefault(v,[]).insert(0,p)
+        P=[p for a in sorted(V,key=lambda a:VOL[a]) for p in V[a]]
+        for p in P: p[1]=re.sub(r'PageV(\d+)P',lambda m:f'PageV{VOL[int(m[1])]:02}P',p[1])
+    w3=lambda t:re.sub(r'[^\u0621-\u064A ]','',re.sub(PG,'',t)).split()
+    for i,p in enumerate(P):
+        if HD and not p[0] and len(w3(p[1]))<14 and re.match(HD[0][1],p[1]):
+            q=next((x for x in P[i+1:i+4] if w3(x[1])),None)
+            if q and re.match(HD[0][1],q[1]) and w3(q[1])[:2]==w3(p[1])[:2]: p[1]=' '.join(re.findall(PG,p[1]))
+    out=[];last=''
+    soft=re.compile(r' (?=(?:ومن|وإن|وان|وإذا|وإذ|ولا|ويجوز|وأما|واما|وليس|واعلم|ولو|وقال|وقيل|ثم|ومنها|فصل|فإن|فان|والحاصل|ولهذا|وكذلك|ولما|وفي) )')
+    def cut(t): # فقرة طويلة بلا ترقيم: أسطر جديدة فقط، ولا يُقطع داخل آية
+        if len(t.split())<=170 or k in('alfiyya','makasib','sharaic','lumca','kifaya'): return [t]
+        R=[]
+        for x in soft.split(t):
+            if R and (len(R[-1].split())<80 or R[-1].count('{')>R[-1].count('}') or R[-1].count('(')>R[-1].count(')')): R[-1]+=' '+x
+            else: R.append(x)
+        return R
+    def put(l,t):
+        nonlocal last
+        if l:
+            j=len(out)-1
+            while j>=0 and re.fullmatch('# '+PG,out[j]): j-=1
+            if j>=0 and out[j].startswith('###'): # عنوانان متتاليان لشيء واحد (رأس الصفحة ثم العنوان)
+                a=out[j].lstrip('#| ')
+                if a.split()[:2]==t.split()[:2] and (len(t.split())<4 or len(a.split())<5 or a==t): out[j]='### '+'|'*l+' '+max(a,t,key=len);return
+                if k=='sadratafsir' and l==2 and a.startswith('الآي'): out.pop(j)
+        if not l: out.extend('# '+x for x in cut(t));return
+        out.append('### '+'|'*l+' '+t);last=t
+    for l,t,_ in P:
+        if l==9: continue
+        # أرقام الحواشي
+        if not l: t=re.sub(r'\((\d+)\)','',t);t=re.sub(r'(?<=[\u0621-\u064A"»)\]}.،؛:])\d{1,3}(?![\d\]])','',t);t=re.sub(r'(?<=["»)}]) \d{1,2}(?=[ .،]|$)','',t)
+        t=re.sub(r'\[\s*\]|(?<=[\u0621-\u064A]) \d{1,2}(?= [\u0621-\u064A])(?! -)','',t)
+        t=one(t)
+        if not re.sub(PG,'',t).strip(' .-…'):
+            if re.search(PG,t): out.append('# '+t)
+            continue
+        if l:
+            if k=='sadratafsir':
+                m=re.match(r'\[(\d+)\.([\d\-, ]+)\]',t)
+                if m: put(2,'الآية '+m[2].strip() if '-' not in m[2] else 'الآيات '+m[2].strip().replace('-',' إلى '));continue
+                t=re.sub(r'^\[\d+ - |\]','',t)
+            t=re.sub(r'^\d+ ?- ?|[\[\]]','',t).strip(' .:-')
+            if t in('المجلد الأول','المجلد الثاني','المجلد الثالث','المجلد الرابع') or t=='مدخل' or not t: continue
+            l=1 if re.match('كتاب|القسم|مقدمة|المقدمة',t) or k in('risala','waraqat','alfiyya','sadratafsir','shujac') else 2
+            put(l,t);continue
+        parts=[t]
+        if k=='asfar': parts=re.split(rf'(?<!في)(?<!هذا)(?<!من)(?<!كل)(?<!وفي) (?=(?:فصل|الفصل {OR}) في |(?:الموقف|المرحلة|الباب|الفن) {OR} في )',t)
+        if k=='asfar': parts=[y for x in parts for y in re.split(r'(?<=بسم الله الرحمن الرحيم) (?=المرحلة|السفر|الموقف|واما المطالب|الباب)',x)]
+        for t in parts:
+            h=next(((a,m) for a,p in HD for m in [re.match(r'(?:\[|\()?(?:'+p+')',t)] if m),None)
+            if not h: put(0,t);continue
+            W=re.sub(PG,'',t).split();a=h[0]
+            if a==1 and k in('lumca','sharaic') and h[1][0].find('كتاب') in range(0,7):
+                put(1,re.sub(r'^\(?\d*\)? ?\(?','',h[1][0]).strip(' ()'));z=t[h[1].end():].strip(' ):.،')
+                if z: put(0,z)
+                continue
+            if len(W)<=14: put(a,re.sub(r'^\(?\d*\)? ?\(?(?=كتاب)','',one(re.sub(PG,'',t))).strip(' :.،()[]')); [out.append('# '+g) for g in re.findall(PG,t)];continue
+            T=one(re.sub(PG,'',t));c=re.match(r'(.{12,95}?)[:.،؛](?=\s)',T)
+            if c and len(c[1].split())>2 and len(c[1].split())<15: T=c[1]
+            else: T=' '.join(W[:9])+'…'
+            put(a,re.sub(r'[\[\]]','',T).strip(' :()'));put(0,t)
+    i=next(i for i,x in enumerate(out) if not re.fullmatch('# '+PG,x));return '\n'.join(out[i:])
+if __name__=='__main__':
+    K=sys.argv[2:] or list(B)
+    H.SRC.update({k:prep(k) for k in K});H.B={k:0 for k in B};H.run(K,len(K)==len(B))

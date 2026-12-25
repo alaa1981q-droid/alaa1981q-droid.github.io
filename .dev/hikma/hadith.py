@@ -27,9 +27,12 @@ def clean(t):
     t=re.sub(r'<a?[^<>]*">|&[lg]t;|[|#]|\bAUTO\b|\bN\b(?= \()|ms\d+|\\ ?\d+ ?\\|\[\d+\]|\[ص: ?\d+\]|\\',' ',t).replace('@QB@','{').replace('@QE@','}')
     t=re.sub(r'(?<=\S)\s*\(\d{1,3}\)(?!\s*-)(?!\s*\d+ -)','',t) # أرقام الحواشي، ويبقى ترقيم الحديث في أول الفقرة
     t=re.sub(r'\s\*\s|^\*\s|\s\*$|%~%|~~',' ',t);t=one(t.replace('<','{').replace('>','}'));t=re.sub(r' ([،؛:؟.])(?=\s|$)',r'\1',t);return t.replace('( ','(').replace(' )',')')
+SRC={}
 def book(k):
+    if k in SRC: return parse(k,SRC[k],2) # نص مجهّز من ilm.py
     n,bare=B[k];f=[x for x in glob.glob(f'{O}/*/data/*/*/{n}*') if not x.endswith('.yml')];assert len(f)==1,(k,f)
-    s=open(f[0],encoding='utf8').read().split('#META#Header#End#')[1]
+    return parse(k,open(f[0],encoding='utf8').read().split('#META#Header#End#')[1],bare)
+def parse(k,s,bare):
     s=s.replace('\ufeff','')
     s=re.sub(r'^#{2,3} ?(\|+)',r'### \1 ',s,flags=re.M);s=re.sub(r'^# NoteV\d+P\d+N\d+ ',r'### || ',s,flags=re.M) # عناوين بلا العلامة المعتادة
     s=re.sub(r'@QUR@[\d.]+@\d+|<a [^>]*>|</a>|NoteV\d+P\d+N\d+',' ',s)
@@ -81,7 +84,7 @@ def book(k):
         for x in b:
             y=clean(PG.sub(' ',x));p=[(int(a),int(c)) for a,c in PG.findall(x) if int(c)]
             if y.strip(' .-*'):
-                if Q and not re.match(r'\(?\d',y) and Q[-1][0] and (bare or not re.search(r'[.:؟!»"}\])…]$',Q[-1][0])): Q[-1][0]+=' '+y;Q[-1][1]+=p
+                if Q and not re.match(r'\(?\d',y) and Q[-1][0] and bare<2 and (bare or not re.search(r'[.:؟!»"}\])…]$',Q[-1][0])): Q[-1][0]+=' '+y;Q[-1][1]+=p
                 else: Q.append([y,p])
             elif Q: Q[-1][1]+=p
             elif p: Q.append(['',p])
@@ -136,8 +139,8 @@ def book(k):
             I.append([l if first else 0,t if first else '',part[0][2][0],part[0][2][1],fn,len(F),len(part)]);F.append(a);sz+=z;first=False;last=part[-1][2]
     fl();json.dump(I,open(f'{D}/{k}.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
     d1=src-got;return k,len([x for x in I if x[0]==1]),len([x for x in I if x[0]]),fn,U,sum(d1.values()),sum((got-src).values()),sum(src.values()),d1.most_common(12)
-if __name__=='__main__':
-    K=sys.argv[2:] or list(B);os.makedirs(D,exist_ok=True)
+def run(K,full):
+    os.makedirs(D,exist_ok=True)
     with Pool(4) as p: R=p.map(book,K,chunksize=1)
     base={};N=0;post={}
     for k,a,b,fn,U,l,g,t,mc in R:
@@ -148,7 +151,7 @@ if __name__=='__main__':
                 if w not in post: post[w]=array.array('I')
                 post[w].append(N)
             N+=1
-    if len(K)<len(B): sys.exit()
+    if not full: return
     stop=sorted((w for w in post if len(post[w])>N*.09),key=lambda w:-len(post[w]));print('N',N,'كلمات',len(post),'شائعة',[(w,len(post[w])) for w in stop])
     X=D+'/x';shutil.rmtree(X,ignore_errors=True);os.makedirs(X);sh=[[] for _ in range(1024)]
     for w in post:
@@ -165,3 +168,4 @@ if __name__=='__main__':
             H[w]=[s,len(post[w])]
         h=json.dumps(H,ensure_ascii=False,separators=(',',':')).encode();o=len(h).to_bytes(4,'little')+h+b;tot+=len(o);open(f'{X}/{i}.bin','wb').write(o)
     json.dump({'base':base,'n':N,'stop':stop},open(D+'/m.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'));print('فهرس',tot//1000,'KB')
+if __name__=='__main__': K=sys.argv[2:] or list(B);run(K,len(K)==len(B))
