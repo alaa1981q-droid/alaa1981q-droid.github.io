@@ -166,3 +166,4 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 #adm{color:var(--gold2)!important}#adm i{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#c23b2e;color:#fff;font:600 13.5px/1 var(--sans)}[data-at=idara] #adm{box-shadow:inset 0 -2px var(--gold)}#re{margin-top:18px}
 @media(max-width:430px){#bar{padding-inline:10px}#bar nav{gap:0}#bar nav a{padding:9px 6px;font-size:14px}.home{font-size:18px}}
 #ph{margin-top:18px}#qr{margin-top:18px;padding:18px;border:2px solid var(--gold);border-radius:16px;background:var(--panel);text-align:center}#qr svg{width:min(100%,320px);height:auto;border-radius:10px;background:#fff}
+.pg1 h1{font-size:clamp(28px,5vw,44px);color:var(--gold2)}.pg1 h2{margin:34px 0 8px;font-size:27px;color:var(--gold2)}.pg1 ul{padding-inline-start:22px;line-height:2.1}.pg1 li a{text-decoration:underline}

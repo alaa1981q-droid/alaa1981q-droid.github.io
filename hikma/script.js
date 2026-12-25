@@ -107,7 +107,7 @@
   $("#uCat").innerHTML = '<option value="">اختر القسم</option>' + S.cats.map((c) => `<option>${esc(c)}</option>`).join("") + "<option>قسم آخر</option>";
 
   // الصفحات بعنوان الرابط، فزر الرجوع في الهاتف يعمل خطوة خطوة
-  let was = "", from = null; const Y = {};
+  const TT = document.title; let was = "", from = null; const Y = {};
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
     const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115, ni = h.match(/^n-([mkrh])-(\d+)$/), hb = h.match(/^hb-(\w+?)(?:-(\d+))?$/), hr = h.match(/^h-(\w+)-(\d+)(?:-(\d+))?$/), hk = (x) => x && HADITH.has(x[1]);
@@ -129,7 +129,7 @@
     if (v === "idara") IDARA.open();
     document.querySelectorAll("[data-v]").forEach((e) => (e.hidden = !e.dataset.v.split(" ").includes(v)));
     document.body.dataset.at = v;
-    document.title = (b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "hadith" || v === "hbook" ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "بيت الحكمة";
+    document.title = v === "gate" ? TT : (b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "hadith" || v === "hbook" ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "بيت الحكمة";
     if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || ((was === "sura" || ((was === "nitem" || was === "hread") && v !== was) || (was === "hbook" && v === "hadith")) && v !== "gate") ? Y[v] || 0 : 0);
     was = v;
     if (v === "hbook") { if (was !== "hbook") $("#hbF input").value = ""; HADITH.book(hb[1], hb[2] || ""); }
