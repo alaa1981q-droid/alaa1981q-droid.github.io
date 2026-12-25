@@ -127,7 +127,7 @@
   $("#tfX").onclick = () => { history.replaceState(null, "", "#q-" + S); shut(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape" && at) $("#tfX").click(); });
 
-  $("#tafs").innerHTML = GR.map((g, i) => `<h3>${g}</h3><div class="tg">${T.filter((t) => t[4] === i).map((t) => `<a class="vol v${i}" href="#t-${t[0]}"><b>${t[1]}</b><span>${t[2]}</span><small>${t[3]}</small></a>`).join("")}</div>`).join("");
+  $("#tafs").innerHTML = GR.map((g, i) => `<h3>${g}</h3><div class="tg">${T.filter((t) => t[4] === i).map((t) => `<a class="book" href="#t-${t[0]}">${jild(T.indexOf(t) + 1, t[1], t[2], ar(t[3]))}</a>`).join("")}</div>`).join("");
 
   window.QURAN = {
     list, sura, shut, T, stat,

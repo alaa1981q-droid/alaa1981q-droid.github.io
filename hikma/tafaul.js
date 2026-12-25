@@ -1,0 +1,80 @@
+// تفاعل الزائر: الاقتباس مع المصدر، وبيانات الكتاب، والتعليقات والأسئلة والاقتراحات
+(function () {
+  const $ = (s) => document.querySelector(s), HOME = "https://alaa1981q-droid.github.io/hikma/";
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const copy = (t, b) => { const old = b.dataset.old || (b.dataset.old = b.textContent); navigator.clipboard.writeText(t).then(() => { b.textContent = "✓ نُسخ"; }, () => { b.textContent = "تعذّر النسخ"; }).then(() => setTimeout(() => { b.textContent = old; if (b.id === "cite") b.hidden = true; }, 1400)); };
+
+  /* الاقتباس: يحدد القارئ أي نص في صفحات القراءة، فيظهر زر ينسخه مع مصدره */
+  const TXT = (e) => (e ? e.textContent.trim() : "");
+  function source(box, r) {
+    const el = (n) => (n.nodeType === 1 ? n : n.parentElement);
+    if (box.id === "sura") {
+      const A = [...box.querySelectorAll(".mus a")].filter((a) => r.intersectsNode(a)).map((a) => TXT(a.querySelector(".no")).slice(1));
+      return A.length ? TXT(box.querySelector("h2")) + (A.length > 1 ? `، الآيات ${A[0]} إلى ${A[A.length - 1]}` : `، الآية ${A[0]}`) : "";
+    }
+    if (box.id === "tfB") { const k = $("#tfC [aria-pressed=true]"), t = k && QURAN.T.find((x) => x[0] === k.dataset.tf); return t ? `${t[1]}، ${t[2]}، ${TXT($("#tfT"))}` : ""; }
+    if (box.id === "nI") return "نهج البلاغة، " + TXT(box.querySelector("h2"));
+    let p = el(r.startContainer).closest("#hT > *"), g = ""; while (p && !g) { if (p.className === "pg") g = TXT(p).replace(/\D*([٠-٩]+).*/, "$1"); p = p.previousElementSibling; }
+    const h = TXT(box.querySelector("h3")).replace(/[٠-٩]+$/, (x) => g || x), i = h.lastIndexOf("، ج "), b = TXT(box.querySelector("h2"));
+    return i < 0 ? h : h.slice(0, i) + "، " + b + h.slice(i);
+  }
+  let pick = null, wait = 0; const C = $("#cite");
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(wait); wait = setTimeout(() => {
+      const s = getSelection(), n = s.rangeCount && s.getRangeAt(0).commonAncestorContainer, box = n && (n.nodeType === 1 ? n : n.parentElement).closest("#sura,#tfB,#nI,#hT");
+      const t = String(s).replace(/\u06DD?[٠-٩]*\u06DD[٠-٩]*/g, " ").replace(/\s+/g, " ").trim();
+      if (!box || t.length < 4) { if (!C.dataset.old || C.textContent === C.dataset.old) C.hidden = true; return; }
+      const src = source(box, s.getRangeAt(0)); pick = src && `«${t}»\n[${src}]`; C.hidden = !src;
+    }, 250);
+  });
+  C.onpointerdown = (e) => e.preventDefault(); // حتى لا يزول التحديد
+  C.onclick = () => pick && copy(pick, C);
+  addEventListener("hashchange", () => (C.hidden = true));
+
+  /* بيانات الكتاب وصيغة الإحالة إليه */
+  function data(b, n) {
+    const who = b.author || b.by.replace(/^(تأليف|إعداد) /, "");
+    const ref = `${who}، ${b.title}، بيت الحكمة، ${HOME}#k-${b.id}`;
+    data.ref = ref;
+    return `<dl class="inf"><div><dt>${/^إعداد/.test(b.by) ? "إعداد" : "المؤلف"}</dt><dd>${esc(who)}</dd></div><div><dt>القسم</dt><dd><a href="#qism-${encodeURIComponent(b.cat)}">${esc(b.cat)}</a></dd></div>${n ? `<div><dt>الأجزاء</dt><dd>${n}</dd></div>` : ""}</dl><button class="btn" id="ref">انسخ بيانات الكتاب للمراجع</button>`;
+  }
+  $("#book").onclick = (e) => { if (e.target.id === "ref") copy(data.ref, e.target); };
+
+  /* الرسائل: تعمل متى صار برنامج الاستلام يعرفها (القائمة فيها c) */
+  const TK = "hikma_sent", mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  const call = (o) => fetch(SITE.upload, { method: "POST", body: JSON.stringify(o) }).then((r) => r.json());
+  let L = mem("hikma_say"), cur = null;
+  const row = (m) => `<article class="kl"><small>${m.n ? esc(m.n) : "قارئ"}</small><p>${esc(m.x)}</p>${m.r ? `<p class="rd"><b>جواب المكتبة</b>${esc(m.r)}</p>` : ""}</article>`;
+  async function send(F, k, b) {
+    const M = F.querySelector(".say2"), B = F.querySelector("button"), x = F.x.value.trim();
+    M.className = "say2";
+    if (x.length < 3) { M.textContent = "اكتب رسالتك أولًا."; return; }
+    B.disabled = true; M.textContent = "";
+    try {
+      const r = await call({ a: "say", k, b, n: F.n.value, x });
+      if (r.er) M.textContent = r.er === "full" ? "الرسائل كثيرة اليوم. أعد المحاولة غدًا." : "لم تُرسل. أعد المحاولة.";
+      else { mem(TK, [...(mem(TK) || []), r.t].slice(-50)); F.reset(); M.className = "say2 good"; M.textContent = k === "c" ? "✅ وصل تعليقك، ويظهر هنا بعد المراجعة." : "✅ وصلت رسالتك، والرد يظهر لك في صفحة «اسأل أو اقترح»."; if (k !== "c") { label(); own(); } }
+    } catch (e) { M.textContent = "تعذّر الإرسال. تأكد من الإنترنت ثم أعد المحاولة."; }
+    B.disabled = false;
+  }
+  function klam(b) {
+    cur = b; const K = $("#klam"); if (!L) { K.innerHTML = ""; return; }
+    const A = L.filter((m) => m.k === "c" && m.b === b.id);
+    K.innerHTML = `<h3>آراء القرّاء</h3>${A.map(row).join("") || '<p class="mid0">لا توجد تعليقات بعد. كن أول من يكتب رأيه.</p>'}<form novalidate><label><span>اسمك (اختياري)</span><input name="n" maxlength="40"></label><label><span>تعليقك على الكتاب</span><textarea name="x" rows="3" maxlength="600"></textarea></label><p class="say2" role="alert"></p><button class="btn gold">أرسل التعليق</button></form>`;
+    K.querySelector("form").onsubmit = (e) => { e.preventDefault(); send(e.target, "c", b.id); };
+  }
+  const R = $("#rsF"), label = () => ($("#rsL").textContent = { s: "سؤالك", m: "اقتراحك", i: "رسالتك" }[R.k.value]);
+  R.k.forEach((r) => (r.onchange = label));
+  R.onsubmit = (e) => { e.preventDefault(); if (L) send(R, R.k.value, ""); };
+  async function own() {
+    const t = mem(TK) || []; if (!t.length) return;
+    try { const r = await call({ a: "mine", t }); $("#rsM").innerHTML = (r.c || []).length ? "<h3>رسائلك</h3>" + r.c.map((m) => `<article class="kl"><small>${m.r ? "وصل الرد" : m.st === "wait" ? "بانتظار المراجعة" : "قُرئت"}</small><p>${esc(m.x)}</p>${m.r ? `<p class="rd"><b>جواب المكتبة</b>${esc(m.r)}</p>` : ""}</article>`).join("") : ""; } catch (e) {}
+  }
+  function qs() { const Q = (L || []).filter((m) => m.k === "s"); $("#rsQ").innerHTML = Q.length ? "<h3>أسئلة القرّاء</h3>" + Q.map(row).join("") : ""; R.querySelector("button").disabled = !L; if (!L) R.querySelector(".say2").textContent = "تُفتح الرسائل قريبًا."; else if (R.querySelector(".say2").textContent.includes("قريبًا")) R.querySelector(".say2").textContent = ""; }
+  const links = () => document.querySelectorAll("[data-say]").forEach((e) => (e.hidden = !L));
+  links();
+  window.TAF = {
+    data, klam, open() { label(); qs(); own(); },
+    got(c) { const was = !!L; L = Array.isArray(c) ? c : null; mem("hikma_say", L); links(); const v = document.body.dataset.at; if (v === "rasil") qs(); if (v === "book" && cur && !($("#klam").contains(document.activeElement) && was)) { const f = $("#klam form"); if (!f || !f.x.value) klam(cur); } },
+  };
+})();

@@ -24,12 +24,15 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 
 function run_(q) {
   try {
-    if (q.a === 'list') return { ok: 1, b: db_().filter(function (b) { return b.st === 'ok'; }).map(pub_).reverse() };
+    if (q.a === 'list') return { ok: 1, b: db_().filter(function (b) { return b.st === 'ok'; }).map(pub_).reverse(),
+      c: say_().filter(function (m) { return m.st === 'ok'; }).slice(-300).map(function (m) { return { k: m.k, b: m.b, n: m.n, x: m.x, r: m.r || '', t: m.t }; }).reverse() };
     if (q.a === 'mine') {
       var tk = (q.t || []).slice(0, 50).map(function (t) { return sha_(String(t)); });
       return { ok: 1, b: db_().filter(function (b) { return b.st !== 'up' && tk.indexOf(b.tk) >= 0; })
-        .map(function (b) { return { title: b.title, st: b.st, note: b.note || '' }; }) };
+        .map(function (b) { return { title: b.title, st: b.st, note: b.note || '' }; }),
+        c: say_().filter(function (m) { return tk.indexOf(m.tk) >= 0; }).map(function (m) { return { k: m.k, x: m.x, r: m.r || '', st: m.st }; }).reverse() };
     }
+    if (q.a === 'say') return write_(q);
     if (q.a === 'new') return new_(q);
     if (q.a === 'part') return part_(q);
     if (q.a === 'end') return end_(q);
@@ -40,9 +43,11 @@ function run_(q) {
     if (q.a === 'get') return get_(q);
     if (q.a === 'moved') return moved_(q);
     if (q.a === 'dropped') return dropped_(q);
-    if (q.a === 'admin' || q.a === 'do') {
+    if (q.a === 'admin' || q.a === 'do' || q.a === 'msg') {
       if (sha_(String(q.k || '')) !== PropertiesService.getScriptProperties().getProperty('key')) return { er: 'key' };
-      return q.a === 'admin' ? { ok: 1, b: db_().filter(function (b) { return b.st !== 'up' && b.st !== 'no'; }).map(adm_).reverse() } : do_(q);
+      if (q.a === 'msg') return msg_(q);
+      return q.a === 'admin' ? { ok: 1, b: db_().filter(function (b) { return b.st !== 'up' && b.st !== 'no'; }).map(adm_).reverse(),
+        c: say_().map(function (m) { return { id: m.id, k: m.k, b: m.b, n: m.n, x: m.x, r: m.r || '', st: m.st, t: m.t }; }).reverse() } : do_(q);
     }
     return { er: 'bad' };
   } catch (x) { console.error(x && x.stack || x); return { er: 'err' }; }
@@ -65,6 +70,35 @@ function new_(q) {
     d.push(b);
     return { d: d, r: { ok: 1, id: b.id, t: tk, part: PART } };
   });
+}
+
+// الرسائل: c تعليق على كتاب، s سؤال، m اقتراح، i رسالة للإدارة. لا يظهر شيء للزوار قبل الموافقة
+function write_(q) {
+  var m = { k: String(q.k || ''), b: String(q.b || ''), n: txt_(q.n, 40), x: txt_(q.x, 600) };
+  if (!/^[csmi]$/.test(m.k) || m.x.length < 3 || !/^\w{0,40}$/.test(m.b) || (m.k === 'c' && !m.b)) return { er: 'bad' };
+  var first = false;
+  var r = lock_(function (d) {
+    var now = Date.now();
+    if (d.filter(function (x) { return x.st === 'wait'; }).length >= 200 || d.filter(function (x) { return x.t > now - 864e5; }).length >= 100) return { d: d, r: { er: 'full' } };
+    first = !d.some(function (x) { return x.st === 'wait'; });
+    var tk = Utilities.getUuid();
+    m.id = Utilities.getUuid().replace(/-/g, '').slice(0, 16); m.tk = sha_(tk); m.t = now; m.st = 'wait';
+    d.push(m);
+    return { d: d.slice(-3000), r: { ok: 1, t: tk } };
+  }, 1);
+  // بريد واحد لأول رسالة تنتظر، حتى لا يمتلئ البريد
+  if (r.ok && first) try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'رسالة جديدة في المكتبة', m.x + '\n\nافتح صفحة الإدارة:\n' + SITE + 'idara/'); } catch (x) { console.error(x); }
+  return r;
+}
+// ok ينشرها، done يحفظ الرد لصاحبها فقط، no يحذفها
+function msg_(q) {
+  return lock_(function (d) {
+    var m = d.filter(function (x) { return x.id === q.id; })[0];
+    if (!m || !/^(ok|done|no)$/.test(q.st) || (q.st === 'ok' && !/^[cs]$/.test(m.k))) return { d: d, r: { er: 'bad' } };
+    if (q.st === 'no') return { d: d.filter(function (x) { return x !== m; }), r: { ok: 1 } };
+    m.st = q.st; m.r = txt_(q.r, 1000);
+    return { d: d, r: { ok: 1 } };
+  }, 1);
 }
 
 function mineUp_(q) { return db_().filter(function (x) { return x.id === q.id && x.st === 'up' && x.tk === sha_(String(q.t || '')); })[0]; }
@@ -165,13 +199,14 @@ function folder_() {
   if (id) return DriveApp.getFolderById(id);
   var f = DriveApp.createFolder('مكتبة الشيخ علاء - كتب الزوار'); P.setProperty('folder', f.getId()); return f;
 }
-function file_() {
-  var P = PropertiesService.getScriptProperties(), id = P.getProperty('db');
+function file_(say) {
+  var P = PropertiesService.getScriptProperties(), k = say ? 'say' : 'db', id = P.getProperty(k);
   if (id) return DriveApp.getFileById(id);
-  var f = folder_().createFile('fihrist.json', '[]', 'application/json'); P.setProperty('db', f.getId()); return f;
+  var f = folder_().createFile(say ? 'rasail.json' : 'fihrist.json', '[]', 'application/json'); P.setProperty(k, f.getId()); return f;
 }
 function db_() { return JSON.parse(file_().getBlob().getDataAsString() || '[]'); }
-function lock_(fn) {
+function say_() { return JSON.parse(file_(1).getBlob().getDataAsString() || '[]'); }
+function lock_(fn, say) {
   var L = LockService.getScriptLock(); L.waitLock(25000);
-  try { var x = fn(db_()); file_().setContent(JSON.stringify(x.d)); return x.r; } finally { L.releaseLock(); }
+  try { var x = fn(say ? say_() : db_()); file_(say).setContent(JSON.stringify(x.d)); return x.r; } finally { L.releaseLock(); }
 }

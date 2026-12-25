@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <header id="bar">
@@ -38,6 +38,7 @@
         <a href="#maktaba"><small>مكتبة</small><b>الشيخ علاء المطوري</b><em id="nMine"></em></a>
         <a href="#ukhra"><small>مكتبات</small><b>المؤلفين الآخرين</b><em id="nOth"></em></a>
       </nav>
+      <p id="more"><a href="#aqsam">أقسام الكتب</a><a href="#rasil" data-say hidden>اسأل أو اقترح</a></p>
       <div data-khatm></div>
     </div>
   </section>
@@ -48,7 +49,7 @@
     <div id="shelf"></div>
     <section id="invite" hidden>
       <h2>هنا مكان كتابك</h2>
-      <p>هذا القسم لكتب المؤلفين الآخرين. ارفع كتابك بصيغة PDF، وبعد أن توافق عليه إدارة المكتبة يظهر هنا باسمك.</p>
+      <p>هذا القسم لكتب المؤلفين الآخرين. ارفع كتابك بصيغة PDF، وبعد أن توافق عليه إدارة المكتبة يظهر هنا في «كتب متفرقة». ومن ينشر ٢٥ مجلدًا تُفتح له مكتبة خاصة باسمه.</p>
       <a class="btn gold big" href="#raf">ارفع كتابًا</a>
     </section>
     <div id="ayat"></div><div id="kalam"></div><div id="riw"></div>
@@ -109,9 +110,29 @@
     <div id="tfC"></div><div id="tfB" tabindex="0"></div>
   </aside>
 
+  <main class="wrap" data-v="aqsam" hidden>
+    <a class="back" href="#">→ رجوع إلى بيت الحكمة</a>
+    <h2 class="big">أقسام الكتب</h2><p class="mid">كل كتب المكتبة مرتبة بحسب موضوعها.</p>
+    <div id="aq"></div>
+  </main>
+  <main class="wrap narrow" data-v="rasil" hidden>
+    <a class="back" href="#">→ رجوع إلى بيت الحكمة</a>
+    <h2>اسأل أو اقترح</h2>
+    <p>رسالتك تصل إلى إدارة المكتبة، والرد يظهر لك هنا على هذا الجهاز.</p>
+    <form id="rsF" novalidate>
+      <div class="who w3"><label><input type="radio" name="k" value="s" checked /><span>سؤال</span></label><label><input type="radio" name="k" value="m" /><span>اقتراح</span></label><label><input type="radio" name="k" value="i" /><span>رسالة للإدارة</span></label></div>
+      <label><span>اسمك (اختياري)</span><input name="n" maxlength="40" /></label>
+      <label><span id="rsL">سؤالك</span><textarea name="x" rows="5" maxlength="600"></textarea></label>
+      <p class="say2" role="alert"></p>
+      <button class="btn gold big">أرسل</button>
+    </form>
+    <div id="rsM"></div><div id="rsQ"></div>
+  </main>
+  <button class="btn gold" id="cite" hidden>انسخ مع المصدر</button>
+
   <main class="wrap" data-v="book" hidden>
     <a class="back" id="bk" href="#maktaba">→ رجوع إلى المكتبة</a>
-    <div id="book"></div>
+    <div id="book"></div><div id="klam"></div>
   </main>
 
   <main class="wrap narrow" data-v="about" hidden>
@@ -123,7 +144,7 @@
 
   <main class="wrap narrow" data-v="up" hidden>
     <h2>ارفع كتابًا إلى المكتبة</h2>
-    <p>يصل الكتاب إلى إدارة المكتبة أولًا، ويظهر للزوار بعد مراجعته والموافقة عليه.</p>
+    <p>يصل الكتاب إلى إدارة المكتبة أولًا، ويظهر للزوار بعد مراجعته والموافقة عليه. الكتاب والكتابان يُنشران في «كتب متفرقة»، ومن ينشر ٢٥ مجلدًا تُفتح له مكتبة خاصة باسمه.</p>
     <p id="soon">استقبال الكتب يُفتح قريبًا.</p>
     <form id="upF" novalidate>
       <div class="who"><label><input type="radio" name="who" value="me" checked /><span>أنا المؤلف</span></label><label><input type="radio" name="who" value="other" /><span>لمؤلف آخر</span></label></div>
@@ -139,11 +160,12 @@
     <div id="mine"></div>
   </main>
 
-  <script src="data.js?v=15"></script>
-  <script src="quran.js?v=15"></script>
-  <script src="nahj.js?v=15"></script>
-  <script src="hadith.js?v=15"></script>
-  <script src="script.js?v=15"></script>
+  <script src="data.js?v=16"></script>
+  <script src="quran.js?v=16"></script>
+  <script src="nahj.js?v=16"></script>
+  <script src="hadith.js?v=16"></script>
+  <script src="tafaul.js?v=16"></script>
+  <script src="script.js?v=16"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

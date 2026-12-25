@@ -28,7 +28,7 @@
   const name = (I, i) => { let j = i; while (j && !I[j][0]) j--; return I[j][1] + (j < i ? " (تابع)" : ""); };
   const kit = (I, i) => { while (i && I[i][0] !== 1) i--; return i; };
 
-  $("#hdL").innerHTML = GR.map((g, i) => `<h3>${g}</h3><div class="tg">${B.filter((b) => b[4] === i).map((b) => `<a class="vol v${i ? 1 : 0}" href="#hb-${b[0]}"><b>${b[1]}</b><span>${b[2]}</span><small>${b[3]}</small></a>`).join("")}</div>`).join("");
+  $("#hdL").innerHTML = GR.map((g, i) => `<h3>${g}</h3><div class="tg">${B.filter((b) => b[4] === i).map((b) => `<a class="book" href="#hb-${b[0]}">${jild(B.indexOf(b), b[1], b[2], b[3])}</a>`).join("")}</div>`).join("");
 
   // صفحة كتاب: أقسامه، ثم أبواب القسم
   async function book(k, c) {
@@ -115,5 +115,5 @@
       A.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.b) { st.k = st.k === b.dataset.b ? "" : b.dataset.b; find(q, A, extra); } if (b.dataset.cp) navigator.clipboard.writeText(b.dataset.cp).then(() => { b.textContent = "✓ نُسخت"; }, () => { b.textContent = "تعذّر النسخ"; }); };
     } catch (e) { if (me === st.n) A.innerHTML = ERR; }
   }
-  window.HADITH = { book, read, find, has: (k) => !!bk(k), only(k) { st.k = k; st.keep = 1; }, stop() { st.n++; } };
+  window.HADITH = { B, book, read, find, has: (k) => !!bk(k), only(k) { st.k = k; st.keep = 1; }, stop() { st.n++; } };
 })();

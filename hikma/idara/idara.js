@@ -4,7 +4,7 @@
   // المفتاح يصل في رابط البريد بعد #، ويُحفظ في هذا الجهاز ثم يُزال من العنوان
   const m = location.hash.match(/k=([0-9a-f]{64})/);
   if (m) { localStorage.setItem(KEY, m[1]); history.replaceState(null, "", location.pathname); }
-  let B = [], tab = "wait", busy = 0;
+  let B = [], C = [], tab = "wait", busy = 0;
   const msg = (t) => ($("#msg").textContent = t);
   const call = (o) => fetch(SITE.upload, { method: "POST", body: JSON.stringify({ ...o, k: localStorage.getItem(KEY) }) }).then((r) => r.json());
 
@@ -15,15 +15,16 @@
     try {
       const r = await call({ a: "admin" });
       if (r.er) return msg(r.er === "key" ? "هذا الرابط لم يعد صالحًا. افتح آخر رابط وصل إلى بريد المكتبة." : "تعذّر التحميل. اضغط «حدّث».");
-      B = r.b; draw();
+      B = r.b; C = r.c || []; draw();
     } catch (e) { msg("تعذّر الاتصال. تأكد من الإنترنت ثم اضغط «حدّث»."); }
   }
   function draw() {
     document.querySelectorAll("[data-t]").forEach((e) => {
-      const n = B.filter((b) => b.st === e.dataset.t).length;
-      e.textContent = { wait: "بانتظارك", ok: "منشور", back: "مُرجَع" }[e.dataset.t] + (n ? " (" + n + ")" : "");
+      const n = e.dataset.t === "say" ? C.filter((m) => m.st === "wait").length : B.filter((b) => b.st === e.dataset.t).length;
+      e.textContent = { wait: "بانتظارك", ok: "منشور", back: "مُرجَع", say: "الرسائل" }[e.dataset.t] + (n ? " (" + n + ")" : "");
       e.setAttribute("aria-pressed", e.dataset.t === tab);
     });
+    if (tab === "say") return says();
     const L = B.filter((b) => b.st === tab);
     msg(L.length ? "" : { wait: "لا يوجد كتاب ينتظر المراجعة.", ok: "لا يوجد كتاب منشور للزوار بعد.", back: "لا يوجد كتاب مُرجَع." }[tab]);
     $("#list").innerHTML = L.map((b) => `<form class="card" data-id="${esc(b.id)}">
@@ -38,6 +39,17 @@
       ${b.st === "ok" ? '<button class="btn" data-do="wait">أوقف نشره</button>' : ""}
       <button class="btn" data-ask="no">احذفه</button></div><div class="ask" hidden></div></form>`).join("");
   }
+  // الرسائل والتعليقات: الجديدة أولًا
+  function says() {
+    msg(C.length ? "" : "لا توجد رسائل بعد.");
+    const bk = (i) => { const b = SITE.books.concat(SITE.samarrai).find((x) => x.id === i) || B.find((x) => "z" + x.id === i); return b ? " على كتاب «" + esc(b.title) + "»" : ""; };
+    $("#list").innerHTML = [...C.filter((m) => m.st === "wait"), ...C.filter((m) => m.st !== "wait")].map((m) => `<form class="card" data-id="${esc(m.id)}" data-msg="1">
+      <small>${{ c: "تعليق", s: "سؤال", m: "اقتراح", i: "رسالة لك" }[m.k] || ""}${m.b ? bk(m.b) : ""}، ${m.n ? esc(m.n) : "بلا اسم"}، ${new Date(m.t).toLocaleDateString("ar-IQ")}${{ ok: "، ✅ منشور", done: "، تمّ" }[m.st] || ""}</small>
+      <b>${esc(m.x)}</b>
+      <label><span>ردّك (اختياري)</span><textarea name="r" rows="2" maxlength="1000">${esc(m.r)}</textarea></label>
+      <div class="acts">${m.k === "c" || m.k === "s" ? `<button class="btn gold" data-do="ok">${m.st === "ok" ? "احفظ الرد" : "انشره مع الرد"}</button>` : ""}<button class="btn${m.k === "c" || m.k === "s" ? "" : " gold"}" data-do="done">${m.st === "ok" ? "أوقف نشره" : "الرد لصاحبه فقط"}</button>
+      <button class="btn" data-ask="no">احذفه</button></div><div class="ask" hidden></div></form>`).join("");
+  }
   document.querySelector("#tabs").onclick = (e) => { const t = e.target.dataset.t; if (t) { tab = t; draw(); } };
   $("#re").onclick = (e) => { e.preventDefault(); load(); };
   $("#list").onsubmit = (e) => e.preventDefault();
@@ -47,18 +59,18 @@
     if (k) {
       A.hidden = false;
       A.innerHTML = k === "back" ? '<label><span>ملاحظة لصاحب الكتاب</span><textarea name="note" rows="2" maxlength="300" placeholder="مثال: الملف ناقص، ارفعه كاملًا"></textarea></label><button class="btn gold" data-do="back">أرجِعه الآن</button> <button class="btn" data-x>تراجع</button>'
-        : '<p>هل تحذف هذا الكتاب من المكتبة؟</p><button class="btn gold" data-do="no">نعم، احذفه</button> <button class="btn" data-x>تراجع</button>';
+        : (F.dataset.msg ? '<p>هل تحذف هذه الرسالة؟</p>' : '<p>هل تحذف هذا الكتاب من المكتبة؟</p>') + '<button class="btn gold" data-do="no">نعم، احذفه</button> <button class="btn" data-x>تراجع</button>';
       return;
     }
     if ("x" in t.dataset) { A.hidden = true; return; }
     if (!t.dataset.do) return;
     busy = 1; F.style.opacity = 0.5; msg("لحظة…");
-    const o = { a: "do", id: F.dataset.id, st: t.dataset.do };
-    ["title", "author", "cat", "desc", "note"].forEach((n) => { if (F[n] && F[n].value !== undefined) o[n] = F[n].value; });
+    const M = F.dataset.msg, o = { a: M ? "msg" : "do", id: F.dataset.id, st: t.dataset.do };
+    ["title", "author", "cat", "desc", "note", "r"].forEach((n) => { if (F[n] && F[n].value !== undefined) o[n] = F[n].value; });
     try {
       const r = await call(o);
       if (r.er) { F.style.opacity = 1; msg("لم يتمّ. اضغط «حدّث» ثم أعد المحاولة."); }
-      else { await load(); if (tab) msg({ ok: "✅ نُشر الكتاب في «مكتبات أخرى».", back: "✅ أُرجِع الكتاب، وتظهر ملاحظتك لصاحبه.", no: "✅ حُذف الكتاب.", wait: "✅ توقف نشر الكتاب." }[o.st]); }
+      else { await load(); if (tab) msg(M ? { ok: "✅ نُشر للزوار.", done: "✅ وصل ردّك لصاحبه.", no: "✅ حُذفت الرسالة." }[o.st] : { ok: "✅ نُشر الكتاب في المكتبة.", back: "✅ أُرجِع الكتاب، وتظهر ملاحظتك لصاحبه.", no: "✅ حُذف الكتاب.", wait: "✅ توقف نشر الكتاب." }[o.st]); }
     } catch (x) { F.style.opacity = 1; msg("تعذّر الاتصال. تأكد من الإنترنت."); }
     busy = 0;
   };
