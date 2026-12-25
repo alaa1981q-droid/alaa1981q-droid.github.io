@@ -8,37 +8,33 @@
   <link rel="canonical" href="https://alaa1981q-droid.github.io/hikma/" />
   <meta property="og:title" content="مكتبة الشيخ علاء المطوري — بيت الحكمة" />
   <meta property="og:description" content="كتب الشيخ علاء المطوري وقصصه وأعماله في مكان واحد." />
-  <meta property="og:image" content="https://alaa1981q-droid.github.io/shaar/icon-512.png" />
+  <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
-  <main id="gate" data-v="gate">
-    <p class="name">بيت الحكمة</p>
-    <h1>مكتبة الشيخ علاء المطوري</h1>
-    <div class="arch" aria-hidden="true">
-      <svg class="frame" viewBox="0 0 300 380"><path d="M8 380V150C8 74 78 48 150 8c72 40 142 66 142 142v230"/><path d="M20 380V154c0-68 64-92 130-131 66 39 130 63 130 131v226"/></svg>
-      <div class="in"><i></i><i></i><i></i></div>
-      <div class="leaf r"></div><div class="leaf l"></div>
-    </div>
-    <a class="btn gold big" id="enter" href="#maktaba">ادخل المكتبة</a>
-    <nav><a href="#sheikh">عن الشيخ</a><a href="#raf">ارفع كتابًا</a></nav>
-    <div data-khatm></div>
-  </main>
-
   <header id="bar">
     <a href="#" class="home">بيت الحكمة</a>
     <nav><a href="#maktaba" data-n="lib">المكتبة</a><a href="#raf" data-n="up">ارفع كتابًا</a><a href="#sheikh" data-n="about">عن الشيخ</a></nav>
   </header>
 
-  <main class="wrap" data-v="lib" hidden>
-    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" placeholder="ابحث عن كتاب أو مؤلف أو سورة" aria-label="ابحث في المكتبة" /></label>
+  <main data-v="gate lib">
+  <section id="hero">
+    <picture aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="images/qaa-tall.jpg" /><img src="images/qaa-wide.jpg" alt="" fetchpriority="high" /></picture>
+    <div class="say">
+      <p class="name">بيت الحكمة</p>
+      <h1>مكتبة الشيخ <span>علاء المطوري</span></h1>
+      <form class="search" id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن كتاب أو مؤلف" aria-label="ابحث في المكتبة" /><button class="btn gold">ابحث</button></form>
+      <div id="cats"></div>
+    </div>
+    <a id="enter" href="#maktaba">تصفّح الكتب<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></a>
+  </section>
+  <div class="wrap" id="lib">
     <div id="tabs"><button data-tab="mine">كتب الشيخ علاء</button><button data-tab="others">مكتبات أخرى</button></div>
-    <div id="cats"></div>
     <div id="shelf"></div>
     <section id="invite" hidden>
       <h2>هنا مكان كتابك</h2>
@@ -46,6 +42,9 @@
       <a class="btn gold big" href="#raf">ارفع كتابًا</a>
     </section>
     <div id="none" hidden><p>لا يوجد كتاب بهذا الاسم.</p><button class="btn" id="clear">اعرض كل الكتب</button></div>
+    <section id="call"><h2>عندك كتاب؟</h2><p>ارفعه إلى المكتبة بصيغة PDF، ويظهر للقرّاء بعد مراجعته.</p><a class="btn gold big" href="#raf">ارفع كتابًا</a></section>
+    <div data-khatm></div>
+  </div>
   </main>
 
   <main class="wrap" data-v="book" hidden>
@@ -78,8 +77,8 @@
     <div id="mine"></div>
   </main>
 
-  <script src="data.js?v=6"></script>
-  <script src="script.js?v=6"></script>
+  <script src="data.js?v=7"></script>
+  <script src="script.js?v=7"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

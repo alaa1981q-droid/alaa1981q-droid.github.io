@@ -1,0 +1,4 @@
+// يرسم صورة القاعة: node .dev/hikma/qaa.js
+const http=require('http'),fs=require('fs'),{chromium}=require('playwright');
+http.createServer((q,r)=>{const p=q.url.startsWith('/three')?'/home/user/usool-deeni/vendor/three.min.js':__dirname+'/qaa.html';r.setHeader('content-type',p.endsWith('js')?'text/javascript':'text/html;charset=utf-8');r.end(fs.readFileSync(p))}).listen(8804,async()=>{const b=await chromium.launch();
+await Promise.all([['wide',1920,1080],['tall',900,1600]].map(async([n,w,h])=>{const p=await b.newPage({viewport:{width:w,height:h}});p.on('console',m=>/error/i.test(m.type())&&console.log(m.text()));p.on('pageerror',e=>console.log('ERR',e.message));await p.goto(`http://localhost:8804/?w=${w}&h=${h}`);await p.waitForFunction('window.done',null,{timeout:50000});await p.screenshot({path:`hikma/images/qaa-${n}.jpg`,quality:80,type:'jpeg'})}));await b.close();process.exit()});

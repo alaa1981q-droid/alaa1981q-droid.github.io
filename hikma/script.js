@@ -4,7 +4,6 @@
   const ar = (s) => esc(s).replace(/&#\d+;|\d/g, (d) => (d.length > 1 ? d : "٠١٢٣٤٥٦٧٨٩"[d]));
   // البحث: بلا تشكيل، والهمزات والتاء المربوطة والياء موحّدة
   const norm = (s) => String(s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let all = S.books.concat(S.others);
   const cover = (b) => b.cover ? `<img src="${b.cover}" alt="" loading="lazy">` : `<div class="gen"><i>${esc(b.title)}</i><em>${esc(b.author)}</em></div>`;
   $("#soon").hidden = !!S.upload;
@@ -28,11 +27,15 @@
       return (cat === "الكل" || b.cat === cat) && words.every((w) => t.includes(w));
     });
     $("#shelf").innerHTML = list.map((b) => `<a class="book" href="#k-${b.id}"><span class="cv">${cover(b)}</span><b>${esc(b.title)}</b><small>${b.author ? esc(b.author) + "، " : ""}${esc(b.cat)}${count(b) ? "، " + count(b) : ""}</small></a>`).join("");
+    $("#call").hidden = tab === "others" || !!words.length;
     $("#none").hidden = !!list.length || !words.length;
   }
   $("#tabs").onclick = (e) => { const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; cat = "الكل"; $("#q").value = ""; draw(); } };
-  $("#q").oninput = () => { cat = "الكل"; draw(); };
-  $("#cats").onclick = (e) => { const c = e.target.dataset.cat; if (c) { cat = c; draw(); } };
+  // الكتابة أو اختيار قسم من الواجهة يصغّر القاعة، فتظهر النتائج تحت البحث مباشرة
+  const lib = () => { if (document.body.dataset.at === "gate") location.hash = "maktaba"; };
+  $("#q").oninput = () => { cat = "الكل"; draw(); lib(); };
+  $("#find").onsubmit = (e) => { e.preventDefault(); $("#q").blur(); lib(); };
+  $("#cats").onclick = (e) => { const c = e.target.dataset.cat; if (c) { cat = c; draw(); lib(); } };
   $("#clear").onclick = () => { $("#q").value = ""; cat = "الكل"; draw(); };
   draw();
 
@@ -45,28 +48,20 @@
   $("#uCat").innerHTML = '<option value="">اختر القسم</option>' + S.cats.map((c) => `<option>${esc(c)}</option>`).join("") + "<option>قسم آخر</option>";
 
   // الصفحات بعنوان الرابط، فزر الرجوع في الهاتف يعمل خطوة خطوة
-  let y = 0, was = "";
+  let was = ""; const Y = {};
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
     const v = b ? "book" : h === "maktaba" ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
-    if (was === "lib") y = scrollY;
+    if (was) Y[was] = scrollY;
     if (b) book(b);
-    document.querySelectorAll("[data-v]").forEach((e) => (e.hidden = e.dataset.v !== v));
+    document.querySelectorAll("[data-v]").forEach((e) => (e.hidden = !e.dataset.v.split(" ").includes(v)));
     document.body.dataset.at = v;
-    if (v === "gate") $("#gate").classList.remove("open");
     document.title = (b ? b.title + " — " : "") + "مكتبة الشيخ علاء المطوري";
-    scrollTo(0, v === "lib" && was === "book" ? y : 0);
+    scrollTo(0, was === "book" ? Y[v] || 0 : 0);
     was = v;
   }
   addEventListener("hashchange", show);
   show();
-  $("#enter").onclick = (e) => {
-    if (calm) return;
-    e.preventDefault();
-    $("#gate").classList.add("open");
-    setTimeout(() => (location.hash = "maktaba"), 1150);
-  };
-
   // صفحة الرفع
   const f = $("#upF"), MAX = 20;
   f.who.forEach((r) => (r.onchange = () => { $("#uAl").textContent = f.who.value === "me" ? "اسمك كما يُكتب على الكتاب" : "اسم المؤلف"; }));
