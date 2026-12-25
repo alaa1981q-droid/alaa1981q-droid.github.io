@@ -111,7 +111,7 @@
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
     const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115, ni = h.match(/^n-([mkrh])-(\d+)$/), hb = h.match(/^hb-(\w+?)(?:-(\d+))?$/), hr = h.match(/^h-(\w+)-(\d+)(?:-(\d+))?$/), hk = (x) => x && HADITH.has(x[1]);
-    const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : h === "aqsam" || h === "rasil" ? h : h === "tafasir" ? "tafasir" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
+    const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : h === "aqsam" || h === "rasil" || h === "idara" ? h : h === "tafasir" ? "tafasir" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
     if (b) { book(b); $("#bk").href = "#" + (from && at(from) ? from : S.samarrai.includes(b) ? "samarrai" : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
@@ -126,6 +126,7 @@
     if (v === "lib" || v === "gate") { from = h; $("#ttl").textContent = v === "lib" ? at(h)[1] : "بيت الحكمة"; }
     if (v === "aqsam") aqsam();
     if (v === "rasil") TAF.open();
+    if (v === "idara") IDARA.open();
     document.querySelectorAll("[data-v]").forEach((e) => (e.hidden = !e.dataset.v.split(" ").includes(v)));
     document.body.dataset.at = v;
     document.title = (b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "hadith" || v === "hbook" ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "بيت الحكمة";
@@ -196,6 +197,7 @@
   };
   if (S.upload) {
     try { put(JSON.parse(localStorage.getItem(OT)) || []); } catch (e) {}
-    fetch(S.upload).then((r) => r.json()).then((r) => { if (r.b) { localStorage.setItem(OT, JSON.stringify(r.b)); put(r.b); } TAF.got(r.c); }).catch(() => {});
+    const pull = () => fetch(S.upload).then((r) => r.json()).then((r) => { if (r.b) { localStorage.setItem(OT, JSON.stringify(r.b)); put(r.b); } TAF.got(r.c); }).catch(() => {});
+    pull(); addEventListener("hikma-list", pull); // بعد أي قرار من الإدارة
   }
 })();

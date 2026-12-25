@@ -14,12 +14,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <header id="bar">
     <a href="#" class="home">بيت الحكمة</a>
-    <nav><a href="#" data-n="lib">المكتبات</a><a href="#raf" data-n="up">ارفع كتابًا</a><a href="#sheikh" data-n="about">عن الشيخ</a></nav>
+    <nav><a href="#" data-n="lib">المكتبات</a><a href="#raf" data-n="up">ارفع كتابًا</a><a href="#sheikh" data-n="about">عن الشيخ</a><a href="#idara" data-n="idara" id="adm" hidden>الإدارة</a></nav>
   </header>
 
   <main data-v="gate lib">
@@ -128,6 +128,14 @@
     </form>
     <div id="rsM"></div><div id="rsQ"></div>
   </main>
+  <main class="wrap narrow" data-v="idara" hidden>
+    <a class="back" href="#">→ رجوع إلى بيت الحكمة</a>
+    <h2>إدارة المكتبة</h2>
+    <div id="tabs" class="t4"><button data-t="wait">بانتظارك</button><button data-t="ok">منشور</button><button data-t="back">مُرجَع</button><button data-t="say">الرسائل</button></div>
+    <p id="msg" role="status"></p>
+    <div id="list"></div>
+    <button class="btn" id="re">حدّث</button>
+  </main>
   <button class="btn gold" id="cite" hidden>انسخ مع المصدر</button>
 
   <main class="wrap" data-v="book" hidden>
@@ -160,13 +168,14 @@
     <div id="mine"></div>
   </main>
 
-  <script src="data.js?v=17"></script>
-  <script src="quran.js?v=17"></script>
-  <script src="nahj.js?v=17"></script>
-  <script src="hadith.js?v=17"></script>
-  <script src="mawdu.js?v=17"></script>
-  <script src="tafaul.js?v=17"></script>
-  <script src="script.js?v=17"></script>
+  <script src="data.js?v=18"></script>
+  <script src="quran.js?v=18"></script>
+  <script src="nahj.js?v=18"></script>
+  <script src="hadith.js?v=18"></script>
+  <script src="mawdu.js?v=18"></script>
+  <script src="tafaul.js?v=18"></script>
+  <script src="idara/idara.js?v=18"></script>
+  <script src="script.js?v=18"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

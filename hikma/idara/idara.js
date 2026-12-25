@@ -1,24 +1,24 @@
+// الإدارة داخل صفحة المكتبة (#idara): زرها يظهر في جهاز المدير فقط، والمفتاح يفحصه برنامج الاستلام في كل طلب
 (function () {
   const $ = (s) => document.querySelector(s), KEY = "hikma_key";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  // المفتاح يصل في رابط البريد بعد #، ويُحفظ في هذا الجهاز ثم يُزال من العنوان
-  const m = location.hash.match(/k=([0-9a-f]{64})/);
-  if (m) { localStorage.setItem(KEY, m[1]); history.replaceState(null, "", location.pathname); }
   let B = [], C = [], tab = "wait", busy = 0;
   const msg = (t) => ($("#msg").textContent = t);
   const call = (o) => fetch(SITE.upload, { method: "POST", body: JSON.stringify({ ...o, k: localStorage.getItem(KEY) }) }).then((r) => r.json());
 
   async function load() {
     if (!SITE.upload) return msg("استقبال الكتب لم يُفتح بعد.");
-    if (!localStorage.getItem(KEY)) return msg("افتح هذه الصفحة من رابط الإدارة الذي وصل إلى بريد المكتبة.");
+    if (!localStorage.getItem(KEY)) return msg("افتح الإدارة في هذا الجهاز أول مرة من الرابط الذي وصل إلى بريد المكتبة.");
     msg("جارٍ التحميل…");
     try {
       const r = await call({ a: "admin" });
-      if (r.er) return msg(r.er === "key" ? "هذا الرابط لم يعد صالحًا. افتح آخر رابط وصل إلى بريد المكتبة." : "تعذّر التحميل. اضغط «حدّث».");
+      if (r.er) return (r.er === "key" && ($("#adm").hidden = true), msg)(r.er === "key" ? "هذا الرابط لم يعد صالحًا. افتح آخر رابط وصل إلى بريد المكتبة." : "تعذّر التحميل. اضغط «حدّث».");
       B = r.b; C = r.c || []; draw();
     } catch (e) { msg("تعذّر الاتصال. تأكد من الإنترنت ثم اضغط «حدّث»."); }
   }
   function draw() {
+    const n = B.filter((b) => b.st === "wait").length + C.filter((m) => m.st === "wait").length;
+    $("#adm").hidden = false; $("#adm").innerHTML = "الإدارة" + (n ? ` <i>${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])}</i>` : "");
     document.querySelectorAll("[data-t]").forEach((e) => {
       const n = e.dataset.t === "say" ? C.filter((m) => m.st === "wait").length : B.filter((b) => b.st === e.dataset.t).length;
       e.textContent = { wait: "بانتظارك", ok: "منشور", back: "مُرجَع", say: "الرسائل" }[e.dataset.t] + (n ? " (" + n + ")" : "");
@@ -70,9 +70,10 @@
     try {
       const r = await call(o);
       if (r.er) { F.style.opacity = 1; msg("لم يتمّ. اضغط «حدّث» ثم أعد المحاولة."); }
-      else { await load(); if (tab) msg(M ? { ok: "✅ نُشر للزوار.", done: "✅ وصل ردّك لصاحبه.", no: "✅ حُذفت الرسالة." }[o.st] : { ok: "✅ نُشر الكتاب في المكتبة.", back: "✅ أُرجِع الكتاب، وتظهر ملاحظتك لصاحبه.", no: "✅ حُذف الكتاب.", wait: "✅ توقف نشر الكتاب." }[o.st]); }
+      else { dispatchEvent(new Event("hikma-list")); await load(); if (tab) msg(M ? { ok: "✅ نُشر للزوار.", done: "✅ وصل ردّك لصاحبه.", no: "✅ حُذفت الرسالة." }[o.st] : { ok: "✅ نُشر الكتاب في المكتبة.", back: "✅ أُرجِع الكتاب، وتظهر ملاحظتك لصاحبه.", no: "✅ حُذف الكتاب.", wait: "✅ توقف نشر الكتاب." }[o.st]); }
     } catch (x) { F.style.opacity = 1; msg("تعذّر الاتصال. تأكد من الإنترنت."); }
     busy = 0;
   };
-  load();
+  if (SITE.upload && localStorage.getItem(KEY)) load();
+  window.IDARA = { open() { if (!busy) load(); } };
 })();
