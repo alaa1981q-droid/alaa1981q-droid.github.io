@@ -130,7 +130,7 @@
   $("#tafs").innerHTML = GR.map((g, i) => `<h3>${g}</h3><div class="tg">${T.filter((t) => t[4] === i).map((t) => `<a class="book" href="#t-${t[0]}">${jild(T.indexOf(t) + 1, t[1], t[2], ar(t[3]))}</a>`).join("")}</div>`).join("");
 
   window.QURAN = {
-    list, sura, shut, T, stat,
+    list, sura, shut, T, stat, tafsir(k) { tf = k; mem("t", k); },
     pick(k) { list.t = T.some((t) => t[0] === k) ? k : ""; if (list.t) { tf = k; mem("t", k); } },
     // البحث في الآيات وأسماء السور
     async find(q, norm) {

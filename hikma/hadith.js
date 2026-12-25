@@ -66,8 +66,8 @@
   const flat = (s) => s.replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱةىؤئء]/g, (c) => M[c]);
   const tok = (s) => (flat(s).match(/[\u0621-\u064A]{2,}/g) || []).map((w) => w[0] === "و" && w.length > 4 ? w.slice(1) : w);
   const h32 = (w) => { let x = 2166136261; for (let i = 0; i < w.length; i++) x = Math.imul(x ^ w.charCodeAt(i), 16777619) >>> 0; return x; };
-  async function post(w) {
-    const buf = await get(`x/${h32(w) & 1023}.bin`, 1), n = new DataView(buf).getUint32(0, true), k = "x" + (h32(w) & 1023), H = box[k] || (box[k] = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)))), e = Object.hasOwn(H, w) && H[w], out = [];
+  async function post(w, d = "") {
+    const buf = await get(`${d}x/${h32(w) & 1023}.bin`, 1), n = new DataView(buf).getUint32(0, true), k = d + "x" + (h32(w) & 1023), H = box[k] || (box[k] = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)))), e = Object.hasOwn(H, w) && H[w], out = [];
     if (!e) return out;
     const U = new Uint8Array(buf, 4 + n); let p = e[0], u = 0;
     for (let i = 0; i < e[1]; i++) { let x = 0, s = 0, c; do { c = U[p++]; x |= (c & 127) << s; s += 7; } while (c & 128); out.push(u += x); }
@@ -97,7 +97,7 @@
       const m = await get("m.json"), K = W.filter((w) => !m.stop.includes(w));
       if (me !== st.n) return;
       if (!K.length) { A.innerHTML = '<p class="wait">هذه الكلمات ترد في أكثر الروايات. أضف كلمة تميّز الرواية.</p>'; return; }
-      const P = await Promise.all(K.map(post)), C = new Map(); if (me !== st.n) return;
+      const P = await Promise.all(K.map((w) => post(w))), C = new Map(); if (me !== st.n) return;
       P.forEach((l) => l.forEach((u) => C.set(u, (C.get(u) || 0) + 1)));
       let need = K.length, U = [...C].filter((x) => x[1] === need), near = false;
       if (!U.length && K.length > 2) { need--; near = true; U = [...C].filter((x) => x[1] === need); }
@@ -115,5 +115,5 @@
       A.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.b) { st.k = st.k === b.dataset.b ? "" : b.dataset.b; find(q, A, extra); } if (b.dataset.cp) navigator.clipboard.writeText(b.dataset.cp).then(() => { b.textContent = "✓ نُسخت"; }, () => { b.textContent = "تعذّر النسخ"; }); };
     } catch (e) { if (me === st.n) A.innerHTML = ERR; }
   }
-  window.HADITH = { B, book, read, find, has: (k) => !!bk(k), only(k) { st.k = k; st.keep = 1; }, stop() { st.n++; } };
+  window.HADITH = { B, post, unit, tok, show1, get, book, read, find, has: (k) => !!bk(k), only(k) { st.k = k; st.keep = 1; }, stop() { st.n++; } };
 })();

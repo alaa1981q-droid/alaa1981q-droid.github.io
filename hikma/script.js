@@ -16,7 +16,7 @@
   const count = (b) => { const n = b.parts.length, v = /مجلّد/.test(b.parts[0][0]); return n === 1 ? "" : n === 2 ? (v ? "مجلّدان" : "جزءان") : ar(n) + (v ? " مجلّدات" : " أجزاء"); };
 
   // المكتبات: كل مكتبة لها عنوان في الرابط، والبحث يشمل الكل
-  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "بيت الحكمة"], riwaya: ["riw", "ابحث عن رواية"] };
+  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "بيت الحكمة"], riwaya: ["riw", "ابحث عن رواية"], mawdu: ["mwd", "ابحث عن موضوع"] };
   const dec = (x) => { try { return decodeURIComponent(x); } catch (e) { return x; } }, enc = encodeURIComponent;
   // #qism-<قسم> و #m-<مؤلف له مكتبة باسمه>
   const at = (h) => LIBS[h] || (h.startsWith("qism-") ? ["cat", dec(h.slice(5))] : h.startsWith("m-") ? ["auth", dec(h.slice(2))] : null);
@@ -24,18 +24,18 @@
   const nB = (n) => n === 0 ? "ينتظر أول كتاب" : n === 1 ? "كتاب واحد" : n === 2 ? "كتابان" : ar(n) + (n < 11 ? " كتب" : " كتابًا");
   let top = "", cat = "الكل", tab = "mine", mode = "b";
   // نوع البحث: كتاب، أو رواية ومصدرها
-  const setMode = (m) => { mode = m; document.querySelectorAll("#mode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m)); $("#q").placeholder = m === "r" ? "اكتب كلمات من الرواية" : "ابحث عن كتاب أو آية"; };
+  const setMode = (m) => { mode = m; document.querySelectorAll("#mode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m)); $("#q").placeholder = m === "r" ? "اكتب كلمات من الرواية" : m === "t" ? "موضوع، مثل: الصبر" : "ابحث عن كتاب أو آية"; };
   let rT = 0, run = 0;
   const riw = (q) => { clearTimeout(rT); const A = $("#riw"); if (q.length < 3) { HADITH.stop(); A.innerHTML = tab === "riw" ? '<p class="wait">اكتب كلمات من الرواية، مثل: إنما الأعمال بالنيات. يظهر نصها والكتاب والباب والمجلد والصفحة.</p>' : ""; return; } rT = setTimeout(() => HADITH.find($("#q").value, A, async () => { try { const [R, n] = await NAHJ.find(q, norm); return n ? nahjH(R, n) : ""; } catch (e) { return ""; } }), 350); };
   const nahjH = (R, n) => `<h3>في نهج البلاغة: ${n === 1 ? "موضع واحد" : n === 2 ? "موضعان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " مواضع" : " موضعًا")}</h3>` + R.map((r) => `<a href="#${r[0]}"><span>${esc(r[1])}</span><small>${r[2]}، ${esc(r[3])}</small></a>`).join("") + (n > R.length ? `<p class="mid">تظهر أول ${ar(R.length)} موضعًا. اكتب كلمات أكثر لتقليل النتائج.</p>` : "");
   function draw() {
     const words = norm($("#q").value).split(/\s+/).filter(Boolean);
     $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2]).length); $("#nOth").textContent = $("#nSam").textContent = nB(S.samarrai.length); if (S.others.length) $("#nOth").textContent = nB(S.samarrai.length + S.others.length);
-    if (tab === "riw") {
+    if (tab === "riw" || tab === "mwd") {
       ["cats", "invite", "auth", "sam", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; $("#shelf").innerHTML = $("#ayat").innerHTML = $("#kalam").innerHTML = "";
-      $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى بيت الحكمة"; return riw(words.join(" "));
+      $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى بيت الحكمة"; HADITH.stop(); clearTimeout(rT); if (tab === "mwd") { rT = setTimeout(() => MAWDU.find($("#q").value, $("#riw"), all.filter((b) => /^#k-/.test(b.href || "#k-")), norm), 350); return; } MAWDU.stop(); return riw(words.join(" "));
     }
-    clearTimeout(rT); HADITH.stop(); $("#riw").innerHTML = "";
+    clearTimeout(rT); HADITH.stop(); MAWDU.stop(); $("#riw").innerHTML = "";
     const src = words.length || tab === "all" ? all : tab === "mine" ? S.books : tab === "sam" ? S.samarrai : tab === "cat" ? all.filter((b) => b.cat === top) : tab === "auth" ? S.others.filter((b) => b.author === top) : S.others;
     const cats = ["الكل", ...S.cats.filter((c) => src.some((b) => b.cat === c))];
     $("#cats").hidden = !src.length || tab === "cat";
@@ -58,8 +58,9 @@
     ayat(words.join(" "), list.length);
   }
   // الكتابة في الواجهة تصغّر القاعة، فتظهر النتائج تحت البحث مباشرة
-  const lib = () => { if (document.body.dataset.at === "gate") location.hash = mode === "r" ? "riwaya" : "bahth"; };
-  $("#mode").onclick = (e) => { const m = e.target.dataset.m; if (!m || m === mode) return; setMode(m); if (document.body.dataset.at === "lib") location.hash = m === "r" ? "riwaya" : "bahth"; $("#q").focus(); };
+  const MH = { b: "bahth", r: "riwaya", t: "mawdu" };
+  const lib = () => { if (document.body.dataset.at === "gate") location.hash = MH[mode]; };
+  $("#mode").onclick = (e) => { const m = e.target.dataset.m; if (!m || m === mode) return; setMode(m); if (document.body.dataset.at === "lib") location.hash = MH[m]; $("#q").focus(); };
   $("#hbF").onsubmit = (e) => { e.preventDefault(); const v = e.target.querySelector("input").value.trim(); if (!v) return; HADITH.only(e.target.dataset.k); $("#q").value = v; location.hash = "riwaya"; };
   $("#q").oninput = () => { cat = "الكل"; draw(); lib(); };
   $("#find").onsubmit = (e) => { e.preventDefault(); $("#q").blur(); lib(); };
@@ -115,8 +116,8 @@
     if (b) { book(b); $("#bk").href = "#" + (from && at(from) ? from : S.samarrai.includes(b) ? "samarrai" : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
     if (v === "gate" || (v === "lib" && h !== from)) {
-      if (h !== "bahth" && h !== "riwaya") $("#q").value = "";
-      if (h !== "") setMode(h === "riwaya" ? "r" : "b"); // الواجهة تبقي آخر اختيار
+      if (!Object.values(MH).includes(h)) $("#q").value = "";
+      if (h !== "") setMode(h === "riwaya" ? "r" : h === "mawdu" ? "t" : "b"); // الواجهة تبقي آخر اختيار
       cat = "الكل"; [tab, top] = v === "lib" ? at(h) : ["all", ""]; draw();
     }
     if (v === "quran") { if (was !== "sura") $("#sq").value = ""; QURAN.pick(tk ? tk[1] : ""); QURAN.list(norm); }
