@@ -13,6 +13,7 @@
     const v = document.body.dataset.at;
     if (v === "sura") { const a = $("#sura .mus .on"), s = T($("#sura h2")); if (!s) return null; const n = a && T(a.querySelector(".no")).replace("\u06DD", ""); return a ? { h: location.hash, t: T(a).replace(/\s*\u06DD.*$/, ""), s: `${s}، الآية ${n}`, q: 1 } : { h: location.hash, t: "", s }; }
     if (v === "hread") { const p = $("#hT .on") || $("#hT p:not(.pg)"); if (!p) return null; return { h: location.hash, t: T(p), s: T($("#hT h3")) }; }
+    if (v === "ditem") { const p = $("#dI .on") || $("#dI p:not(.wait)"); return p ? { h: location.hash, t: T(p), s: T($("#dI h3")) + "، " + T($("#dI h2")) } : null; }
     if (v === "nitem") { const P = [...document.querySelectorAll("#nI p")]; return P.length ? { h: location.hash, t: P.map(T).join(" "), s: "نهج البلاغة، " + T($("#nI h2")) } : null; }
     if (v === "book") return { h: location.hash, t: "", s: T($("#book h2")) };
     return null;
@@ -36,7 +37,7 @@
   const cut = (t) => (t.length > 220 ? t.slice(0, t.lastIndexOf(" ", 220)) + "…" : t);
   function keep(x) { const L = mem("fav") || []; mem("fav", L.some((y) => y.h === x.h) ? L.filter((y) => y.h !== x.h) : [{ h: x.h, s: x.s, t: cut(x.t), q: x.q }, ...L].slice(0, 300)); }
   function show(v) {
-    if (v === "sura" || v === "hread" || v === "nitem" || v === "book") {
+    if (v === "sura" || v === "hread" || v === "nitem" || v === "ditem" || v === "book") {
       const M = document.querySelector(`main[data-v="${v}"]`), a = M.querySelector(".back"); if (B.previousElementSibling !== a) a.after(B);
       B.querySelector(".rdo").hidden = B.querySelector("#img").hidden = v === "book"; star();
       // آخر ما قرأ، بعد أن يظهر النص

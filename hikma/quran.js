@@ -45,7 +45,7 @@
     } catch (e) { L.innerHTML = ERR; }
   }
 
-  list.n = 0;
+  list.n = list.k = 0;
 
   /* الإحصاء: يُعدّ كل ورود للكلمة وحدها أو مع حرف متصل قبلها (و، ف، ب، ك، ل)، على نص تنزيل الإملائي بترقيم المصحف.
      الهمزة إن كُتبت طُلبت بعينها، والألف المجردة تقبل كل الهمزات. */
@@ -122,7 +122,7 @@
         if (e[1] > e[0]) h += `<p class="rg">تفسير الآيات ${ar(e[0])} إلى ${ar(e[1])}</p>`;
         h += P.map((p) => `<p>${esc(p).replace(/\{\s*([^{}]*?)\s*\}/g, "<q>«$1»</q>")}</p>`).join("");
       }
-      if (s === S && a === at && k === tf) B.innerHTML = top + (h || "<p>لا يوجد في هذه النسخة تفسير مستقل لهذه الآية. جرّب الآية التي قبلها أو تفسيرًا آخر.</p>"), MUTAA.star();
+      if (s === S && a === at && k === tf) B.innerHTML = top + (h || "<p>لا يوجد في هذه النسخة تفسير مستقل لهذه الآية. جرّب الآية التي قبلها أو تفسيرًا آخر.</p>") + `<p class="mz"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`تفسير الميزان الطباطبائي سورة ${Q[s - 1].n} الآية ${a}`)}">تفسير الميزان لهذه الآية: ابحث عنه في گوگل</a></p>`, MUTAA.star();
     } catch (e) { if (s === S && a === at && k === tf) B.innerHTML = ERR; }
   }
   $("#tfC").onclick = (e) => { const g = (x) => T.find((t) => t[0] === x)[4], k = e.target.dataset.tf || (e.target.dataset.lv && LV[e.target.dataset.lv][1].find((x) => g(x) === g(tf))); if (k) { tf = k; mem("t", k); draw(); } };
@@ -132,7 +132,19 @@
   $("#tafs").innerHTML = GR.map((g, i) => `<h3>${g}</h3><div class="tg">${T.filter((t) => t[4] === i).map((t) => `<a class="book" href="#t-${t[0]}">${jild(T.indexOf(t) + 1, t[1], t[2], ar(t[3]))}</a>`).join("")}</div>`).join("");
 
   window.QURAN = {
-    list, sura, shut, T, stat, tafsir(k) { tf = k; mem("t", k); },
+    list, sura, shut, T, stat,
+    // تفسير أي آية: من كلماتها أو من سورتها ورقمها
+    async look(raw, A, norm) {
+      const me = ++list.k, w = norm(raw).replace(/[^\u0621-\u064A0-9 ]/g, " ").replace(/\s+/g, " ").trim(), f = w.replace(/^تفسير /, "").replace(/^سوره /, "");
+      if (f.length < 3) { A.innerHTML = ""; return; }
+      try {
+        const Q = (await get("q")).s, m = f.match(/^(.+?)(?: ايه| الايه)? (\d+)$/);
+        const hit = m ? Q.flatMap((s, i) => norm(s.n) === m[1] && s.a[m[2] - 1] ? [[i + 1, +m[2], s.a[m[2] - 1], s.n]] : []) : [];
+        const [R, n] = hit.length ? [hit, 1] : await QURAN.find(f, norm); if (me !== list.k) return;
+        const L = R.map((r) => r[1] ? r : [r[0], 1, Q[r[0] - 1].a[0], Q[r[0] - 1].n]);
+        A.innerHTML = L.length ? `<h3>اختر الآية لتقرأ تفسيرها</h3>${rows(L)}${n > 40 ? `<p class="mid">تظهر أول ${ar(40)} آية من ${ar(n)}. اكتب كلمات أكثر.</p>` : ""}` : '<p class="wait">لا توجد آية بهذه الكلمات.</p>';
+      } catch (e) { if (me === list.k) A.innerHTML = ERR; }
+    }, tafsir(k) { tf = k; mem("t", k); },
     pick(k) { list.t = T.some((t) => t[0] === k) ? k : ""; if (list.t) { tf = k; mem("t", k); } },
     // البحث في الآيات وأسماء السور
     async find(q, norm) {
