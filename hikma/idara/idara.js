@@ -18,7 +18,7 @@
   }
   function draw() {
     const n = B.filter((b) => b.st === "wait").length + C.filter((m) => m.st === "wait").length;
-    $("#adm").hidden = false; $("#adm").innerHTML = "الإدارة" + (n ? ` <i>${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])}</i>` : "");
+    $("#adm").hidden = $("#ph").hidden = false; $("#adm").innerHTML = "الإدارة" + (n ? ` <i>${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])}</i>` : "");
     document.querySelectorAll("[data-t]").forEach((e) => {
       const n = e.dataset.t === "say" ? C.filter((m) => m.st === "wait").length : B.filter((b) => b.st === e.dataset.t).length;
       e.textContent = { wait: "بانتظارك", ok: "منشور", back: "مُرجَع", say: "الرسائل" }[e.dataset.t] + (n ? " (" + n + ")" : "");
@@ -73,6 +73,18 @@
       else { dispatchEvent(new Event("hikma-list")); await load(); if (tab) msg(M ? { ok: "✅ نُشر للزوار.", done: "✅ وصل ردّك لصاحبه.", no: "✅ حُذفت الرسالة." }[o.st] : { ok: "✅ نُشر الكتاب في المكتبة.", back: "✅ أُرجِع الكتاب، وتظهر ملاحظتك لصاحبه.", no: "✅ حُذف الكتاب.", wait: "✅ توقف نشر الكتاب." }[o.st]); }
     } catch (x) { F.style.opacity = 1; msg("تعذّر الاتصال. تأكد من الإنترنت."); }
     busy = 0;
+  };
+  // باركود فيه رابط الإدارة، يصوّره المدير بهاتفه. يظهر بضغطته ويختفي بعد دقيقة
+  let off = 0; const hide = () => { clearTimeout(off); $("#qr").hidden = true; $("#qr").innerHTML = ""; };
+  addEventListener("hashchange", hide);
+  $("#ph").onclick = async () => {
+    if (!$("#qr").hidden) return hide();
+    try {
+      if (!window.qrcode) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "idara/qrcode.js"; s.onload = ok; s.onerror = no; document.head.append(s); });
+      const q = qrcode(0, "M"); q.addData(new URL("idara/", location.href.split("#")[0]).href.split("?")[0] + "#k=" + localStorage.getItem(KEY)); q.make();
+      $("#qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }) + "<p>وجّه كاميرا هاتفك إلى المربع، ثم اضغط الرابط الذي يظهر. هذا المربع هو مفتاح الإدارة، فلا تصوّره لأحد. يختفي بعد دقيقة.</p>";
+      $("#qr").hidden = false; $("#qr").scrollIntoView({ block: "center" }); off = setTimeout(hide, 60000);
+    } catch (e) { msg("تعذّر إظهار المربع. تأكد من الإنترنت."); }
   };
   if (SITE.upload && localStorage.getItem(KEY)) load();
   window.IDARA = { open() { if (!busy) load(); } };
