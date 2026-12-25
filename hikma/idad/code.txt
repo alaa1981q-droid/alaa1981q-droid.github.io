@@ -1,6 +1,8 @@
 // برنامج استلام الكتب — مكتبة الشيخ علاء المطوري
-// يعمل داخل حساب المكتبة: الكتاب يُحفظ في درايف مخفيًا، ولا يظهر للزوار إلا بعد الموافقة.
+// يعمل داخل حساب المكتبة. درايف محطة انتظار فقط: الكتاب يبقى فيه مخفيًا حتى المراجعة،
+// وبعد الموافقة ينتقل إلى GitHub ويُمسح من درايف.
 var SITE = 'https://alaa1981q-droid.github.io/hikma/';
+var GH = 'https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/';
 var MAX_MB = 20, MAX_WAIT = 100, MAX_DAY = 60, PART = 3 * 1024 * 1024;
 
 // تُشغَّل مرة واحدة: تجهّز المجلد وترسل رابط الإدارة إلى بريد هذا الحساب.
@@ -31,6 +33,13 @@ function run_(q) {
     if (q.a === 'new') return new_(q);
     if (q.a === 'part') return part_(q);
     if (q.a === 'end') return end_(q);
+    // أعمال النقل (tools/kutub.mjs): لا تحتاج مفتاحًا لأن كل خطوة تُفحص هنا من GitHub نفسه
+    if (q.a === 'jobs') return { ok: 1,
+      move: db_().filter(moving_).map(function (b) { return { id: b.id, size: b.size, n: Math.ceil(b.size / PART) }; }),
+      drop: db_().filter(function (b) { return b.drop; }).map(function (b) { return { id: b.id, g: b.drop }; }) };
+    if (q.a === 'get') return get_(q);
+    if (q.a === 'moved') return moved_(q);
+    if (q.a === 'dropped') return dropped_(q);
     if (q.a === 'admin' || q.a === 'do') {
       if (sha_(String(q.k || '')) !== PropertiesService.getScriptProperties().getProperty('key')) return { er: 'key' };
       return q.a === 'admin' ? { ok: 1, b: db_().filter(function (b) { return b.st !== 'up' && b.st !== 'no'; }).map(adm_).reverse() } : do_(q);
@@ -109,15 +118,45 @@ function do_(q) {
       b.author = txt_(q.author, 60) || b.author; b.title = txt_(q.title, 100) || b.title; b.cat = txt_(q.cat, 30) || b.cat; b.desc = txt_(q.desc, 300);
       b.st = 'ok'; b.note = '';
     } else if (q.st === 'wait' && b.st === 'ok') b.st = 'wait';
-    else if (q.st === 'back' && b.st === 'wait') { b.st = 'back'; b.note = txt_(q.note, 300); trash_(b); }
-    else if (q.st === 'no') { b.st = 'no'; trash_(b); }
+    else if (q.st === 'back' && b.st === 'wait') { b.st = 'back'; b.note = txt_(q.note, 300); gone_(b); }
+    else if (q.st === 'no') { b.st = 'no'; gone_(b); }
     else return { d: d, r: { er: 'bad' } };
     return { d: d, r: { ok: 1 } };
   });
 }
+function moving_(b) { return b.st === 'ok' && b.f && !b.g; }
+function find_(id) { return db_().filter(function (x) { return x.id === id; })[0]; }
+function get_(q) {
+  var b = find_(q.id), i = Number(q.i);
+  if (!b || !moving_(b) || !(i >= 0 && i < Math.ceil(b.size / PART))) return { er: 'bad' };
+  return { ok: 1, d: Utilities.base64Encode(DriveApp.getFileById(b.f).getBlob().getBytes().slice(i * PART, (i + 1) * PART)) };
+}
+// لا يُمسح الملف من درايف إلا بعد تنزيل نسخة GitHub والتأكد أنها مطابقة له
+function moved_(q) {
+  var b = find_(q.id), g = String(q.g || '');
+  if (!b || !moving_(b) || !/^kutub-\d+$/.test(g)) return { er: 'bad' };
+  var r = UrlFetchApp.fetch(GH + g + '/' + b.id + '.pdf', { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200 || hash_(r.getContent()) !== hash_(DriveApp.getFileById(b.f).getBlob().getBytes())) return { er: 'diff' };
+  var o = lock_(function (d) {
+    var x = d.filter(function (y) { return y.id === b.id && moving_(y); })[0];
+    if (!x) return { d: d, r: { er: 'bad' } };
+    x.g = g; x.f = '';
+    return { d: d, r: { ok: 1 } };
+  });
+  if (o.ok) trash_(b); // بعد حفظ المكان الجديد في الفهرس
+  return o;
+}
+function dropped_(q) {
+  var b = find_(q.id);
+  if (!b || !b.drop || UrlFetchApp.fetch(GH + b.drop + '/' + b.id + '.pdf', { muteHttpExceptions: true }).getResponseCode() !== 404) return { er: 'bad' };
+  return lock_(function (d) { d.forEach(function (x) { if (x.id === b.id) x.drop = ''; }); return { d: d, r: { ok: 1 } }; });
+}
+function hash_(by) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, by)); }
+// يمسح الكتاب من درايف، وينقل نسخة GitHub إلى قائمة الحذف
+function gone_(b) { trash_(b); if (b.g) { b.drop = b.g; b.g = ''; } }
 function trash_(b) { if (b.f) { try { DriveApp.getFileById(b.f).setTrashed(true); } catch (x) {} b.f = ''; } }
 
-function pub_(b) { return { id: b.id, title: b.title, author: b.author, cat: b.cat, desc: b.desc, f: b.f }; }
+function pub_(b) { return { id: b.id, title: b.title, author: b.author, cat: b.cat, desc: b.desc, f: b.g ? b.g + '/' + b.id + '.pdf' : b.f }; }
 function adm_(b) { var o = pub_(b); o.st = b.st; o.t = b.t; o.me = b.me; o.size = b.size; o.note = b.note || ''; return o; }
 
 function sha_(s) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)); }

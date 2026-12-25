@@ -1,16 +1,17 @@
 // خدمات Google وهمية + خادم ملفات
 const http=require('http'),fs=require('fs'),vm=require('vm'),cr=require('crypto'),path=require('path');
 const root='/home/user/alaa1981q-droid.github.io',files={},mails=[],props={};let nid=0,fail=2;
-class Blob_{constructor(b,t,n){this.b=b;this.t=t;this.n=n}getDataAsString(){return this.b.toString('utf8')}}
+class Blob_{constructor(b,t,n){this.b=b;this.t=t;this.n=n}getBytes(){return this.b}getDataAsString(){return this.b.toString('utf8')}}
 class File_{constructor(n,b,t){this.id='FILEfile'+String(++nid).padStart(6,'0');this.n=n;this.b=b;this.t=t;files[this.id]=this}getId(){return this.id}getName(){return this.n}getBlob(){return new Blob_(this.b)}setContent(s){this.b=Buffer.from(s)}setTrashed(x){this.tr=x}setSharing(a){this.sh=a}}
 const iter=a=>({hasNext:()=>a.length>0,next:()=>a.shift()}),live=()=>Object.values(files).filter(f=>!f.tr);
 const folder={getId:()=>'folder1',createFile:(a,c,t)=>a instanceof Blob_?new File_(a.n,a.b,a.t):new File_(a,Buffer.from(c),t),getFilesByName:n=>iter(live().filter(f=>f.n===n)),searchFiles:q=>iter(live().filter(f=>f.n.includes(q.match(/'(.*)'/)[1])))};
-const cx={console,JSON,Date,DriveApp:{createFolder:()=>folder,getFolderById:()=>folder,getFileById:i=>files[i],Access:{ANYONE_WITH_LINK:1},Permission:{VIEW:1}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>{props[k]=v}})},
-Utilities:{getUuid:()=>cr.randomUUID(),base64Encode:b=>Buffer.from(b).toString('base64'),base64Decode:s=>{const b=Buffer.from(s,'base64');return b},newBlob:(b,t,n)=>new Blob_(Buffer.from(b),t,n),computeDigest:(a,s)=>cr.createHash('sha256').update(s,'utf8').digest(),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1}},
+const GD='/tmp/fakegh';fs.rmSync(GD,{recursive:true,force:true});fs.mkdirSync(GD+'/bin',{recursive:true});
+const cx={UrlFetchApp:{fetch:u=>{const p=GD+'/rel/'+u.split('/releases/download/')[1],y=fs.existsSync(p);return{getResponseCode:()=>y?200:404,getContent:()=>fs.readFileSync(p)}}},console,JSON,Date,DriveApp:{createFolder:()=>folder,getFolderById:()=>folder,getFileById:i=>files[i],Access:{ANYONE_WITH_LINK:1},Permission:{VIEW:1}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>{props[k]=v}})},
+Utilities:{getUuid:()=>cr.randomUUID(),base64Encode:b=>Buffer.from(b).toString('base64'),base64Decode:s=>{const b=Buffer.from(s,'base64');return b},newBlob:(b,t,n)=>new Blob_(Buffer.from(b),t,n),computeDigest:(a,s)=>cr.createHash('sha256').update(s).digest(),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1}},
 LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},MailApp:{sendEmail:(t,s,b)=>mails.push([s,b])},Session:{getEffectiveUser:()=>({getEmail:()=>'x'})},ContentService:{MimeType:{JSON:1},createTextOutput:s=>({setMimeType:()=>s})}};
 vm.createContext(cx);vm.runInContext(fs.readFileSync(root+'/hikma/idad/code.txt','utf8'),cx);cx.setup();
 const T={html:'text/html',js:'text/javascript',css:'text/css',jpg:'image/jpeg',png:'image/png',txt:'text/plain'};
-const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u==='/exec'){const a=[];q.on('data',d=>a.push(d));q.on('end',()=>{const body=Buffer.concat(a).toString();if(q.method==='POST'&&body.includes('"a":"part"')&&fail-->0){q.socket.destroy();return}r.setHeader('content-type','application/json');r.end(q.method==='POST'?cx.doPost({postData:{contents:body}}):cx.doGet())});return}
+const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u==='/exec'){const a=[];q.on('data',d=>a.push(d));q.on('end',()=>{const body=Buffer.concat(a).toString();if(q.method==='POST'&&body.includes('"a":"part"')&&fail-->0){q.socket.destroy();return}r.setHeader('content-type','application/json');const cut=global.CUTNET&&body.includes('"moved"');if(cut){cx.doPost({postData:{contents:body}});q.socket.destroy();return}r.end(q.method==='POST'?cx.doPost({postData:{contents:body}}):cx.doGet())});return}
 let p=path.join(root,decodeURI(u));if(p.endsWith('/'))p+='index.html';if(!fs.existsSync(p)){r.statusCode=404;return r.end()}let b=fs.readFileSync(p);if(p.endsWith('hikma/data.js'))b=b.toString().replace('upload: null','upload: "/exec"');r.setHeader('content-type',T[p.split('.').pop()]||'application/octet-stream');r.end(b)});
 const {chromium}=require('playwright');let bad=0;const ck=(n,c)=>{if(!c)bad++;console.log(c?'ok ':'BAD',n)};
 srv.listen(8801,async()=>{const U='http://localhost:8801/hikma/',b=await chromium.launch(),D=process.argv[2];
@@ -30,6 +31,22 @@ const card=q.locator('.card',{has:q.locator('input[value*="كبير"]')});await 
 await q.click('[data-ask=back]');await q.fill('[name=note]','الملف ناقص <b>');await q.screenshot({path:D+'/a2.png'});await q.click('[data-do=back]');await q.waitForFunction(()=>document.querySelector('#msg').textContent.includes('أُرجِع'));ck('أرجع والملف مُسح',pdf().length===1&&pub().length===1);
 await p.goto(U+'?z#raf');await p.waitForSelector('#mine p');m=await p.textContent('#mine');ck('صاحبه يرى الملاحظة: '+m,m.includes('الملف ناقص')&&m.includes('نُشر'));
 await p.goto(U+'?y#maktaba');await p.waitForTimeout(500);await p.click('[data-tab=others]');ck('ظهر للزوار',(await p.locator('.book').count())===1);await p.screenshot({path:D+'/a3.png'});await p.fill('#q','معدل');ck('البحث يجده',(await p.locator('.book').count())===1);await p.click('.book');await p.waitForTimeout(200);ck('صفحته',(await p.locator('.parts li').count())===1);await p.screenshot({path:D+'/a4.png'});
-await q.click('[data-t=ok]');await q.click('[data-do=wait]');await q.waitForFunction(()=>document.querySelector('#msg').textContent.includes('توقف'));ck('أوقف النشر',pub().length===0);await q.click('[data-t=wait]');await q.click('[data-ask=no]');await q.click('[data-do=no]');await q.waitForFunction(()=>document.querySelector('#msg').textContent.includes('حُذف'));ck('حُذف',pdf().length===0);
+// النقل إلى GitHub (gh وهمي)
+fs.writeFileSync(GD+'/bin/gh',`#!/usr/bin/env node
+const fs=require('fs'),a=process.argv.slice(2),R='${GD}/rel/',[,c,t]=a;
+if(c==='view'){if(!fs.existsSync(R+t))process.exit(1);console.log(process.env.FULL===t?900:fs.readdirSync(R+t).length)}
+if(c==='create')fs.mkdirSync(R+t,{recursive:true});
+if(c==='upload'){const b=fs.readFileSync(a[3]);if(process.env.CUT)b[500]^=1;fs.writeFileSync(R+t+'/'+require('path').basename(a[3]),b)}
+if(c==='delete-asset')fs.unlinkSync(R+t+'/'+a[3]);`,{mode:0o755});
+const move=env=>new Promise(r=>require('child_process').execFile('node',[root+'/tools/kutub.mjs'],{env:{...process.env,PATH:GD+'/bin:'+process.env.PATH,KUTUB_URL:'http://localhost:8801/exec',NO_PROXY:'localhost',...env}},(e,o,x)=>{if(process.env.V)console.log(o,x);r(e?1:0)}));
+const mid=JSON.parse(files[props.db].b).find(x=>x.st==='ok').id,G=t=>GD+'/rel/'+t+'/'+mid+'.pdf';
+ck('منشور من المحطة قبل النقل',pub()[0].f.startsWith('FILE'));ck('ادعاء نقل كاذب مرفوض',(await api({a:'moved',id:mid,g:'kutub-1'})).er==='diff'&&(await api({a:'moved',id:mid,g:'../x'})).er==='bad');
+ck('نسخة تالفة: النقل يفشل ودرايف باقٍ',await move({CUT:'1'})===1&&pdf().length===1);
+fs.mkdirSync(GD+'/rel/kutub-1',{recursive:true});global.CUTNET=1;ck('انقطاع بعد التأكيد: الكتاب لا يضيع',await move({FULL:'kutub-1'})===1&&fs.existsSync(G('kutub-2')));global.CUTNET=0;ck('الدورة التالية بلا عمل',await move({FULL:'kutub-1'})===0);ck('مطابق في GitHub',fs.readFileSync(G('kutub-2')).equals(fs.readFileSync('/tmp/big.pdf')));ck('درايف صار فارغًا من الكتب',pdf().length===0);
+ck('الزائر يأخذه من GitHub',pub()[0].f==='kutub-2/'+mid+'.pdf');ck('قراءة الأجزاء مقفولة بعد النقل',(await api({a:'get',id:mid,i:0})).er==='bad');
+await p.goto(U+'?w#maktaba');await p.waitForFunction(()=>(localStorage.hikma_others||'').includes('kutub-2'));await p.click('[data-tab=others]');await p.click('.book');await p.waitForTimeout(200);ck('زر التحميل',(await p.locator('.parts a').count())===1&&(await p.getAttribute('.parts a','href'))==='https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/kutub-2/'+mid+'.pdf');await p.screenshot({path:D+'/a5.png'});
+await q.click('#re');await q.waitForTimeout(500);await q.click('[data-t=ok]');ck('الإدارة: في مكانه الدائم',(await q.textContent('#list')).includes('في مكانه الدائم'));await q.screenshot({path:D+'/a6.png'});
+ck('ادعاء حذف كاذب مرفوض',(await api({a:'dropped',id:mid})).er==='bad');
+await q.click('[data-t=ok]');await q.click('[data-do=wait]');await q.waitForFunction(()=>document.querySelector('#msg').textContent.includes('توقف'));ck('أوقف النشر',pub().length===0);await q.click('[data-t=wait]');await q.click('[data-ask=no]');await q.click('[data-do=no]');await q.waitForFunction(()=>document.querySelector('#msg').textContent.includes('حُذف'));ck('حُذف',pdf().length===0);ck('ينمسح من GitHub',await move()===0&&!fs.existsSync(G('kutub-2'))&&JSON.parse(files[props.db].b).every(x=>!x.drop));
 const old=mails[0][1].match(/k=(\w+)/)[1];cx.setup();ck('المفتاح القديم يتوقف',(await api({a:'admin',k:old})).er==='key');
 }catch(e){bad++;console.log('FAIL',e.message.slice(0,400))}console.log('bad='+bad);await b.close();srv.close();process.exit()});

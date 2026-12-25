@@ -10,7 +10,7 @@
   $("#soon").hidden = !!S.upload;
   $("#upF button").disabled = !S.upload;
 
-  const file = (k) => k[0] === "/" ? { read: k, get: k } : { read: `https://drive.google.com/file/d/${k}/view`, get: `https://drive.google.com/uc?export=download&id=${k}` };
+  const file = (k) => /^kutub-/.test(k) ? { get: S.gh + k } : k[0] === "/" ? { read: k, get: k } : { read: `https://drive.google.com/file/d/${k}/view`, get: `https://drive.google.com/uc?export=download&id=${k}` };
   const count = (b) => { const n = b.parts.length, v = /مجلّد/.test(b.parts[0][0]); return n === 1 ? "" : n === 2 ? (v ? "مجلّدان" : "جزءان") : ar(n) + (v ? " مجلّدات" : " أجزاء"); };
 
   let cat = "الكل", tab = "mine";
@@ -38,7 +38,7 @@
 
   function book(b) {
     $("#book").innerHTML = `<div class="bk">${cover(b)}<div><h2>${esc(b.title)}</h2><p class="by">${esc(b.by)}</p><p>${esc(b.desc)}</p></div></div>
-      <ul class="parts">${b.parts.map((p) => { const f = file(p[2]); return `<li><div><b>${ar(p[0])}</b><small>${ar(p[1])}</small></div><span><a class="btn gold" href="${f.read}" target="_blank" rel="noopener">اقرأ</a><a class="btn" href="${f.get}"${p[2][0] === "/" ? " download" : ' target="_blank" rel="noopener"'}>حمّل</a></span></li>`; }).join("")}</ul>`;
+      <ul class="parts">${b.parts.map((p) => { const f = file(p[2]); return `<li><div><b>${ar(p[0])}</b><small>${ar(p[1])}</small></div><span>${f.read ? `<a class="btn gold" href="${f.read}" target="_blank" rel="noopener">اقرأ</a>` : ""}<a class="btn${f.read ? "" : " gold"}" href="${f.get}"${p[2][0] === "/" ? " download" : ' target="_blank" rel="noopener"'}>حمّل</a></span></li>`; }).join("")}</ul>`;
   }
   $("#aboutT").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");
   $("#links").innerHTML = S.links.map(([n, h]) => `<a class="btn" href="${h}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
@@ -118,7 +118,7 @@
   // كتب الزوار الموافق عليها: النسخة المحفوظة أولًا ثم الجديدة
   const OT = "hikma_others";
   const put = (L) => {
-    S.others = L.filter((b) => /^[\w-]{10,80}$/.test(b.f) && /^\w+$/.test(b.id)).map((b) => ({ id: "z" + b.id, title: b.title, author: b.author, by: "تأليف " + b.author, cat: b.cat, desc: b.desc, parts: [["الكتاب كاملًا", "ملف PDF", b.f]] }));
+    S.others = L.filter((b) => /^(kutub-\d+\/\w+\.pdf|[\w-]{10,80})$/.test(b.f) && /^\w+$/.test(b.id)).map((b) => ({ id: "z" + b.id, title: b.title, author: b.author, by: "تأليف " + b.author, cat: b.cat, desc: b.desc, parts: [["الكتاب كاملًا", "ملف PDF", b.f]] }));
     S.others.forEach((b) => { if (!S.cats.includes(b.cat)) S.cats.push(b.cat); });
     all = S.books.concat(S.others); draw();
     if (location.hash.startsWith("#k-z") && document.body.dataset.at !== "book") show();

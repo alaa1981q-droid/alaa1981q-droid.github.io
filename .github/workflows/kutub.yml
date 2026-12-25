@@ -1,0 +1,21 @@
+name: نقل كتب المكتبة إلى مكانها الدائم
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: kutub
+jobs:
+  kutub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            hikma/data.js
+            tools/kutub.mjs
+          sparse-checkout-cone-mode: false
+      - run: node tools/kutub.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

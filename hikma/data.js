@@ -3,6 +3,7 @@
 const M = "/usool-deeni/mawqi/";
 const SITE = {
   // استقبال كتب الزوار: فارغ = الصفحة ظاهرة والإرسال مقفول («يُفتح قريبًا»)
+  gh: "https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/",
   upload: null,
   cats: ["عقيدة", "تفسير", "منطق وفلسفة", "علم النفس", "قصص", "للصغار"],
   books: [

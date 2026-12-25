@@ -27,13 +27,13 @@
     const L = B.filter((b) => b.st === tab);
     msg(L.length ? "" : { wait: "لا يوجد كتاب ينتظر المراجعة.", ok: "لا يوجد كتاب منشور للزوار بعد.", back: "لا يوجد كتاب مُرجَع." }[tab]);
     $("#list").innerHTML = L.map((b) => `<form class="card" data-id="${esc(b.id)}">
-      <small>${new Date(b.t).toLocaleDateString("ar-IQ")}، ${(b.size / 1048576).toFixed(1)} ميغابايت، ${b.me ? "رفعه المؤلف نفسه" : "رفعه شخص لمؤلف آخر"}</small>
+      <small>${new Date(b.t).toLocaleDateString("ar-IQ")}، ${(b.size / 1048576).toFixed(1)} ميغابايت، ${b.me ? "رفعه المؤلف نفسه" : "رفعه شخص لمؤلف آخر"}${b.st === "ok" ? (/^kutub-/.test(b.f) ? "، ✅ في مكانه الدائم" : "، ⏳ ينتقل إلى مكانه الدائم") : ""}</small>
       ${b.st === "wait" ? `<label><span>العنوان</span><input name="title" maxlength="100" value="${esc(b.title)}"></label>
       <label><span>المؤلف</span><input name="author" maxlength="60" value="${esc(b.author)}"></label>
       <label><span>القسم</span><select name="cat">${[...new Set([...SITE.cats, b.cat])].map((c) => `<option${c === b.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
       <label><span>النبذة</span><textarea name="desc" rows="2" maxlength="300">${esc(b.desc)}</textarea></label>`
       : `<b>${esc(b.title)}</b><span>${esc(b.author)}، ${esc(b.cat)}</span>${b.note ? `<span>ملاحظتك: ${esc(b.note)}</span>` : ""}`}
-      <div class="acts">${b.f ? `<a class="btn" href="https://drive.google.com/file/d/${encodeURIComponent(b.f)}/view" target="_blank" rel="noopener">اقرأ الكتاب</a>` : ""}
+      <div class="acts">${b.f ? `<a class="btn" href="${/^kutub-/.test(b.f) ? SITE.gh + esc(b.f) : `https://drive.google.com/file/d/${encodeURIComponent(b.f)}/view`}" target="_blank" rel="noopener">اقرأ الكتاب</a>` : ""}
       ${b.st === "wait" ? '<button class="btn gold" data-do="ok">موافق، انشره</button><button class="btn" data-ask="back">أرجعه</button>' : ""}
       ${b.st === "ok" ? '<button class="btn" data-do="wait">أوقف نشره</button>' : ""}
       <button class="btn" data-ask="no">احذفه</button></div><div class="ask" hidden></div></form>`).join("");
