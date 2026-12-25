@@ -16,18 +16,29 @@
   const nA = (n) => ar(n) + (n > 2 && n < 11 ? " آيات" : " آية");
   let S = 0, Q = null, at = 0, tf = mem("t") || "jalalayn";
 
+  const rows = (R) => R.map((r) => `<a href="#q-${r[0]}-${r[1]}"><span class="mus">${esc(r[2])}</span><small>سورة ${esc(r[3])}، الآية ${ar(r[1])}</small></a>`).join("");
   // فهرس السور
   async function list(norm) {
     const L = $("#suras"), t = T.find((x) => x[0] === list.t);
-    $("#qT").textContent = t ? t[1] : "القرآن الكريم"; $("#qS").textContent = t ? t[2] + "، " + t[3] + ". اختر السورة." : "اختر السورة، ثم اضغط على أي آية لقراءة تفسيرها.";
+    $("#qT").textContent = t ? t[1] : "القرآن الكريم"; $("#qS").textContent = t ? t[2] + "، " + t[3] + ". اختر السورة." : "ابحث أو اختر السورة، ثم اضغط على أي آية لقراءة تفسيرها.";
     const m = mem("last"); $("#cont").hidden = !m || !!t;
     try {
       Q = (await get("q")).s;
       if (m) { $("#cont").href = `#q-${m[0]}-${m[1]}`; $("#cont").textContent = `تابع القراءة: سورة ${Q[m[0] - 1].n}، الآية ${ar(m[1])}`; }
-      const f = norm($("#sq").value).replace(/^سوره /, "").trim();
-      L.innerHTML = Q.map((s, i) => norm(s.n).includes(f) ? `<a href="#q-${i + 1}${t ? "-1" : ""}"><i>${ar(i + 1)}</i><b>${esc(s.n)}</b><small>${nA(s.a.length)}</small></a>` : "").join("") || '<p class="wait">لا توجد سورة بهذا الاسم.</p>';
+      const w = norm($("#sq").value).replace(/[^\u0621-\u064A0-9 ]/g, " ").replace(/\s+/g, " ").trim(), f = w.replace(/^سوره /, "");
+      L.innerHTML = Q.map((s, i) => norm(s.n).includes(f) ? `<a href="#q-${i + 1}${t ? "-1" : ""}"><i>${ar(i + 1)}</i><b>${esc(s.n)}</b><small>${nA(s.a.length)}</small></a>` : "").join("") ;
+      // الخانة نفسها تبحث في الآيات: كلمات من الآية، أو اسم السورة ورقم الآية
+      const me = ++list.n, A = $("#qay"), m2 = f.match(/^(.+?)(?: ايه| الايه)? (\d+)$/), hit = [];
+      if (m2) Q.forEach((s, i) => { if (norm(s.n) === m2[1] && +m2[2] > 0 && s.a[m2[2] - 1]) hit.push([i + 1, +m2[2], s.a[m2[2] - 1], s.n]); });
+      let R = hit, n = hit.length;
+      if (!n && w.length > 2) { [R, n] = await QURAN.find(w, norm); R = R.filter((r) => r[1]); }
+      if (me !== list.n) return;
+      A.innerHTML = n ? `<h3>${n === 1 ? "آية واحدة" : n === 2 ? "آيتان" : nA(n)}</h3>${rows(R)}${n > R.length ? `<p class="mid">تظهر أول ${ar(R.length)} آية. اكتب كلمات أكثر لتقليل النتائج.</p>` : ""}` : "";
+      if (f && !n && !L.innerHTML) A.innerHTML = '<p class="wait">لا توجد سورة أو آية بهذه الكلمات.</p>';
     } catch (e) { L.innerHTML = ERR; }
   }
+
+  list.n = 0;
 
   // صفحة السورة
   async function sura(s, a) {
