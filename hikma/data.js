@@ -4,7 +4,7 @@ const M = "/usool-deeni/mawqi/";
 const SITE = {
   // استقبال كتب الزوار: فارغ = الصفحة ظاهرة والإرسال مقفول («يُفتح قريبًا»)
   gh: "https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/",
-  upload: null,
+  upload: "https://script.google.com/macros/s/AKfycbxVoySb9NdSsiYE0UP10iTceZGUmIVd3gS5_5YVTYd9-msroNoqbCjwsp8ocOLh1sIR/exec",
   cats: ["عقيدة", "تفسير", "منطق وفلسفة", "علم النفس", "قصص", "للصغار"],
   books: [
     { id: "tawhid", title: "في كلّ شيء توحيد", by: "تأليف الشيخ علاء المطوري", cat: "عقيدة", cover: "images/book1.jpg",
