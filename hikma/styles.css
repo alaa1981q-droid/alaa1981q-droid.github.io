@@ -139,3 +139,4 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 #hT .pg{margin:6px 0;text-align:center;font:500 14px var(--sans);color:#8d6a26}#hT .on{margin-inline:-10px;padding:6px 10px;border-radius:10px;background:#f0dfae}
 .rw{display:grid;gap:8px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}.rw span{display:block;font:20px/1.9 var(--serif);overflow-wrap:anywhere}.rw small{display:block;margin-top:6px;font-weight:600}.rw .btn{justify-self:start;min-height:42px;padding:4px 14px;font-size:15px}#riw .ch{margin-bottom:14px}#rwM{display:block;margin:14px auto}
 @media(max-width:620px){#libs a{min-height:104px!important}#mode button{padding:6px 10px}}
+#shelf h3{grid-column:1/-1;margin:14px 0 -14px;padding-bottom:8px;border-bottom:1px solid var(--line);font:700 30px var(--serif);color:var(--gold2)}
