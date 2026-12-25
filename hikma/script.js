@@ -4,25 +4,27 @@
   const ar = (s) => esc(s).replace(/&#\d+;|\d/g, (d) => (d.length > 1 ? d : "٠١٢٣٤٥٦٧٨٩"[d]));
   // البحث: بلا تشكيل، والهمزات والتاء المربوطة والياء موحّدة
   const norm = (s) => String(s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-  let all = S.books.concat(S.others);
+  let all = S.books.concat(S.samarrai, S.others);
   const cover = (b) => b.cover ? `<img src="${b.cover}" alt="" loading="lazy">` : `<div class="gen"><i>${esc(b.title)}</i><em>${esc(b.author)}</em></div>`;
   $("#soon").hidden = !!S.upload;
   $("#upF button").disabled = !S.upload;
 
-  const file = (k) => /^kutub-/.test(k) ? { get: S.gh + k } : k[0] === "/" ? { read: k, get: k } : { read: `https://drive.google.com/file/d/${k}/view`, get: `https://drive.google.com/uc?export=download&id=${k}` };
+  const file = (k) => /^https:/.test(k) ? { shop: k } : /^kutub-/.test(k) ? { get: S.gh + k } : k[0] === "/" ? { read: k, get: k } : { read: `https://drive.google.com/file/d/${k}/view`, get: `https://drive.google.com/uc?export=download&id=${k}` };
   const count = (b) => { const n = b.parts.length, v = /مجلّد/.test(b.parts[0][0]); return n === 1 ? "" : n === 2 ? (v ? "مجلّدان" : "جزءان") : ar(n) + (v ? " مجلّدات" : " أجزاء"); };
 
   // المكتبات: كل مكتبة لها عنوان في الرابط، والبحث يشمل الكل
-  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], bahth: ["all", "بيت الحكمة"] };
+  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "بيت الحكمة"] };
   const nB = (n) => n === 0 ? "ينتظر أول كتاب" : n === 1 ? "كتاب واحد" : n === 2 ? "كتابان" : ar(n) + (n < 11 ? " كتب" : " كتابًا");
   let cat = "الكل", tab = "mine";
   function draw() {
     const words = norm($("#q").value).split(/\s+/).filter(Boolean);
-    $("#nMine").textContent = nB(S.books.length); $("#nOth").textContent = nB(S.others.length);
-    const src = words.length || tab === "all" ? all : tab === "mine" ? S.books : S.others;
+    $("#nMine").textContent = nB(S.books.length); $("#nOth").textContent = $("#nSam").textContent = nB(S.samarrai.length); if (S.others.length) $("#nOth").textContent = nB(S.samarrai.length + S.others.length);
+    const src = words.length || tab === "all" ? all : tab === "mine" ? S.books : tab === "sam" ? S.samarrai : S.others;
     const cats = ["الكل", ...S.cats.filter((c) => src.some((b) => b.cat === c))];
     $("#cats").hidden = !src.length;
-    $("#invite").hidden = !!words.length || tab !== "others";
+    $("#invite").hidden = $("#auth").hidden = !!words.length || tab !== "others";
+    $("#sam").hidden = !!words.length || tab !== "sam";
+    $("#lib .back").href = tab === "sam" ? "#ukhra" : "#"; $("#lib .back").textContent = tab === "sam" ? "→ رجوع إلى مكتبات المؤلفين" : "→ رجوع إلى بيت الحكمة";
     $("#cats").innerHTML = cats.map((c) => `<button data-cat="${esc(c)}" aria-pressed="${c === cat}">${esc(c)}</button>`).join("");
     const list = src.filter((b) => {
       const t = norm([b.title, b.by, b.cat, b.desc, ...b.parts.map((p) => p[0])].join(" "));
@@ -58,7 +60,7 @@
 
   function book(b) {
     $("#book").innerHTML = `<div class="bk">${cover(b)}<div><h2>${esc(b.title)}</h2><p class="by">${esc(b.by)}</p><p>${esc(b.desc)}</p></div></div>
-      <ul class="parts">${b.parts.map((p) => { const f = file(p[2]); return `<li><div><b>${ar(p[0])}</b><small>${ar(p[1])}</small></div><span>${f.read ? `<a class="btn gold" href="${f.read}" target="_blank" rel="noopener">اقرأ</a>` : ""}<a class="btn${f.read ? "" : " gold"}" href="${f.get}"${p[2][0] === "/" ? " download" : ' target="_blank" rel="noopener"'}>حمّل</a></span></li>`; }).join("")}</ul>`;
+      <ul class="parts">${b.parts.map((p) => { const f = file(p[2]); return `<li><div><b>${ar(p[0])}</b><small>${ar(p[1])}</small></div><span>${f.shop ? `<a class="btn gold" href="${f.shop}" target="_blank" rel="noopener">اطلبه من الناشر</a></span></li>` : ""}${f.shop ? "" : `${f.read ? `<a class="btn gold" href="${f.read}" target="_blank" rel="noopener">اقرأ</a>` : ""}<a class="btn${f.read ? "" : " gold"}" href="${f.get}"${p[2][0] === "/" ? " download" : ' target="_blank" rel="noopener"'}>حمّل</a></span></li>`}`; }).join("")}</ul>`;
   }
   $("#aboutT").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");
   $("#links").innerHTML = S.links.map(([n, h]) => `<a class="btn" href="${h}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
@@ -71,7 +73,7 @@
     const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115;
     const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tafasir" ? "tafasir" : LIBS[h] ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
-    if (b) { book(b); $("#bk").href = "#" + (LIBS[from] ? from : S.others.includes(b) ? "ukhra" : "maktaba"); }
+    if (b) { book(b); $("#bk").href = "#" + (LIBS[from] ? from : S.samarrai.includes(b) ? "samarrai" : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
     if (v === "gate" || (v === "lib" && h !== from)) {
       if (h !== "bahth") $("#q").value = "";
@@ -142,7 +144,7 @@
   const put = (L) => {
     S.others = L.filter((b) => /^(kutub-\d+\/\w+\.pdf|[\w-]{10,80})$/.test(b.f) && /^\w+$/.test(b.id)).map((b) => ({ id: "z" + b.id, title: b.title, author: b.author, by: "تأليف " + b.author, cat: b.cat, desc: b.desc, parts: [["الكتاب كاملًا", "ملف PDF", b.f]] }));
     S.others.forEach((b) => { if (!S.cats.includes(b.cat)) S.cats.push(b.cat); });
-    all = S.books.concat(S.others); draw();
+    all = S.books.concat(S.samarrai, S.others); draw();
     if (location.hash.startsWith("#k-z") && document.body.dataset.at !== "book") show();
   };
   if (S.upload) {
