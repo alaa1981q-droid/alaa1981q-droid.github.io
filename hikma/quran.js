@@ -13,10 +13,12 @@
   const box = {}, get = (p) => box[p] || (box[p] = fetch("quran/" + p + ".json?" + V).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { delete box[p]; throw e; }));
   const mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("hikma_q_" + k)); localStorage.setItem("hikma_q_" + k, JSON.stringify(v)); } catch (e) {} };
   const ERR = '<p class="wait">تعذّر التحميل. تأكد من الإنترنت ثم أعد فتح الصفحة.</p>';
-  const nA = (n) => ar(n) + (n > 2 && n < 11 ? " آيات" : " آية");
+  // العدد مع المعدود: [مفرد، مثنى، جمع القلة]
+  const cn = (n, a, b, c) => n === 1 ? a + (a.endsWith("ة") ? " واحدة" : " واحد") : n === 2 ? b : ar(n) + " " + (n % 100 > 2 && n % 100 < 11 ? c : a);
+  const nA = (n) => cn(n, "آية", "آيتان", "آيات");
   let S = 0, Q = null, at = 0, tf = mem("t") || "jalalayn";
 
-  const rows = (R) => R.map((r) => `<a href="#q-${r[0]}-${r[1]}"><span class="mus">${esc(r[2])}</span><small>سورة ${esc(r[3])}، الآية ${ar(r[1])}</small></a>`).join("");
+  const rows = (R) => R.map((r) => `<a href="#q-${r[0]}-${r[1]}"><span class="mus">${r[4] || esc(r[2])}</span><small>سورة ${esc(r[3])}، الآية ${ar(r[1])}</small></a>`).join("");
   // فهرس السور
   async function list(norm) {
     const L = $("#suras"), t = T.find((x) => x[0] === list.t);
@@ -30,15 +32,55 @@
       // الخانة نفسها تبحث في الآيات: كلمات من الآية، أو اسم السورة ورقم الآية
       const me = ++list.n, A = $("#qay"), m2 = f.match(/^(.+?)(?: ايه| الايه)? (\d+)$/), hit = [];
       if (m2) Q.forEach((s, i) => { if (norm(s.n) === m2[1] && +m2[2] > 0 && s.a[m2[2] - 1]) hit.push([i + 1, +m2[2], s.a[m2[2] - 1], s.n]); });
-      let R = hit, n = hit.length;
-      if (!n && w.length > 2) { [R, n] = await QURAN.find(w, norm); R = R.filter((r) => r[1]); }
+      if (hit.length) { if (me === list.n) A.innerHTML = rows(hit); return; }
+      if (w.length < 2) { A.innerHTML = ""; return; }
+      const X = stat($("#sq").value, await get("i"));
       if (me !== list.n) return;
-      A.innerHTML = n ? `<h3>${n === 1 ? "آية واحدة" : n === 2 ? "آيتان" : nA(n)}</h3>${rows(R)}${n > R.length ? `<p class="mid">تظهر أول ${ar(R.length)} آية. اكتب كلمات أكثر لتقليل النتائج.</p>` : ""}` : "";
-      if (f && !n && !L.innerHTML) A.innerHTML = '<p class="wait">لا توجد سورة أو آية بهذه الكلمات.</p>';
+      if (X.n) return report(X, 0);
+      const [R, n] = w.length > 2 ? await QURAN.find(w, norm) : [[], 0];
+      if (me !== list.n) return;
+      A.innerHTML = n ? `<h3>${nA(n)} فيها هذه الحروف</h3>${rows(R.filter((r) => r[1]))}${n > 40 ? '<p class="mid">اكتب الكلمة كاملة ليظهر عددها ومواضعها كلها.</p>' : ""}` : f && !L.innerHTML ? '<p class="wait">لا توجد سورة أو آية بهذه الكلمات.</p>' : "";
     } catch (e) { L.innerHTML = ERR; }
   }
 
   list.n = 0;
+
+  /* الإحصاء: يُعدّ كل ورود للكلمة وحدها أو مع حرف متصل قبلها (و، ف، ب، ك، ل)، على نص تنزيل الإملائي بترقيم المصحف.
+     الهمزة إن كُتبت طُلبت بعينها، والألف المجردة تقبل كل الهمزات. */
+  const BSM = "بسم الله الرحمن الرحيم";
+  function stat(raw, I) {
+    const T = raw.replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[^\u0621-\u064A ]/g, " ").trim().split(/\s+/);
+    const cls = (t) => t.replace(/ا/g, "[اأإآ]").replace(/ه$/, "[هة]");
+    const pre = T[0] === "الله" ? "(?:[وفأ]?[بكت]?الله|آلله|[وف]?لله)" : /^ال./.test(T[0]) ? `(?:[وف]?[بك]?${cls(T[0])}|[وف]?لل${cls(T[0].slice(2))})` : `[وف]?${T[0].length > 2 ? "[بكل]?" : ""}${cls(T[0])}`;
+    const P = [new RegExp(`^${pre}$`), ...T.slice(1).map((t) => new RegExp(`^${cls(t)}$`))], k = P.length, me1 = new RegExp(`^${cls(T[0])}$`), has = new RegExp(cls(T[0]));
+    const at = (W) => { const o = []; for (let i = 0; i + k <= W.length; i++) if (P.every((p, j) => p.test(W[i + j]))) o.push(i); return o; };
+    const X = { q: T.join(" "), k, n: 0, alone: 0, ay: [], su: {}, forms: {}, more: {}, bsm: at(BSM.split(" ")).length * 112 };
+    I.forEach((s, i) => s.forEach((t, j) => {
+      const W = t.split(" "), o = at(W);
+      if (k === 1) W.forEach((x, y) => { if (!o.includes(y) && has.test(x)) X.more[x] = (X.more[x] || 0) + 1; });
+      if (!o.length) return;
+      X.n += o.length; X.su[i] = (X.su[i] || 0) + o.length; X.ay.push([i, j, o, W.length]);
+      o.forEach((y) => { const x = W.slice(y, y + k).join(" "); X.forms[x] = (X.forms[x] || 0) + 1; if (me1.test(W[y])) X.alone++; });
+    }));
+    return X;
+  }
+  const byN = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]);
+  const times = (n) => cn(n, "مرة", "مرتين", "مرات");
+  // تلوين الكلمة في النص العثماني إذا تطابق عدد كلمات الرسمين، بلا تغيير في النص
+  const mark = (t, [, , o, len], k) => { const W = t.split(" "); return W.length !== len ? "" : W.map((x, i) => o.some((y) => i >= y && i < y + k) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" "); };
+  function report(X, only) {
+    const A = $("#qay"), su = Object.keys(X.su).map(Number), L = X.ay.filter((r) => !only || r[0] === only - 1), whole = X.q.startsWith("بسم الله") && X.bsm, F = byN(X.forms), M = byN(X.more);
+    const row = (r) => [r[0] + 1, r[1] + 1, Q[r[0]].a[r[1]], Q[r[0]].n, mark(Q[r[0]].a[r[1]], r, X.k)];
+    A.innerHTML = `<section class="st"><p>وردت «${esc(X.q)}»</p><b>${times(X.n + (whole ? X.bsm : 0))}</b><p>${whole ? `${times(X.n)} داخل الآيات، و${ar(X.bsm)} مرة في البسملة التي تُكتب أول السور ولا تُرقّم آية` : `في ${cn(X.ay.length, "آية", "آيتين", "آيات")}، و${cn(su.length, "سورة", "سورتين", "سور")}`}</p>
+      ${F.length > 1 ? `<p class="fm">${F.slice(0, 14).map((x) => `<span>${esc(x[0])} <i>${ar(x[1])}</i></span>`).join("")}</p>` : ""}
+      ${X.bsm && !whole ? `<p class="nt">هذا عدد الآيات المرقّمة. وترد أيضًا في البسملة أول ${ar(112)} سورة.</p>` : ""}</section>
+      <h3>السور</h3><div class="ch">${su.map((i) => `<button data-su="${i + 1}" aria-pressed="${only === i + 1}">${esc(Q[i].n)} <i>${ar(X.su[i])}</i></button>`).join("")}</div>
+      <h3>${only ? `الآيات في سورة ${esc(Q[only - 1].n)}` : "الآيات"}</h3><div id="ayL">${rows(L.slice(0, 40).map(row))}</div>${L.length > 40 ? '<button class="btn gold" id="ayM"></button>' : ""}
+      ${M.length ? `<h3>كلمات أخرى فيها هذه الحروف</h3><div class="ch">${M.slice(0, 24).map((x) => `<button data-w="${esc(x[0])}">${esc(x[0])} <i>${ar(x[1])}</i></button>`).join("")}</div>` : ""}`;
+    let at = 40; const B = $("#ayM"), lab = () => { if (at >= L.length) B.remove(); else B.textContent = `اعرض المزيد (بقي ${ar(L.length - at)})`; };
+    if (B) { lab(); B.onclick = () => { $("#ayL").insertAdjacentHTML("beforeend", rows(L.slice(at, at += 100).map(row))); lab(); }; }
+    A.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.su) report(X, only === +b.dataset.su ? 0 : +b.dataset.su); if (b.dataset.w) { $("#sq").value = b.dataset.w; $("#sq").oninput(); scrollTo(0, 0); } };
+  }
 
   // صفحة السورة
   async function sura(s, a) {
@@ -88,7 +130,7 @@
   $("#tafs").innerHTML = GR.map((g, i) => `<h3>${g}</h3><div class="tg">${T.filter((t) => t[4] === i).map((t) => `<a class="vol v${i}" href="#t-${t[0]}"><b>${t[1]}</b><span>${t[2]}</span><small>${t[3]}</small></a>`).join("")}</div>`).join("");
 
   window.QURAN = {
-    list, sura, shut, T,
+    list, sura, shut, T, stat,
     pick(k) { list.t = T.some((t) => t[0] === k) ? k : ""; if (list.t) { tf = k; mem("t", k); } },
     // البحث في الآيات وأسماء السور
     async find(q, norm) {

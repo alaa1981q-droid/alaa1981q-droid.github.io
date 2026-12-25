@@ -12,6 +12,8 @@ W('q.json',{'c':note,'s':[{'n':n,'a':a} for n,a in u]})
 def norm(s):
     s=re.sub('[\u064B-\u0652\u0653-\u065F\u0670\u0640\u06D6-\u06ED]','',s)
     return re.sub('[أإآٱ]','ا',s).replace('ة','ه').replace('ى','ي')
+# نص الإحصاء: بلا تشكيل، والهمزات والتاء المربوطة كما هي حتى يكون العدد دقيقًا
+W('i.json',[[re.sub('[\u064B-\u0652\u0653-\u065F\u0670\u0640\u06D6-\u06ED]','',t) for t in a] for _,a in m])
 W('s.json',[[norm(t) for t in a] for _,a in m])
 T={'tabari':'Tabari.JamicBayan','qurtubi':'Qurtubi.JamicLiAhkamQuran','kathir':'IbnKathir.TafsirQuran','jalalayn':'Suyuti.TafsirJalalayn','qummi':'Qummi.Tafsir','tibyan':'ShaykhTusi.Tibyan','majma':'TafsirMajmacBayan','safi':'TafsirSafi'}
 for k,n in T.items():
