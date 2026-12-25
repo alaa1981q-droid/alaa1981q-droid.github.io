@@ -5,11 +5,11 @@
   // البحث: بلا تشكيل، والهمزات والتاء المربوطة والياء موحّدة
   const norm = (s) => String(s).toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
   let all = S.books.concat(S.samarrai, S.others);
-  const cover = (b) => b.cover ? `<img src="${b.cover}" alt="" loading="lazy">` : `<div class="gen"><i>${esc(b.title)}</i><em>${esc(b.author)}</em></div>`;
+  const cover = (b) => b.cover ? `<img src="${b.cover}" alt="" loading="lazy">` : `<div class="gen"><i>${esc(b.title)}</i><em>${esc(b.author || b.by)}</em></div>`;
   $("#soon").hidden = !!S.upload;
   $("#upF button").disabled = !S.upload;
 
-  const file = (k) => /^https:/.test(k) ? { shop: k } : /^kutub-/.test(k) ? { get: S.gh + k } : k[0] === "/" ? { read: k, get: k } : { read: `https://drive.google.com/file/d/${k}/view`, get: `https://drive.google.com/uc?export=download&id=${k}` };
+  const file = (k) => !k ? {} : /^https:/.test(k) ? { shop: k } : /^kutub-/.test(k) ? { get: S.gh + k } : k[0] === "/" ? { read: k, get: k } : { read: `https://drive.google.com/file/d/${k}/view`, get: `https://drive.google.com/uc?export=download&id=${k}` };
   const count = (b) => { const n = b.parts.length, v = /مجلّد/.test(b.parts[0][0]); return n === 1 ? "" : n === 2 ? (v ? "مجلّدان" : "جزءان") : ar(n) + (v ? " مجلّدات" : " أجزاء"); };
 
   // المكتبات: كل مكتبة لها عنوان في الرابط، والبحث يشمل الكل
@@ -18,7 +18,7 @@
   let cat = "الكل", tab = "mine";
   function draw() {
     const words = norm($("#q").value).split(/\s+/).filter(Boolean);
-    $("#nMine").textContent = nB(S.books.length); $("#nOth").textContent = $("#nSam").textContent = nB(S.samarrai.length); if (S.others.length) $("#nOth").textContent = nB(S.samarrai.length + S.others.length);
+    $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2]).length); $("#nOth").textContent = $("#nSam").textContent = nB(S.samarrai.length); if (S.others.length) $("#nOth").textContent = nB(S.samarrai.length + S.others.length);
     const src = words.length || tab === "all" ? all : tab === "mine" ? S.books : tab === "sam" ? S.samarrai : S.others;
     const cats = ["الكل", ...S.cats.filter((c) => src.some((b) => b.cat === c))];
     $("#cats").hidden = !src.length;
@@ -30,7 +30,7 @@
       const t = norm([b.title, b.by, b.cat, b.desc, ...b.parts.map((p) => p[0])].join(" "));
       return (cat === "الكل" || b.cat === cat) && words.every((w) => t.includes(w));
     });
-    $("#shelf").innerHTML = list.map((b) => `<a class="book" href="#k-${b.id}"><span class="cv">${cover(b)}</span><b>${esc(b.title)}</b><small>${b.author ? esc(b.author) + "، " : ""}${esc(b.cat)}${count(b) ? "، " + count(b) : ""}</small></a>`).join("");
+    $("#shelf").innerHTML = list.map((b) => `<a class="book" href="#k-${b.id}"><span class="cv">${cover(b)}</span><b>${esc(b.title)}</b><small>${b.author ? esc(b.author) + "، " : ""}${esc(b.cat)}${b.parts[0][2] ? "" : "، قيد الإعداد"}${count(b) ? "، " + count(b) : ""}</small></a>`).join("");
     $("#none").hidden = !!list.length || !words.length;
     ayat(words.join(" "), list.length);
   }
@@ -41,18 +41,27 @@
   // البحث نفسه يشمل آيات القرآن وأسماء السور
   let run = 0;
   function ayat(q, books) {
-    const me = ++run, A = $("#ayat"); A.innerHTML = "";
+    const me = ++run, A = $("#ayat"), K = $("#kalam"); A.innerHTML = K.innerHTML = "";
     if (q.length < 3) return;
     setTimeout(async () => {
       if (me !== run) return;
       try {
         const [R, n] = await QURAN.find(q, norm);
-        if (me !== run || !R.length) return;
+        if (me !== run) return;
+        if (R.length) $("#none").hidden = true;
+        if (R.length) A.innerHTML = `<h3>في القرآن الكريم${n ? `: ${n === 1 ? "آية واحدة" : n === 2 ? "آيتان" : ar(n) + (n < 11 ? " آيات" : " آية")}` : ""}</h3>` + R.map((r) => r[1] ? `<a href="#q-${r[0]}-${r[1]}"><span class="mus">${esc(r[2])}</span><small>سورة ${esc(r[3])}، الآية ${ar(r[1])}</small></a>` : `<a href="#q-${r[0]}"><b>${esc(r[2])}</b></a>`).join("") + (n > 40 ? `<p class="mid">تظهر أول ${ar(40)} آية. اكتب كلمات أكثر لتقليل النتائج.</p>` : "");
+      } catch (e) {}
+      // ثم نهج البلاغة: ملفاته أكبر، فلا يؤخّر الآيات
+      try {
+        const [R, n] = await NAHJ.find(q, norm);
+        if (me !== run || !n) return;
         $("#none").hidden = true;
-        A.innerHTML = `<h3>في القرآن الكريم${n ? `: ${n === 1 ? "آية واحدة" : n === 2 ? "آيتان" : ar(n) + (n < 11 ? " آيات" : " آية")}` : ""}</h3>` + R.map((r) => r[1] ? `<a href="#q-${r[0]}-${r[1]}"><span class="mus">${esc(r[2])}</span><small>سورة ${esc(r[3])}، الآية ${ar(r[1])}</small></a>` : `<a href="#q-${r[0]}"><b>${esc(r[2])}</b></a>`).join("") + (n > 40 ? `<p class="mid">تظهر أول ${ar(40)} آية. اكتب كلمات أكثر لتقليل النتائج.</p>` : "");
+        K.innerHTML = `<h3>في نهج البلاغة: ${n === 1 ? "موضع واحد" : n === 2 ? "موضعان" : ar(n) + (n < 11 ? " مواضع" : " موضعًا")}</h3>` + R.map((r) => `<a href="#${r[0]}"><span>${esc(r[1])}</span><small>${r[2]}، ${esc(r[3])}</small></a>`).join("") + (n > R.length ? `<p class="mid">تظهر أول ${ar(R.length)} موضعًا. اكتب كلمات أكثر لتقليل النتائج.</p>` : "");
       } catch (e) {}
     }, 220);
   }
+  $("#nq").oninput = () => NAHJ.list(norm);
+  $("#nT").onclick = (e) => { const b = e.target.closest("button"); if (b) { NAHJ.tab(b.dataset.k); NAHJ.list(norm); } };
   $("#sq").oninput = () => QURAN.list(norm);
   $("#cats").onclick = (e) => { const c = e.target.dataset.cat; if (c) { cat = c; draw(); } };
   $("#clear").onclick = () => { $("#q").value = ""; cat = "الكل"; draw(); };
@@ -60,7 +69,7 @@
 
   function book(b) {
     $("#book").innerHTML = `<div class="bk">${cover(b)}<div><h2>${esc(b.title)}</h2><p class="by">${esc(b.by)}</p><p>${esc(b.desc)}</p></div></div>
-      <ul class="parts">${b.parts.map((p) => { const f = file(p[2]); return `<li><div><b>${ar(p[0])}</b><small>${ar(p[1])}</small></div><span>${f.shop ? `<a class="btn gold" href="${f.shop}" target="_blank" rel="noopener">اطلبه من الناشر</a></span></li>` : ""}${f.shop ? "" : `${f.read ? `<a class="btn gold" href="${f.read}" target="_blank" rel="noopener">اقرأ</a>` : ""}<a class="btn${f.read ? "" : " gold"}" href="${f.get}"${p[2][0] === "/" ? " download" : ' target="_blank" rel="noopener"'}>حمّل</a></span></li>`}`; }).join("")}</ul>`;
+      <ul class="parts">${b.parts.map((p) => { const f = file(p[2]); return `<li><div><b>${ar(p[0])}</b><small>${ar(p[1])}</small></div>${f.get || f.shop ? "<span>" : ""}${f.shop ? `<a class="btn gold" href="${f.shop}" target="_blank" rel="noopener">اطلبه من الناشر</a></span></li>` : ""}${f.shop ? "" : !f.get ? "</li>" : `${f.read ? `<a class="btn gold" href="${f.read}" target="_blank" rel="noopener">اقرأ</a>` : ""}<a class="btn${f.read ? "" : " gold"}" href="${f.get}"${p[2][0] === "/" ? " download" : ' target="_blank" rel="noopener"'}>حمّل</a></span></li>`}`; }).join("")}</ul>`;
   }
   $("#aboutT").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");
   $("#links").innerHTML = S.links.map(([n, h]) => `<a class="btn" href="${h}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
@@ -70,8 +79,8 @@
   let was = "", from = null; const Y = {};
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
-    const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115;
-    const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tafasir" ? "tafasir" : LIBS[h] ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
+    const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115, ni = h.match(/^n-([mkrh])-(\d+)$/);
+    const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : ni ? "nitem" : h === "nahj" ? "nahj" : h === "tafasir" ? "tafasir" : LIBS[h] ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
     if (b) { book(b); $("#bk").href = "#" + (LIBS[from] ? from : S.samarrai.includes(b) ? "samarrai" : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
@@ -80,13 +89,15 @@
       cat = "الكل"; tab = v === "lib" ? LIBS[h][0] : "all"; draw();
     }
     if (v === "quran") { if (was !== "sura") $("#sq").value = ""; QURAN.pick(tk ? tk[1] : ""); QURAN.list(norm); }
+    if (v === "nahj") { if (was !== "nitem") $("#nq").value = ""; NAHJ.list(norm); }
     if (v !== "sura") QURAN.shut();
     if (v === "lib" || v === "gate") { from = h; $("#ttl").textContent = v === "lib" ? LIBS[h][1] : "بيت الحكمة"; }
     document.querySelectorAll("[data-v]").forEach((e) => (e.hidden = !e.dataset.v.split(" ").includes(v)));
     document.body.dataset.at = v;
-    document.title = (b ? b.title + " — " : "") + (v === "lib" && h !== "bahth" ? LIBS[h][1] + " — " : "") + "بيت الحكمة";
-    if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || (was === "sura" && v !== "gate") ? Y[v] || 0 : 0);
+    document.title = (b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : "") + (v === "lib" && h !== "bahth" ? LIBS[h][1] + " — " : "") + "بيت الحكمة";
+    if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || ((was === "sura" || (was === "nitem" && v !== "nitem")) && v !== "gate") ? Y[v] || 0 : 0);
     was = v;
+    if (ni) NAHJ.item(ni[1], +ni[2]);
     if (ok) QURAN.sura(+sr[1], +sr[2] || 0);
   }
   addEventListener("hashchange", show);

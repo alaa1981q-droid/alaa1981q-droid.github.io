@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>بيت الحكمة — مكتبة الكتب</title>
-  <meta name="description" content="بيت الحكمة: ابحث عن كتاب واقرأه مجانًا. تضم القرآن الكريم وتفاسير السنة والشيعة ومكتبة الشيخ علاء المطوري." />
+  <meta name="description" content="بيت الحكمة: ابحث عن كتاب واقرأه مجانًا. تضم القرآن الكريم وتفاسير السنة والشيعة ونهج البلاغة ومكتبة الشيخ علاء المطوري." />
   <link rel="canonical" href="https://alaa1981q-droid.github.io/hikma/" />
   <meta property="og:title" content="بيت الحكمة — مكتبة الكتب" />
   <meta property="og:description" content="ابحث عن كتاب واقرأه مجانًا. تضم مكتبة الشيخ علاء المطوري ومكتبات أخرى." />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <header id="bar">
@@ -32,6 +32,7 @@
       <nav id="libs" aria-label="المكتبات">
         <a href="#quran"><small>المصحف كاملًا</small><b>القرآن الكريم</b><em>١١٤ سورة</em></a>
         <a href="#tafasir"><small>سنّية وشيعية</small><b>التفاسير</b><em>٨ تفاسير</em></a>
+        <a href="#nahj"><small>جمع الشريف الرضي</small><b>نهج البلاغة</b><em>خطب ورسائل وحكم</em></a>
         <a href="#maktaba"><small>مكتبة</small><b>الشيخ علاء المطوري</b><em id="nMine"></em></a>
         <a href="#ukhra"><small>مكتبات</small><b>المؤلفين الآخرين</b><em id="nOth"></em></a>
       </nav>
@@ -48,7 +49,7 @@
       <p>هذا القسم لكتب المؤلفين الآخرين. ارفع كتابك بصيغة PDF، وبعد أن توافق عليه إدارة المكتبة يظهر هنا باسمك.</p>
       <a class="btn gold big" href="#raf">ارفع كتابًا</a>
     </section>
-    <div id="ayat"></div>
+    <div id="ayat"></div><div id="kalam"></div>
     <div id="none" hidden><p>لا توجد نتيجة بهذا الاسم.</p><button class="btn" id="clear">اعرض كل الكتب</button></div>
   </div>
   </main>
@@ -70,6 +71,18 @@
   <main class="wrap" data-v="sura" hidden>
     <a class="back" href="#quran">→ رجوع إلى السور</a>
     <div id="sura"></div>
+  </main>
+  <main class="wrap" data-v="nahj" hidden>
+    <a class="back" href="#">→ رجوع إلى بيت الحكمة</a>
+    <h2 class="big">نهج البلاغة</h2><p class="mid">ما اختاره الشريف الرضي (ت ٤٠٦ هـ) من كلام أمير المؤمنين علي بن أبي طالب عليه السلام. <a href="#n-m-1">اقرأ مقدمته</a></p>
+    <div id="nT"><button data-k="k">الخطب <small>٢٤١</small></button><button data-k="r">الرسائل <small>٧٩</small></button><button data-k="h">الحكم <small>٤٧٦</small></button></div>
+    <input id="nq" type="search" placeholder="اكتب كلمة أو رقمًا" aria-label="ابحث في نهج البلاغة" autocomplete="off" />
+    <div id="nL"></div>
+    <p class="src">النص من مدوّنة <a href="https://openiti.org" target="_blank" rel="noopener">OpenITI</a> عن طبعة الشيخ محمد عبده بلا حواشيها. وقد يختلف ترقيم الحكم وعددها من طبعة إلى أخرى. للنقل العلمي ارجع إلى الطبعة المحقّقة.</p>
+  </main>
+  <main class="wrap" data-v="nitem" hidden>
+    <a class="back" href="#nahj">→ رجوع إلى نهج البلاغة</a>
+    <div id="nI"></div>
   </main>
   <aside id="tf" hidden aria-label="التفسير">
     <div class="th"><b id="tfT"></b><a class="btn" id="tfP">السابقة</a><a class="btn" id="tfN">التالية</a><button class="btn" id="tfX" aria-label="أغلق التفسير">✕</button></div>
@@ -106,9 +119,10 @@
     <div id="mine"></div>
   </main>
 
-  <script src="data.js?v=10"></script>
-  <script src="quran.js?v=10"></script>
-  <script src="script.js?v=10"></script>
+  <script src="data.js?v=11"></script>
+  <script src="quran.js?v=11"></script>
+  <script src="nahj.js?v=11"></script>
+  <script src="script.js?v=11"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>
