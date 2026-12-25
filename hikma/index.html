@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>بيت الحكمة — مكتبة الكتب</title>
-  <meta name="description" content="بيت الحكمة: ابحث عن كتاب واقرأه مجانًا. تضم مكتبة الشيخ علاء المطوري ومكتبات أخرى." />
+  <meta name="description" content="بيت الحكمة: ابحث عن كتاب واقرأه مجانًا. تضم القرآن الكريم وتفاسير السنة والشيعة ومكتبة الشيخ علاء المطوري." />
   <link rel="canonical" href="https://alaa1981q-droid.github.io/hikma/" />
   <meta property="og:title" content="بيت الحكمة — مكتبة الكتب" />
   <meta property="og:description" content="ابحث عن كتاب واقرأه مجانًا. تضم مكتبة الشيخ علاء المطوري ومكتبات أخرى." />
@@ -12,9 +12,9 @@
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <header id="bar">
@@ -27,9 +27,11 @@
     <picture aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="images/qaa-tall.jpg" /><img src="images/qaa-wide.jpg" alt="" fetchpriority="high" /></picture>
     <div class="say">
       <h1 id="ttl">بيت الحكمة</h1>
-      <form class="search" id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن كتاب أو مؤلف" aria-label="ابحث في المكتبة" /><button class="btn gold">ابحث</button></form>
+      <form class="search" id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن كتاب أو آية" aria-label="ابحث في المكتبة" /><button class="btn gold">ابحث</button></form>
       <div id="cats"></div>
       <nav id="libs" aria-label="المكتبات">
+        <a href="#quran"><small>المصحف كاملًا</small><b>القرآن الكريم</b><em>١١٤ سورة</em></a>
+        <a href="#tafasir"><small>سنّية وشيعية</small><b>التفاسير</b><em>٨ تفاسير</em></a>
         <a href="#maktaba"><small>مكتبة</small><b>الشيخ علاء المطوري</b><em id="nMine"></em></a>
         <a href="#ukhra"><small>مكتبات</small><b>المؤلفين الآخرين</b><em id="nOth"></em></a>
       </nav>
@@ -44,9 +46,33 @@
       <p>هذا القسم لكتب المؤلفين الآخرين. ارفع كتابك بصيغة PDF، وبعد أن توافق عليه إدارة المكتبة يظهر هنا باسمك.</p>
       <a class="btn gold big" href="#raf">ارفع كتابًا</a>
     </section>
-    <div id="none" hidden><p>لا يوجد كتاب بهذا الاسم.</p><button class="btn" id="clear">اعرض كل الكتب</button></div>
+    <div id="ayat"></div>
+    <div id="none" hidden><p>لا توجد نتيجة بهذا الاسم.</p><button class="btn" id="clear">اعرض كل الكتب</button></div>
   </div>
   </main>
+
+  <main class="wrap" data-v="quran" hidden>
+    <a class="back" href="#">→ رجوع إلى بيت الحكمة</a>
+    <h2 class="big" id="qT">القرآن الكريم</h2><p class="mid" id="qS"></p>
+    <a class="btn gold" id="cont" hidden></a>
+    <input id="sq" type="search" placeholder="اكتب اسم السورة" aria-label="اسم السورة" autocomplete="off" />
+    <div id="suras"></div>
+    <p class="src">نص القرآن من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>.</p>
+  </main>
+  <main class="wrap" data-v="tafasir" hidden>
+    <a class="back" href="#">→ رجوع إلى بيت الحكمة</a>
+    <h2 class="big">التفاسير</h2><p class="mid">اختر التفسير ثم السورة. وعند كل آية تنتقل بين التفاسير بضغطة.</p>
+    <div id="tafs"></div>
+    <p class="src">نصوص التفاسير من مدوّنة <a href="https://openiti.org" target="_blank" rel="noopener">OpenITI</a> نقلًا عن altafsir.com، للقراءة المجانية وبلا أي تعديل من المكتبة. للنقل العلمي ارجع إلى الطبعة المحقّقة.</p>
+  </main>
+  <main class="wrap" data-v="sura" hidden>
+    <a class="back" href="#quran">→ رجوع إلى السور</a>
+    <div id="sura"></div>
+  </main>
+  <aside id="tf" hidden aria-label="التفسير">
+    <div class="th"><b id="tfT"></b><a class="btn" id="tfP">السابقة</a><a class="btn" id="tfN">التالية</a><button class="btn" id="tfX" aria-label="أغلق التفسير">✕</button></div>
+    <div id="tfC"></div><div id="tfB" tabindex="0"></div>
+  </aside>
 
   <main class="wrap" data-v="book" hidden>
     <a class="back" id="bk" href="#maktaba">→ رجوع إلى المكتبة</a>
@@ -78,8 +104,9 @@
     <div id="mine"></div>
   </main>
 
-  <script src="data.js?v=8"></script>
-  <script src="script.js?v=8"></script>
+  <script src="data.js?v=9"></script>
+  <script src="quran.js?v=9"></script>
+  <script src="script.js?v=9"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

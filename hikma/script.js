@@ -30,11 +30,28 @@
     });
     $("#shelf").innerHTML = list.map((b) => `<a class="book" href="#k-${b.id}"><span class="cv">${cover(b)}</span><b>${esc(b.title)}</b><small>${b.author ? esc(b.author) + "، " : ""}${esc(b.cat)}${count(b) ? "، " + count(b) : ""}</small></a>`).join("");
     $("#none").hidden = !!list.length || !words.length;
+    ayat(words.join(" "), list.length);
   }
   // الكتابة في الواجهة تصغّر القاعة، فتظهر النتائج تحت البحث مباشرة
   const lib = () => { if (document.body.dataset.at === "gate") location.hash = "bahth"; };
   $("#q").oninput = () => { cat = "الكل"; draw(); lib(); };
   $("#find").onsubmit = (e) => { e.preventDefault(); $("#q").blur(); lib(); };
+  // البحث نفسه يشمل آيات القرآن وأسماء السور
+  let run = 0;
+  function ayat(q, books) {
+    const me = ++run, A = $("#ayat"); A.innerHTML = "";
+    if (q.length < 3) return;
+    setTimeout(async () => {
+      if (me !== run) return;
+      try {
+        const [R, n] = await QURAN.find(q, norm);
+        if (me !== run || !R.length) return;
+        $("#none").hidden = true;
+        A.innerHTML = `<h3>في القرآن الكريم${n ? `: ${n === 1 ? "آية واحدة" : n === 2 ? "آيتان" : ar(n) + (n < 11 ? " آيات" : " آية")}` : ""}</h3>` + R.map((r) => r[1] ? `<a href="#q-${r[0]}-${r[1]}"><span class="mus">${esc(r[2])}</span><small>سورة ${esc(r[3])}، الآية ${ar(r[1])}</small></a>` : `<a href="#q-${r[0]}"><b>${esc(r[2])}</b></a>`).join("") + (n > 40 ? `<p class="mid">تظهر أول ${ar(40)} آية. اكتب كلمات أكثر لتقليل النتائج.</p>` : "");
+      } catch (e) {}
+    }, 220);
+  }
+  $("#sq").oninput = () => QURAN.list(norm);
   $("#cats").onclick = (e) => { const c = e.target.dataset.cat; if (c) { cat = c; draw(); } };
   $("#clear").onclick = () => { $("#q").value = ""; cat = "الكل"; draw(); };
   draw();
@@ -51,7 +68,8 @@
   let was = "", from = null; const Y = {};
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
-    const v = b ? "book" : LIBS[h] ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
+    const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115;
+    const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tafasir" ? "tafasir" : LIBS[h] ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
     if (b) { book(b); $("#bk").href = "#" + (LIBS[from] ? from : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
@@ -59,12 +77,15 @@
       if (h !== "bahth") $("#q").value = "";
       cat = "الكل"; tab = v === "lib" ? LIBS[h][0] : "all"; draw();
     }
+    if (v === "quran") { if (was !== "sura") $("#sq").value = ""; QURAN.pick(tk ? tk[1] : ""); QURAN.list(norm); }
+    if (v !== "sura") QURAN.shut();
     if (v === "lib" || v === "gate") { from = h; $("#ttl").textContent = v === "lib" ? LIBS[h][1] : "بيت الحكمة"; }
     document.querySelectorAll("[data-v]").forEach((e) => (e.hidden = !e.dataset.v.split(" ").includes(v)));
     document.body.dataset.at = v;
     document.title = (b ? b.title + " — " : "") + (v === "lib" && h !== "bahth" ? LIBS[h][1] + " — " : "") + "بيت الحكمة";
-    scrollTo(0, was === "book" ? Y[v] || 0 : 0);
+    if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || (was === "sura" && v !== "gate") ? Y[v] || 0 : 0);
     was = v;
+    if (ok) QURAN.sura(+sr[1], +sr[2] || 0);
   }
   addEventListener("hashchange", show);
   show();
