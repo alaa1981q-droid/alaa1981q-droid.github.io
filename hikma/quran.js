@@ -8,6 +8,8 @@
     ["kathir", "تفسير القرآن العظيم", "ابن كثير", "ت 774 هـ", 0], ["jalalayn", "تفسير الجلالين", "المحلّي والسيوطي", "ت 864 و911 هـ", 0],
     ["qummi", "تفسير القمي", "علي بن إبراهيم القمي", "القرن 4 هـ", 1], ["tibyan", "التبيان", "الشيخ الطوسي", "ت 460 هـ", 1],
     ["majma", "مجمع البيان", "الشيخ الطبرسي", "ت 548 هـ", 1], ["safi", "الصافي", "الفيض الكاشاني", "ت 1091 هـ", 1]];
+  // درجة التفسير بحسب حجمه، ليختار القارئ ما يناسبه
+  const LV = [["مختصر", ["jalalayn", "qummi"]], ["متوسط", ["kathir", "safi"]], ["موسّع", ["tabari", "qurtubi", "tibyan", "majma"]]];
   const GR = ["تفاسير أهل السنة", "تفاسير الشيعة"];
   const V = document.currentScript.src.split("?")[1] || "";
   const box = {}, get = (p) => box[p] || (box[p] = fetch("quran/" + p + ".json?" + V).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { delete box[p]; throw e; }));
@@ -109,9 +111,9 @@
     const s = S, a = at, k = tf, B = $("#tfB"), n = Q[s - 1].a.length;
     $("#tfT").textContent = `سورة ${Q[s - 1].n}، الآية ${ar(a)}`;
     $("#tfP").href = `#q-${s}-${Math.max(1, a - 1)}`; $("#tfN").href = `#q-${s}-${Math.min(n, a + 1)}`;
-    $("#tfC").innerHTML = GR.map((g, i) => `<div><span>${i ? "الشيعة" : "السنة"}</span>${T.filter((t) => t[4] === i).map((t) => `<button data-tf="${t[0]}" aria-pressed="${t[0] === k}">${[ "tibyan", "majma", "safi", "qummi", "jalalayn"].includes(t[0]) ? { qummi: "القمي", jalalayn: "الجلالين" }[t[0]] || t[1] : t[2]}</button>`).join("")}</div>`).join("");
+    $("#tfC").innerHTML = `<div class="lv"><span>الدرجة</span>${LV.map(([n, K], i) => `<button data-lv="${i}" aria-pressed="${K.includes(k)}">${n}</button>`).join("")}</div>` + GR.map((g, i) => `<div><span>${i ? "الشيعة" : "السنة"}</span>${T.filter((t) => t[4] === i).map((t) => `<button data-tf="${t[0]}" aria-pressed="${t[0] === k}">${[ "tibyan", "majma", "safi", "qummi", "jalalayn"].includes(t[0]) ? { qummi: "القمي", jalalayn: "الجلالين" }[t[0]] || t[1] : t[2]}</button>`).join("")}</div>`).join("");
     B.innerHTML = '<p class="wait">جارٍ التحميل…</p>'; B.scrollTop = 0;
-    const t = T.find((x) => x[0] === k), top = `<b class="bn">${t[1]}<small>${t[2]}، ${t[3]}</small></b>`;
+    const t = T.find((x) => x[0] === k), top = `<div class="act"><button class="btn gold" data-tool="img">بطاقة مزخرفة للآية</button><button class="btn" data-tool="sv">☆ احفظ</button></div><b class="bn">${t[1]}<small>${t[2]}، ${t[3]}</small></b>`;
     try {
       const I = (await get(k))[s] || [], E = I.filter((e) => e[0] <= a && a <= e[1]);
       let h = "";
@@ -120,10 +122,10 @@
         if (e[1] > e[0]) h += `<p class="rg">تفسير الآيات ${ar(e[0])} إلى ${ar(e[1])}</p>`;
         h += P.map((p) => `<p>${esc(p).replace(/\{\s*([^{}]*?)\s*\}/g, "<q>«$1»</q>")}</p>`).join("");
       }
-      if (s === S && a === at && k === tf) B.innerHTML = top + (h || "<p>لا يوجد في هذه النسخة تفسير مستقل لهذه الآية. جرّب الآية التي قبلها أو تفسيرًا آخر.</p>");
+      if (s === S && a === at && k === tf) B.innerHTML = top + (h || "<p>لا يوجد في هذه النسخة تفسير مستقل لهذه الآية. جرّب الآية التي قبلها أو تفسيرًا آخر.</p>"), MUTAA.star();
     } catch (e) { if (s === S && a === at && k === tf) B.innerHTML = ERR; }
   }
-  $("#tfC").onclick = (e) => { const k = e.target.dataset.tf; if (k) { tf = k; mem("t", k); draw(); } };
+  $("#tfC").onclick = (e) => { const g = (x) => T.find((t) => t[0] === x)[4], k = e.target.dataset.tf || (e.target.dataset.lv && LV[e.target.dataset.lv][1].find((x) => g(x) === g(tf))); if (k) { tf = k; mem("t", k); draw(); } };
   $("#tfX").onclick = () => { history.replaceState(null, "", "#q-" + S); shut(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape" && at) $("#tfX").click(); });
 

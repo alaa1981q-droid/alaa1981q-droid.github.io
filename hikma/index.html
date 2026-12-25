@@ -15,12 +15,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=25" />
 </head>
 <body>
   <header id="bar">
-    <div class="brand"><a href="#" class="home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l6 8.5 10-3-3 10L45 24l-8 5.5 3 10-10-3-6 8.5-6-8.5-10 3 3-10L3 24l8-5.5-3-10 10 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 18c-3-2.5-7-3-10-2.5v15c3-.5 7 0 10 2.5 3-2.5 7-3 10-2.5v-15c-3-.5-7 0-10 2.5zm0 0v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>مكتبة نور الحكمة</span></a><span class="top"><a href="#rasil" data-say hidden>اسأل أو اقترح</a><a href="#raf" class="btn gold">ارفع كتابًا</a></span><a href="#idara" id="adm" hidden>الإدارة</a><button id="mnB" aria-expanded="false" aria-controls="menu">القائمة</button></div>
-    <nav id="menu"><a href="#" data-n="gate">الرئيسية</a><a href="#quran" data-n="quran sura">القرآن الكريم</a><a href="#tafasir" data-n="tafasir">التفاسير</a><a href="#hadith" data-n="hadith hbook hread">كتب الحديث</a><a href="#nahj" data-n="nahj nitem">نهج البلاغة</a><a href="#aqsam" data-n="aqsam">أقسام الكتب</a><a href="#maktaba" data-n="maktaba">مكتبة الشيخ علاء</a><a href="#ukhra" data-n="ukhra samarrai">مؤلفون آخرون</a><a href="#raf" data-n="up" class="mob">ارفع كتابًا</a><a href="#rasil" data-n="rasil" data-say hidden class="mob">اسأل أو اقترح</a><a href="#sheikh" data-n="about">عن الشيخ</a></nav>
+    <div class="brand"><a href="#" class="home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l6 8.5 10-3-3 10L45 24l-8 5.5 3 10-10-3-6 8.5-6-8.5-10 3 3-10L3 24l8-5.5-3-10 10 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 18c-3-2.5-7-3-10-2.5v15c3-.5 7 0 10 2.5 3-2.5 7-3 10-2.5v-15c-3-.5-7 0-10 2.5zm0 0v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>مكتبة نور الحكمة</span></a><span class="top"><a href="#raha">استراحة القارئ</a><a href="#mahfuz">المحفوظات</a><a href="#rasil" data-say hidden>اسأل أو اقترح</a><a href="#raf" class="btn gold">ارفع كتابًا</a></span><a href="#idara" id="adm" hidden>الإدارة</a><button id="mnB" aria-expanded="false" aria-controls="menu">القائمة</button></div>
+    <nav id="menu"><a href="#" data-n="gate">الرئيسية</a><a href="#quran" data-n="quran sura">القرآن الكريم</a><a href="#tafasir" data-n="tafasir">التفاسير</a><a href="#hadith" data-n="hadith hbook hread">كتب الحديث</a><a href="#nahj" data-n="nahj nitem">نهج البلاغة</a><a href="#aqsam" data-n="aqsam">أقسام الكتب</a><a href="#maktaba" data-n="maktaba">مكتبة الشيخ علاء</a><a href="#ukhra" data-n="ukhra samarrai">مؤلفون آخرون</a><a href="#raha" data-n="raha" class="mob">استراحة القارئ</a><a href="#mahfuz" data-n="mahfuz" class="mob">المحفوظات</a><a href="#raf" data-n="up" class="mob">ارفع كتابًا</a><a href="#rasil" data-n="rasil" data-say hidden class="mob">اسأل أو اقترح</a><a href="#sheikh" data-n="about">عن الشيخ</a></nav>
   </header>
 
   <main data-v="gate lib">
@@ -64,7 +64,8 @@
         <a href="#mawdu" data-try="صلة الرحم"><b>موضوع</b><p>اكتب موضوعًا، تعرف في أي كتاب ذُكر، وفي كم موضع.</p><span>جرّب: صلة الرحم</span></a>
         <a href="#quran" data-word="النار"><b>كلمة في القرآن</b><p>اكتب كلمة، يظهر عددها وسورها وآياتها.</p><span>جرّب: النار</span></a>
       </div></section>
-    <section class="ayat" id="day" hidden><small>آية اليوم</small><p class="mus"></p><a class="btn gold"></a></section>
+    <section class="ayat" id="day" hidden><small>آية اليوم</small><p class="mus"></p><a class="btn gold"></a> <button class="btn" id="dayI">بطاقة مزخرفة</button></section>
+    <section class="sec"><h2>استراحة القارئ</h2><div class="how h2c"><a href="#raha"><b>من أي سورة؟</b><p>خمس آيات، وعليك أن تعرف سورة كل واحدة. فيها مستوى سهل ومستوى صعب.</p><span>ابدأ اللعب</span></a><a href="#raha"><b>حكمة لك</b><p>حكمة من نهج البلاغة تتبدل بضغطة، وتصير بطاقة مزخرفة ترسلها.</p><span>افتح حكمتك</span></a></div></section>
     <section class="sec"><h2>من رفوف المكتبة</h2><div id="raff"></div></section>
     <section class="sec"><h2>تصفّح بحسب القسم</h2><div class="aq" id="aqH"></div></section>
     <section class="sec" id="qH" hidden><h2>أسئلة القرّاء</h2><div></div><p class="cen"><a class="btn gold" href="#rasil">اسأل سؤالك</a></p></section>
@@ -142,6 +143,19 @@
     </form>
     <div id="rsM"></div><div id="rsQ"></div>
   </main>
+  <main class="wrap narrow" data-v="mahfuz" hidden>
+    <a class="back" href="#">→ رجوع إلى الرئيسية</a>
+    <h2>المحفوظات</h2><p class="mid0">تبقى في هذا الجهاز وحده.</p>
+    <div id="mhL"></div>
+  </main>
+  <main class="wrap narrow" data-v="raha" hidden>
+    <a class="back" href="#">→ رجوع إلى الرئيسية</a>
+    <h2>استراحة القارئ</h2>
+    <h3 class="rh">من أي سورة هذه الآية؟</h3>
+    <div id="qz"><p class="qq">خمس آيات. اختر المستوى:</p><div class="op"><button class="btn gold" data-lv="0">سهل: السور القصيرة والمشهورة</button><button class="btn" data-lv="1">صعب: القرآن كله</button></div></div>
+    <h3 class="rh">حكمة لك</h3>
+    <div id="ws"><p></p><small></small><div class="op"><button class="btn gold" data-w="n">حكمة أخرى</button><button class="btn" data-w="s">احفظها</button><button class="btn" data-w="i">بطاقة مزخرفة</button></div></div>
+  </main>
   <main class="wrap narrow" data-v="idara" hidden>
     <a class="back" href="#">→ رجوع إلى الرئيسية</a>
     <h2>إدارة المكتبة</h2>
@@ -183,14 +197,15 @@
     <div id="mine"></div>
   </main>
 
-  <script src="data.js?v=22"></script>
-  <script src="quran.js?v=22"></script>
-  <script src="nahj.js?v=22"></script>
-  <script src="hadith.js?v=22"></script>
-  <script src="mawdu.js?v=22"></script>
-  <script src="tafaul.js?v=22"></script>
-  <script src="idara/idara.js?v=22"></script>
-  <script src="script.js?v=22"></script>
+  <script src="data.js?v=25"></script>
+  <script src="quran.js?v=25"></script>
+  <script src="nahj.js?v=25"></script>
+  <script src="hadith.js?v=25"></script>
+  <script src="mawdu.js?v=25"></script>
+  <script src="tafaul.js?v=25"></script>
+  <script src="mutaa.js?v=25"></script>
+  <script src="idara/idara.js?v=25"></script>
+  <script src="script.js?v=25"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

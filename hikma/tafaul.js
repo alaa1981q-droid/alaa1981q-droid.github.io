@@ -12,7 +12,7 @@
       const A = [...box.querySelectorAll(".mus a")].filter((a) => r.intersectsNode(a)).map((a) => TXT(a.querySelector(".no")).slice(1));
       return A.length ? TXT(box.querySelector("h2")) + (A.length > 1 ? `، الآيات ${A[0]} إلى ${A[A.length - 1]}` : `، الآية ${A[0]}`) : "";
     }
-    if (box.id === "tfB") { const k = $("#tfC [aria-pressed=true]"), t = k && QURAN.T.find((x) => x[0] === k.dataset.tf); return t ? `${t[1]}، ${t[2]}، ${TXT($("#tfT"))}` : ""; }
+    if (box.id === "tfB") { const k = $("#tfC [data-tf][aria-pressed=true]"), t = k && QURAN.T.find((x) => x[0] === k.dataset.tf); return t ? `${t[1]}، ${t[2]}، ${TXT($("#tfT"))}` : ""; }
     if (box.id === "nI") return "نهج البلاغة، " + TXT(box.querySelector("h2"));
     let p = el(r.startContainer).closest("#hT > *"), g = ""; while (p && !g) { if (p.className === "pg") g = TXT(p).replace(/\D*([٠-٩]+).*/, "$1"); p = p.previousElementSibling; }
     const h = TXT(box.querySelector("h3")).replace(/[٠-٩]+$/, (x) => g || x), i = h.lastIndexOf("، ج "), b = TXT(box.querySelector("h2"));

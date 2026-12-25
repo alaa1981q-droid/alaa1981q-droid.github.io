@@ -119,14 +119,14 @@
     $("#raff").innerHTML = [0, 10, 16, 1, 24, 20, 3, 17, 11, 7].map((n) => LIB.find((b) => b.n === n)).map((b) => `<a class="book" href="${b.href}">${cover(b)}</a>`).join("");
     document.querySelector(".how").onclick = (e) => { const a = e.target.closest("a"); if (a.dataset.word) setTimeout(() => { $("#sq").value = a.dataset.word; QURAN.list(norm); }, 60); if (a.dataset.try) setTimeout(() => { $("#q").value = a.dataset.try; draw(); }, 60); };
     const d = DAY[Math.floor((Date.now() + 108e5) / 864e5) % DAY.length], D = $("#day");
-    fetch("quran/q.json" + V).then((r) => r.json()).then((q) => { const s = q.s[d[0] - 1]; D.querySelector("p").textContent = s.a[d[1] - 1]; const a = D.querySelector("a"); a.href = `#q-${d[0]}-${d[1]}`; a.textContent = `سورة ${s.n}، الآية ${ar(d[1])}: اقرأ تفسيرها`; D.hidden = false; }).catch(() => {});
+    fetch("quran/q.json" + V).then((r) => r.json()).then((q) => { const s = q.s[d[0] - 1]; D.querySelector("p").textContent = s.a[d[1] - 1]; const a = D.querySelector("a"); a.href = `#q-${d[0]}-${d[1]}`; a.textContent = `سورة ${s.n}، الآية ${ar(d[1])}: اقرأ تفسيرها`; D.hidden = false; $("#dayI").onclick = (e) => MUTAA.card({ t: s.a[d[1] - 1], s: `سورة ${s.n}، الآية ${ar(d[1])}`, q: 1 }, e.target); }).catch(() => {});
   }
   // الصفحات بعنوان الرابط، فزر الرجوع في الهاتف يعمل خطوة خطوة
   const TT = document.title; let was = "", from = null; const Y = {};
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
     const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115, ni = h.match(/^n-([mkrh])-(\d+)$/), hb = h.match(/^hb-(\w+?)(?:-(\d+))?$/), hr = h.match(/^h-(\w+)-(\d+)(?:-(\d+))?$/), hk = (x) => x && HADITH.has(x[1]);
-    const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : h === "aqsam" || h === "rasil" || h === "idara" ? h : h === "tafasir" ? "tafasir" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
+    const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "rasil", "idara", "raha", "mahfuz"].includes(h) ? h : h === "tafasir" ? "tafasir" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
     if (b) { book(b); $("#bk").href = "#" + (from && at(from) ? from : S.samarrai.includes(b) ? "samarrai" : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
@@ -140,6 +140,7 @@
     if (v !== "sura") QURAN.shut();
     if (v === "lib" || v === "gate") { from = h; $("#ttl").textContent = v === "lib" ? at(h)[1] : "نور الحكمة"; }
     if (v === "aqsam") aqsam();
+    MUTAA.show(v);
     if (v === "rasil") TAF.open();
     if (v === "idara") IDARA.open();
     document.querySelectorAll("[data-v]").forEach((e) => (e.hidden = !e.dataset.v.split(" ").includes(v)));
