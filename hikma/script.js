@@ -12,30 +12,30 @@
   const file = (k) => /^kutub-/.test(k) ? { get: S.gh + k } : k[0] === "/" ? { read: k, get: k } : { read: `https://drive.google.com/file/d/${k}/view`, get: `https://drive.google.com/uc?export=download&id=${k}` };
   const count = (b) => { const n = b.parts.length, v = /مجلّد/.test(b.parts[0][0]); return n === 1 ? "" : n === 2 ? (v ? "مجلّدان" : "جزءان") : ar(n) + (v ? " مجلّدات" : " أجزاء"); };
 
+  // المكتبات: كل مكتبة لها عنوان في الرابط، والبحث يشمل الكل
+  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], bahth: ["all", "بيت الحكمة"] };
+  const nB = (n) => n === 0 ? "ينتظر أول كتاب" : n === 1 ? "كتاب واحد" : n === 2 ? "كتابان" : ar(n) + (n < 11 ? " كتب" : " كتابًا");
   let cat = "الكل", tab = "mine";
   function draw() {
     const words = norm($("#q").value).split(/\s+/).filter(Boolean);
-    // البحث يشمل المكتبتين، وبلا بحث تظهر المكتبة المختارة وحدها
-    const src = words.length ? all : tab === "mine" ? S.books : S.others;
+    $("#nMine").textContent = nB(S.books.length); $("#nOth").textContent = nB(S.others.length);
+    const src = words.length || tab === "all" ? all : tab === "mine" ? S.books : S.others;
     const cats = ["الكل", ...S.cats.filter((c) => src.some((b) => b.cat === c))];
-    document.querySelectorAll("[data-tab]").forEach((e) => e.setAttribute("aria-pressed", e.dataset.tab === tab));
     $("#cats").hidden = !src.length;
-    $("#invite").hidden = !!words.length || tab === "mine";
+    $("#invite").hidden = !!words.length || tab !== "others";
     $("#cats").innerHTML = cats.map((c) => `<button data-cat="${esc(c)}" aria-pressed="${c === cat}">${esc(c)}</button>`).join("");
     const list = src.filter((b) => {
       const t = norm([b.title, b.by, b.cat, b.desc, ...b.parts.map((p) => p[0])].join(" "));
       return (cat === "الكل" || b.cat === cat) && words.every((w) => t.includes(w));
     });
     $("#shelf").innerHTML = list.map((b) => `<a class="book" href="#k-${b.id}"><span class="cv">${cover(b)}</span><b>${esc(b.title)}</b><small>${b.author ? esc(b.author) + "، " : ""}${esc(b.cat)}${count(b) ? "، " + count(b) : ""}</small></a>`).join("");
-    $("#call").hidden = tab === "others" || !!words.length;
     $("#none").hidden = !!list.length || !words.length;
   }
-  $("#tabs").onclick = (e) => { const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; cat = "الكل"; $("#q").value = ""; draw(); } };
-  // الكتابة أو اختيار قسم من الواجهة يصغّر القاعة، فتظهر النتائج تحت البحث مباشرة
-  const lib = () => { if (document.body.dataset.at === "gate") location.hash = "maktaba"; };
+  // الكتابة في الواجهة تصغّر القاعة، فتظهر النتائج تحت البحث مباشرة
+  const lib = () => { if (document.body.dataset.at === "gate") location.hash = "bahth"; };
   $("#q").oninput = () => { cat = "الكل"; draw(); lib(); };
   $("#find").onsubmit = (e) => { e.preventDefault(); $("#q").blur(); lib(); };
-  $("#cats").onclick = (e) => { const c = e.target.dataset.cat; if (c) { cat = c; draw(); lib(); } };
+  $("#cats").onclick = (e) => { const c = e.target.dataset.cat; if (c) { cat = c; draw(); } };
   $("#clear").onclick = () => { $("#q").value = ""; cat = "الكل"; draw(); };
   draw();
 
@@ -48,15 +48,21 @@
   $("#uCat").innerHTML = '<option value="">اختر القسم</option>' + S.cats.map((c) => `<option>${esc(c)}</option>`).join("") + "<option>قسم آخر</option>";
 
   // الصفحات بعنوان الرابط، فزر الرجوع في الهاتف يعمل خطوة خطوة
-  let was = ""; const Y = {};
+  let was = "", from = null; const Y = {};
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
-    const v = b ? "book" : h === "maktaba" ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
+    const v = b ? "book" : LIBS[h] ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
-    if (b) book(b);
+    if (b) { book(b); $("#bk").href = "#" + (LIBS[from] ? from : S.others.includes(b) ? "ukhra" : "maktaba"); }
+    // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
+    if (v === "gate" || (v === "lib" && h !== from)) {
+      if (h !== "bahth") $("#q").value = "";
+      cat = "الكل"; tab = v === "lib" ? LIBS[h][0] : "all"; draw();
+    }
+    if (v === "lib" || v === "gate") { from = h; $("#ttl").textContent = v === "lib" ? LIBS[h][1] : "بيت الحكمة"; }
     document.querySelectorAll("[data-v]").forEach((e) => (e.hidden = !e.dataset.v.split(" ").includes(v)));
     document.body.dataset.at = v;
-    document.title = (b ? b.title + " — " : "") + "مكتبة الشيخ علاء المطوري";
+    document.title = (b ? b.title + " — " : "") + (v === "lib" && h !== "bahth" ? LIBS[h][1] + " — " : "") + "بيت الحكمة";
     scrollTo(0, was === "book" ? Y[v] || 0 : 0);
     was = v;
   }
