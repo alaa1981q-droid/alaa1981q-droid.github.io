@@ -34,7 +34,7 @@
   /* بيانات الكتاب وصيغة الإحالة إليه */
   function data(b, n) {
     const who = b.author || b.by.replace(/^(تأليف|إعداد) /, "");
-    const ref = `${who}، ${b.title}، بيت الحكمة، ${HOME}#k-${b.id}`;
+    const ref = `${who}، ${b.title}، مكتبة نور الحكمة، ${HOME}#k-${b.id}`;
     data.ref = ref;
     return `<dl class="inf"><div><dt>${/^إعداد/.test(b.by) ? "إعداد" : "المؤلف"}</dt><dd>${esc(who)}</dd></div><div><dt>القسم</dt><dd><a href="#qism-${encodeURIComponent(b.cat)}">${esc(b.cat)}</a></dd></div>${n ? `<div><dt>الأجزاء</dt><dd>${n}</dd></div>` : ""}</dl><button class="btn" id="ref">انسخ بيانات الكتاب للمراجع</button>`;
   }
@@ -74,7 +74,8 @@
   const links = () => document.querySelectorAll("[data-say]").forEach((e) => (e.hidden = !L));
   links();
   window.TAF = {
+    home(E) { const Q = (L || []).filter((m) => m.k === "s").slice(0, 3); E.hidden = !Q.length; E.querySelector("div").innerHTML = Q.map(row).join(""); },
     data, klam, open() { label(); qs(); own(); },
-    got(c) { const was = !!L; L = Array.isArray(c) ? c : null; mem("hikma_say", L); links(); const v = document.body.dataset.at; if (v === "rasil") qs(); if (v === "book" && cur && !($("#klam").contains(document.activeElement) && was)) { const f = $("#klam form"); if (!f || !f.x.value) klam(cur); } },
+    got(c) { const was = !!L; L = Array.isArray(c) ? c : null; mem("hikma_say", L); links(); const v = document.body.dataset.at; if (v === "rasil") qs(); if (v === "gate") TAF.home($("#qH")); if (v === "book" && cur && !($("#klam").contains(document.activeElement) && was)) { const f = $("#klam form"); if (!f || !f.x.value) klam(cur); } },
   };
 })();

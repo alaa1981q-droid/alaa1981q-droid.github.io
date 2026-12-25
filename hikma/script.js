@@ -1,5 +1,5 @@
 (function () {
-  const S = SITE, $ = (s) => document.querySelector(s);
+  const V = document.currentScript.src.replace(/^[^?]*/, ""), S = SITE, $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const ar = (s) => esc(s).replace(/&#\d+;|\d/g, (d) => (d.length > 1 ? d : "٠١٢٣٤٥٦٧٨٩"[d]));
   // البحث: بلا تشكيل، والهمزات والتاء المربوطة والياء موحّدة
@@ -16,7 +16,7 @@
   const count = (b) => { const n = b.parts.length, v = /مجلّد/.test(b.parts[0][0]); return n === 1 ? "" : n === 2 ? (v ? "مجلّدان" : "جزءان") : ar(n) + (v ? " مجلّدات" : " أجزاء"); };
 
   // المكتبات: كل مكتبة لها عنوان في الرابط، والبحث يشمل الكل
-  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "بيت الحكمة"], riwaya: ["riw", "ابحث عن رواية"], mawdu: ["mwd", "ابحث عن موضوع"] };
+  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "مكتبة نور الحكمة"], riwaya: ["riw", "ابحث عن رواية"], mawdu: ["mwd", "ابحث عن موضوع"] };
   const dec = (x) => { try { return decodeURIComponent(x); } catch (e) { return x; } }, enc = encodeURIComponent;
   // #qism-<قسم> و #m-<مؤلف له مكتبة باسمه>
   const at = (h) => LIBS[h] || (h.startsWith("qism-") ? ["cat", dec(h.slice(5))] : h.startsWith("m-") ? ["auth", dec(h.slice(2))] : null);
@@ -33,7 +33,7 @@
     $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2]).length); $("#nOth").textContent = $("#nSam").textContent = nB(S.samarrai.length); if (S.others.length) $("#nOth").textContent = nB(S.samarrai.length + S.others.length);
     if (tab === "riw" || tab === "mwd") {
       ["cats", "invite", "auth", "sam", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; $("#shelf").innerHTML = $("#ayat").innerHTML = $("#kalam").innerHTML = "";
-      $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى بيت الحكمة"; HADITH.stop(); clearTimeout(rT); if (tab === "mwd") { rT = setTimeout(() => MAWDU.find($("#q").value, $("#riw"), all.filter((b) => /^#k-/.test(b.href || "#k-")), norm), 350); return; } MAWDU.stop(); return riw(words.join(" "));
+      $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى الرئيسية"; HADITH.stop(); clearTimeout(rT); if (tab === "mwd") { rT = setTimeout(() => MAWDU.find($("#q").value, $("#riw"), all.filter((b) => /^#k-/.test(b.href || "#k-")), norm), 350); return; } MAWDU.stop(); return riw(words.join(" "));
     }
     clearTimeout(rT); HADITH.stop(); MAWDU.stop(); $("#riw").innerHTML = "";
     const src = words.length || tab === "all" ? all : tab === "mine" ? S.books : tab === "sam" ? S.samarrai : tab === "cat" ? all.filter((b) => b.cat === top) : tab === "auth" ? S.others.filter((b) => b.author === top) : S.others;
@@ -42,7 +42,7 @@
     $("#invite").hidden = $("#auth").hidden = !!words.length || tab !== "others";
     const G = big(); if (tab === "others") { document.querySelectorAll("#auth .own").forEach((e) => e.remove()); $("#auth").insertAdjacentHTML("beforeend", G.map(([a, n]) => `<a class="own" href="#m-${enc(a)}"><small>مكتبة</small><b>${esc(a)}</b><em>${nB(n)}</em></a>`).join("")); }
     $("#sam").hidden = !!words.length || tab !== "sam";
-    const up = tab === "sam" || tab === "auth"; $("#lib .back").href = up ? "#ukhra" : tab === "cat" ? "#aqsam" : "#"; $("#lib .back").textContent = up ? "→ رجوع إلى مكتبات المؤلفين" : tab === "cat" ? "→ رجوع إلى الأقسام" : "→ رجوع إلى بيت الحكمة";
+    const up = tab === "sam" || tab === "auth"; $("#lib .back").href = up ? "#ukhra" : tab === "cat" ? "#aqsam" : "#"; $("#lib .back").textContent = up ? "→ رجوع إلى مكتبات المؤلفين" : tab === "cat" ? "→ رجوع إلى الأقسام" : "→ رجوع إلى الرئيسية";
     $("#cats").innerHTML = cats.map((c) => `<button data-cat="${esc(c)}" aria-pressed="${c === cat}">${esc(c)}</button>`).join("");
     const list = src.filter((b) => {
       const t = norm([b.title, b.by, b.cat, b.desc, ...b.parts.map((p) => p[0])].join(" "));
@@ -106,6 +106,21 @@
   $("#links").innerHTML = S.links.map(([n, h]) => `<a class="btn" href="${h}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
   $("#uCat").innerHTML = '<option value="">اختر القسم</option>' + S.cats.map((c) => `<option>${esc(c)}</option>`).join("") + "<option>قسم آخر</option>";
 
+  // القائمة في الهاتف
+  const menu = (on) => { document.body.classList.toggle("mn", !!on); $("#mnB").setAttribute("aria-expanded", !!on); $("#mnB").textContent = on ? "إغلاق" : "القائمة"; };
+  $("#mnB").onclick = () => menu(!document.body.classList.contains("mn"));
+  $("#menu").onclick = (e) => { if (e.target.closest("a")) menu(0); };
+  // أقسام الواجهة تحت البحث
+  const DAY = [[2, 269], [39, 9], [20, 114], [58, 11], [16, 125], [13, 28], [94, 6], [49, 13], [3, 159], [2, 153], [17, 23], [41, 34], [65, 3], [31, 12], [16, 90], [39, 53], [2, 186], [59, 18], [29, 69], [14, 7], [4, 58]];
+  function dar() {
+    $("#aqH").innerHTML = S.cats.map((c) => [c, all.filter((b) => b.cat === c).length]).filter((x) => x[1]).map(([c, n]) => `<a href="#qism-${enc(c)}"><b>${esc(c)}</b><small>${nB(n)}</small></a>`).join("");
+    TAF.home($("#qH"));
+    if (dar.on) return; dar.on = 1;
+    $("#raff").innerHTML = [0, 10, 16, 1, 24, 20, 3, 17, 11, 7].map((n) => LIB.find((b) => b.n === n)).map((b) => `<a class="book" href="${b.href}">${cover(b)}</a>`).join("");
+    document.querySelector(".how").onclick = (e) => { const a = e.target.closest("a"); if (a.dataset.word) setTimeout(() => { $("#sq").value = a.dataset.word; QURAN.list(norm); }, 60); if (a.dataset.try) setTimeout(() => { $("#q").value = a.dataset.try; draw(); }, 60); };
+    const d = DAY[Math.floor((Date.now() + 108e5) / 864e5) % DAY.length], D = $("#day");
+    fetch("quran/q.json" + V).then((r) => r.json()).then((q) => { const s = q.s[d[0] - 1]; D.querySelector("p").textContent = s.a[d[1] - 1]; const a = D.querySelector("a"); a.href = `#q-${d[0]}-${d[1]}`; a.textContent = `سورة ${s.n}، الآية ${ar(d[1])}: اقرأ تفسيرها`; D.hidden = false; }).catch(() => {});
+  }
   // الصفحات بعنوان الرابط، فزر الرجوع في الهاتف يعمل خطوة خطوة
   const TT = document.title; let was = "", from = null; const Y = {};
   function show() {
@@ -123,13 +138,15 @@
     if (v === "quran") { if (was !== "sura") $("#sq").value = ""; QURAN.pick(tk ? tk[1] : ""); QURAN.list(norm); }
     if (v === "nahj") { if (was !== "nitem") $("#nq").value = ""; NAHJ.list(norm); }
     if (v !== "sura") QURAN.shut();
-    if (v === "lib" || v === "gate") { from = h; $("#ttl").textContent = v === "lib" ? at(h)[1] : "بيت الحكمة"; }
+    if (v === "lib" || v === "gate") { from = h; $("#ttl").textContent = v === "lib" ? at(h)[1] : "نور الحكمة"; }
     if (v === "aqsam") aqsam();
     if (v === "rasil") TAF.open();
     if (v === "idara") IDARA.open();
     document.querySelectorAll("[data-v]").forEach((e) => (e.hidden = !e.dataset.v.split(" ").includes(v)));
-    document.body.dataset.at = v;
-    document.title = v === "gate" ? TT : (b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "hadith" || v === "hbook" ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "بيت الحكمة";
+    document.body.dataset.at = v; menu(0);
+    document.querySelectorAll("#menu a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.n.split(" ").some((x) => x === v || x === h) || (v === "book" && a.hash === $("#bk").hash)));
+    if (v === "gate") dar();
+    document.title = v === "gate" ? TT : (b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "hadith" || v === "hbook" ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة نور الحكمة";
     if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || ((was === "sura" || ((was === "nitem" || was === "hread") && v !== was) || (was === "hbook" && v === "hadith")) && v !== "gate") ? Y[v] || 0 : 0);
     was = v;
     if (v === "hbook") { if (was !== "hbook") $("#hbF input").value = ""; HADITH.book(hb[1], hb[2] || ""); }

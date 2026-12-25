@@ -102,7 +102,7 @@
     const el = $("#a" + a); el.classList.add("on");
     $("#tf").hidden = false; document.body.classList.add("tfon");
     const r = el.getBoundingClientRect(), low = innerWidth < 900 ? innerHeight * 0.4 : innerHeight - 40;
-    if (far || r.top < 90 || r.bottom > low) scrollBy({ top: r.top - 100, behavior: far ? "auto" : "smooth" });
+    if (far || r.top < $("#bar").offsetHeight + 20 || r.bottom > low) scrollBy({ top: r.top - $("#bar").offsetHeight - 30, behavior: far ? "auto" : "smooth" });
     draw();
   }
   async function draw() {
