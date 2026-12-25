@@ -185,7 +185,7 @@ const SITE = {
   // اترك أي رابط فارغًا ليختفي
   contact: {
     email: "",
-    whatsapp: "9647729000455", // بدون + أو أصفار في البداية
+    whatsapp: "", // شيل بطلب الشيخ 2026-12-25، لا يرجع
     instagram: "",
     youtube: "https://www.youtube.com/@jannati-kids",
     x: "",

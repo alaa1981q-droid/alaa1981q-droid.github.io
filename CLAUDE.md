@@ -602,4 +602,6 @@ The library and green site exist in FOUR places: claude.ai artifacts (library 2W
 
 ## موقع «بيت الحكمة» (`hikma/`) — منشور 2026-12-25 (الشيخ: «أريد رابطها يشتغل بكروم»)
 - الرابط: https://alaa1981q-droid.github.io/hikma/ (منقول من نسخة claude.ai artifact VnFtVof6YdZtDSwt38SXrt؛ هالمجلد هو الأصل من هسه). كل المحتوى بـ `hikma/data.js`. ملف قصة الطيّب مربوط بنسخة usool-deeni/mawqi/story.
+- 2026-12-25 (الشيخ: «رقمي شيله بس توقيعي خلي»): زر الواتساب والرقم انشالوا، والختم (khatm.js) بآخر الصفحة. 🛑 الرقم لا يرجع هنا.
+- ⬜ (الشيخ: «نشتغلها بعد شوي») گوگل: ينضاف لـ sitemap.xml ورابط بالصفحة الرئيسية، ثم طلب الفهرسة من Search Console.
 - ⬜ كتب موجودة بالمكتبة وما موجودة هنا: تفسير آيات التوحيد المجلد 4 و5، وشرح المنطق. ينتظر كلمته.
