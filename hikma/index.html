@@ -3,88 +3,75 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>بيت الحكمة — الشيخ علاء المطوري</title>
+  <title>مكتبة الشيخ علاء المطوري — بيت الحكمة</title>
   <meta name="description" content="بيت الحكمة: كتب الشيخ علاء المطوري وقصصه وأعماله في مكان واحد." />
   <link rel="canonical" href="https://alaa1981q-droid.github.io/hikma/" />
-  <meta property="og:title" content="بيت الحكمة — الشيخ علاء المطوري" />
+  <meta property="og:title" content="مكتبة الشيخ علاء المطوري — بيت الحكمة" />
   <meta property="og:description" content="كتب الشيخ علاء المطوري وقصصه وأعماله في مكان واحد." />
   <meta property="og:image" content="https://alaa1981q-droid.github.io/shaar/icon-512.png" />
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#0b1730" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="nav">
-    <div class="wrap nav-in">
-      <a href="#top" class="brand" id="brand"></a>
-      <nav class="links">
-        <a href="#books">الكتب</a>
-        <a href="#stories">القصص</a>
-        <a href="#editing">المونتاج</a>
-        <a href="#contact">تواصل</a>
-      </nav>
-      <button class="theme" id="themeBtn" aria-label="تبديل الوضع الليلي">◐</button>
+  <main id="gate" data-v="gate">
+    <p class="name">بيت الحكمة</p>
+    <h1>مكتبة الشيخ علاء المطوري</h1>
+    <div class="arch" aria-hidden="true">
+      <svg class="frame" viewBox="0 0 300 380"><path d="M8 380V150C8 74 78 48 150 8c72 40 142 66 142 142v230"/><path d="M20 380V154c0-68 64-92 130-131 66 39 130 63 130 131v226"/></svg>
+      <div class="in"><i></i><i></i><i></i></div>
+      <div class="leaf r"></div><div class="leaf l"></div>
     </div>
-  </header>
-
-  <main id="top">
-    <section class="hero wrap">
-      <div class="hero-text">
-        <p class="eyebrow" id="heroTitle"></p>
-        <h1 id="heroName"></h1>
-        <p class="lead" id="heroIntro"></p>
-        <div class="stats" id="stats"></div>
-        <div class="cta">
-          <a class="btn primary" href="#books">تصفّح كتبي</a>
-          <a class="btn" href="#editing">شاهد أعمال المونتاج</a>
-        </div>
-      </div>
-      <div class="hero-art" id="heroArt" aria-hidden="true"></div>
-    </section>
-
-    <section class="wrap section" id="about">
-      <div class="sec-head"><span class="num">٠١</span><h2>عنّي ومهاراتي</h2></div>
-      <p class="about" id="aboutText"></p>
-      <div class="skills" id="skills"></div>
-      <div class="tools" id="tools"></div>
-    </section>
-
-    <section class="wrap section" id="books">
-      <div class="sec-head"><span class="num">٠٢</span><h2>مكتبتي</h2></div>
-      <div class="filters" id="bookFilters"></div>
-      <div class="shelf" id="shelf"></div>
-    </section>
-
-    <section class="wrap section" id="stories">
-      <div class="sec-head"><span class="num">٠٣</span><h2>قصص</h2></div>
-      <div class="stories" id="storyList"></div>
-    </section>
-
-    <section class="section editing" id="editing">
-      <div class="wrap">
-        <div class="sec-head"><span class="num">٠٤</span><h2>أعمال المونتاج</h2></div>
-        <div class="reel" id="reel"></div>
-      </div>
-    </section>
-
-    <section class="wrap section contact" id="contact">
-      <div class="sec-head"><span class="num">٠٥</span><h2>لنعمل معًا</h2></div>
-      <p class="lead">لطلب كتابة، أو مونتاج، أو للتعاون — راسلني عبر:</p>
-      <div class="socials" id="socials"></div>
-    </section>
+    <a class="btn gold big" id="enter" href="#maktaba">ادخل المكتبة</a>
+    <nav><a href="#sheikh">عن الشيخ</a><a href="#raf" data-up hidden>ارفع كتابًا</a></nav>
+    <div data-khatm></div>
   </main>
 
-  <footer class="foot wrap" id="foot"></footer>
+  <header id="bar">
+    <a href="#" class="home">بيت الحكمة</a>
+    <nav><a href="#maktaba" data-n="lib">المكتبة</a><a href="#raf" data-n="up" data-up hidden>ارفع كتابًا</a><a href="#sheikh" data-n="about">عن الشيخ</a></nav>
+  </header>
 
-  <dialog id="modal">
-    <button class="close" id="closeModal" aria-label="إغلاق">✕</button>
-    <div id="modalBody"></div>
-  </dialog>
+  <main class="wrap" data-v="lib" hidden>
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" placeholder="ابحث عن كتاب أو مؤلف أو سورة" aria-label="ابحث في المكتبة" /></label>
+    <div id="cats"></div>
+    <div id="shelf"></div>
+    <div id="none" hidden><p>لا يوجد كتاب بهذا الاسم.</p><button class="btn" id="clear">اعرض كل الكتب</button></div>
+  </main>
+
+  <main class="wrap" data-v="book" hidden>
+    <a class="back" href="#maktaba">→ رجوع إلى المكتبة</a>
+    <div id="book"></div>
+  </main>
+
+  <main class="wrap narrow" data-v="about" hidden>
+    <h2>الشيخ علاء المطوري</h2>
+    <p class="by">أستاذ وباحث في العلوم العقلية</p>
+    <div id="aboutT"></div>
+    <div id="links"></div>
+  </main>
+
+  <main class="wrap narrow" data-v="up" hidden>
+    <h2>ارفع كتابًا إلى المكتبة</h2>
+    <p>يصل الكتاب إلى إدارة المكتبة أولًا، ويظهر للزوار بعد مراجعته والموافقة عليه.</p>
+    <form id="upF" novalidate>
+      <div class="who"><label><input type="radio" name="who" value="me" checked /><span>أنا المؤلف</span></label><label><input type="radio" name="who" value="other" /><span>لمؤلف آخر</span></label></div>
+      <label><span id="uAl">اسمك كما يُكتب على الكتاب</span><input name="author" maxlength="60" /></label>
+      <label><span>عنوان الكتاب</span><input name="title" maxlength="100" /></label>
+      <label><span>القسم</span><select name="cat" id="uCat"></select></label>
+      <label><span>نبذة قصيرة (اختياري)</span><textarea name="desc" rows="2" maxlength="300"></textarea></label>
+      <label class="file"><span id="uFn">اضغط لاختيار ملف PDF</span><input type="file" name="pdf" accept="application/pdf,.pdf" /></label>
+      <label class="ok"><input type="checkbox" name="ok" /><span>الكتاب لي، أو مسموح بنشره مجانًا.</span></label>
+      <p id="uMsg" role="alert"></p>
+      <button class="btn gold big">أرسل الكتاب للمراجعة</button>
+    </form>
+  </main>
 
   <script src="data.js"></script>
   <script src="script.js"></script>
-  <script src="/khatm/khatm.js" defer></script>
+  <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>
