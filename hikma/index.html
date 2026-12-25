@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>بيت الحكمة — الشيخ علاء المطوري</title>
+  <meta name="description" content="بيت الحكمة: كتب الشيخ علاء المطوري وقصصه وأعماله في مكان واحد." />
+  <link rel="canonical" href="https://alaa1981q-droid.github.io/hikma/" />
+  <meta property="og:title" content="بيت الحكمة — الشيخ علاء المطوري" />
+  <meta property="og:description" content="كتب الشيخ علاء المطوري وقصصه وأعماله في مكان واحد." />
+  <meta property="og:image" content="https://alaa1981q-droid.github.io/shaar/icon-512.png" />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a href="#top" class="brand" id="brand"></a>
+      <nav class="links">
+        <a href="#books">الكتب</a>
+        <a href="#stories">القصص</a>
+        <a href="#editing">المونتاج</a>
+        <a href="#contact">تواصل</a>
+      </nav>
+      <button class="theme" id="themeBtn" aria-label="تبديل الوضع الليلي">◐</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-text">
+        <p class="eyebrow" id="heroTitle"></p>
+        <h1 id="heroName"></h1>
+        <p class="lead" id="heroIntro"></p>
+        <div class="stats" id="stats"></div>
+        <div class="cta">
+          <a class="btn primary" href="#books">تصفّح كتبي</a>
+          <a class="btn" href="#editing">شاهد أعمال المونتاج</a>
+        </div>
+      </div>
+      <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+    </section>
+
+    <section class="wrap section" id="about">
+      <div class="sec-head"><span class="num">٠١</span><h2>عنّي ومهاراتي</h2></div>
+      <p class="about" id="aboutText"></p>
+      <div class="skills" id="skills"></div>
+      <div class="tools" id="tools"></div>
+    </section>
+
+    <section class="wrap section" id="books">
+      <div class="sec-head"><span class="num">٠٢</span><h2>مكتبتي</h2></div>
+      <div class="filters" id="bookFilters"></div>
+      <div class="shelf" id="shelf"></div>
+    </section>
+
+    <section class="wrap section" id="stories">
+      <div class="sec-head"><span class="num">٠٣</span><h2>قصص</h2></div>
+      <div class="stories" id="storyList"></div>
+    </section>
+
+    <section class="section editing" id="editing">
+      <div class="wrap">
+        <div class="sec-head"><span class="num">٠٤</span><h2>أعمال المونتاج</h2></div>
+        <div class="reel" id="reel"></div>
+      </div>
+    </section>
+
+    <section class="wrap section contact" id="contact">
+      <div class="sec-head"><span class="num">٠٥</span><h2>لنعمل معًا</h2></div>
+      <p class="lead">لطلب كتابة، أو مونتاج، أو للتعاون — راسلني عبر:</p>
+      <div class="socials" id="socials"></div>
+    </section>
+  </main>
+
+  <footer class="foot wrap" id="foot"></footer>
+
+  <dialog id="modal">
+    <button class="close" id="closeModal" aria-label="إغلاق">✕</button>
+    <div id="modalBody"></div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
