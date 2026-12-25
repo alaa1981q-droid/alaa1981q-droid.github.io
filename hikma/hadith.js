@@ -1,0 +1,119 @@
+// كتب الحديث وبحث الرواية. الملفات من .dev/hikma/hadith.py
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const ar = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  const nM = (n) => n === 1 ? "موضع واحد" : n === 2 ? "موضعان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " مواضع" : " موضعًا");
+  // المفتاح، العنوان، المؤلف، الوفاة، القسم، الطبعة التي أُخذ منها الترقيم، ملاحظة
+  const B = [
+    ["bukhari", "صحيح البخاري", "محمد بن إسماعيل البخاري", "ت ٢٥٦ هـ", 0, "دار ابن كثير، ١٤٠٧ هـ"],
+    ["muslim", "صحيح مسلم", "مسلم بن الحجاج", "ت ٢٦١ هـ", 0, "دار إحياء التراث العربي"],
+    ["dawud", "سنن أبي داود", "أبو داود السجستاني", "ت ٢٧٥ هـ", 0, "دار الفكر"],
+    ["tirmidhi", "سنن الترمذي", "محمد بن عيسى الترمذي", "ت ٢٧٩ هـ", 0, "دار إحياء التراث العربي"],
+    ["nasai", "سنن النسائي", "أحمد بن شعيب النسائي", "ت ٣٠٣ هـ", 0, "مكتب المطبوعات الإسلامية، ١٤٠٦ هـ"],
+    ["maja", "سنن ابن ماجه", "ابن ماجه القزويني", "ت ٢٧٣ هـ", 0, "دار الفكر"],
+    ["kafi", "الكافي", "الشيخ الكليني", "ت ٣٢٩ هـ", 1, "دار الكتب الإسلامية، طهران"],
+    ["faqih", "من لا يحضره الفقيه", "الشيخ الصدوق", "ت ٣٨١ هـ", 1, "الشيخ علي أكبر الغفاري، الثانية"],
+    ["tahdhib", "تهذيب الأحكام", "الشيخ الطوسي", "ت ٤٦٠ هـ", 1, "دار الكتب الإسلامية"],
+    ["istibsar", "الاستبصار", "الشيخ الطوسي", "ت ٤٦٠ هـ", 1, "دار الكتب الإسلامية"],
+    ["bihar", "بحار الأنوار", "العلامة المجلسي", "ت ١١١١ هـ", 2, "مؤسسة الوفاء، ١٤٠٣ هـ", "المجلدات ١ إلى ١٠٧، عدا المجلد ١٠٣ فهو غير موجود في المصدر، والباقي فهارس."]];
+  const GR = ["الكتب الستة عند السنة", "الكتب الأربعة عند الشيعة", "جامع كبير عند الشيعة"];
+  const bk = (k) => B.find((b) => b[0] === k);
+  const V = document.currentScript.src.split("?")[1] || "", box = {};
+  const get = (p, bin) => box[p] || (box[p] = fetch("hadith/" + p + "?" + V).then((r) => { if (!r.ok) throw 0; return bin ? r.arrayBuffer() : r.json(); }).catch((e) => { delete box[p]; throw e; }));
+  const ERR = '<p class="wait">تعذّر التحميل. تأكد من الإنترنت ثم أعد المحاولة.</p>', WAIT = '<p class="wait">جارٍ التحميل…</p>';
+
+  // الفهرس مع رقم أول فقرة في كل قسم
+  const idx = async (k) => { const I = await get(k + ".json"); if (!I.from) { let n = 0; I.from = I.map((x) => { const a = n; n += x[6]; return a; }); } return I; };
+  const name = (I, i) => { let j = i; while (j && !I[j][0]) j--; return I[j][1] + (j < i ? " (تابع)" : ""); };
+  const kit = (I, i) => { while (i && I[i][0] !== 1) i--; return i; };
+
+  $("#hdL").innerHTML = GR.map((g, i) => `<h3>${g}</h3><div class="tg">${B.filter((b) => b[4] === i).map((b) => `<a class="vol v${i ? 1 : 0}" href="#hb-${b[0]}"><b>${b[1]}</b><span>${b[2]}</span><small>${b[3]}</small></a>`).join("")}</div>`).join("");
+
+  // صفحة كتاب: أقسامه، ثم أبواب القسم
+  async function book(k, c) {
+    const b = bk(k), here = location.hash, L = $("#hbL");
+    $("#hbT").textContent = b[1]; $("#hbS").textContent = `${b[2]}، ${b[3]}`; $("#hbB").href = c === "" ? "#hadith" : "#hb-" + k;
+    $("#hbB").textContent = c === "" ? "→ رجوع إلى كتب الحديث" : `→ رجوع إلى ${b[1]}`; $("#hbF").hidden = c !== ""; $("#hbF").dataset.k = k;
+    $("#hbN").textContent = `الترقيم على طبعة ${b[5]}. ${b[6] || ""}`; L.innerHTML = WAIT;
+    try {
+      const I = await idx(k); if (location.hash !== here) return;
+      const end = (i) => { let j = i + 1; while (j < I.length && I[j][0] !== 1) j++; return j; };
+      if (c === "") { L.innerHTML = I.map((x, i) => { if (x[0] !== 1) return ""; const e = end(i), n = I.slice(i + 1, e).filter((y) => y[0]).length; return `<a href="${n ? `#hb-${k}-${i}` : `#h-${k}-${i}`}"><b>${esc(ar(x[1]))}</b><small>${n ? ar(n) + (n > 2 && n < 11 ? " أبواب" : " باب") : "نص واحد"}${k === "bihar" ? "" : `، ج ${ar(x[2])} ص ${ar(x[3])}`}</small></a>`; }).join(""); return; }
+      const x = I[c]; if (!x || x[0] !== 1) { L.innerHTML = '<p class="wait">هذا القسم غير موجود.</p>'; return; }
+      $("#hbS").textContent = ar(x[1]);
+      L.innerHTML = I.slice(+c, end(+c)).map((y, j) => { const i = +c + j; if (!y[0] || (!j && y[4] < 0)) return ""; return y[4] < 0 ? `<h3>${esc(ar(y[1]))}</h3>` : `<a href="#h-${k}-${i}"><b>${esc(j ? ar(y[1]) : "أول الكتاب")}</b><small>ج ${ar(y[2])} ص ${ar(y[3])}</small></a>`; }).join("");
+    } catch (e) { if (location.hash === here) L.innerHTML = ERR; }
+  }
+
+  // صفحة القراءة
+  async function read(k, i, p) {
+    const W = $("#hT"), here = location.hash, b = bk(k); W.innerHTML = WAIT; $("#hR").href = "#hb-" + k;
+    try {
+      const I = await idx(k), x = I[i]; if (location.hash !== here) return;
+      if (!x || x[4] < 0) { W.innerHTML = '<p class="wait">هذا الباب غير موجود.</p>'; return; }
+      const T = (await get(`${k}/${x[4]}.json`))[x[5]]; if (location.hash !== here) return;
+      const c = kit(I, i), near = (d) => { let j = i + d; while (I[j] && I[j][4] < 0) j += d; return I[j] ? `<a class="btn" href="#h-${k}-${j}">${d < 0 ? "→ السابق" : "التالي ←"}</a>` : "<span></span>"; };
+      $("#hR").href = `#hb-${k}-${c}`; let n = -1;
+      W.innerHTML = `<h2>${esc(ar(name(I, i)))}</h2><h3>${b[1]}${c !== i ? "، " + esc(ar(I[c][1])) : ""}، ج ${ar(x[2])} ص ${ar(x[3])}</h3>${T.map((t) => typeof t === "number" ? `<p class="pg">صفحة ${ar(t)}</p>` : `<p${++n === p ? ' class="on"' : ""}>${esc(t)}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
+      document.title = `${name(I, i)} — ${b[1]} — بيت الحكمة`;
+      const o = W.querySelector(".on"); if (o) scrollBy(0, o.getBoundingClientRect().top - 110);
+    } catch (e) { if (location.hash === here) W.innerHTML = ERR; }
+  }
+
+  // 🛑 نفس toks و h32 في hadith.py حرفيًا
+  const M = { "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ة": "ه", "ى": "ي", "ؤ": "و", "ئ": "ي", "ء": "" };
+  const flat = (s) => s.replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱةىؤئء]/g, (c) => M[c]);
+  const tok = (s) => (flat(s).match(/[\u0621-\u064A]{2,}/g) || []).map((w) => w[0] === "و" && w.length > 4 ? w.slice(1) : w);
+  const h32 = (w) => { let x = 2166136261; for (let i = 0; i < w.length; i++) x = Math.imul(x ^ w.charCodeAt(i), 16777619) >>> 0; return x; };
+  async function post(w) {
+    const buf = await get(`x/${h32(w) & 1023}.bin`, 1), n = new DataView(buf).getUint32(0, true), k = "x" + (h32(w) & 1023), H = box[k] || (box[k] = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)))), e = Object.hasOwn(H, w) && H[w], out = [];
+    if (!e) return out;
+    const U = new Uint8Array(buf, 4 + n); let p = e[0], u = 0;
+    for (let i = 0; i < e[1]; i++) { let x = 0, s = 0, c; do { c = U[p++]; x |= (c & 127) << s; s += 7; } while (c & 128); out.push(u += x); }
+    return out;
+  }
+  async function unit(u, m) {
+    const k = B.map((b) => b[0]).filter((x) => m.base[x] <= u).sort((a, b) => m.base[b] - m.base[a])[0], I = await idx(k), n = u - m.base[k];
+    let a = 0, z = I.length - 1; while (a < z) { const c = (a + z + 1) >> 1; if (I.from[c] <= n) a = c; else z = c - 1; }
+    while (!I[a][6]) a--;
+    const T = (await get(`${k}/${I[a][4]}.json`))[I[a][5]]; let pg = I[a][3], j = -1, t = "";
+    for (const x of T) if (typeof x === "number") pg = x; else if (++j === n - I.from[a]) { t = x; break; }
+    const c = kit(I, a);
+    return { k, t, href: `#h-${k}-${a}-${j}`, src: [bk(k)[1], c === a ? "" : ar(I[c][1]), ar(name(I, a)), `ج ${ar(I[a][2])} ص ${ar(pg)}`].filter(Boolean).join("، ") };
+  }
+  const st = { q: "", k: "", n: 0 };
+  // اقتطاع النص الطويل حول أول كلمة، وتلوين الكلمات بنصها الأصلي
+  function show1(t, S) {
+    const W = t.split(" "), hit = W.map((w) => tok(w).some((x) => S.has(x))); let a = 0, z = W.length;
+    if (z > 130) { let best = 0, s = 0; for (let i = 0; i < z; i++) { s += hit[i] - (i >= 60 ? hit[i - 60] : 0); if (s > best) { best = s; a = Math.max(0, i - 80); } } z = Math.min(z, a + 110); }
+    return (a ? "… " : "") + W.slice(a, z).map((w, i) => hit[a + i] ? `<mark>${esc(w)}</mark>` : esc(w)).join(" ") + (z < W.length ? " …" : "");
+  }
+  async function find(q, A, extra) {
+    const me = ++st.n; if (q !== st.q) { st.q = q; if (!st.keep) st.k = ""; } st.keep = 0;
+    const W = [...new Set(tok(q))]; if (!W.length) { A.innerHTML = ""; return; }
+    A.innerHTML = '<p class="wait">جارٍ البحث في كتب الحديث…</p>';
+    try {
+      const m = await get("m.json"), K = W.filter((w) => !m.stop.includes(w));
+      if (me !== st.n) return;
+      if (!K.length) { A.innerHTML = '<p class="wait">هذه الكلمات ترد في أكثر الروايات. أضف كلمة تميّز الرواية.</p>'; return; }
+      const P = await Promise.all(K.map(post)), C = new Map(); if (me !== st.n) return;
+      P.forEach((l) => l.forEach((u) => C.set(u, (C.get(u) || 0) + 1)));
+      let need = K.length, U = [...C].filter((x) => x[1] === need), near = false;
+      if (!U.length && K.length > 2) { need--; near = true; U = [...C].filter((x) => x[1] === need); }
+      U = U.map((x) => x[0]).sort((a, b) => a - b);
+      const own = (u) => { let r = ""; for (const b of B) if (m.base[b[0]] <= u && (!r || m.base[b[0]] > m.base[r])) r = b[0]; return r; };
+      const by = {}; U.forEach((u) => (by[own(u)] = by[own(u)] || []).push(u));
+      if (st.k && !by[st.k]) st.k = "";
+      // دور على الكتب، حتى تظهر الرواية بمصادرها المختلفة أولًا
+      const L = [], G = st.k ? [by[st.k]] : B.map((b) => by[b[0]]).filter(Boolean); for (let i = 0; L.length < (st.k ? by[st.k] : U).length; i++) G.forEach((g) => { if (g[i] !== undefined) L.push(g[i]); });
+      const S = new Set(K), ph = " " + tok(q).join(" ") + " ", row = (r) => `<div class="rw"><a href="${r.href}"><span>${show1(ar(r.t), S)}</span><small>${esc(r.src)}</small></a><button class="btn" data-cp="${esc(r.t + "\n[" + r.src + "]")}">انسخ مع المصدر</button></div>`;
+      let at = 0; const load = async (n) => { const R = await Promise.all(L.slice(at, at += n).map((u) => unit(u, m))); if (tok(q).length > 1) R.forEach((r) => (r.x = (" " + tok(r.t).join(" ") + " ").includes(ph) ? 1 : 0)); return R.sort((a, b) => (b.x || 0) - (a.x || 0)).map(row).join(""); };
+      const h = U.length ? await load(24) : "", ex = extra ? await extra() : ""; if (me !== st.n) return;
+      A.innerHTML = (U.length ? `<h3>${near ? "لم ترد كل الكلمات معًا، وهذه أقرب الروايات" : "وردت في " + nM(U.length)}</h3><div class="ch">${B.filter((b) => by[b[0]]).map((b) => `<button data-b="${b[0]}" aria-pressed="${st.k === b[0]}">${b[1]} <i>${ar(by[b[0]].length)}</i></button>`).join("")}</div><div id="rwL">${h}</div>${L.length > at ? '<button class="btn gold" id="rwM">اعرض المزيد</button>' : ""}` : ex ? "" : '<p class="wait">لم نجد رواية بهذه الكلمات. جرّب كلمتين أو ثلاثًا من نصها.</p>') + (st.k ? "" : ex);
+      const more = $("#rwM"); if (more) more.onclick = async () => { more.disabled = true; try { const t = await load(24); if (me === st.n) $("#rwL").insertAdjacentHTML("beforeend", t); } catch (e) {} more.disabled = false; if (at >= L.length) more.remove(); };
+      A.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.b) { st.k = st.k === b.dataset.b ? "" : b.dataset.b; find(q, A, extra); } if (b.dataset.cp) navigator.clipboard.writeText(b.dataset.cp).then(() => { b.textContent = "✓ نُسخت"; }, () => { b.textContent = "تعذّر النسخ"; }); };
+    } catch (e) { if (me === st.n) A.innerHTML = ERR; }
+  }
+  window.HADITH = { book, read, find, has: (k) => !!bk(k), only(k) { st.k = k; st.keep = 1; }, stop() { st.n++; } };
+})();

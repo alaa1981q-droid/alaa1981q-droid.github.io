@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <header id="bar">
@@ -27,12 +27,14 @@
     <picture aria-hidden="true"><source media="(max-aspect-ratio: 1/1)" srcset="images/qaa-tall.jpg" /><img src="images/qaa-wide.jpg" alt="" fetchpriority="high" /></picture>
     <div class="say">
       <h1 id="ttl">بيت الحكمة</h1>
+      <div id="mode" role="group" aria-label="نوع البحث"><button type="button" data-m="b" aria-pressed="true">ابحث عن كتاب</button><button type="button" data-m="r" aria-pressed="false">ابحث عن رواية ومصدرها</button></div>
       <form class="search" id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن كتاب أو آية" aria-label="ابحث في المكتبة" /><button class="btn gold">ابحث</button></form>
       <div id="cats"></div>
       <nav id="libs" aria-label="المكتبات">
         <a href="#quran"><small>المصحف كاملًا</small><b>القرآن الكريم</b><em>١١٤ سورة</em></a>
         <a href="#tafasir"><small>سنّية وشيعية</small><b>التفاسير</b><em>٨ تفاسير</em></a>
         <a href="#nahj"><small>جمع الشريف الرضي</small><b>نهج البلاغة</b><em>خطب ورسائل وحكم</em></a>
+        <a href="#hadith"><small>سنّية وشيعية</small><b>كتب الحديث</b><em>١١ كتابًا</em></a>
         <a href="#maktaba"><small>مكتبة</small><b>الشيخ علاء المطوري</b><em id="nMine"></em></a>
         <a href="#ukhra"><small>مكتبات</small><b>المؤلفين الآخرين</b><em id="nOth"></em></a>
       </nav>
@@ -49,7 +51,7 @@
       <p>هذا القسم لكتب المؤلفين الآخرين. ارفع كتابك بصيغة PDF، وبعد أن توافق عليه إدارة المكتبة يظهر هنا باسمك.</p>
       <a class="btn gold big" href="#raf">ارفع كتابًا</a>
     </section>
-    <div id="ayat"></div><div id="kalam"></div>
+    <div id="ayat"></div><div id="kalam"></div><div id="riw"></div>
     <div id="none" hidden><p>لا توجد نتيجة بهذا الاسم.</p><button class="btn" id="clear">اعرض كل الكتب</button></div>
   </div>
   </main>
@@ -72,6 +74,23 @@
   <main class="wrap" data-v="sura" hidden>
     <a class="back" href="#quran">→ رجوع إلى السور</a>
     <div id="sura"></div>
+  </main>
+  <main class="wrap" data-v="hadith" hidden>
+    <a class="back" href="#">→ رجوع إلى بيت الحكمة</a>
+    <h2 class="big">كتب الحديث</h2><p class="mid">أمهات كتب الحديث عند السنة والشيعة. اختر الكتاب لتقرأه، أو <a href="#riwaya">ابحث عن رواية</a> فيها كلها.</p>
+    <div id="hdL"></div>
+    <p class="src">النصوص من مدوّنة <a href="https://openiti.org" target="_blank" rel="noopener">OpenITI</a>، وهي متون الكتب بلا مقدمات المحققين ولا حواشيهم، للقراءة المجانية. وجود الرواية في كتاب لا يعني الحكم بصحتها. للنقل العلمي ارجع إلى الطبعة المحقّقة.</p>
+  </main>
+  <main class="wrap" data-v="hbook" hidden>
+    <a class="back" id="hbB" href="#hadith">→ رجوع إلى كتب الحديث</a>
+    <h2 class="big" id="hbT"></h2><p class="mid" id="hbS"></p>
+    <form id="hbF"><input type="search" placeholder="ابحث في هذا الكتاب" aria-label="ابحث في هذا الكتاب" enterkeyhint="search" autocomplete="off" /><button class="btn gold">ابحث</button></form>
+    <div id="hbL"></div>
+    <p class="src" id="hbN"></p>
+  </main>
+  <main class="wrap" data-v="hread" hidden>
+    <a class="back" id="hR" href="#hadith">→ رجوع إلى الأبواب</a>
+    <div id="hT"></div>
   </main>
   <main class="wrap" data-v="nahj" hidden>
     <a class="back" href="#">→ رجوع إلى بيت الحكمة</a>
@@ -120,10 +139,11 @@
     <div id="mine"></div>
   </main>
 
-  <script src="data.js?v=13"></script>
-  <script src="quran.js?v=13"></script>
-  <script src="nahj.js?v=13"></script>
-  <script src="script.js?v=13"></script>
+  <script src="data.js?v=14"></script>
+  <script src="quran.js?v=14"></script>
+  <script src="nahj.js?v=14"></script>
+  <script src="hadith.js?v=14"></script>
+  <script src="script.js?v=14"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>
