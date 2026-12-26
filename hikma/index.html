@@ -11,9 +11,9 @@
   <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Library","name":"مكتبة سراج الألباب","alternateName":"سراج الألباب","url":"https://alaa1981q-droid.github.io/hikma/","image":"https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg","inLanguage":"ar"}</script>
   <link rel="icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=42" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=43" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=42" />
+  <link rel="stylesheet" href="styles.css?v=43" />
 </head>
 <body>
   <header id="bar">
@@ -28,6 +28,7 @@
       <h1 id="ttl">سراج الألباب</h1>
       <div id="mode" role="group" aria-label="نوع البحث"><button type="button" data-m="b" aria-pressed="true">كتاب أو آية</button><button type="button" data-m="r" aria-pressed="false">رواية ومصدرها</button><button type="button" data-m="t" aria-pressed="false">موضوع</button><button type="button" data-m="d" aria-pressed="false">تفسير حلم</button></div>
       <form class="search" id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن كتاب أو آية" aria-label="ابحث في المكتبة" /><button class="btn gold">ابحث</button></form>
+      <a id="goOn" hidden><span>أكمل:</span><b></b></a>
       <div id="cats"></div>
       <nav id="aut" aria-label="من علماء المكتبة">
         <a href="#hb-bukhari"><b>الإمام البخاري</b><small>صحيح البخاري</small></a>
@@ -93,7 +94,7 @@
     <input id="sq" type="search" enterkeyhint="search" placeholder="اسم سورة، أو كلمة، أو آية" aria-label="ابحث عن سورة أو آية" autocomplete="off" />
     <p class="mid" id="sqh">اكتب أي كلمة، مثل: النار، ليظهر عددها ومواضعها. أو اكتب: الكهف، أو: البقرة ٢٥٥</p>
     <div id="suras"></div><div id="qay"></div>
-    <p class="src">العدد يشمل الكلمة وحدها ومع الحروف المتصلة قبلها (و، ف، ب، ك، ل)، بحسب الرسم الإملائي وترقيم المصحف. نص القرآن من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>.</p>
+    <p class="src">التلاوات من <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a>. العدد يشمل الكلمة وحدها ومع الحروف المتصلة قبلها (و، ف، ب، ك، ل)، بحسب الرسم الإملائي وترقيم المصحف. نص القرآن من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>.</p>
   </main>
   <main class="wrap" data-v="tafasir" hidden>
     <a class="back" href="#">→ رجوع إلى الرئيسية</a>
@@ -251,17 +252,17 @@
   // داخل تطبيق الهاتف: إرسال الصور عن طريق التطبيق نفسه
   if (window.HikmaApp) { navigator.canShare = () => true; navigator.share = async (d) => { const f = d.files && d.files[0]; if (!f) return HikmaApp.text(d.text || d.url || ""); const u = await new Promise((k) => { const r = new FileReader(); r.onload = () => k(r.result); r.readAsDataURL(f); }); HikmaApp.image(f.name, f.type, u.split(",")[1]); }; }
   </script>
-  <script src="data.js?v=42"></script>
-  <script src="quran.js?v=42"></script>
-  <script src="nahj.js?v=42"></script>
-  <script src="hadith.js?v=42"></script>
-  <script src="mawdu.js?v=42"></script>
-  <script src="ahlam.js?v=42"></script>
-  <script src="tawrat.js?v=42"></script>
-  <script src="tafaul.js?v=42"></script>
-  <script src="mutaa.js?v=42"></script>
-  <script src="idara/idara.js?v=42"></script>
-  <script src="script.js?v=42"></script>
+  <script src="data.js?v=43"></script>
+  <script src="quran.js?v=43"></script>
+  <script src="nahj.js?v=43"></script>
+  <script src="hadith.js?v=43"></script>
+  <script src="mawdu.js?v=43"></script>
+  <script src="ahlam.js?v=43"></script>
+  <script src="tawrat.js?v=43"></script>
+  <script src="tafaul.js?v=43"></script>
+  <script src="mutaa.js?v=43"></script>
+  <script src="idara/idara.js?v=43"></script>
+  <script src="script.js?v=43"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

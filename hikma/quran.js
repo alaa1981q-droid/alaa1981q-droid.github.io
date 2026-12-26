@@ -26,10 +26,10 @@
   async function list(norm) {
     const L = $("#suras"), t = T.find((x) => x[0] === list.t);
     $("#qT").textContent = t ? t[1] : "القرآن الكريم"; $("#qS").textContent = t ? t[2] + "، " + t[3] + ". اختر السورة." : "ابحث أو اختر السورة، ثم اضغط على أي آية لقراءة تفسيرها.";
-    const m = mem("last"); $("#cont").hidden = !m || !!t;
+    const m = mem("last"), y = MUTAA.last("q"); $("#cont").hidden = !(m || y) || !!t;
     try {
       Q = (await get("q")).s;
-      if (m) { $("#cont").href = `#q-${m[0]}-${m[1]}`; $("#cont").textContent = `تابع القراءة: سورة ${Q[m[0] - 1].n}، الآية ${ar(m[1])}`; }
+      if (y) { $("#cont").href = y.h; $("#cont").dataset.p = y.p; $("#cont").textContent = "أكمل القراءة: " + y.s; } else if (m) { $("#cont").href = `#q-${m[0]}-${m[1]}`; $("#cont").textContent = `تابع القراءة: سورة ${Q[m[0] - 1].n}، الآية ${ar(m[1])}`; }
       const w = norm($("#sq").value).replace(/[^\u0621-\u064A0-9 ]/g, " ").replace(/\s+/g, " ").trim(), f = w.replace(/^سوره /, "");
       L.innerHTML = Q.map((s, i) => norm(s.n).includes(f) ? `<a href="#q-${i + 1}${t ? "-1" : ""}"><i>${ar(i + 1)}</i><b>${esc(s.n)}</b><small>${nA(s.a.length)}</small></a>` : "").join("") ;
       // الخانة نفسها تبحث في الآيات: كلمات من الآية، أو اسم السورة ورقم الآية
@@ -85,15 +85,44 @@
     A.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.su) report(X, only === +b.dataset.su ? 0 : +b.dataset.su); if (b.dataset.w) { $("#sq").value = b.dataset.w; $("#sq").oninput(); scrollTo(0, 0); } };
   }
 
+
+  /* التلاوة: تُبث من everyayah.com آية بعد آية، وتحتاج إلى الإنترنت */
+  const RD = [["Abdul_Basit_Murattal_64kbps", "عبد الباسط عبد الصمد"], ["Minshawy_Murattal_128kbps", "محمد صديق المنشاوي"], ["Husary_64kbps", "محمود خليل الحصري"], ["Alafasy_64kbps", "مشاري العفاسي"]];
+  const AU = new Audio(), N3 = (n) => String(n).padStart(3, "0"), src = (s, a) => `https://everyayah.com/data/${RD[rd][0]}/${N3(s)}${N3(a)}.mp3`;
+  let rd = RD[mem("rd")] ? mem("rd") : 0, P = null, nxt = null; // P = [السورة، الآية]، والآية 0 هي البسملة
+  const PL = document.createElement("div"); PL.id = "pl"; PL.hidden = true; PL.setAttribute("role", "group"); PL.setAttribute("aria-label", "التلاوة"); document.body.append(PL);
+  PL.innerHTML = `<button class="btn gold" data-p="t"></button><b></b><button class="btn" data-p="r" aria-pressed="false">كرّر</button><select aria-label="القارئ">${RD.map((r, i) => `<option value="${i}">${r[1]}</option>`).join("")}</select><button class="btn" data-p="x" aria-label="أوقف التلاوة">✕</button>`;
+  const rep = PL.querySelector("[data-p=r]"), sel = PL.querySelector("select"); sel.value = rd;
+  const ico = () => { const on = !AU.paused; PL.querySelector("[data-p=t]").textContent = on ? "إيقاف" : "تشغيل"; document.querySelectorAll("[data-pl]").forEach((b) => (b.textContent = P && on ? "إيقاف التلاوة" : b.dataset.pl)); };
+  function say(s, a) {
+    P = [s, a]; PL.hidden = false; document.body.classList.add("plon"); PL.querySelector("b").textContent = a ? `${Q[s - 1].n} ${ar(a)}` : "البسملة";
+    document.querySelectorAll(".mus .pl").forEach((e) => e.classList.remove("pl"));
+    AU.src = src(a ? s : 1, a || 1); AU.play().catch((e) => { if (e.name !== "AbortError") fail(); });
+    if (a < Q[s - 1].a.length) { nxt = new Audio(); nxt.preload = "auto"; nxt.src = src(s, a + 1); }
+    if (!a || S !== s) return;
+    const el = $("#a" + a); el.classList.add("pl");
+    if (at) { if (at !== a) { history.replaceState(null, "", `#q-${s}-${a}`); open(a); } return; }
+    const r = el.getBoundingClientRect(); if (r.top < $("#bar").offsetHeight + 10 || r.bottom > innerHeight - 90) scrollBy({ top: r.top - $("#bar").offsetHeight - 40, behavior: "smooth" });
+  }
+  const quiet = () => { AU.pause(); P = null; PL.hidden = true; document.body.classList.remove("plon"); document.querySelectorAll(".mus .pl").forEach((e) => e.classList.remove("pl")); ico(); };
+  const fail = () => { AU.pause(); PL.querySelector("b").textContent = "التلاوة تحتاج إلى الإنترنت"; };
+  AU.onplay = AU.onpause = ico; AU.onerror = () => P && fail();
+  AU.onended = () => { if (!P) return; const [s, a] = P; if (a && rep.getAttribute("aria-pressed") === "true") return say(s, a); if (a < Q[s - 1].a.length) say(s, a + 1); else quiet(); };
+  const from = (s, a) => { if (P && !AU.paused) return AU.pause(); if (P && P[0] === s && P[1] === a) return say(s, a); say(s, a === 1 && s !== 1 && s !== 9 ? 0 : a); };
+  PL.onclick = (e) => { const k = e.target.dataset.p; if (k === "x") quiet(); if (k === "r") rep.setAttribute("aria-pressed", rep.getAttribute("aria-pressed") !== "true"); if (k === "t") { if (!AU.paused) AU.pause(); else if (P) AU.error ? say(...P) : AU.play().catch(fail); } };
+  sel.onchange = () => { rd = +sel.value; mem("rd", rd); if (P) say(...P); };
+  $("#sura").addEventListener("click", (e) => { if (e.target.dataset.pl) P && P[0] === S && AU.paused && !AU.error ? AU.play().catch(fail) : from(S, 1); });
+  $("#tfB").addEventListener("click", (e) => { if (e.target.dataset.pl) from(S, at); });
+
   // صفحة السورة
   async function sura(s, a) {
     const W = $("#sura");
     if (S !== s) {
-      S = 0; shut(); W.innerHTML = '<p class="wait">جارٍ التحميل…</p>';
+      S = 0; quiet(); shut(); W.innerHTML = '<p class="wait">جارٍ التحميل…</p>';
       try { Q = (await get("q")).s; } catch (e) { W.innerHTML = ERR; return; }
       if (!location.hash.startsWith("#q-" + s)) return;
       S = s; const x = Q[s - 1], go = (n, t) => n > 0 && n < 115 ? `<a class="btn" href="#q-${n}">${t} ${esc(Q[n - 1].n)}</a>` : "<span></span>";
-      W.innerHTML = `<h2>سورة ${esc(x.n)}</h2>${s !== 1 && s !== 9 ? `<p class="bsm">${esc(Q[0].a[0])}</p>` : ""}<p class="mus">${x.a.map((t, i) => `<a id="a${i + 1}" href="#q-${s}-${i + 1}">${esc(t)} <span class="no">\u06DD${ar(i + 1)}</span></a>`).join(" ")}</p><div class="nx">${go(s - 1, "→")}${go(s + 1, "←")}</div>`;
+      W.innerHTML = `<h2>سورة ${esc(x.n)}</h2><p class="lis"><button class="btn" data-pl="استمع إلى السورة">استمع إلى السورة</button></p>${s !== 1 && s !== 9 ? `<p class="bsm">${esc(Q[0].a[0])}</p>` : ""}<p class="mus">${x.a.map((t, i) => `<a id="a${i + 1}" href="#q-${s}-${i + 1}">${esc(t)} <span class="no">\u06DD${ar(i + 1)}</span></a>`).join(" ")}</p><div class="nx">${go(s - 1, "→")}${go(s + 1, "←")}</div>`;
       if (!a) scrollTo(0, 0);
     }
     if (a && a <= Q[s - 1].a.length) open(a); else shut();
@@ -102,7 +131,7 @@
   async function open(a) {
     const far = !at; at = a; mem("last", [S, a]);
     document.querySelectorAll(".mus .on").forEach((e) => e.classList.remove("on"));
-    const el = $("#a" + a); el.classList.add("on");
+    const el = $("#a" + a); el.classList.add("on"); MUTAA.mark();
     $("#tf").hidden = false; document.body.classList.add("tfon");
     const r = el.getBoundingClientRect(), low = innerWidth < 900 ? innerHeight * 0.4 : innerHeight - 40;
     if (far || r.top < $("#bar").offsetHeight + 20 || r.bottom > low) scrollBy({ top: r.top - $("#bar").offsetHeight - 30, behavior: far ? "auto" : "smooth" });
@@ -114,7 +143,7 @@
     $("#tfP").href = `#q-${s}-${Math.max(1, a - 1)}`; $("#tfN").href = `#q-${s}-${Math.min(n, a + 1)}`;
     $("#tfC").innerHTML = `<div class="lv"><span>الدرجة</span>${LV.map(([n, K], i) => `<button data-lv="${i}" aria-pressed="${K.includes(k)}">${n}</button>`).join("")}</div>` + `<div class="tfs">${TY.map((t) => `<button data-tf="${t[0]}" aria-pressed="${t[0] === k}">${[ "tibyan", "majma", "safi", "qummi", "jalalayn"].includes(t[0]) ? { qummi: "القمي", jalalayn: "الجلالين" }[t[0]] || t[1] : t[2]}</button>`).join("")}</div>`;
     B.innerHTML = '<p class="wait">جارٍ التحميل…</p>'; B.scrollTop = 0;
-    const t = T.find((x) => x[0] === k), top = `<div class="act"><button class="btn gold" data-tool="img">بطاقة مزخرفة للآية</button><button class="btn" data-tool="sv">☆ احفظ</button></div><b class="bn">${t[1]}<small>${t[2]}، ${t[3]}</small></b>`;
+    const t = T.find((x) => x[0] === k), top = `<div class="act"><button class="btn gold" data-pl="استمع">${P && !AU.paused ? "إيقاف التلاوة" : "استمع"}</button><button class="btn" data-tool="img">بطاقة مزخرفة</button><button class="btn" data-tool="sv">☆ احفظ</button></div><b class="bn">${t[1]}<small>${t[2]}، ${t[3]}</small></b>`;
     try {
       const I = (await get(k))[s] || [], E = I.filter((e) => e[0] <= a && a <= e[1]);
       let h = "";
@@ -133,7 +162,7 @@
   $("#tafs").innerHTML = `<div class="tg">${TY.map((t) => `<a class="book" href="#t-${t[0]}">${jild(T.indexOf(t) + 1, t[1], t[2], ar(t[3]))}</a>`).join("")}</div>`;
 
   window.QURAN = {
-    list, sura, shut, T, stat,
+    list, sura, shut() { quiet(); shut(); }, T, stat,
     // تفسير أي آية: من كلماتها أو من سورتها ورقمها
     async look(raw, A, norm) {
       const me = ++list.k, w = norm(raw).replace(/[^\u0621-\u064A0-9 ]/g, " ").replace(/\s+/g, " ").trim(), f = w.replace(/^تفسير /, "").replace(/^سوره /, "");

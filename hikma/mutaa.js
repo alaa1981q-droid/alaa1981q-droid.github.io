@@ -41,19 +41,45 @@
     if (v === "sura" || v === "hread" || v === "nitem" || v === "ditem" || (v === "wread" && /\d/.test(location.hash)) || v === "book") {
       const M = document.querySelector(`main[data-v="${v}"]`), a = M.querySelector(".back"); if (B.previousElementSibling !== a) a.after(B);
       B.querySelector(".rdo").hidden = B.querySelector("#img").hidden = v === "book"; star();
-      // آخر ما قرأ، بعد أن يظهر النص
-      const h = location.hash; if (v !== "book") setTimeout(() => { const x = location.hash === h && now(); if (x) mem("last", [{ h: x.h, s: x.s }, ...(mem("last") || []).filter((y) => y.s !== x.s)].slice(0, 6)); }, 2500);
     }
+    clearTimeout(mT); if (RV[v]) { const h = location.hash; if (go) setTimeout(() => seek(v), 60); else mT = setTimeout(() => location.hash === h && mark(), 2500); }
+    if (v === "gate") { const x = places()[0], C = $("#goOn"); C.hidden = !x; if (x) { C.href = x.h; C.dataset.p = +x.p || 0; C.querySelector("b").textContent = x.s; } }
     if (v === "mahfuz") saved();
     if (v === "raha") rest();
   }
 
+
+  /* أكمل من حيث وقفت: موضع القارئ في كل كتاب على حدة، يُحفظ في هذا الجهاز أثناء القراءة */
+  const RV = { sura: "#sura .mus a", hread: "#hT p:not(.pg)", nitem: "#nI p", ditem: "#dI p", wread: "#wT p", durs: "#dX>*" };
+  const key = (h) => { const m = h.match(/^#(?:h|d)-(\w+?)-\d/); return m ? m[1] : h.slice(1).split("-")[0]; };
+  const HD2 = { sura: () => T($("#sura h2")), hread: () => `${T($("#hT h3")).split("، ")[0]}، ${T($("#hT h2"))}`, nitem: () => "نهج البلاغة، " + T($("#nI h2")), ditem: () => `${T($("#dI h3"))}، ${T($("#dI h2"))}`, wread: () => `${T($("#wT h3"))}، ${T($("#wT h2"))}`, durs: () => `${T($("#nD h3")).split("، ")[0]}، ${T($("#nD h2"))}` };
+  const places = () => (Array.isArray(mem("at")) ? mem("at") : []).filter((x) => x && /^#[\w-]+$/.test(x.h) && x.s);
+  const topB = () => $("#bar").offsetHeight + 14;
+  function mark() {
+    const v = document.body.dataset.at, h = location.hash; if (!RV[v] || document.querySelector(`main[data-v="${v}"] .wait`)) return;
+    const L = [...document.querySelectorAll(RV[v])]; if (!L.length) return;
+    let p = Math.max(0, L.findIndex((e) => e.getBoundingClientRect().bottom > topB() + 6)), s = HD2[v](), g = h.split("-").slice(0, v === "sura" ? 2 : v === "hread" || v === "ditem" || v === "wread" ? 3 : 9).join("-");
+    if (v === "sura") { const o = L.findIndex((e) => e.classList.contains("on")); if (o >= 0) p = o; s += "، الآية " + ar(p + 1); }
+    mem("at", [{ k: key(h), h: g, s, p }, ...places().filter((x) => x.k !== key(h))].slice(0, 30));
+  }
+  let mT = 0, go = null; addEventListener("scroll", () => { clearTimeout(mT); if (RV[document.body.dataset.at] && !go) mT = setTimeout(mark, 700); }, { passive: true });
+  // الرابط الذي معه رقم الموضع يفتح الصفحة عند ذلك الموضع
+  document.addEventListener("click", (e) => { const a = e.target.closest("a[data-p]"); go = a && a.hash !== location.hash ? { h: a.hash, p: +a.dataset.p } : null; }, true);
+  function seek(v, n = 0) {
+    if (!go) return; if (go.h !== location.hash || !RV[v] || n > 90) { go = null; return; }
+    const M = document.querySelector(`main[data-v="${v}"]`), e = !M.querySelector(".wait") && document.querySelectorAll(RV[v])[go.p];
+    if (!e || !n) return setTimeout(() => seek(v, n + 1), 90);
+    if (go.p) scrollBy(0, e.getBoundingClientRect().top - topB()); go = null; mark();
+  }
+  const last = (k) => places().find((x) => x.k === k);
+  const goOn = (x) => `<a class="btn gold" href="${esc(x.h)}" data-p="${+x.p || 0}">أكمل من حيث وقفت</a>`;
+
   /* المحفوظات في هذا الجهاز فقط */
-  const line = (x, del) => `<div class="sv"><a href="${esc(x.h)}">${x.t ? `<span${x.q ? ' class="mus"' : ""}>${esc(x.t)}</span>` : ""}<small>${esc(x.s)}</small></a>${del ? `<button class="btn" data-h="${esc(x.h)}">أزِل</button>` : ""}</div>`;
+  const line = (x, del) => `<div class="sv"><a href="${esc(x.h)}"${x.p === undefined ? "" : ` data-p="${+x.p || 0}"`}>${x.t ? `<span${x.q ? ' class="mus"' : ""}>${esc(x.t)}</span>` : ""}<small>${esc(x.s)}</small></a>${del ? `<button class="btn" data-h="${esc(x.h)}">أزِل</button>` : ""}</div>`;
   const ok = (L) => (Array.isArray(L) ? L : []).filter((x) => x && /^#[\w-]+$/.test(x.h));
   function saved() {
-    const F = ok(mem("fav")), L = ok(mem("last"));
-    $("#mhL").innerHTML = (L.length ? "<h3>آخر ما قرأت</h3>" + L.map((x) => line(x)).join("") : "") + "<h3>محفوظاتك</h3>" + (F.map((x) => line(x, 1)).join("") || '<p class="mid0">لا يوجد شيء بعد. افتح آية أو رواية أو كتابًا، ثم اضغط «☆ احفظ».</p>');
+    const F = ok(mem("fav")), L = places().slice(0, 8);
+    $("#mhL").innerHTML = (L.length ? "<h3>أكمل من حيث وقفت</h3>" + L.map((x) => line(x)).join("") : "") + "<h3>محفوظاتك</h3>" + (F.map((x) => line(x, 1)).join("") || '<p class="mid0">لا يوجد شيء بعد. افتح آية أو رواية أو كتابًا، ثم اضغط «☆ احفظ».</p>');
   }
   $("#mhL").onclick = (e) => { const h = e.target.dataset.h; if (h) { mem("fav", ok(mem("fav")).filter((x) => x.h !== h)); saved(); } };
 
@@ -143,5 +169,5 @@
   }
   $("#ws").onclick = (e) => { const k = e.target.dataset.w, x = W && { h: `#n-h-${W[0]}`, t: W[1], s: `نهج البلاغة، الحكمة ${ar(W[0])}` }; if (k === "n") wise(); if (k === "i" && x) card(x, e.target); if (k === "s" && x) { if (!(mem("fav") || []).some((y) => y.h === x.h)) keep(x); flash(e.target, "★ حُفظت"); } };
   const rest = () => { if (!W) wise(); };
-  window.MUTAA = { show, card, star };
+  window.MUTAA = { mark, last, goOn, show, card, star };
 })();

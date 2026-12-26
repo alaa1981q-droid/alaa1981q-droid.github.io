@@ -79,7 +79,7 @@
     try {
       const I = await idx(k); if (location.hash !== here) return;
       const end = (i) => { let j = i + 1; while (j < I.length && I[j][0] !== 1) j++; return j; };
-      if (c === "") { L.innerHTML = I.map((x, i) => { if (x[0] !== 1) return ""; const e = end(i), n = I.slice(i + 1, e).filter((y) => y[0]).length; return `<a href="${n ? `#hb-${k}-${i}` : `#h-${k}-${i}`}"><b>${esc(ar(x[1]))}</b><small>${n ? (n === 1 ? "باب واحد" : n === 2 ? "بابان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " أبواب" : n % 100 > 10 ? " بابًا" : " باب")) : "نص واحد"}${k === "bihar" ? "" : (x[3] ? "، " + vp(x[2], x[3]) : "")}</small></a>`; }).join(""); return; }
+      const on = MUTAA.last(k); if (c === "") { L.innerHTML = (on ? `<p class="on2">${MUTAA.goOn(on)}<small>${esc(on.s)}</small></p>` : "") + I.map((x, i) => { if (x[0] !== 1) return ""; const e = end(i), n = I.slice(i + 1, e).filter((y) => y[0]).length; return `<a href="${n ? `#hb-${k}-${i}` : `#h-${k}-${i}`}"><b>${esc(ar(x[1]))}</b><small>${n ? (n === 1 ? "باب واحد" : n === 2 ? "بابان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " أبواب" : n % 100 > 10 ? " بابًا" : " باب")) : "نص واحد"}${k === "bihar" ? "" : (x[3] ? "، " + vp(x[2], x[3]) : "")}</small></a>`; }).join(""); return; }
       const x = I[c]; if (!x || x[0] !== 1) { L.innerHTML = '<p class="wait">هذا القسم غير موجود.</p>'; return; }
       $("#hbS").textContent = ar(x[1]);
       L.innerHTML = I.slice(+c, end(+c)).map((y, j) => { const i = +c + j; if (!y[0] || (!j && y[4] < 0)) return ""; return y[4] < 0 ? `<h3>${esc(ar(y[1]))}</h3>` : `<a href="#h-${k}-${i}"><b>${esc(j ? ar(y[1]) : "أول الكتاب")}</b><small>${vp(y[2], y[3])}</small></a>`; }).join("");
