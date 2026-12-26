@@ -72,6 +72,8 @@
   $("#tqT").onclick = (e) => { const q = e.target.dataset.q; if (q) { tab = q; draw(); } };
   strip(); let day = iso(new Date()); addEventListener("visibilitychange", () => { const n = iso(new Date()); if (!document.hidden && n !== day) { day = n; strip(); if (document.body.dataset.at === "taqwim") draw(); } });
   window.TAQWIM = {
+    // أسماء مناسبات يوم هجري ثابت
+    occ: (m, d) => OC.filter((o) => o[0] === m && o[1] === d).map((o) => o[2]),
     open: draw, hij, of, easter, easterE, hT, read,
     got(c) { if (!Array.isArray(c)) return; const L = c.filter((m) => m.b === "hijri" && read(m.x)).sort((a, b) => b.t - a.t); set(L.length ? read(L[0].x) : null); },
     // تقديم اليوم أو تأخيره: نص الرسالة التي تحفظ اليوم الجديد
