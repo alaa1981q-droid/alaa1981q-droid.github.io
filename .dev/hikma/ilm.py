@@ -22,10 +22,15 @@ B={
 'wusul':('0685NasirDinBaydawi.MatnMinhajWusul.ShamAY0037597',[],0,0),'lumac':('0476AbuIshaqShirazi.LumacFiUsulFiqh.Shamela0008536',[],'# بسم الله الرحمن الرحيم','# تم الكتاب'), # بعدها خاتمة الناشر
 'tajrid':('0672NasirDinTusi.TajridMantiq.ShamAY0035935',[],0,0),
 'isaghuji':('0663AthirDinAbhari.Isaghuji.Wikisource',[],0,0),'sullam':('0983Akhdari.Sullam.Wikisource',[],0,0), # من ws.py
+# الأدعية والزيارات
+'sahifa':('0786ShahidAwwal.SahifaSajjadiyya.Zaydiyya',[],r'(?<=\n)### \| AUTO الصحيفة السجادية\s+### \|\| AUTO 1:',0), # بعد تقديم الناشر
+'kafcami':('0905IbnCaliTaqiDinKafcami.Misbah.Masaha',[],0,'# ![]('),'iqbal':('0664IbnTawus.IqbalAcmal.Masaha',[],r'### \| الباب الأول فيما نذكره من فوائد شهر رمضان','### |EDITOR'),
+'mazar':('0610MuhammadIbnMashhadi.Mazar.Masaha',[],r'### \| مقدمة المؤلف','# ![]('),'adhkar':('0676Nawawi.Adhkar.Shamela0001956',[],0,0),
 'asfar':('1050SadrDinShirazi.HikmaMutacaliya.Shia',[(1,f'(?:المرحلة|الموقف|الباب|الفن) {OR}|المرحلة في علم|السفر الأول وهو|السفر من الخلق|السفر الثالث في|السفر الرابع في|واما المطالب|المنهج {OR}'),(2,f'فصل|الفصل {OR}')],0,'#####ENDNOTES#'),
 'mabda':('1050SadrDinShirazi.MabdaWaMacad.Shia',[(1,f'(?:الفن|المقالة) {OR}'),(2,'فصل')],0,0),
 'mashacir':('1050SadrDinShirazi.Mashacir.Shia',[(1,f'الفاتحة في|المنهج {OR}|المشعر الثامن في كيفية الجعل'),(2,f'المشعر {OR}|خاتمة')],0,0),
 'sadratafsir':('1050SadrDinShirazi.Tafsir.Tafsir',[],0,0)}
+DU=('sahifa','kafcami','iqbal','mazar','adhkar')
 VOL={1:4,2:1,3:7,4:3,5:9,6:5,7:2,8:6,9:8} # مجلدات الأسفار مبعثرة في المدوّنة، وهذا ترتيبها الصحيح
 PG=r'PageV\d+P\d+';one=lambda t:re.sub(r'\s+',' ',t).strip()
 def prep(k):
@@ -34,6 +39,14 @@ def prep(k):
     if st: i=re.search(st,s).start();s=s[i:]
     if en: s=s[:s.index(en)]
     s=re.sub(r'\bms\d+\b|NoteV\w+|\bAUTO\b|\bCHECK\b|\u200d|\ufeff','',s);s=re.sub(r'\n+(?:~~|(?!#|Page|\s*\n))',' ',s)
+    if k in DU:
+        s=re.sub(r'@(?:HAD|QUR)@?\d*@?','',s);s=re.sub(r'\n# *!\[\][^\n]*|\n# *<http[^\n]*','',s)
+        s=re.sub(r'(### \|+ *)(?:\(\d+\)\.? *)?(?:فصل *\(\d+\) *|\d+ *: *|الباب *\(\d+\) *)?\[?([^\n\]]*)\]?',lambda m:m[1]+m[2],s) if k!='adhkar' else s
+        if k=='iqbal': s=re.sub(r'\n# *(?:الإقبال بالأعمال الحسنة \(ط[^\n]*?|الجزء (?:الثاني|الثالث)|تأليف|السيد ابن طاووس رضى الدين[^\n]*?|جميع الحقوق محفوظة[^\n]*?|\[!\[[^\n]*?)(?= *(?:PageV|\n))','\n',s) # أغلفة المجلدات
+        if k=='kafcami': s=re.sub(r'### \|\|+ (?=الفصل )','### | ',s)
+        if k=='mazar': s=re.sub(r'(### \|+ )الباب *\(\d+\) *','\\1',s)
+        if k=='sahifa': s=s.replace('### | AUTO الصحيفة السجادية','### | أدعية الصحيفة',1).replace('25: دعاؤه لولده عليه السلام','26: دعاؤه لجيرانه وأوليائه').replace('26: دعاؤه لجيرانه وأوليائه','25: دعاؤه لولده عليه السلام',1) # عنوان ٢٦ مكرر سهوًا في المصدر، وتصحيحه من نص الدعاء نفسه
+        if k=='adhkar': s=re.sub(r'### \| *\[?(?:فصل|فرع)\]? *:? *\n','# فصل:\n',s);s=re.sub(r'(### \| *)\((.*?)\) *\n',r'\1\2\n',s)
     if k=='caqil': # عناوينه «# |»، وأبيات الألفية «( شطر % شطر )»
         s=re.sub(r'\n# \| (?:شرح ابن عقيل الجزء الأول|بسم الله الرحمن الرحيم)(?=\s)','',s).replace('\n# | والصفات المشبهات بها',' والصفات المشبهات بها')
         s=re.sub(r'\(\s*([^()%]+?)\s*%\s*([^()%]*?)\s*\)',lambda m:one(m[1])+(' … '+one(m[2]) if m[2] else ''),s)
@@ -108,6 +121,7 @@ def prep(k):
         out.append('### '+'|'*l+' '+t);last=t
     for l,t,_ in P:
         if l==9: continue
+        _l=l
         # أرقام الحواشي
         if not l: t=re.sub(r'\((\d+)\)','',t);t=re.sub(r'(?<=[\u0621-\u064A"»)\]}.،؛:])\d{1,3}(?![\d\]])','',t);t=re.sub(r'(?<=["»)}]) \d{1,2}(?=[ .،]|$)','',t)
         t=re.sub(r'\[\s*\]|(?<=[\u0621-\u064A]) \d{1,2}(?= [\u0621-\u064A])(?! -)','',t)
@@ -122,7 +136,7 @@ def prep(k):
                 t=re.sub(r'^\[\d+ - |\]','',t)
             t=re.sub(r'^\d+ ?- ?|[\[\]]','',t).strip(' .:-')
             if t in('المجلد الأول','المجلد الثاني','المجلد الثالث','المجلد الرابع') or t=='مدخل' or not t: continue
-            l=1 if re.match('كتاب|'+('القسم|' if k!='tajrid' else '')+'مقدمة|المقدمة'+{'wusul':'|الكتاب','lumac':'|الكلام في|القول في','tajrid':'|الفصل ا'}.get(k,''),t) or k in('risala','waraqat','alfiyya','sadratafsir','shujac','ajrum','qatr','caqil','isaghuji','sullam') else 2
+            l=1 if re.match('كتاب|'+('القسم|' if k!='tajrid' else '')+'مقدمة|المقدمة'+{'wusul':'|الكتاب','lumac':'|الكلام في|القول في','tajrid':'|الفصل ا'}.get(k,''),t) or k in('risala','waraqat','alfiyya','sadratafsir','shujac','ajrum','qatr','caqil','isaghuji','sullam') else (1 if _l==1 and k in DU else 2)
             put(l,t);continue
         parts=[t]
         if k=='asfar': parts=re.split(rf'(?<!في)(?<!هذا)(?<!من)(?<!كل)(?<!وفي) (?=(?:فصل|الفصل {OR}) في |(?:الموقف|المرحلة|الباب|الفن) {OR} في )',t)
@@ -144,3 +158,23 @@ def prep(k):
 if __name__=='__main__':
     K=sys.argv[2:] or list(B)
     H.SRC.update({k:prep(k) for k in K});H.B={k:0 for k in B};H.run(K,len(K)==len(B))
+    # أشهر الأدعية والزيارات: رابط أول فقرة فيها النص المميز، بشرط العنوان
+    import json
+    A=[['أدعية مشهورة',[('دعاء كميل','kafcami','دعاء كميل',''),('الجوشن الكبير','kafcami','دعاء الجوشن الكبير',''),('دعاء أبي حمزة الثمالي','kafcami','دعاء السحر دعاء أبي حمزة',''),('دعاء الافتتاح','kafcami','دعاء الافتتاح','أفتتح الثناء'),('دعاء السمات','kafcami','','بدعاء السمات آخر ساعة'),('دعاء المشلول','kafcami','دعاء المشلول',''),('دعاء المجير','kafcami','دعاء المجير',''),('دعاء العهد','kafcami','دعاء العهد',''),('دعاء الندبة','mazar','الدعاء للندبة',''),('دعاء الحسين يوم عرفة','iqbal','','ليس لقضائه دافع'),('المناجاة الشعبانية','iqbal','مروي عن ابن خالويه',''),('مكارم الأخلاق','sahifa','مكارم الاخلاق','')]],
+     ['زيارات مشهورة',[('زيارة عاشوراء','kafcami','زيارة عاشوراء',''),('زيارة وارث','mazar','زيارة سيدنا ابي عبد الله الحسين بن علي','يا وارث آدم'),('زيارة الأربعين','mazar','يوم العشرين من صفر',''),('زيارة أمين الله','kafcami','مروي عن السجاد','أمين الله'),('الزيارة الجامعة','mazar','زيارة جامعة لسائر الأئمة','وموضع الرسالة')]],
+     ['أذكار اليوم',[('الصباح والمساء','adhkar','عند الصباح وعند المساء',''),('بعد الصلاة','adhkar','الأذكار بعد الصلاة',''),('الاستخارة','adhkar','دعاء الاستخارة',''),('السفر','adhkar','إذا ركب دابته',''),('النوم','adhkar','إذا أراد النوم','')]]]
+    J=lambda f:json.load(open(f'{H.D}/{f}.json',encoding='utf8'));R=[]
+    for g,L in A:
+        r=[]
+        for n,k,h,t in L:
+            I=J(k);hit=None;T=''
+            for i,x in enumerate(I):
+                if x[0]: T=x[1]
+                if x[4]<0 or h not in T: continue
+                S=[y for y in J(f'{k}/{x[4]}')[x[5]] if isinstance(y,str)]
+                j=next((j for j,y in enumerate(S) if t in y),None)
+                if j is not None: hit=f'#h-{k}-{i}'+(f'-{j}' if j else '');break
+            assert hit,n
+            r.append([n,hit]);print(n,hit,T[:50])
+        R.append([g,r])
+    json.dump(R,open(f'{H.D}/adiya.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))

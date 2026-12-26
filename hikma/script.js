@@ -16,7 +16,7 @@
   const count = (b) => { const n = b.parts.length, v = /مجلّد/.test(b.parts[0][0]); return n === 1 ? "" : n === 2 ? (v ? "مجلّدان" : "جزءان") : ar(n) + (v ? " مجلّدات" : " أجزاء"); };
 
   // المكتبات: كل مكتبة لها عنوان في الرابط، والبحث يشمل الكل
-  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "مكتبة نور الحكمة"], riwaya: ["riw", "ابحث عن رواية"], mawdu: ["mwd", "ابحث عن موضوع"], ahlam: ["hlm", "تفسير الأحلام"], talaba: ["ilm", "مكتبة طلبة العلم"], sadra: ["sdr", "مكتبة ملا صدرا"], tabatabai: ["tbt", "مكتبة السيد الطباطبائي"] };
+  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "مكتبة نور الحكمة"], riwaya: ["riw", "ابحث عن رواية"], mawdu: ["mwd", "ابحث عن موضوع"], ahlam: ["hlm", "تفسير الأحلام"], talaba: ["ilm", "مكتبة طلبة العلم"], adiya: ["dua", "الأدعية والزيارات"], sadra: ["sdr", "مكتبة ملا صدرا"], tabatabai: ["tbt", "مكتبة السيد الطباطبائي"] };
   const dec = (x) => { try { return decodeURIComponent(x); } catch (e) { return x; } }, enc = encodeURIComponent;
   // #qism-<قسم> و #m-<مؤلف له مكتبة باسمه>
   const at = (h) => LIBS[h] || (h.startsWith("qism-") ? ["cat", dec(h.slice(5))] : h.startsWith("m-") ? ["auth", dec(h.slice(2))] : null);
@@ -30,7 +30,7 @@
   const nahjH = (R, n) => `<h3>في نهج البلاغة: ${n === 1 ? "موضع واحد" : n === 2 ? "موضعان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " مواضع" : " موضعًا")}</h3>` + R.map((r) => `<a href="#${r[0]}"><span>${esc(r[1])}</span><small>${r[2]}، ${esc(r[3])}</small></a>`).join("") + (n > R.length ? `<p class="mid">تظهر أول ${ar(R.length)} موضعًا. اكتب كلمات أكثر لتقليل النتائج.</p>` : "");
   const shelf = (l) => l.map((b) => `<a class="book" href="${b.href || "#k-" + b.id}"><span class="cv">${cover(b)}</span><b>${esc(b.title)}</b><small>${b.author ? esc(b.author) + "، " : ""}${esc(b.cat)}${b.parts[0][2] ? "" : "، قيد الإعداد"}${count(b) ? "، " + count(b) : ""}</small></a>`).join("");
   // مكتبة طلبة العلم ومكتبة ملا صدرا: الكتابة في البحث تبحث داخل نصوصها
-  const lx = (l) => LIB.filter((b) => b.href.startsWith("#hb-") && HADITH.libOf(b.href.slice(4)) === l), LX = { ilm: "talaba", sdr: "sadra" };
+  const lx = (l) => LIB.filter((b) => b.href.startsWith("#hb-") && HADITH.libOf(b.href.slice(4)) === l), LX = { ilm: "talaba", sdr: "sadra", dua: "adiya" };
   function draw() {
     const words = norm($("#q").value).split(/\s+/).filter(Boolean);
     $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2]).length); document.querySelectorAll("[data-oth]").forEach((e) => (e.hidden = !S.others.length));
@@ -38,12 +38,12 @@
       ["cats", "invite", "auth", "sam", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; $("#shelf").innerHTML = $("#ayat").innerHTML = $("#kalam").innerHTML = "";
       $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى الرئيسية"; HADITH.stop(); clearTimeout(rT); AHLAM.stop(); if (tab === "hlm") { MAWDU.stop(); rT = setTimeout(() => AHLAM.find($("#q").value, $("#riw"), norm), words.length ? 350 : 0); return; } if (tab === "mwd") { rT = setTimeout(() => MAWDU.find($("#q").value, $("#riw"), all.filter((b) => /^#k-/.test(b.href || "#k-")), norm), 350); return; } MAWDU.stop(); return riw(words.join(" "));
     }
-    ["tal", "sdr", "tbt"].forEach((i) => ($("#p" + i).hidden = !!words.length || tab !== (i === "tal" ? "ilm" : i)));
+    $("#dua").hidden = !!words.length || tab !== "dua"; ["tal", "sdr", "tbt"].forEach((i) => ($("#p" + i).hidden = !!words.length || tab !== (i === "tal" ? "ilm" : i)));
     if (LX[tab]) {
       ["cats", "invite", "auth", "sam", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; clearTimeout(rT); HADITH.stop(); MAWDU.stop(); AHLAM.stop(); $("#ayat").innerHTML = $("#kalam").innerHTML = "";
       const l = LX[tab], q = $("#q").value; $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى الرئيسية";
       if (words.join("").length > 1) { $("#shelf").innerHTML = ""; rT = setTimeout(() => HADITH.find(q, $("#riw"), 0, l), 350); return; }
-      $("#riw").innerHTML = ""; const L = lx(l);
+      $("#riw").innerHTML = ""; const L = lx(l); if (l === "adiya" && !$("#dua").innerHTML) HADITH.get("../ilm/adiya.json").then((A) => { $("#dua").innerHTML = A.map(([g, r]) => `<h3>${g}</h3><div class="du">${r.map(([n, a]) => `<a href="${a}">${esc(n)}</a>`).join("")}</div>`).join(""); }).catch(() => {});
       $("#shelf").innerHTML = HADITH.XG.map((g, i) => { const k = HADITH.X.filter((b) => b[4] === i).map((b) => "#hb-" + b[0]), r = L.filter((b) => k.includes(b.href)); return r.length ? `<h3>${g}</h3>` + shelf(r) : ""; }).join(""); return;
     }
     clearTimeout(rT); HADITH.stop(); MAWDU.stop(); AHLAM.stop(); $("#riw").innerHTML = "";

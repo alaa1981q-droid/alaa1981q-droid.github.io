@@ -250,6 +250,11 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 .say{min-width:0}[data-at=gate] #hero{grid-template-columns:minmax(0,1fr)}
 #suras{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#suras a{grid-template-columns:28px minmax(0,1fr);column-gap:6px;padding:6px 7px}#suras i{height:30px;border-radius:8px;font-size:13.5px}#suras b{font-size:18px}#suras small{font-size:12.5px}}
 /* بطاقة طلبة العلم: سطر واحد بعرض البطاقات كلها */
-#libs a.tlb{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 14px;min-height:54px!important;padding:4px 14px!important}#libs .tlb svg{display:block;width:30px;margin:0;fill:none;stroke:var(--gold2);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#libs a.tlb{grid-column:span 3;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 14px;min-height:54px!important;padding:4px 14px!important}#libs .tlb svg{display:block;width:30px;margin:0;fill:none;stroke:var(--gold2);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 @media(min-width:621px){#hero{padding-bottom:16px}#hero h1{font-size:clamp(60px,min(11vw,14vh),170px)}#aut{margin-top:16px}#aut a{min-height:clamp(84px,12vh,130px)}#libs{margin-top:16px}#libs a{min-height:clamp(80px,11.5vh,120px)}}
 @media(max-width:620px){#libs a.tlb{gap:0 10px;min-height:66px!important}#libs .tlb em{flex:1 0 100%;font-size:13px;text-align:center}}
+
+/* الأدعية والزيارات */
+#dua h3{margin:26px 0 12px;font:700 30px/1.4 var(--serif);color:var(--gold2)}.du{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+.du a{display:grid;place-items:center;min-height:62px;padding:6px 12px;text-align:center;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(#fffaf0,#f0e4c8);color:#1b2a48;font:700 21px/1.35 var(--serif);box-shadow:0 4px 0 #a98a4c;transition:transform .18s}.du a:active{transform:translateY(3px)}
+@media(max-width:620px){#libs a.tlb{grid-column:1/-1;min-height:46px!important;flex-wrap:nowrap}#libs .tlb em{display:none}.du{grid-template-columns:1fr 1fr;gap:9px}.du a{min-height:54px;font-size:18px}#dua h3{font-size:25px;margin:18px 0 8px}}
