@@ -2,7 +2,7 @@
 (function () {
   const $ = (s) => document.querySelector(s), KEY = "hikma_key";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  let B = [], C = [], tab = "wait", busy = 0;
+  let H = null, B = [], C = [], tab = "wait", busy = 0;
   const msg = (t) => ($("#msg").textContent = t);
   const call = (o) => fetch(SITE.upload, { method: "POST", body: JSON.stringify({ ...o, k: localStorage.getItem(KEY) }) }).then((r) => r.json());
 
@@ -13,7 +13,9 @@
     try {
       const r = await call({ a: "admin" });
       if (r.er) return (r.er === "key" && ($("#adm").hidden = true), msg)(r.er === "key" ? "هذا الرابط لم يعد صالحًا. افتح آخر رابط وصل إلى بريد المكتبة." : "تعذّر التحميل. اضغط «حدّث».");
-      B = r.b; C = r.c || []; draw();
+      B = r.b; C = (r.c || []).filter((m) => m.b !== "hijri"); draw(); day();
+      // رسالة تاريخ من زائر: تُحذف وحدها، حتى لا تحجب بريد الرسائل
+      for (const m of r.c || []) if (m.b === "hijri" && m.st === "wait") call({ a: "msg", id: m.id, st: "no" }).catch(() => 0);
     } catch (e) { msg("تعذّر الاتصال. تأكد من الإنترنت ثم اضغط «حدّث»."); }
   }
   function draw() {
@@ -50,6 +52,22 @@
       <div class="acts">${m.k === "c" || m.k === "s" ? `<button class="btn gold" data-do="ok">${m.st === "ok" ? "احفظ الرد" : "انشره مع الرد"}</button>` : ""}<button class="btn${m.k === "c" || m.k === "s" ? "" : " gold"}" data-do="done">${m.st === "ok" ? "أوقف نشره" : "الرد لصاحبه فقط"}</button>
       <button class="btn" data-ask="no">احذفه</button></div><div class="ask" hidden></div></form>`).join("");
   }
+  // التاريخ الهجري: تقديم يوم أو تأخيره، ثم اعتماده لكل الزوار
+  const A2 = $("#hjA"), hs = (t) => (A2.querySelector("p").textContent = t);
+  function day() { H = TAQWIM.hij(new Date()); A2.hidden = false; A2.querySelector("b").textContent = TAQWIM.hT(H); A2.querySelector("[data-h=s]").disabled = true; }
+  A2.onclick = async (e) => {
+    const b = e.target.closest("button"); if (!b || busy) return; const k = b.dataset.h;
+    if (k !== "s") { H = TAQWIM.move(H, +k); A2.querySelector("b").textContent = TAQWIM.hT(H); A2.querySelector("[data-h=s]").disabled = false; return hs("اضغط «اعتمده لكل الزوار» ليُحفظ."); }
+    busy = 1; b.disabled = true; hs("لحظة…"); const x = TAQWIM.text(H);
+    try {
+      const s = await fetch(SITE.upload, { method: "POST", body: JSON.stringify({ a: "say", k: "c", b: "hijri", n: "", x }) }).then((r) => r.json()); if (s.er) throw 0;
+      const r = await call({ a: "admin" }), m = (r.c || []).filter((y) => y.b === "hijri" && y.x === x && y.st === "wait")[0]; if (!m) throw 0;
+      const o = await call({ a: "msg", id: m.id, st: "ok", r: "" }); if (o.er) throw 0;
+      TAQWIM.got([{ b: "hijri", x, t: Date.now() }]); hs("✅ اعتُمد لكل الزوار.");
+      for (const y of r.c) if (y.b === "hijri" && y.id !== m.id) await call({ a: "msg", id: y.id, st: "no" }); // القديم لا حاجة إليه
+    } catch (e) { b.disabled = false; hs("لم يتمّ. تأكد من الإنترنت ثم أعد المحاولة."); }
+    busy = 0;
+  };
   document.querySelector("#tabs").onclick = (e) => { const t = e.target.dataset.t; if (t) { tab = t; draw(); } };
   $("#re").onclick = (e) => { e.preventDefault(); load(); };
   $("#list").onsubmit = (e) => e.preventDefault();
