@@ -3,6 +3,8 @@ on:
   push:
     branches: ['claude/gifted-cannon-s7tg4y']
     paths: ['.github/workflows/hikma-emu.yml']
+permissions:
+  contents: write
 jobs:
   emu:
     runs-on: ubuntu-latest
@@ -30,10 +32,9 @@ jobs:
           X
       - uses: reactivecircus/android-emulator-runner@v2
         with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: bash t.sh }
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: shots
-          path: |
-            shot-*.png
-            log.txt
+      - if: always()
+        env: { T: "${{ github.token }}" }
+        run: |
+          mkdir o; cp shot-*.png log.txt o/ || true; cd o; git init -q -b emu-shots; git add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm shots
+          git push -qf https://x-access-token:$T@github.com/${{ github.repository }} emu-shots
