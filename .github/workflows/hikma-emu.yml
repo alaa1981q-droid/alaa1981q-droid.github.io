@@ -2,18 +2,20 @@ name: hikma emulator test
 on:
   push:
     branches: ['claude/gifted-cannon-s7tg4y']
-    paths: ['.github/workflows/hikma-emu.yml', '.dev/hikma/emu.sh']
+    paths: ['.github/workflows/hikma-emu.yml', '.dev/hikma/emu.sh', '.dev/hikma/cdp.mjs']
 permissions: { contents: read }
 jobs:
   emu:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with: { ref: a86b95921b6bd6dbb4faf4a6d7698f9cc63634a9, path: old }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.13' }
       - run: |
