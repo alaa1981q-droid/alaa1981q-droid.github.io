@@ -172,5 +172,5 @@
       A.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.b) { st.k = st.k === b.dataset.b ? "" : b.dataset.b; find(q, A, extra, lib); } if (b.dataset.cp) navigator.clipboard.writeText(b.dataset.cp).then(() => { b.textContent = "✓ نُسخت"; }, () => { b.textContent = "تعذّر النسخ"; }); };
     } catch (e) { if (me === st.n) A.innerHTML = ERR; }
   }
-  window.HADITH = { B, X: byY(X), XG, libOf, post, unit, tok, show1, get, book, read, find, has: (k) => !!bk(k), only(k) { st.k = k; st.keep = 1; }, stop() { st.n++; } };
+  window.HADITH = { B, X: byY(X), XG, libOf, post, unit, tok, show1, get, book, read, find, has: (k) => !!bk(k), name: (k) => bk(k)[1], only(k) { st.k = k; st.keep = 1; }, stop() { st.n++; } };
 })();

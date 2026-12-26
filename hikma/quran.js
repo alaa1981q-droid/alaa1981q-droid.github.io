@@ -134,7 +134,7 @@
       try { Q = (await get("q")).s; } catch (e) { W.innerHTML = ERR; return; }
       if (!location.hash.startsWith("#q-" + s)) return;
       S = s; const x = Q[s - 1], go = (n, t) => n > 0 && n < 115 ? `<a class="btn" href="#q-${n}">${t} ${esc(Q[n - 1].n)}</a>` : "<span></span>";
-      W.innerHTML = `<h2>سورة ${esc(x.n)}</h2><p class="lis"><button class="btn" data-pl="استمع إلى السورة">استمع إلى السورة</button></p><p class="mid wqh">لتعرف غدًا أين وصلت: اضغط الآية، ثم «ضع علامتي هنا».</p>${s !== 1 && s !== 9 ? `<p class="bsm">${esc(Q[0].a[0])}</p>` : ""}<p class="mus">${x.a.map((t, i) => `<a id="a${i + 1}" href="#q-${s}-${i + 1}">${esc(t)} <span class="no">\u06DD${ar(i + 1)}</span></a>`).join(" ")}</p><div class="nx">${go(s - 1, "→")}${go(s + 1, "←")}</div>`;
+      W.innerHTML = `<h2>سورة ${esc(x.n)}</h2><p class="lis"><button class="btn" data-pl="استمع إلى السورة">استمع إلى السورة</button></p><p class="mid wqh">تريد أن تختم القرآن؟ <a class="lnk" href="#khatma">افتح صفحة الختمة</a>، تجد وردك جاهزًا كل يوم.</p>${s !== 1 && s !== 9 ? `<p class="bsm">${esc(Q[0].a[0])}</p>` : ""}<p class="mus">${x.a.map((t, i) => `<a id="a${i + 1}" href="#q-${s}-${i + 1}">${esc(t)} <span class="no">\u06DD${ar(i + 1)}</span></a>`).join(" ")}</p><div class="nx">${go(s - 1, "→")}${go(s + 1, "←")}</div>`;
       signs(); if (!a) scrollTo(0, 0);
     }
     if (a && a <= Q[s - 1].a.length) open(a); else shut();
