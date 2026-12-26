@@ -19,18 +19,19 @@
     const h = TXT(box.querySelector("h3")).replace(/[٠-٩]+$/, (x) => g || x), i = h.lastIndexOf("، ج "), b = TXT(box.querySelector("h2"));
     return i < 0 ? h : h.slice(0, i) + "، " + b + h.slice(i);
   }
-  let pick = null, wait = 0; const C = $("#cite");
+  let pick = null, wait = 0, wd = ""; const C = $("#cite"), CM = $("#citeM");
   document.addEventListener("selectionchange", () => {
     clearTimeout(wait); wait = setTimeout(() => {
       const s = getSelection(), n = s.rangeCount && s.getRangeAt(0).commonAncestorContainer, box = n && (n.nodeType === 1 ? n : n.parentElement).closest("#sura,#tfB,#nI, #dI, #wT,#hT");
       const t = String(s).replace(/\u06DD?[٠-٩]*\u06DD[٠-٩]*/g, " ").replace(/\s+/g, " ").trim();
+      wd = box && /^\S*[\u0621-\u064A]{2,}\S*$/.test(t) ? t : ""; CM.hidden = !wd;
       if (!box || t.length < 4) { if (!C.dataset.old || C.textContent === C.dataset.old) C.hidden = true; return; }
       const src = source(box, s.getRangeAt(0)); pick = src && `«${t}»\n[${src}]`; C.hidden = !src;
     }, 250);
   });
   C.onpointerdown = (e) => e.preventDefault(); // حتى لا يزول التحديد
-  C.onclick = () => pick && copy(pick, C);
-  addEventListener("hashchange", () => (C.hidden = true));
+  C.onclick = () => pick && copy(pick, C); CM.onpointerdown = C.onpointerdown; CM.onclick = () => { const w = wd; getSelection().removeAllRanges(); CM.hidden = true; if (w) MAANA.open(w); };
+  addEventListener("hashchange", () => (C.hidden = CM.hidden = true));
 
   /* بيانات الكتاب وصيغة الإحالة إليه */
   function data(b, n) {

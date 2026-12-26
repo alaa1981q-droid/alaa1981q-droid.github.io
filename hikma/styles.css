@@ -218,6 +218,14 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 .on2{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin:0 0 6px}#hbL .on2 a{display:inline-flex;min-height:46px;padding:4px 18px;border-color:var(--gold);background:linear-gradient(var(--gold2),var(--gold))}.on2 small{color:var(--soft);font-size:15px}
 .cv{position:relative}.cv i{position:absolute;inset:auto 0 0;padding:5px 2px;background:#fbf5e6;color:#7a4b06;text-align:center;font:600 14.5px/1.4 var(--sans)}.tr{color:var(--gold2);font-weight:500}
 
+/* معاني الكلمات */
+#mna{width:min(96vw,680px);height:min(86dvh,760px);max-height:none;padding:0;border:2px solid var(--gold);border-radius:18px;background:var(--night);color:var(--ink);overflow:hidden}#mna[open]{display:flex;flex-direction:column}#mna::backdrop{background:#030814cc}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}.mh h3{margin:0;font:700 24px var(--serif);color:var(--gold2)}#mna form{display:flex;gap:8px;padding:4px 16px 12px;border-bottom:1px solid var(--line)}#mna input{flex:1;min-width:0}
+#mnR{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 30px;outline:0;font:20px/1.95 var(--serif)}#mnR p{margin:0 0 10px;overflow-wrap:anywhere}#mnR mark{background:#f0d694;color:#241a05;border-radius:4px;padding:0 3px}#mnR h4{margin:16px 0 4px;font:700 22px var(--serif);color:var(--gold2)}#mnR .mr{margin:0;font-size:24px}#mnR .mr b{color:var(--gold2)}
+.mc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 0;font:500 15px var(--sans);color:var(--soft)}.mc .btn{min-height:42px;padding:2px 14px}#mnR .mz0{margin-top:20px;font:14px/1.8 var(--sans);color:var(--soft)}
+.btn[data-mn][aria-pressed=true]{border-color:var(--gold);background:linear-gradient(var(--gold2),var(--gold));color:#241a05}.mnon :is(#sura .mus,#hT p,#nI p,#dI p,#wT p,#dX,#tfB p){cursor:help}.mnon #tools::after{content:"المس أي كلمة في الصفحة ليظهر معناها";flex:1 0 100%;text-align:center;color:var(--gold2);font-weight:500}
+.rdo{flex-wrap:wrap;justify-content:center}.act{flex-wrap:wrap}#citeM{position:fixed;z-index:9;inset:auto 0 74px;width:fit-content;margin:auto;border-color:var(--gold);box-shadow:0 3px 0 #8d6a26,0 10px 30px #000b}
+
 /* الهاتف: ترتيب خاص به. الحاسبة لا تتغيّر */
 #libs svg{display:none}
 @media(max-width:620px){
@@ -259,14 +267,14 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 .say{min-width:0}[data-at=gate] #hero{grid-template-columns:minmax(0,1fr)}
 #suras{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#suras a{grid-template-columns:28px minmax(0,1fr);column-gap:6px;padding:6px 7px}#suras i{height:30px;border-radius:8px;font-size:13.5px}#suras b{font-size:18px}#suras small{font-size:12.5px}}
 /* بطاقة طلبة العلم: سطر واحد بعرض البطاقات كلها */
-#libs a.tlb{grid-column:span 3;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 14px;min-height:54px!important;padding:4px 14px!important}#libs .tlb svg{display:block;width:30px;margin:0;fill:none;stroke:var(--gold2);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#libs a.tlb{grid-column:span 2;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 14px;min-height:54px!important;padding:4px 14px!important}#libs .tlb svg{display:block;width:30px;margin:0;fill:none;stroke:var(--gold2);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 @media(min-width:621px){#hero{padding-bottom:16px}#hero h1{font-size:clamp(56px,min(10vw,12vh),150px)}#aut{margin-top:16px}#aut a{min-height:clamp(84px,12vh,130px)}#libs{margin-top:16px}#libs a{min-height:clamp(80px,11.5vh,120px)}}
 @media(max-width:620px){#libs a.tlb{gap:0 10px;min-height:66px!important}#libs .tlb em{flex:1 0 100%;font-size:13px;text-align:center}}
 
 /* الأدعية والزيارات */
 #dua h3{margin:26px 0 12px;font:700 30px/1.4 var(--serif);color:var(--gold2)}.du{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
 .du a{display:grid;place-items:center;min-height:62px;padding:6px 12px;text-align:center;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(#fffaf0,#f0e4c8);color:#1b2a48;font:700 21px/1.35 var(--serif);box-shadow:0 4px 0 #a98a4c;transition:transform .18s}.du a:active{transform:translateY(3px)}
-@media(max-width:620px){#libs a.tlb{grid-column:1/-1;min-height:46px!important;flex-wrap:nowrap}#libs .tlb em{display:none}.du{grid-template-columns:1fr 1fr;gap:9px}.du a{min-height:54px;font-size:18px}#dua h3{font-size:25px;margin:18px 0 8px}}
+@media(max-width:999px){#libs a.tlb{grid-column:1/-1}}@media(max-width:620px){#libs{grid-template-columns:repeat(6,1fr)}#libs a:not(.tlb){grid-column:span 2}#libs a.tlb{grid-column:span 3;min-height:46px!important;flex-wrap:nowrap;padding:4px 6px!important;gap:6px!important}#libs a.tlb[href="#talaba"]{grid-column:1/-1}#libs .tlb b{font-size:clamp(16px,4.500vw,19px)}#libs .tlb svg{width:25px;flex:none}#libs .tlb em{display:none}.du{grid-template-columns:1fr 1fr;gap:9px}.du a{min-height:54px;font-size:18px}#dua h3{font-size:25px;margin:18px 0 8px}}
 /* دروس الشيخ */
 .drs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 12px}#nD li{font-size:calc(clamp(21px,2vw,25px)*var(--z,1));font-family:var(--serif);line-height:1.9}#nD ul{padding-inline-start:24px}#nD li p{margin:4px 0}#nD #dX h3{text-align:start;color:#7a5513;margin:26px 0 8px}[data-bg=d] #nD #dX h3{color:var(--gold2)}#nD sup{font-size:14px;line-height:0}#nD .notes{margin-top:28px;border-top:1px solid var(--gold);padding-top:10px}#nD .notes p{font-size:17px}#nD .pn{display:flex;justify-content:space-between;margin-top:24px}
 #appB{display:flex;align-items:center;justify-content:center;gap:14px;max-width:760px;margin:0 auto 34px;padding:16px 20px;border:2px solid var(--gold);border-radius:18px;background:var(--panel)}#appB svg{width:34px;height:34px;flex:none;fill:none;stroke:var(--gold2);stroke-width:2}#appB b{display:block;font:700 24px/1.4 var(--serif);color:var(--gold2)}#appB small{color:var(--soft)}@media(max-width:620px){#appB{margin:0 16px 24px}}
