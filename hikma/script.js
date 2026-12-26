@@ -112,8 +112,15 @@
 
   function book(b) {
     $("#book").innerHTML = `<div class="bk">${cover(b)}<div><h2>${esc(b.title)}</h2><p class="by">${esc(b.by)}</p><p>${esc(b.desc)}</p></div></div>
-      <ul class="parts">${b.parts.map((p) => { const f = file(p[2]); return `<li><div><b>${ar(p[0])}</b><small>${ar(p[1])}</small></div>${f.get || f.shop ? "<span>" : ""}${f.shop ? `<a class="btn gold" href="${f.shop}" target="_blank" rel="noopener">${/google/.test(f.shop) ? "ابحث عنه في گوگل" : "اطلبه من الناشر"}</a></span></li>` : ""}${f.shop ? "" : !f.get ? "</li>" : `${f.read ? `<a class="btn gold" href="${f.read}" target="_blank" rel="noopener">اقرأ</a>` : ""}<a class="btn${f.read ? "" : " gold"}" href="${f.get}"${p[2][0] === "/" ? " download" : ' target="_blank" rel="noopener"'}>حمّل</a></span></li>`}`; }).join("")}</ul>${TAF.data(b, count(b))}`;
+      <ul class="parts">${b.parts.map((p) => { const f = file(p[2]); return `<li><div><b>${ar(p[0])}</b><small>${ar(p[1])}</small></div>${f.get || f.shop ? "<span>" : ""}${f.shop ? `<a class="btn gold" href="${f.shop}" target="_blank" rel="noopener">${/google/.test(f.shop) ? "ابحث عنه في گوگل" : "اطلبه من الناشر"}</a></span></li>` : ""}${f.shop ? "" : !f.get ? "</li>" : `${f.read ? `<a class="btn gold" href="${f.read}" target="_blank" rel="noopener">اقرأ</a>` : ""}<a class="btn${f.read ? "" : " gold"}" href="${f.get}"${p[2][0] === "/" ? " download" : ' target="_blank" rel="noopener"'}>حمّل</a></span></li>`}`; }).join("")}</ul>${b.les ? `<h3 class="rh">${b.les[1]}</h3><div class="dr drs">${b.les[2].map((t, i) => `<a href="#${b.les[0]}-${i + 1}">${ar(i + 1)}. ${esc(t)}</a>`).join("")}</div>` : ""}${TAF.data(b, count(b))}`;
     TAF.klam(b);
+  }
+  // دروس الشيخ المكتوبة: ‎#aqida-3‎ و‎#tafsir-5‎ (الروابط نفسها التي كانت في موقعه القديم، وتستعملها صفحة الأهل في جنّتي)
+  const lesson = (x) => { const m = x.match(/^(aqida|tafsir)-(\d+)$/), b = m && S.books.find((y) => y.les && y.les[0] === m[1]); return b && b.les[2][m[2] - 1] ? [b, +m[2]] : null; };
+  async function durs(b, i) {
+    const [k, , L] = b.les, A = $("#nD"), go = (n, t) => L[n - 1] ? `<a class="btn" href="#${k}-${n}">${t}</a>` : "<span></span>";
+    $("#dB2").href = "#k-" + b.id; A.innerHTML = `<h2>${esc(L[i - 1])}</h2><h3>${esc(b.title)}، ${k === "aqida" ? "الفصل" : "الدرس"} ${ar(i)}</h3><div id="dX"><p class="wait">جارٍ التحميل…</p></div><div class="pn">${go(i - 1, "السابق")}${go(i + 1, "التالي")}</div>`;
+    try { const x = await fetch(`durus/${k}-${i}.html${V}`); if (!x.ok) throw 0; const t = await x.text(); if (location.hash === `#${k}-${i}`) $("#dX").innerHTML = t; } catch (e) { $("#dX").innerHTML = '<p class="wait">تعذّر التحميل. تأكد من الإنترنت.</p>'; }
   }
   $("#aboutT").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");
   $("#links").innerHTML = S.links.map(([n, h]) => `<a class="btn" href="${h}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
@@ -140,7 +147,7 @@
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
     const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115, ni = h.match(/^n-([mkrh])-(\d+)$/), hb = h.match(/^hb-(\w+?)(?:-(\d+))?$/), hr = h.match(/^h-(\w+)-(\d+)(?:-(\d+))?$/), hk = (x) => x && HADITH.has(x[1]), db = h.match(/^db-(\w+)$/), wr = h.match(/^w-([A-Z]{3})(?:-(\d+))?(?:-(\d+))?$/), di = h.match(/^d-(\w+?)-(\d+)(?:-(\d+))?$/), dk = (x) => x && AHLAM.has(x[1]);
-    const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tawrat" ? "tawrat" : wr && TAWRAT.has(wr[1]) ? "wread" : dk(db) ? "dbook" : dk(di) ? "ditem" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "rasil", "idara", "raha", "mahfuz", "kalima"].includes(h) ? h : h === "tafasir" ? "tafasir" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
+    const ls = lesson(h), v = b ? "book" : ls ? "durs" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tawrat" ? "tawrat" : wr && TAWRAT.has(wr[1]) ? "wread" : dk(db) ? "dbook" : dk(di) ? "ditem" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "rasil", "idara", "raha", "mahfuz", "kalima"].includes(h) ? h : h === "tafasir" ? "tafasir" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
     if (b) { book(b); $("#bk").href = "#" + (from && at(from) ? from : S.samarrai.includes(b) ? "samarrai" : S.tabatabai.includes(b) ? "tabatabai" : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
@@ -164,14 +171,15 @@
     const xl = (hb || hr) && HADITH.libOf((hb || hr)[1]), vv = xl || v;
     document.querySelectorAll("#menu a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.n.split(" ").some((x) => x === vv || x === h) || (v === "book" && a.hash === $("#bk").hash)));
     if (v === "gate") dar();
-    document.title = v === "gate" ? TT : (b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "kalima" ? "كلمة الشيخ — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة نور الحكمة";
-    if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || ((was === "sura" || ((was === "nitem" || was === "hread" || was === "ditem" || was === "dbook" || was === "wread") && v !== was) || (was === "hbook" && v === "hadith")) && v !== "gate") ? Y[v] || 0 : 0);
+    document.title = v === "gate" ? TT : (ls ? ls[0].les[2][ls[1] - 1] + " — " : b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "kalima" ? "كلمة الشيخ — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة نور الحكمة";
+    if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || ((was === "sura" || ((was === "nitem" || was === "hread" || was === "ditem" || was === "dbook" || was === "wread" || was === "durs") && v !== was) || (was === "hbook" && v === "hadith")) && v !== "gate") ? Y[v] || 0 : 0);
     was = v;
     if (v === "hbook") { if (was !== "hbook") $("#hbF input").value = ""; HADITH.book(hb[1], hb[2] || ""); }
     if (v === "hread") HADITH.read(hr[1], +hr[2], hr[3] === undefined ? -1 : +hr[3]);
     if (v === "wread") TAWRAT.read(wr[1], +wr[2] || 0, +wr[3] || 0);
     if (v === "dbook") AHLAM.book(db[1]);
     if (v === "ditem") AHLAM.item(di[1], +di[2], +di[3] || 0);
+    if (ls) durs(...ls);
     if (ni) NAHJ.item(ni[1], +ni[2]);
     if (ok) QURAN.sura(+sr[1], +sr[2] || 0);
   }
@@ -180,6 +188,7 @@
     const u = $("#kalI").src, save = () => { const a = document.createElement("a"); a.href = u; a.download = "kalimat-alshaykh.jpg"; a.click(); };
     try { const f = new File([await (await fetch(u)).blob()], "kalimat-alshaykh.jpg", { type: "image/jpeg" }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: "كلمة الشيخ" }); else save(); } catch (e) { if (e.name !== "AbortError") save(); }
   };
+  if (window.HikmaApp) $("#appB").remove(); // داخل التطبيق لا نعرض تنزيله
   addEventListener("hashchange", show);
   show();
   // صفحة الرفع

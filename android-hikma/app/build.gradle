@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.alaa1981qdroid.hikma'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.alaa1981qdroid.hikma'
+        minSdk 23
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName '1.0'
+    }
+    // المفتاح يفكّه hikma-apk.yml من hikma.jks.enc، ولا يوجد مكشوفًا في المستودع
+    def key = file('hikma.jks')
+    if (key.exists()) signingConfigs { release {
+        storeFile key
+        storePassword System.getenv('KEY_PASS')
+        keyAlias 'hikma'
+        keyPassword System.getenv('KEY_PASS')
+    } }
+    buildTypes { release { minifyEnabled false; signingConfig key.exists() ? signingConfigs.release : null } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+}

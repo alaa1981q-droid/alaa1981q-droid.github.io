@@ -1,0 +1,47 @@
+name: Build «نور الحكمة» APK
+# محتوى المكتبة يصل للهاتف وحده من الموقع، فلا نبني نسخة جديدة إلا إذا تغيّر التطبيق نفسه أو طُلب يدويًا.
+# المفتاح: يُصنع مرة واحدة ويُحفظ مشفّرًا بالسر MUSAFIR_KEY_PASS (نفس سر «أنا مسافر»). 🛑 لا يُحذف hikma.jks.enc، وإلا لا تتحدّث النسخ المثبّتة.
+on:
+  push:
+    branches: [main]
+    paths: ['android-hikma/**', '!android-hikma/hikma.jks.enc', '.dev/hikma/app.sh', '.github/workflows/hikma-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: hikma-apk
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEY_PASS: ${{ secrets.MUSAFIR_KEY_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Signing key
+        run: |
+          test -n "$KEY_PASS"
+          E=android-hikma/hikma.jks.enc K=android-hikma/app/hikma.jks
+          if [ ! -f $E ]; then
+            keytool -genkeypair -storetype PKCS12 -keystore $K -alias hikma -keyalg RSA -keysize 3072 -validity 12000 -dname "CN=Hikma Library" -storepass:env KEY_PASS -keypass:env KEY_PASS
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -in $K -out $E -pass env:KEY_PASS
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add $E; git commit -qm "hikma app: encrypted signing key"; git pull -q --rebase; git push -q
+          else
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in $E -out $K -pass env:KEY_PASS
+          fi
+      - run: sh .dev/hikma/app.sh android-hikma/app/src/main/assets/www
+      - name: Build
+        working-directory: android-hikma
+        run: VERSION_CODE=$GITHUB_RUN_NUMBER gradle --no-daemon :app:assembleRelease
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f android-hikma/app/hikma.jks
+          cp android-hikma/app/build/outputs/apk/release/app-release.apk hikma.apk
+          gh release delete hikma-app --yes --cleanup-tag || true
+          gh release create hikma-app hikma.apk --title "مكتبة نور الحكمة - تطبيق أندرويد" --notes "حمّل ملف hikma.apk وثبّته على هاتف أندرويد."

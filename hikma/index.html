@@ -11,11 +11,9 @@
   <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Library","name":"مكتبة نور الحكمة","alternateName":"نور الحكمة","url":"https://alaa1981q-droid.github.io/hikma/","image":"https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg","inLanguage":"ar"}</script>
   <link rel="icon" href="/favicon.ico" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=39" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=38" />
+  <link rel="stylesheet" href="styles.css?v=39" />
 </head>
 <body>
   <header id="bar">
@@ -84,6 +82,7 @@
     <section class="sec"><h2>تصفّح بحسب القسم</h2><div class="aq" id="aqH"></div><p class="cen mor"><a class="btn" href="#aqsam">كل الأقسام</a></p></section>
     <section class="sec" id="qH" hidden><h2>أسئلة القرّاء</h2><div></div><p class="cen"><a class="btn gold" href="#rasil">اسأل سؤالك</a></p></section>
     <section class="call"><h2>لا تترك كتابك حبيس الأدراج</h2><p>كم من كتاب نافع كتبه صاحبه ثم بقي بين أوراقه، فلم يقرأه أحد. انشر كتابك هنا مجانًا، ليصل إلى القارئ أينما كان، ويبقى باسمك علمًا يُنتفع به.</p><a class="btn gold big" href="#raf">ارفع كتابًا</a></section>
+    <a id="appB" href="https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/hikma-app/hikma.apk"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="16" height="26" rx="3"/><path d="M16 9v10M12 15l4 4 4-4M14 25h4"/></svg><span><b>تطبيق المكتبة للهاتف</b><small>لهواتف أندرويد. القرآن وتفسير الجلالين ونهج البلاغة تعمل بلا إنترنت.</small></span></a>
     <a id="kalB" href="#kalima"><b>كلمة الشيخ</b><span>الحمد لله الذي هيّأ الأسباب، وفتح لطالب العلم الأبواب، وقرّب البعيد إلى قلوب الطلاب.</span><em>اقرأ الكلمة كاملة</em></a>
     <footer id="foot"><div><b>مكتبة نور الحكمة</b><p>مكتبة مجانية للقراءة والبحث في كتب الدين والفكر.</p></div><nav><a href="#quran">القرآن الكريم</a><a href="#tafasir">التفاسير</a><a href="#hadith">كتب الحديث</a><a href="#nahj">نهج البلاغة</a><a href="#talaba">طلبة العلم</a><a href="#tawrat">التوراة والإنجيل</a><a href="#adiya">الأدعية والزيارات</a><a href="#ahlam">تفسير الأحلام</a></nav><nav><a class="dsk" href="#sadra">ملا صدرا</a><a class="dsk" href="#tabatabai">السيد الطباطبائي</a><a class="dsk" href="#samarrai">الدكتور السامرائي</a><a class="dsk" href="#ukhra" data-oth hidden>مؤلفون آخرون</a><a href="#maktaba">مكتبة الشيخ علاء</a><a href="kitab/">قائمة الكتب</a><a href="#kalima">كلمة الشيخ</a><a href="#sheikh">عن الشيخ</a></nav><div data-khatm></div></footer>
   </main>
@@ -211,6 +210,10 @@
     <div id="book"></div><div id="klam"></div>
   </main>
 
+  <main class="wrap" data-v="durs" hidden>
+    <a class="back" id="dB2" href="#maktaba">→ رجوع إلى الكتاب</a>
+    <div id="nD"></div>
+  </main>
   <main class="wrap" data-v="kalima" hidden>
     <a class="back" href="#">→ رجوع إلى الرئيسية</a>
     <h2 class="vh">كلمة الشيخ</h2>
@@ -244,17 +247,21 @@
     <div id="mine"></div>
   </main>
 
-  <script src="data.js?v=38"></script>
-  <script src="quran.js?v=38"></script>
-  <script src="nahj.js?v=38"></script>
-  <script src="hadith.js?v=38"></script>
-  <script src="mawdu.js?v=38"></script>
-  <script src="ahlam.js?v=38"></script>
-  <script src="tawrat.js?v=38"></script>
-  <script src="tafaul.js?v=38"></script>
-  <script src="mutaa.js?v=38"></script>
-  <script src="idara/idara.js?v=38"></script>
-  <script src="script.js?v=38"></script>
+  <script>
+  // داخل تطبيق الهاتف: إرسال الصور عن طريق التطبيق نفسه
+  if (window.HikmaApp) { navigator.canShare = () => true; navigator.share = async (d) => { const f = d.files && d.files[0]; if (!f) return HikmaApp.text(d.text || d.url || ""); const u = await new Promise((k) => { const r = new FileReader(); r.onload = () => k(r.result); r.readAsDataURL(f); }); HikmaApp.image(f.name, f.type, u.split(",")[1]); }; }
+  </script>
+  <script src="data.js?v=39"></script>
+  <script src="quran.js?v=39"></script>
+  <script src="nahj.js?v=39"></script>
+  <script src="hadith.js?v=39"></script>
+  <script src="mawdu.js?v=39"></script>
+  <script src="ahlam.js?v=39"></script>
+  <script src="tawrat.js?v=39"></script>
+  <script src="tafaul.js?v=39"></script>
+  <script src="mutaa.js?v=39"></script>
+  <script src="idara/idara.js?v=39"></script>
+  <script src="script.js?v=39"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>
