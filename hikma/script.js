@@ -73,7 +73,7 @@
   const lib = () => { if (document.body.dataset.at === "gate") location.hash = MH[mode]; };
   $("#mode").onclick = (e) => { const m = e.target.dataset.m; if (!m || m === mode) return; setMode(m); if (document.body.dataset.at === "lib") location.hash = MH[m]; $("#q").focus(); };
   $("#hbF").onsubmit = (e) => { e.preventDefault(); const v = e.target.querySelector("input").value.trim(); if (!v) return; const l = HADITH.libOf(e.target.dataset.k); HADITH.only(e.target.dataset.k); $("#q").value = v; keepQ = !!l; if (l && from === l) from = ""; location.hash = l || "riwaya"; };
-  $("#q").oninput = () => { cat = "الكل"; draw(); lib(); };
+  $("#q").oninput = () => { if (norm($("#q").value).trim() === "اداره المكتبه") { $("#q").value = ""; $("#q").blur(); location.hash = "#idara"; return; } cat = "الكل"; draw(); lib(); };
   $("#find").onsubmit = (e) => { e.preventDefault(); $("#q").blur(); lib(); };
   // البحث نفسه يشمل آيات القرآن وأسماء السور
   function ayat(q, books) {

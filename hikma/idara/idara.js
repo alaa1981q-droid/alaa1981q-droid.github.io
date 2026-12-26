@@ -8,16 +8,25 @@
 
   async function load() {
     if (!SITE.upload) return msg("استقبال الكتب لم يُفتح بعد.");
-    if (!localStorage.getItem(KEY)) return msg("افتح الإدارة في هذا الجهاز أول مرة من الرابط الذي وصل إلى بريد المكتبة.");
+    if (!localStorage.getItem(KEY)) return key("هذه الصفحة لمدير المكتبة فقط.");
     msg("جارٍ التحميل…");
     try {
       const r = await call({ a: "admin" });
-      if (r.er) return (r.er === "key" && ($("#adm").hidden = true), msg)(r.er === "key" ? "هذا الرابط لم يعد صالحًا. افتح آخر رابط وصل إلى بريد المكتبة." : "تعذّر التحميل. اضغط «حدّث».");
+      if (r.er) return r.er === "key" ? ($("#adm").hidden = $("#ph").hidden = true, key("هذا الرابط لم يعد صالحًا. انسخ آخر رابط وصل إلى بريد المكتبة.")) : msg("تعذّر التحميل. اضغط «حدّث».");
+      $("#kf").hidden = true;
       B = r.b; C = (r.c || []).filter((m) => m.b !== "hijri"); draw(); day();
       // رسالة تاريخ من زائر: تُحذف وحدها، حتى لا تحجب بريد الرسائل
       for (const m of r.c || []) if (m.b === "hijri" && m.st === "wait") call({ a: "msg", id: m.id, st: "no" }).catch(() => 0);
     } catch (e) { msg("تعذّر الاتصال. تأكد من الإنترنت ثم اضغط «حدّث»."); }
   }
+  // جهاز بلا مفتاح (ومنه تطبيق الهاتف): يلصق المدير الرابط الذي وصل إلى بريد المكتبة. ويصل إلى هنا بكتابة «إدارة المكتبة» في البحث (script.js)
+  const key = (t) => { msg(t); $("#kf").hidden = false; };
+  $("#kf").onsubmit = (e) => {
+    e.preventDefault();
+    const m = $("#kf input").value.match(/[0-9a-f]{64}/); $("#kf input").value = "";
+    if (!m) return msg("هذا ليس رابط الإدارة. انسخ الرابط كاملًا من البريد ثم الصقه.");
+    localStorage.setItem(KEY, m[0]); $("#kf input").blur(); load();
+  };
   function draw() {
     const n = B.filter((b) => b.st === "wait").length + C.filter((m) => m.st === "wait").length;
     $("#adm").hidden = $("#ph").hidden = false; $("#adm").innerHTML = "الإدارة" + (n ? ` <i>${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])}</i>` : "");
