@@ -129,7 +129,7 @@
     if (k === "x") return D.close();
     if (k === "t") return navigator.clipboard.writeText(X.q ? `﴿ ${X.t} ﴾\n۞ ${X.s} ۞` : `❁ ${X.t} ❁\n[${X.s}]`).then(() => flash(b, "✓ نُسخ"), () => flash(b, "تعذّر النسخ"));
     if (k === "p") { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob() })]); flash(b, "✓ نُسخت، الصقها"); } catch (x) { flash(b, "احفظها بالزر الأول"); } return; }
-    const F = new File([await blob()], "nour-alhikma.png", { type: "image/png" });
+    const F = new File([await blob()], "siraj-alalbab.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [F] })) { try { await navigator.share({ files: [F] }); return; } catch (x) { if (x.name === "AbortError") return; } }
     const a = document.createElement("a"); a.href = URL.createObjectURL(F); a.download = F.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); flash(b, "✓ نزلت الصورة");
   };
