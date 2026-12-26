@@ -122,6 +122,7 @@
   // القائمة في الهاتف
   const menu = (on) => { document.body.classList.toggle("mn", !!on); $("#mnB").setAttribute("aria-expanded", !!on); $("#mnB").textContent = on ? "إغلاق" : "القائمة"; };
   $("#mnB").onclick = () => menu(!document.body.classList.contains("mn"));
+  document.addEventListener("click", (e) => { if (!e.target.closest("#bar")) menu(0); });
   $("#menu").onclick = (e) => { if (e.target.closest("a")) menu(0); };
   // أقسام الواجهة تحت البحث
   const DAY = [[2, 269], [39, 9], [20, 114], [58, 11], [16, 125], [13, 28], [94, 6], [49, 13], [3, 159], [2, 153], [17, 23], [41, 34], [65, 3], [31, 12], [16, 90], [39, 53], [2, 186], [59, 18], [29, 69], [14, 7], [4, 58]];

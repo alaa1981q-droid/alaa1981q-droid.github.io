@@ -217,15 +217,15 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 #mode{gap:0;margin:0 0 10px;padding:4px;border:1px solid var(--gold);border-radius:14px;background:#0b1730e6}
 #mode button{flex:1 1 auto;min-height:44px;padding:4px 5px;border:0;border-radius:10px;background:none;font-size:clamp(13px,3.7vw,15.5px);white-space:nowrap}#mode [aria-pressed=true]{background:linear-gradient(var(--gold2),var(--gold))}
 .search{padding:5px 14px 5px 5px;border-radius:14px}.search .btn{min-height:48px;padding:4px 18px}.search input{height:48px}
-#aut{grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
-#aut a{min-height:74px;padding:6px 8px;border-width:1px;border-radius:14px;box-shadow:0 4px 0 #a98a4c}#aut b{font-size:clamp(18px,5.2vw,21px);line-height:1.25}#aut small{font-size:13.5px}
+#aut{display:flex;gap:10px;margin:16px -14px 0;padding:0 14px 8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+#aut a{flex:0 0 min(43vw,176px);scroll-snap-align:center;min-height:82px;padding:6px 8px;border-width:1px;border-radius:14px;box-shadow:0 4px 0 #a98a4c}#aut b{font-size:clamp(18px,5.2vw,21px);line-height:1.25}#aut small{font-size:13.5px}
 #libs{grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
 #libs a{justify-items:center;align-content:center;min-height:112px;padding:10px 4px;border-width:1px;border-radius:14px;box-shadow:0 4px 0 var(--deep)}
 #libs svg{display:block;width:32px;margin-bottom:4px;fill:none;stroke:var(--gold2);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .dk{display:none}#libs b{font-size:clamp(17px,4.9vw,20px);line-height:1.35}#libs small{display:none}#libs em{font-size:13.5px;line-height:1.5}
-/* القائمة تظهر كلها في شاشة واحدة */
-.mn #menu{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:start;padding:14px 14px 30px}
-#menu a{display:grid;align-items:center;min-height:54px;padding:6px 14px;border:1px solid #d9c9a3;border-radius:12px;background:#fffaf0;font-size:16px;line-height:1.4}#menu a:first-child{grid-column:1/-1}#menu a[aria-current]{border-color:var(--gold);background:#f3e2b4}
+/* قائمة صغيرة تنزل من الزر، وما بقي ظاهر في الواجهة نفسها */
+.mn #menu{display:grid;grid-template-columns:1fr 1fr;gap:7px;inset:64px 10px auto;padding:10px;border-radius:16px;box-shadow:0 12px 30px #000a,0 0 0 100vmax #071022b0;max-height:calc(100dvh - 76px)}
+#menu a{display:grid;align-items:center;min-height:44px;padding:3px 12px;border:0;border-radius:10px;background:#fffaf0;font-size:15.5px;line-height:1.35}#menu a[aria-current]{background:#f3e2b4}
 /* الأقسام تحت الواجهة: بطاقات تُسحب باليد بدل صفحة طويلة */
 #dar .sec{padding:32px 14px 4px}#dar .sec>h2{margin-bottom:14px;font-size:29px}
 .stats{grid-template-columns:repeat(4,1fr)}.stats div{padding:12px 3px;border-top:0!important}.stats div:nth-child(3){border-inline-start:1px solid #dccca5}.stats b{font-size:26px}.stats span{display:block;font-size:13px;line-height:1.5}
@@ -243,3 +243,13 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 #kalB b{font:700 clamp(40px,5vw,56px)/1.45 var(--serif);padding:0 10px .22em;margin-bottom:-.2em;color:#0000;background:linear-gradient(100deg,#c08a2b 10%,#ffe9a8 30%,#fffdf0 42%,#e2b04a 55%,#c08a2b 72%,#ffe9a8 90%) 0/220% 100%;-webkit-background-clip:text;background-clip:text;animation:lam 6s linear infinite}@keyframes lam{to{background-position:-220% 0}}
 #kalB span{max-width:40em;font:700 clamp(18px,1.7vw,22px)/1.8 var(--serif);color:var(--gold2);text-wrap:balance}#kalB em{margin-top:6px;padding:6px 22px;border-radius:12px;background:linear-gradient(var(--gold2),var(--gold));color:#241a05;font-style:normal;font-weight:600}
 @media(max-width:730px){#kalB{margin-inline:14px}}@media(prefers-reduced-motion:reduce){#kalB b{animation:none}}
+/* في الهاتف: لا قوائم طويلة */
+.mor{display:none}@media(max-width:999px){#menu .dsk{display:none!important}}
+@media(max-width:620px){#aqH a:nth-child(n+7){display:none}.mor{display:block;margin:14px 0 0}
+#foot{padding:24px 16px;gap:12px;text-align:center}#foot nav:nth-of-type(1),#foot .dsk{display:none}#foot nav{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px}
+.say{min-width:0}[data-at=gate] #hero{grid-template-columns:minmax(0,1fr)}
+#suras{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#suras a{grid-template-columns:28px minmax(0,1fr);column-gap:6px;padding:6px 7px}#suras i{height:30px;border-radius:8px;font-size:13.5px}#suras b{font-size:18px}#suras small{font-size:12.5px}}
+/* بطاقة طلبة العلم: سطر واحد بعرض البطاقات كلها */
+#libs a.tlb{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 14px;min-height:54px!important;padding:4px 14px!important}#libs .tlb svg{display:block;width:30px;margin:0;fill:none;stroke:var(--gold2);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+@media(min-width:621px){#hero{padding-bottom:16px}#hero h1{font-size:clamp(60px,min(11vw,14vh),170px)}#aut{margin-top:16px}#aut a{min-height:clamp(84px,12vh,130px)}#libs{margin-top:16px}#libs a{min-height:clamp(80px,11.5vh,120px)}}
+@media(max-width:620px){#libs a.tlb{gap:0 10px;min-height:66px!important}#libs .tlb em{flex:1 0 100%;font-size:13px;text-align:center}}
