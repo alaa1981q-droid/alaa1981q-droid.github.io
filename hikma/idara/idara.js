@@ -12,7 +12,7 @@
     msg("جارٍ التحميل…");
     try {
       const r = await call({ a: "admin" });
-      if (r.er) return r.er === "key" ? ($("#adm").hidden = $("#ph").hidden = true, key("هذا الرابط لم يعد صالحًا. انسخ آخر رابط وصل إلى بريد المكتبة.")) : msg("تعذّر التحميل. اضغط «حدّث».");
+      if (r.er) return r.er === "key" ? ($("#adm").hidden = $("#ph").hidden = true, document.body.classList.remove("isadm"), key("هذا الرابط لم يعد صالحًا. انسخ آخر رابط وصل إلى بريد المكتبة.")) : msg("تعذّر التحميل. اضغط «حدّث».");
       $("#kf").hidden = true;
       B = r.b; C = (r.c || []).filter((m) => m.b !== "hijri"); draw(); day();
       // رسالة تاريخ من زائر: تُحذف وحدها، حتى لا تحجب بريد الرسائل
@@ -29,7 +29,7 @@
   };
   function draw() {
     const n = B.filter((b) => b.st === "wait").length + C.filter((m) => m.st === "wait").length;
-    $("#adm").hidden = $("#ph").hidden = false; $("#adm").innerHTML = "الإدارة" + (n ? ` <i>${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])}</i>` : "");
+    $("#adm").hidden = $("#ph").hidden = false; document.body.classList.add("isadm"); $("#adm").innerHTML = "الإدارة" + (n ? ` <i>${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])}</i>` : "");
     document.querySelectorAll("[data-t]").forEach((e) => {
       const n = e.dataset.t === "say" ? C.filter((m) => m.st === "wait").length : B.filter((b) => b.st === e.dataset.t).length;
       e.textContent = { wait: "بانتظارك", ok: "منشور", back: "مُرجَع", say: "الرسائل" }[e.dataset.t] + (n ? " (" + n + ")" : "");
