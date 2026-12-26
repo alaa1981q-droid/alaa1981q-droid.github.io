@@ -338,3 +338,7 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 @media(min-width:1000px){#aut{grid-template-columns:repeat(8,1fr);gap:10px}}@media(min-width:621px) and (max-width:999px){#aut{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:620px){#aut{grid-template-columns:repeat(4,1fr);gap:7px}#aut a{padding:4px 2px;min-height:58px}#aut b span{display:none}#aut b{font-size:clamp(15px,4.500vw,19px)}#aut small{font-size:clamp(10.500px,2.900vw,12px)}}
 @media(min-width:1000px) and (max-height:790px){#libs a.tlb em{display:none}}
+/* مكتبات متنوعة بارزة بين البطاقات */
+#libs a.fnL{background:linear-gradient(#2c5190,#173264);border:2px solid var(--gold2)}
+@media(max-width:620px){#libs a.fnL{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:start;gap:0 16px!important;min-height:72px!important;padding:2px 10px!important}#libs a.fnL svg{grid-row:1/3;width:44px}#libs a.fnL b{align-self:end;font-size:clamp(24px,6.800vw,28px);line-height:1.25}#libs a.fnL em{align-self:start;font-size:14px;line-height:1.5}#libs a:not(.tlb) em{white-space:nowrap;font-size:clamp(12px,3.200vw,13.5px)}}
+@media(min-width:1000px){#libs a.fnL svg{width:36px}#libs a.fnL b{font-size:27px}}
