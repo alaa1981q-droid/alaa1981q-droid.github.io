@@ -5,6 +5,7 @@ const SITE = {
   // استقبال كتب الزوار: فارغ = الصفحة ظاهرة والإرسال مقفول («يُفتح قريبًا»)
   gh: "https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/",
   upload: "https://script.google.com/macros/s/AKfycbxVoySb9NdSsiYE0UP10iTceZGUmIVd3gS5_5YVTYd9-msroNoqbCjwsp8ocOLh1sIR/exec",
+  hide: ["02caf987c1c74e3a"], // كتب مرفوعة أُخفيت لحقوق النشر
   need: 25, // من ينشر هذا العدد من المجلدات تُفتح له مكتبة باسمه. والأقسام في funun.js
   // أحدث ما أُضيف من الكتب، الأجد أولًا (مفاتيحها في hadith.js)
   fresh: ["kasr", "shawahid", "qawacid"],

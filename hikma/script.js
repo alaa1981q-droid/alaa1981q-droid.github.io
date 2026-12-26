@@ -283,7 +283,7 @@
   // كتب الزوار الموافق عليها: النسخة المحفوظة أولًا ثم الجديدة
   const OT = "hikma_others";
   const put = (L) => {
-    S.others = L.filter((b) => /^(kutub-\d+\/\w+\.pdf|[\w-]{10,80})$/.test(b.f) && /^\w+$/.test(b.id)).map((b) => ({ id: "z" + b.id, title: b.title, author: b.author, by: "تأليف " + b.author, cat: b.cat, desc: b.desc, parts: [["الكتاب كاملًا", "ملف PDF", b.f]] }));
+    S.others = L.filter((b) => !(S.hide || []).includes(b.id) && /^(kutub-\d+\/\w+\.pdf|[\w-]{10,80})$/.test(b.f) && /^\w+$/.test(b.id)).map((b) => ({ id: "z" + b.id, title: b.title, author: b.author, by: "تأليف " + b.author, cat: b.cat, desc: b.desc, parts: [["الكتاب كاملًا", "ملف PDF", b.f]] }));
     S.others.forEach((b) => { if (!S.cats.includes(b.cat)) S.cats.push(b.cat); });
     all = LIB.concat(S.books, S.samarrai, S.tabatabai, S.haydari, S.others); draw(); if (document.body.dataset.at === "aqsam") aqsam();
     if (location.hash.startsWith("#k-z") && document.body.dataset.at !== "book") show();

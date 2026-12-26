@@ -24,7 +24,9 @@ function tag() {
 const J = await call({ a: 'jobs' }), dir = fs.mkdtempSync(os.tmpdir() + '/kutub-');
 let bad = 0;
 const step = async (b, f) => { try { await f(); } catch (e) { bad++; console.error(b.id, e.message); } };
-for (const b of J.move) await step(b, async () => {
+// الكتب المخفية لحقوق النشر (hide في data.js) لا تنتقل
+const hide = fs.readFileSync('hikma/data.js', 'utf8').match(/^\s*hide:\s*\[(.*?)\]/m)?.[1] ?? '';
+for (const b of J.move.filter((x) => !hide.includes(x.id))) await step(b, async () => {
   if (!/^\w+$/.test(b.id)) throw new Error('id');
   const a = [];
   for (let i = 0; i < b.n; i++) a.push(Buffer.from((await call({ a: 'get', id: b.id, i })).d, 'base64'));
