@@ -78,7 +78,7 @@ public class MainActivity extends ComponentActivity {
             }
         });
         web.addJavascriptInterface(new Object() {
-            @JavascriptInterface public String ver() { return "1"; }
+            @JavascriptInterface public String ver() { return "2"; }
             @JavascriptInterface public void text(String t) { send(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t)); }
             @JavascriptInterface public void image(String name, String mime, String b64) {
                 if (!"image/png".equals(mime) && !"image/jpeg".equals(mime)) return;
@@ -140,17 +140,26 @@ public class MainActivity extends ComponentActivity {
             if (c.getResponseCode() == 200) {
                 byte[] d;
                 try (InputStream i = c.getInputStream()) { d = all(i); }
-                File t = File.createTempFile("n", null, getCacheDir());
-                try (FileOutputStream o = new FileOutputStream(t)) { o.write((q + "\n").getBytes("UTF-8")); o.write(d); } catch (Exception e) { t.delete(); }
-                if (t.exists() && !t.renameTo(f)) t.delete();
+                keep(f, q, d);
                 return give(p, new java.io.ByteArrayInputStream(d));
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) { android.util.Log.w("hikma", "net " + p, e);
         } finally { if (c != null) c.disconnect(); }
         if (had != null) try { return saved(p, f); } catch (Exception ignored) {}
         try { return give(p, getAssets().open("www" + p)); } catch (Exception ignored) {}
         // لا يوجد في أي مكان: جواب «غير موجود» حتى تعرض الصفحة رسالتها
         return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new java.io.ByteArrayInputStream(new byte[0]));
+    }
+
+    /** الخزن لا يمنع عرض الملف الجديد إذا فشل. 🛑 اسم الملف المؤقت 3 حروف فأكثر، وإلا يرفض أندرويد الخزن (علّة ٢٦-١٢-٢٠٢٦: لم يكن التطبيق يتحدّث أبدًا). */
+    void keep(File f, String q, byte[] d) {
+        File t = null;
+        try {
+            t = File.createTempFile("hikma", null, getFilesDir());
+            try (FileOutputStream o = new FileOutputStream(t)) { o.write((q + "\n").getBytes("UTF-8")); o.write(d); }
+            if (t.renameTo(f)) t = null;
+        } catch (Exception e) { android.util.Log.w("hikma", "keep " + f.getName(), e); }
+        if (t != null) t.delete();
     }
 
     static String line(InputStream i) throws java.io.IOException {

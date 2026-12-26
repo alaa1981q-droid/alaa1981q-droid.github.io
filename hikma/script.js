@@ -196,14 +196,7 @@
     $("#mnB").insertAdjacentHTML("beforebegin", '<button type="button" id="upB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M19.500 10A8 8 0 0 0 5.500 7.500M4.500 14a8 8 0 0 0 14 2.500"/></svg><span>تحديث</span></button><p id="upM" role="status" hidden></p>');
     // رقم آخر إصدار من ملف خارج مجلد المكتبة، فلا تأتي نسخته المخزونة في الهاتف أبدًا. kitab.js يكتبه
     const last = async () => { const c = new AbortController(); setTimeout(() => c.abort(), 12e3); const r = await fetch("/hikma-v.txt?c=" + Date.now(), { cache: "no-store", signal: c.signal }), t = (await r.text()).trim(); if (!r.ok || !/^\d+$/.test(t)) throw 0; return t; };
-    // ينزّل الصفحة الجديدة وملفاتها كاملة أولًا (التطبيق يخزنها)، ثم يفتحها من الهاتف. فإذا انقطع الإنترنت لا نرجع إلى القديم، بل نعيد المحاولة
-    const bring = async (v) => {
-      const u = location.pathname + "?u=" + Date.now(), h = await (await fetch(u, { cache: "no-store" })).text();
-      if (!h.includes("script.js?v=" + v)) throw 0;
-      const L = [...new Set([...h.matchAll(/(?:src|href)="([^":]+\?v=\d+)"/g)].map((m) => m[1]))];
-      await Promise.all(L.map(async (x) => { const r = await fetch(x); if (!r.ok) throw 0; await r.arrayBuffer(); }));
-      return u;
-    };
+    const bring = window.HKFULL; // في index.html: ينزّل الإصدار كاملًا ويتأكد من كل ملف
     const load = (u) => location.replace(u + location.hash);
     const say = (x) => { const M = $("#upM"); M.textContent = x; M.hidden = false; clearTimeout(tm); tm = setTimeout(() => (M.hidden = true), 4500); };
     $("#upB").onclick = async () => {

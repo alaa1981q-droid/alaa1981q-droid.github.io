@@ -11,9 +11,9 @@
   <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Library","name":"مكتبة سراج الألباب","alternateName":"سراج الألباب","url":"https://alaa1981q-droid.github.io/hikma/","image":"https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg","inLanguage":"ar"}</script>
   <link rel="icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=51" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=52" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=51" />
+  <link rel="stylesheet" href="styles.css?v=52" />
 </head>
 <body>
   <header id="bar">
@@ -263,20 +263,40 @@
   <script>
   // داخل تطبيق الهاتف: إرسال الصور عن طريق التطبيق نفسه
   if (window.HikmaApp) { navigator.canShare = () => true; navigator.share = async (d) => { const f = d.files && d.files[0]; if (!f) return HikmaApp.text(d.text || d.url || ""); const u = await new Promise((k) => { const r = new FileReader(); r.onload = () => k(r.result); r.readAsDataURL(f); }); HikmaApp.image(f.name, f.type, u.split(",")[1]); }; }
+  // التطبيق يضع الملف القديم مكان الجديد إذا ضعف الإنترنت، فتبدو الصفحة محدّثة وشكلها قديم. لذلك نتأكد من كل ملف بحجمه، ونعيد المحاولة حتى تكتمل كلها، ثم نفتح الصفحة مرة واحدة
+  if (window.HikmaApp) {
+    const get = async (u, o) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 3e4); try { const r = await fetch(u, { ...o, signal: c.signal }); if (!r.ok) throw 0; return await r.arrayBuffer(); } finally { clearTimeout(t); } };
+    // ينزّل إصدارًا كاملًا ويرجع برابطه. الناقص يرفع خطأ
+    window.HKFULL = async (v) => {
+      const F = JSON.parse(new TextDecoder().decode(await get("/hikma-f.json?c=" + Date.now(), { cache: "no-store" }))), u = location.pathname + "?u=" + Date.now();
+      if (F.v !== +v) throw 0;
+      await Promise.all(Object.keys(F.f).map(async (f) => { if ((await get(f + "?v=" + v, { cache: "no-store" })).byteLength !== F.f[f]) throw 0; }));
+      if (!new TextDecoder().decode(await get(u, { cache: "no-store" })).includes("script.js?v=" + v)) throw 0;
+      localStorage.hikma_full = v; return u;
+    };
+    const born = Date.now();
+    addEventListener("DOMContentLoaded", async () => {
+      const v = document.querySelector('script[src^="script.js"]').src.split("v=")[1];
+      for (let n = 0; localStorage.hikma_full !== v && n < 60; n++) {
+        try { const u = await HKFULL(v), at = () => document.body.dataset.at; while (at() === "up" || at() !== "gate" && Date.now() - born > 2e4) await new Promise((k) => setTimeout(k, 1000)); return location.replace(u + location.hash); } catch (e) {}
+        await new Promise((k) => setTimeout(k, 8e3));
+      }
+    });
+  }
   </script>
-  <script src="data.js?v=51"></script>
-  <script src="quran.js?v=51"></script>
-  <script src="nahj.js?v=51"></script>
-  <script src="hadith.js?v=51"></script>
-  <script src="mawdu.js?v=51"></script>
-  <script src="ahlam.js?v=51"></script>
-  <script src="tawrat.js?v=51"></script>
-  <script src="tafaul.js?v=51"></script>
-  <script src="maana.js?v=51"></script>
-  <script src="taqwim.js?v=51"></script>
-  <script src="mutaa.js?v=51"></script>
-  <script src="idara/idara.js?v=51"></script>
-  <script src="script.js?v=51"></script>
+  <script src="data.js?v=52"></script>
+  <script src="quran.js?v=52"></script>
+  <script src="nahj.js?v=52"></script>
+  <script src="hadith.js?v=52"></script>
+  <script src="mawdu.js?v=52"></script>
+  <script src="ahlam.js?v=52"></script>
+  <script src="tawrat.js?v=52"></script>
+  <script src="tafaul.js?v=52"></script>
+  <script src="maana.js?v=52"></script>
+  <script src="taqwim.js?v=52"></script>
+  <script src="mutaa.js?v=52"></script>
+  <script src="idara/idara.js?v=52"></script>
+  <script src="script.js?v=52"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

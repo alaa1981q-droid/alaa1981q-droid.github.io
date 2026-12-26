@@ -32,3 +32,5 @@ const all=u(H,'1.0')+u(H+'kitab/','0.8')+P.map(p=>u(`${H}kitab/${p.id}/`,'0.8'))
 fs.writeFileSync(R+'hikma/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+all+'</urlset>\n'); // خاصية Search Console هي /hikma/ فتحتاج خريطتها داخلها
 console.log(P.length+1,'صفحات');
 fs.writeFileSync(R+'hikma-v.txt',fs.readFileSync(R+'hikma/index.html','utf8').match(/script\.js\?v=(\d+)/)[1]+'\n'); // رقم الإصدار لتطبيق الهاتف، خارج hikma حتى لا يُخزَّن فيه
+// حجم كل ملف في الصفحة: تطبيق الهاتف يضع النسخة القديمة مكان الملف الذي لم ينزل، فيتأكد بالحجم أن الجديد وصل فعلًا
+{const h=fs.readFileSync(R+'hikma/index.html','utf8'),v=h.match(/script\.js\?v=(\d+)/)[1],f={};for(const m of h.matchAll(/(?:src|href)="([^":?]+)\?v=(\d+)"/g))if(m[2]===v)f[m[1]]=fs.statSync(R+'hikma/'+m[1]).size;fs.writeFileSync(R+'hikma-f.json',JSON.stringify({v:+v,f})+'\n')}

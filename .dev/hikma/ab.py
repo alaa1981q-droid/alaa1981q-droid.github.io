@@ -91,6 +91,29 @@ def book2(n,a,b,p0,p1,first,big,small,stop='\0',fix=()):
     T='\n'.join(L)
     for x,y in fix: assert T.count(x)==1,x;T=T.replace(x,y)
     d=f'{O}/ab/data/{a}/{n}';os.makedirs(d,exist_ok=True);open(f'{d}/{n}.Ablibrary-ara1','w',encoding='utf8').write('######OpenITI#\n#META#Header#End#\n\n'+T+'\n');print(n,len(L),'عنوان',T.count('### '));return L
+# كسر أصنام الجاهلية: كل فقرة في سطر. زيادات المحقق بين المعقوفين تبقى كلماتها داخل الجمل وتُحذف أرقام الفصول التي أضافها، ومقدمته الفارسية وهوامشه وفهارسه لا تدخل
+def book3(n,a,b,p0,p1,off,small):
+    L=[];H=0;prev='.'
+    for p in range(p0,p1+1):
+        for x in lines(b,p):
+            x=re.sub(r' ?« ?\d{1,3} ?» ?',' ',x);x=re.sub(r'^فصل ?\[ ?\d+ ?\]','فصل',x);x=tidy(re.sub(r'\[ ?(.*?) ?\]',r'\1',x))
+            if not re.search(r'\w',x):
+                if x and x!='.' and '*' not in x and L and L[-1][0]=='#': L[-1]+=x
+                continue
+            g=re.match(r'المقالة ال|(?:ال)?خاتمة(?: |$)|(?:ال)?مقدمة(?: |$)|المقدّمة|ديباجه',x) if prev[-1] in '.:؟!»﴾#' or p==p0 else None
+            h=re.match(r'فصل في ',x) or len(x)<34 and re.match(small,x) and x[-1] not in '.؛،'
+            if prev and (g or h):
+                t='مقدمة المؤلف' if x=='ديباجه' else re.sub(r'^(المقالة \S+|فصل|خاتمة|المقدّمة) (?=في )',r'\1: ',x.rstrip(' .:'));w=t.split()
+                L.append(('### | ' if g else '### || ')+(t if len(w)<16 else ' '.join(w[:12])+'…'));H+=1;prev='#'
+                if len(w)>=16: L.append('# '+x);prev='.'
+                continue
+            if prev[-1] in '.:؟!»﴾#' and x[0] not in '،.؛:': L.append('# '+x)
+            else: L[-1]+=('' if x[0] in '،.؛:' else ' ')+x
+            prev=x
+        q=f'PageV01P{p-off:03}'
+        if L[-1][:3]=='###': L.append(q);prev='#'
+        else: L[-1]+=' '+q
+    d=f'{O}/ab/data/{a}/{n}';os.makedirs(d,exist_ok=True);open(f'{d}/{n}.Ablibrary-ara1','w',encoding='utf8').write('######OpenITI#\n#META#Header#End#\n\n'+'\n'.join(L)+'\n');print(n,len(L),'عنوان',H);return L
 QF=[('# الأوّل في التناقض حدّوه','### || البحث الأوّل: في التناقض\n# حدّوه'),('# قال: البحث الرابع: في لوازم الشرطيات أما','### || البحث الرابع: في لوازم الشرطيات\n# قال: أما')]
 if __name__=='__main__':
     book('1383Muzaffar.Mantiq','1383Muzaffar',[(4628,7,504,0)])
