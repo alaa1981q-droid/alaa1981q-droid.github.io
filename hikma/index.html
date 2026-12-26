@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=32" />
 </head>
 <body>
   <header id="bar">
@@ -31,10 +31,13 @@
       <div id="mode" role="group" aria-label="نوع البحث"><button type="button" data-m="b" aria-pressed="true">كتاب أو آية</button><button type="button" data-m="r" aria-pressed="false">رواية ومصدرها</button><button type="button" data-m="t" aria-pressed="false">موضوع</button><button type="button" data-m="d" aria-pressed="false">تفسير حلم</button></div>
       <form class="search" id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن كتاب أو آية" aria-label="ابحث في المكتبة" /><button class="btn gold">ابحث</button></form>
       <div id="cats"></div>
-      <nav id="aut" aria-label="مكتبات العلماء">
-        <a href="#sadra"><small>مكتبة</small><b>ملا صدرا الشيرازي</b></a>
-        <a href="#tabatabai"><small>مكتبة</small><b>السيد محمد حسين الطباطبائي</b></a>
-        <a href="#samarrai"><small>مكتبة</small><b>الدكتور فاضل السامرائي</b></a>
+      <nav id="aut" aria-label="من علماء المكتبة">
+        <a href="#hb-bukhari"><b>الإمام البخاري</b><small>صحيح البخاري</small></a>
+        <a href="#t-tabari"><b>الإمام الطبري</b><small>تفسير جامع البيان</small></a>
+        <a href="#hb-minhaj"><b>الإمام النووي</b><small>منهاج الطالبين</small></a>
+        <a href="#sadra"><b>ملا صدرا الشيرازي</b><small>الأسفار الأربعة</small></a>
+        <a href="#tabatabai"><b>السيد محمد حسين الطباطبائي</b><small>تفسير الميزان</small></a>
+        <a href="#samarrai"><b>الدكتور فاضل السامرائي</b><small>معاني النحو</small></a>
       </nav>
       <nav id="libs" aria-label="المكتبات">
         <a href="#quran"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6c5-2 8-1 12 2 4-3 7-4 12-2v18c-5-2-8-1-12 2-4-3-7-4-12-2zM16 8v18"/><path d="m8 30 8-4 8 4"/></svg><small>المصحف كاملًا</small><b>القرآن الكريم</b><em>١١٤ سورة</em></a>
@@ -238,17 +241,17 @@
     <div id="mine"></div>
   </main>
 
-  <script src="data.js?v=31"></script>
-  <script src="quran.js?v=31"></script>
-  <script src="nahj.js?v=31"></script>
-  <script src="hadith.js?v=31"></script>
-  <script src="mawdu.js?v=31"></script>
-  <script src="ahlam.js?v=31"></script>
-  <script src="tawrat.js?v=31"></script>
-  <script src="tafaul.js?v=31"></script>
-  <script src="mutaa.js?v=31"></script>
-  <script src="idara/idara.js?v=31"></script>
-  <script src="script.js?v=31"></script>
+  <script src="data.js?v=32"></script>
+  <script src="quran.js?v=32"></script>
+  <script src="nahj.js?v=32"></script>
+  <script src="hadith.js?v=32"></script>
+  <script src="mawdu.js?v=32"></script>
+  <script src="ahlam.js?v=32"></script>
+  <script src="tawrat.js?v=32"></script>
+  <script src="tafaul.js?v=32"></script>
+  <script src="mutaa.js?v=32"></script>
+  <script src="idara/idara.js?v=32"></script>
+  <script src="script.js?v=32"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

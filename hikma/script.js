@@ -145,7 +145,7 @@
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
     if (v === "gate" || (v === "lib" && h !== from)) {
       if (!Object.values(MH).includes(h) && !keepQ) $("#q").value = ""; keepQ = false;
-      if (h !== "") setMode(h === "riwaya" ? "r" : h === "mawdu" ? "t" : h === "ahlam" ? "d" : "b"); // الواجهة تبقي آخر اختيار
+      if (h !== "") setMode(h === "riwaya" ? "r" : h === "mawdu" ? "t" : h === "ahlam" ? "d" : "b"); else setMode(mode); // الواجهة تبقي آخر اختيار
       if (LX[(at(h) || [])[0]]) $("#q").placeholder = "ابحث داخل كتب هذه المكتبة";
       cat = "الكل"; [tab, top] = v === "lib" ? at(h) : ["all", ""]; draw();
     }
