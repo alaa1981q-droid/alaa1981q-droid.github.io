@@ -3,7 +3,7 @@
 // وبعد الموافقة ينتقل إلى GitHub ويُمسح من درايف.
 var SITE = 'https://alaa1981q-droid.github.io/hikma/';
 var GH = 'https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/';
-var MAX_MB = 20, MAX_WAIT = 100, MAX_DAY = 60, PART = 3 * 1024 * 1024;
+var MAX_MB = 10, MAX_WAIT = 100, MAX_DAY = 60, PART = 3 * 1024 * 1024;
 
 // تُشغَّل مرة واحدة: تجهّز المجلد وترسل رابط الإدارة إلى بريد هذا الحساب.
 // إذا ضاع الرابط شغّلها مرة ثانية: يصلك رابط جديد ويتوقف القديم.

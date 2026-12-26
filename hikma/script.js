@@ -232,10 +232,10 @@
   addEventListener("hashchange", show);
   show();
   // صفحة الرفع
-  const f = $("#upF"), MAX = 20;
+  const f = $("#upF"), MAX = 10, tooBig = (x) => x.size > MAX * 1048576 ? `حجم الملف ${ar((Math.ceil(x.size / 104857.6) / 10).toFixed(1))} ميغابايت، والحد الأعلى ${ar(MAX)} ميغابايت. صغّر حجم الملف، أو قسّم الكتاب إلى أجزاء وأرسل كل جزء وحده.` : "";
   $("#pcat a").onclick = () => { f.cat.value = S.cats.includes(top) ? top : ""; }; // يصل إلى النموذج والقسم مختار
   f.who.forEach((r) => (r.onchange = () => { $("#uAl").textContent = f.who.value === "me" ? "اسمك كما يُكتب على الكتاب" : "اسم المؤلف"; }));
-  f.pdf.onchange = () => { const x = f.pdf.files[0]; $("#uFn").textContent = x ? x.name + " — " + ar((x.size / 1048576).toFixed(1)) + " ميغابايت" : "اضغط لاختيار ملف PDF"; };
+  f.pdf.onchange = () => { const x = f.pdf.files[0]; $("#uFn").textContent = x ? x.name + " — " + ar((x.size / 1048576).toFixed(1)) + " ميغابايت" : "اضغط لاختيار ملف PDF"; say(x ? tooBig(x) : ""); };
   const call = (o) => fetch(S.upload, { method: "POST", body: JSON.stringify(o) }).then((r) => r.json());
   // كل جزء يُعاد إرساله ثلاث مرات إذا انقطع الإنترنت
   const again = async (o) => { for (let i = 0; ; i++) try { return await call(o); } catch (e) { if (i > 1) throw e; await new Promise((r) => setTimeout(r, 1500 * (i + 1))); } };
@@ -247,7 +247,7 @@
     e.preventDefault();
     if (busy || !S.upload) return;
     const x = f.pdf.files[0];
-    const err = !f.author.value.trim() ? "اكتب اسم المؤلف." : !f.title.value.trim() ? "اكتب عنوان الكتاب." : !f.cat.value ? "اختر قسم الكتاب." : !x ? "اختر ملف الكتاب." : !/\.pdf$/i.test(x.name) ? "الملف يجب أن يكون PDF." : x.size > MAX * 1048576 ? `حجم الملف أكبر من ${ar(MAX)} ميغابايت.` : !f.ok.checked ? "أكّد أن الكتاب مسموح بنشره." : "";
+    const err = !f.author.value.trim() ? "اكتب اسم المؤلف." : !f.title.value.trim() ? "اكتب عنوان الكتاب." : !f.cat.value ? "اختر قسم الكتاب." : !x ? "اختر ملف الكتاب." : !/\.pdf$/i.test(x.name) ? "الملف يجب أن يكون PDF." : tooBig(x) ? tooBig(x) : !f.ok.checked ? "أكّد أن الكتاب مسموح بنشره." : "";
     if (err) return say(err);
     const btn = $("#upF button"), old = btn.textContent;
     busy = btn.disabled = true; say("");

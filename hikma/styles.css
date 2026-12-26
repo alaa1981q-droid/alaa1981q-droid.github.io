@@ -364,3 +364,4 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 @media(min-width:621px) and (max-width:999px){#libs a.tlb:not(.fnL){grid-column:span 1!important}}
 @media(min-width:1000px) and (max-width:1239px){#libs .tlb svg,#libs a.fnL svg{display:none}#libs .tlb b,#libs a.fnL b{font-size:19px}}
 .q3{margin:4px 0 12px}.q3 td:last-child{color:var(--gold2);font-weight:600}
+#upF .lim{margin:-4px 0 0;font-size:.95em}

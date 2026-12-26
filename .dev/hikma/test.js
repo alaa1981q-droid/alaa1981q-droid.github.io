@@ -15,10 +15,10 @@ const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u==='/exec'){
 let p=path.join(root,decodeURI(u));if(p.endsWith('/'))p+='index.html';if(!fs.existsSync(p)){r.statusCode=404;return r.end()}let b=fs.readFileSync(p);if(p.endsWith('hikma/data.js'))b=b.toString().replace(/upload: "[^"]+"/,'upload: "/exec"');r.setHeader('content-type',T[p.split('.').pop()]||'application/octet-stream');r.end(b)});
 const {chromium}=require('playwright');let bad=0;const ck=(n,c)=>{if(!c)bad++;console.log(c?'ok ':'BAD',n)};
 srv.listen(8801,async()=>{const U='http://localhost:8801/hikma/',b=await chromium.launch(),D=process.argv[2];
-try{fs.writeFileSync('/tmp/big.pdf',Buffer.concat([Buffer.from('%PDF-1.4\n'),cr.randomBytes(19.5*1048576)]));fs.writeFileSync('/tmp/fake.pdf','hello world '.repeat(50));
+try{fs.writeFileSync('/tmp/big.pdf',Buffer.concat([Buffer.from('%PDF-1.4\n'),cr.randomBytes(9.5*1048576)]));fs.writeFileSync('/tmp/fake.pdf','hello world '.repeat(50));
 const c=await b.newContext({viewport:{width:412,height:860}}),p=await c.newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});p.on('dialog',d=>{bad++;d.dismiss()});
 const send=async(f,t,who='me')=>{await p.goto(U+'?'+Math.random()+'#raf');await p.click(`input[value=${who}]+span`);await p.fill('[name=author]','محمد <img src=x onerror=alert(1)>');await p.fill('[name=title]',t);await p.selectOption('#uCat','قصص وروايات');await p.setInputFiles('[name=pdf]',f);await p.check('[name=ok]');await p.click('#upF button');await p.waitForFunction(()=>{const m=document.querySelector('#uMsg').textContent;return m},null,{timeout:30000});return p.textContent('#uMsg')};
-let m=await send('/tmp/big.pdf','كتاب "كبير" \'تجربة\'');ck('رفع 19.5MB مع انقطاعين: '+m,m.includes('✅'));
+let m=await send('/tmp/big.pdf','كتاب "كبير" \'تجربة\'');ck('رفع 9.5MB مع انقطاعين: '+m,m.includes('✅'));
 const pdf=()=>live().filter(f=>f.t==='application/pdf');ck('الملف مطابق',pdf().length===1&&pdf()[0].b.equals(fs.readFileSync('/tmp/big.pdf')));ck('لا أجزاء باقية',!live().some(f=>f.n.startsWith('part-')));ck('وصل البريد',mails.length===2);
 m=await send('/tmp/fake.pdf','مزيف');ck('ملف مزيف مرفوض: '+m,!m.includes('✅'));m=await send('/tmp/big.pdf','الثاني','other');ck('ثاني',m.includes('✅'));await p.screenshot({path:D+'/a0.png',fullPage:true});
 const api=o=>p.evaluate(o=>fetch('/exec',{method:'POST',body:JSON.stringify(o)}).then(r=>r.json()),o);const pub=()=>JSON.parse(cx.doGet()).b;
