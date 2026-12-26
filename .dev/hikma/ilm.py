@@ -17,6 +17,10 @@ B={
 'shujac':('0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela',[],0,0),'minhaj':('0676Nawawi.MinhajTalibin.Shamela0012096',[],0,0),
 'cumda':('0620IbnQudamaMaqdisi.CumdatFiqh.Shamela',[],0,0),'zad':('0968IbnAhmadAbuNajaHajjawi.ZadMustaqnic.Shamela',[],0,0),
 'waraqat':('0478ImamHaramaynJuwayni.Waraqat.Shamela',[],0,0),'alfiyya':('0672IbnMalik.Alfiyya.Shamela0008522',[],0,0),
+'ajrum':('0723IbnAjrum.Ajrumiyya.Shamela',[],0,'# تم بحمد الله'),'qatr':('0761JamalDinIbnHisham.SharhQatrNada.Shamela0006970',[],0,'قال أبو رجاء محمد'),
+'caqil':('0769IbnCaqilBahaDinMisri.SharhCalaAlfiyya.JK001328',[],0,'# | تكملة في تصريف الأفعال'), # التكملة للمحقق
+'wusul':('0685NasirDinBaydawi.MatnMinhajWusul.ShamAY0037597',[],0,0),'lumac':('0476AbuIshaqShirazi.LumacFiUsulFiqh.Shamela0008536',[],'# بسم الله الرحمن الرحيم','# تم الكتاب'), # بعدها خاتمة الناشر
+'tajrid':('0672NasirDinTusi.TajridMantiq.ShamAY0035935',[],0,0),
 'asfar':('1050SadrDinShirazi.HikmaMutacaliya.Shia',[(1,f'(?:المرحلة|الموقف|الباب|الفن) {OR}|المرحلة في علم|السفر الأول وهو|السفر من الخلق|السفر الثالث في|السفر الرابع في|واما المطالب|المنهج {OR}'),(2,f'فصل|الفصل {OR}')],0,'#####ENDNOTES#'),
 'mabda':('1050SadrDinShirazi.MabdaWaMacad.Shia',[(1,f'(?:الفن|المقالة) {OR}'),(2,'فصل')],0,0),
 'mashacir':('1050SadrDinShirazi.Mashacir.Shia',[(1,f'الفاتحة في|المنهج {OR}|المشعر الثامن في كيفية الجعل'),(2,f'المشعر {OR}|خاتمة')],0,0),
@@ -29,6 +33,16 @@ def prep(k):
     if st: i=re.search(st,s).start();s=s[i:]
     if en: s=s[:s.index(en)]
     s=re.sub(r'\bms\d+\b|NoteV\w+|\bAUTO\b|\bCHECK\b|\u200d|\ufeff','',s);s=re.sub(r'\n+(?:~~|(?!#|Page|\s*\n))',' ',s)
+    if k=='caqil': # عناوينه «# |»، وأبيات الألفية «( شطر % شطر )»
+        s=re.sub(r'\n# \| (?:شرح ابن عقيل الجزء الأول|بسم الله الرحمن الرحيم)(?=\s)','',s).replace('\n# | والصفات المشبهات بها',' والصفات المشبهات بها')
+        s=re.sub(r'\(\s*([^()%]+?)\s*%\s*([^()%]*?)\s*\)',lambda m:one(m[1])+(' … '+one(m[2]) if m[2] else ''),s)
+        s=re.sub(r'\s*%\s*',' … ',s).replace('( … ','(').replace(' … )',')')
+        s=re.sub(r'\n# \| ','\n### | ',s)
+    if k=='tajrid': # الفصل وعنوانه في سطرين، وعناوين مكررة الرموز، وعلامات تنصيص ضاع نصفها
+        s=s.replace('"','')
+        s=re.sub(r'### \|+ *(?=### )','',s);s=re.sub(r'\n### \|+ *(الفصل \w+)\s*\n+(?:### \|+|#) *(في [^\n]*)',r'\n### | \1: \2',s)
+        s=re.sub(r'### \|+ *(?=بسم الله|[^\n]*[.؛،؟] *(?:PageV\S+ *)?\n|(?:\S+ ){10})','# ',s.replace('؟النسبة','النسبة'))
+    if k=='qatr': s=re.sub(r'(?<=[^\n#]) (?=[صش] [\u0621-\u064A])','\n# ',s) # ص: المتن، ش: الشرح
     keep=lambda m:'\n# '+' '.join(re.findall(PG,m[0]))+'\n'
     if k=='asfar': # أغلفة المجلدات، وخواتيم الناشر، وتعليقتان للقمشئي والسبزواري دخلتا في المتن بعد خطبة الكتاب
         s=re.sub(r'\n# الحكمة المتعالية في ال[أا]سفار العقلية الأربعة لمؤلفه(?:(?!بسم الله الرحمن)[^\n])*?(?:PageV\d+P001|دار [اإ]حياء التراث العربي بيروت(?: PageV\d+P001)?)','\n# ¶\n# ',s)
@@ -55,7 +69,7 @@ def prep(k):
         if not t or t=='¶': continue
         if P and P[-1][0]==0 and (re.fullmatch(PG,t) or P[-1][2]): # علامة الصفحة تتبع ما قبلها، والرقم يتبعه بنده
             P[-1][1]+=' '+t;P[-1][2]=P[-1][2] and bool(re.fullmatch(PG,t));continue
-        if k!='alfiyya' and P and P[-1][0]==0 and re.search(PG+'$',P[-1][1]) and not re.search(r'[.:؟!»"]$',re.sub(rf'(\s*{PG})+$','',P[-1][1])) and not (HD and any(re.match(h,t) for _,h in HD)): P[-1][1]+=' '+t;continue
+        if k!='alfiyya' and P and not (k=='caqil' and '…' in P[-1][1][-90:]) and P[-1][0]==0 and re.search(PG+'$',P[-1][1]) and not re.search(r'[.:؟!»"]$',re.sub(rf'(\s*{PG})+$','',P[-1][1])) and not (HD and any(re.match(h,t) for _,h in HD)): P[-1][1]+=' '+t;continue
         P.append([0,t,0])
     if k=='asfar':
         P=[p for p in P if not re.search('عنينا بتصحيح|ولا يخفى على ذوي البصائر وأهل النظر انه قلما|^تم المجلد الثالث من كتاب',p[1])]
@@ -107,7 +121,7 @@ def prep(k):
                 t=re.sub(r'^\[\d+ - |\]','',t)
             t=re.sub(r'^\d+ ?- ?|[\[\]]','',t).strip(' .:-')
             if t in('المجلد الأول','المجلد الثاني','المجلد الثالث','المجلد الرابع') or t=='مدخل' or not t: continue
-            l=1 if re.match('كتاب|القسم|مقدمة|المقدمة',t) or k in('risala','waraqat','alfiyya','sadratafsir','shujac') else 2
+            l=1 if re.match('كتاب|'+('القسم|' if k!='tajrid' else '')+'مقدمة|المقدمة'+{'wusul':'|الكتاب','lumac':'|الكلام في|القول في','tajrid':'|الفصل ا'}.get(k,''),t) or k in('risala','waraqat','alfiyya','sadratafsir','shujac','ajrum','qatr','caqil') else 2
             put(l,t);continue
         parts=[t]
         if k=='asfar': parts=re.split(rf'(?<!في)(?<!هذا)(?<!من)(?<!كل)(?<!وفي) (?=(?:فصل|الفصل {OR}) في |(?:الموقف|المرحلة|الباب|الفن) {OR} في )',t)
