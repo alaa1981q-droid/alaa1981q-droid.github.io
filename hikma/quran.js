@@ -22,6 +22,15 @@
   let S = 0, Q = null, at = 0, tf = mem("t") || "jalalayn";
 
   const rows = (R) => R.map((r) => `<a href="#q-${r[0]}-${r[1]}"><span class="mus">${r[4] || esc(r[2])}</span><small>سورة ${esc(r[3])}، الآية ${ar(r[1])}</small></a>`).join("");
+  /* علامة القارئ: واحدة، يضعها بيده على الآية التي وصل إليها، وتبقى في جهازه حتى ينقلها. تُحفظ [السورة، الآية، الوقت] */
+  const sign = () => { const w = mem("wq"); return Array.isArray(w) && w[0] > 0 && w[0] < 115 && w[1] > 0 ? w : null; };
+  const ago = (t) => { const d = (x) => Math.floor((x - new Date(x).getTimezoneOffset() * 6e4) / 864e5), n = d(Date.now()) - d(t); return n < 1 ? "اليوم" : n === 1 ? "أمس" : n === 2 ? "قبل يومين" : "قبل " + cn(n, "يومًا", "يومين", "أيام"); };
+  const signs = () => { const w = sign(); document.querySelectorAll("#sura .wq").forEach((e) => e.classList.remove("wq")); if (w && w[0] === S) { const e = $("#a" + w[1]); if (e) e.classList.add("wq"); } const b = $("#tfB [data-wq]"); if (b) { const on = w && w[0] === S && w[1] === at; b.textContent = on ? "✓ علامتك هنا" : "ضع علامتي هنا"; b.classList.toggle("gold", !!on); } };
+  function signCard() {
+    const w = sign(), C = $("#alama"); C.hidden = !w || !!list.t; if (C.hidden) return;
+    const n = Q.slice(0, w[0] - 1).reduce((a, s) => a + s.a.length, 0) + w[1];
+    C.href = "#q-" + w[0]; C.dataset.p = w[1] - 1; C.innerHTML = `<b>علامتي</b><span>سورة ${esc(Q[w[0] - 1].n)}، الآية ${ar(w[1])}</span><small>وضعتها ${ago(w[2])}. الآية ${ar(n)} من ${ar(6236)}</small>`;
+  }
   // فهرس السور
   async function list(norm) {
     const L = $("#suras"), t = T.find((x) => x[0] === list.t);
@@ -30,6 +39,7 @@
     const m = mem("last"), y = MUTAA.last("q"); $("#cont").hidden = !(m || y) || !!t;
     try {
       Q = (await get("q")).s;
+      signCard();
       if (y) { $("#cont").href = y.h; $("#cont").dataset.p = y.p; $("#cont").textContent = "أكمل القراءة: " + y.s; } else if (m) { $("#cont").href = `#q-${m[0]}-${m[1]}`; $("#cont").textContent = `تابع القراءة: سورة ${Q[m[0] - 1].n}، الآية ${ar(m[1])}`; }
       const w = norm($("#sq").value).replace(/[^\u0621-\u064A0-9 ]/g, " ").replace(/\s+/g, " ").trim(), f = w.replace(/^سوره /, "");
       L.innerHTML = Q.map((s, i) => norm(s.n).includes(f) ? `<a href="#q-${i + 1}${t ? "-1" : ""}"><i>${ar(i + 1)}</i><b>${esc(s.n)}</b><small>${nA(s.a.length)}</small></a>` : "").join("") ;
@@ -114,6 +124,7 @@
   sel.onchange = () => { rd = +sel.value; mem("rd", rd); if (P) say(...P); };
   $("#sura").addEventListener("click", (e) => { if (e.target.dataset.pl) P && P[0] === S && AU.paused && !AU.error ? AU.play().catch(fail) : from(S, 1); });
   $("#tfB").addEventListener("click", (e) => { if (e.target.dataset.pl) from(S, at); });
+  $("#tfB").addEventListener("click", (e) => { if (e.target.dataset.wq === undefined) return; const w = sign(); mem("wq", w && w[0] === S && w[1] === at ? 0 : [S, at, Date.now()]); signs(); });
 
   // صفحة السورة
   async function sura(s, a) {
@@ -123,8 +134,8 @@
       try { Q = (await get("q")).s; } catch (e) { W.innerHTML = ERR; return; }
       if (!location.hash.startsWith("#q-" + s)) return;
       S = s; const x = Q[s - 1], go = (n, t) => n > 0 && n < 115 ? `<a class="btn" href="#q-${n}">${t} ${esc(Q[n - 1].n)}</a>` : "<span></span>";
-      W.innerHTML = `<h2>سورة ${esc(x.n)}</h2><p class="lis"><button class="btn" data-pl="استمع إلى السورة">استمع إلى السورة</button></p>${s !== 1 && s !== 9 ? `<p class="bsm">${esc(Q[0].a[0])}</p>` : ""}<p class="mus">${x.a.map((t, i) => `<a id="a${i + 1}" href="#q-${s}-${i + 1}">${esc(t)} <span class="no">\u06DD${ar(i + 1)}</span></a>`).join(" ")}</p><div class="nx">${go(s - 1, "→")}${go(s + 1, "←")}</div>`;
-      if (!a) scrollTo(0, 0);
+      W.innerHTML = `<h2>سورة ${esc(x.n)}</h2><p class="lis"><button class="btn" data-pl="استمع إلى السورة">استمع إلى السورة</button></p><p class="mid wqh">لتعرف غدًا أين وصلت: اضغط الآية، ثم «ضع علامتي هنا».</p>${s !== 1 && s !== 9 ? `<p class="bsm">${esc(Q[0].a[0])}</p>` : ""}<p class="mus">${x.a.map((t, i) => `<a id="a${i + 1}" href="#q-${s}-${i + 1}">${esc(t)} <span class="no">\u06DD${ar(i + 1)}</span></a>`).join(" ")}</p><div class="nx">${go(s - 1, "→")}${go(s + 1, "←")}</div>`;
+      signs(); if (!a) scrollTo(0, 0);
     }
     if (a && a <= Q[s - 1].a.length) open(a); else shut();
   }
@@ -144,7 +155,7 @@
     $("#tfP").href = `#q-${s}-${Math.max(1, a - 1)}`; $("#tfN").href = `#q-${s}-${Math.min(n, a + 1)}`;
     $("#tfC").innerHTML = `<div class="lv"><span>الدرجة</span>${LV.map(([n, K], i) => `<button data-lv="${i}" aria-pressed="${K.includes(k)}">${n}</button>`).join("")}</div>` + `<div class="tfs">${TY.map((t) => `<button data-tf="${t[0]}" aria-pressed="${t[0] === k}">${[ "tibyan", "majma", "safi", "qummi", "jalalayn"].includes(t[0]) ? { qummi: "القمي", jalalayn: "الجلالين" }[t[0]] || t[1] : t[2]}</button>`).join("")}</div>`;
     B.innerHTML = '<p class="wait">جارٍ التحميل…</p>'; B.scrollTop = 0;
-    const t = T.find((x) => x[0] === k), top = `<div class="act"><button class="btn gold" data-pl="استمع">${P && !AU.paused ? "إيقاف التلاوة" : "استمع"}</button><button class="btn" data-tool="img">بطاقة مزخرفة</button><button class="btn" data-tool="sv">☆ احفظ</button><button class="btn" data-mn aria-pressed="${MAANA.on}">معاني</button></div><b class="bn">${t[1]}<small>${t[2]}، ${t[3]}</small></b>`;
+    const t = T.find((x) => x[0] === k), top = `<div class="act"><button class="btn gold" data-pl="استمع">${P && !AU.paused ? "إيقاف التلاوة" : "استمع"}</button><button class="btn" data-wq>ضع علامتي هنا</button><button class="btn" data-tool="img">بطاقة مزخرفة</button><button class="btn" data-tool="sv">☆ احفظ</button><button class="btn" data-mn aria-pressed="${MAANA.on}">معاني</button></div><b class="bn">${t[1]}<small>${t[2]}، ${t[3]}</small></b>`;
     try {
       const I = (await get(k))[s] || [], E = I.filter((e) => e[0] <= a && a <= e[1]);
       let h = "";
@@ -153,7 +164,7 @@
         if (e[1] > e[0]) h += `<p class="rg">تفسير الآيات ${ar(e[0])} إلى ${ar(e[1])}</p>`;
         h += P.map((p) => `<p>${esc(p).replace(/\{\s*([^{}]*?)\s*\}/g, "<q>«$1»</q>")}</p>`).join("");
       }
-      if (s === S && a === at && k === tf) B.innerHTML = top + (h || "<p>لا يوجد في هذه النسخة تفسير مستقل لهذه الآية. جرّب الآية التي قبلها أو تفسيرًا آخر.</p>") + `<p class="mz"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`تفسير الميزان الطباطبائي سورة ${Q[s - 1].n} الآية ${a}`)}">تفسير الميزان لهذه الآية: ابحث عنه في گوگل</a></p>`, MUTAA.star();
+      if (s === S && a === at && k === tf) B.innerHTML = top + (h || "<p>لا يوجد في هذه النسخة تفسير مستقل لهذه الآية. جرّب الآية التي قبلها أو تفسيرًا آخر.</p>") + `<p class="mz"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`تفسير الميزان الطباطبائي سورة ${Q[s - 1].n} الآية ${a}`)}">تفسير الميزان لهذه الآية: ابحث عنه في گوگل</a></p>`, MUTAA.star(), signs();
     } catch (e) { if (s === S && a === at && k === tf) B.innerHTML = ERR; }
   }
   $("#tfC").onclick = (e) => { const g = (x) => T.find((t) => t[0] === x)[4], k = e.target.dataset.tf || (e.target.dataset.lv && LV[e.target.dataset.lv][1].find((x) => g(x) === g(tf))); if (k) { tf = k; mem("t", k); draw(); } };
@@ -163,7 +174,7 @@
   $("#tafs").innerHTML = `<div class="tg">${TY.map((t) => `<a class="book" href="#t-${t[0]}">${jild(T.indexOf(t) + 1, t[1], t[2], ar(t[3]))}</a>`).join("")}</div>`;
 
   window.QURAN = {
-    list, sura, shut() { quiet(); shut(); }, T, stat,
+    list, sura, sign, shut() { quiet(); shut(); }, T, stat,
     // تفسير أي آية: من كلماتها أو من سورتها ورقمها
     async look(raw, A, norm) {
       const me = ++list.k, w = norm(raw).replace(/[^\u0621-\u064A0-9 ]/g, " ").replace(/\s+/g, " ").trim(), f = w.replace(/^تفسير /, "").replace(/^سوره /, "");

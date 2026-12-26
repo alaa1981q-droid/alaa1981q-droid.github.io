@@ -135,7 +135,7 @@
   const DAY = [[2, 269], [39, 9], [20, 114], [58, 11], [16, 125], [13, 28], [94, 6], [49, 13], [3, 159], [2, 153], [17, 23], [41, 34], [65, 3], [31, 12], [16, 90], [39, 53], [2, 186], [59, 18], [29, 69], [14, 7], [4, 58]];
   function dar() {
     $("#aqH").innerHTML = S.cats.map((c) => [c, all.filter((b) => b.cat === c).length]).filter((x) => x[1]).map(([c, n]) => `<a href="#qism-${enc(c)}"><b>${esc(c)}</b><small>${nB(n)}</small></a>`).join("");
-    TAF.home($("#qH"));
+    TAF.home($("#qH")); FIHRIS.fresh(all, S);
     if (dar.on) return; dar.on = 1;
     $("#raff").innerHTML = [0, 10, 16, 1, 24, 20, 3, 17, 11, 7].map((n) => LIB.find((b) => b.n === n)).map((b) => `<a class="book" href="${b.href}">${cover(b)}</a>`).join("");
     document.querySelector(".how").onclick = (e) => { const a = e.target.closest("a"); if (a.dataset.word) setTimeout(() => { $("#sq").value = a.dataset.word; QURAN.list(norm); }, 60); if (a.dataset.try) setTimeout(() => { $("#q").value = a.dataset.try; draw(); }, 60); };
@@ -147,7 +147,7 @@
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
     const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115, ni = h.match(/^n-([mkrh])-(\d+)$/), hb = h.match(/^hb-(\w+?)(?:-(\d+))?$/), hr = h.match(/^h-(\w+)-(\d+)(?:-(\d+))?$/), hk = (x) => x && HADITH.has(x[1]), db = h.match(/^db-(\w+)$/), wr = h.match(/^w-([A-Z]{3})(?:-(\d+))?(?:-(\d+))?$/), di = h.match(/^d-(\w+?)-(\d+)(?:-(\d+))?$/), dk = (x) => x && AHLAM.has(x[1]);
-    const ls = lesson(h), v = b ? "book" : ls ? "durs" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tawrat" ? "tawrat" : wr && TAWRAT.has(wr[1]) ? "wread" : dk(db) ? "dbook" : dk(di) ? "ditem" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "rasil", "idara", "raha", "mahfuz", "kalima", "taqwim"].includes(h) ? h : h === "tafasir" ? "tafasir" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
+    const ls = lesson(h), v = b ? "book" : ls ? "durs" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tawrat" ? "tawrat" : wr && TAWRAT.has(wr[1]) ? "wread" : dk(db) ? "dbook" : dk(di) ? "ditem" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "muallifun", "rasil", "idara", "raha", "mahfuz", "kalima", "taqwim"].includes(h) ? h : h === "tafasir" ? "tafasir" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
     if (b) { book(b); $("#bk").href = "#" + (from && at(from) ? from : S.samarrai.includes(b) ? "samarrai" : S.tabatabai.includes(b) ? "tabatabai" : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
@@ -163,6 +163,8 @@
     if (v !== "sura") QURAN.shut();
     if (v === "lib" || v === "gate") { from = h; $("#ttl").textContent = v === "lib" ? at(h)[1] : "سراج الألباب"; }
     if (v === "aqsam") aqsam();
+    if (v === "muallifun" && was !== v) FIHRIS.open(all, norm);
+    if (v === "hbook") FIHRIS.dl(hb[2] ? "" : hb[1], $("#hbD")); else FIHRIS.dl(v === "quran" && tk ? tk[1] : "", $("#tfD"));
     MUTAA.show(v);
     if (v === "rasil") TAF.open();
     if (v === "taqwim") TAQWIM.open();
@@ -172,7 +174,7 @@
     const xl = (hb || hr) && HADITH.libOf((hb || hr)[1]), vv = xl || v;
     document.querySelectorAll("#menu a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.n.split(" ").some((x) => x === vv || x === h) || (v === "book" && a.hash === $("#bk").hash)));
     if (v === "gate") dar();
-    document.title = v === "gate" ? TT : (ls ? ls[0].les[2][ls[1] - 1] + " — " : b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "kalima" ? "كلمة الشيخ — " : v === "taqwim" ? "التاريخ الهجري والمناسبات — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة سراج الألباب";
+    document.title = v === "gate" ? TT : (ls ? ls[0].les[2][ls[1] - 1] + " — " : b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "kalima" ? "كلمة الشيخ — " : v === "muallifun" ? "فهرس المؤلفين — " : v === "taqwim" ? "التاريخ الهجري والمناسبات — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة سراج الألباب";
     if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || ((was === "sura" || ((was === "nitem" || was === "hread" || was === "ditem" || was === "dbook" || was === "wread" || was === "durs") && v !== was) || (was === "hbook" && v === "hadith")) && v !== "gate") ? Y[v] || 0 : 0);
     was = v;
     if (v === "hbook") { if (was !== "hbook") $("#hbF input").value = ""; HADITH.book(hb[1], hb[2] || ""); }
@@ -191,7 +193,7 @@
   };
   // داخل التطبيق: زر «تحديث» في الشريط العلوي بدل زر التنزيل، وفحص تلقائي عند الرجوع إلى التطبيق (الشيخ: «شنو ينزل بالرابط ينزل عندي»)
   if (window.HikmaApp) {
-    $("#appB").remove();
+    $("#appB").remove(); $("#appM").remove();
     const mine = V.replace(/\D/g, ""); let tm = 0;
     $("#mnB").insertAdjacentHTML("beforebegin", '<button type="button" id="upB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M19.500 10A8 8 0 0 0 5.500 7.500M4.500 14a8 8 0 0 0 14 2.500"/></svg><span>تحديث</span></button><p id="upM" role="status" hidden></p>');
     // رقم آخر إصدار من ملف خارج مجلد المكتبة، فلا تأتي نسخته المخزونة في الهاتف أبدًا. kitab.js يكتبه
@@ -208,7 +210,7 @@
     // فحص تلقائي: بعد الفتح، وعند الرجوع إلى التطبيق، وكل دقيقة ما دام مفتوحًا، وكل عشر ثوانٍ إذا فشل الإنترنت.
     // الجديد يُفتح فورًا في الواجهة؛ ومن يقرأ أو يرفع كتابًا لا تُقطع صفحته، بل يُفتح عند رجوعه إلى الواجهة
     let ready = "", work = false, wait = 0;
-    const calm = () => Date.now() - born < 15e3 && document.body.dataset.at !== "up" || document.body.dataset.at === "gate" && !$("#q").value, born = Date.now();
+    const calm = () => !window.HKBUSY && (Date.now() - born < 15e3 && document.body.dataset.at !== "up" || document.body.dataset.at === "gate" && !$("#q").value), born = Date.now();
     const open = () => { if (ready && calm()) load(ready); };
     const auto = async () => {
       if (document.hidden || work) return;

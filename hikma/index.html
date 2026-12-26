@@ -11,14 +11,14 @@
   <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Library","name":"مكتبة سراج الألباب","alternateName":"سراج الألباب","url":"https://alaa1981q-droid.github.io/hikma/","image":"https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg","inLanguage":"ar"}</script>
   <link rel="icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=53" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=54" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=53" />
+  <link rel="stylesheet" href="styles.css?v=54" />
 </head>
 <body>
   <header id="bar">
     <div class="brand"><a href="#" class="home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l6 8.5 10-3-3 10L45 24l-8 5.5 3 10-10-3-6 8.5-6-8.5-10 3 3-10L3 24l8-5.5-3-10 10 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 18c-3-2.5-7-3-10-2.5v15c3-.5 7 0 10 2.5 3-2.5 7-3 10-2.5v-15c-3-.5-7 0-10 2.5zm0 0v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>مكتبة سراج الألباب</span></a><span class="top"><a href="#raha">استراحة القارئ</a><a href="#mahfuz">المحفوظات</a><a href="#rasil" data-say hidden>اسأل أو اقترح</a><a href="#raf" class="btn gold">ارفع كتابًا</a></span><a href="#idara" id="adm" hidden>الإدارة</a><button id="mnB" aria-expanded="false" aria-controls="menu">القائمة</button></div>
-    <nav id="menu"><a href="#" data-n="gate">الرئيسية</a><a href="#quran" data-n="quran sura">القرآن الكريم</a><a class="dsk" href="#tafasir" data-n="tafasir">التفاسير</a><a class="dsk" href="#hadith" data-n="hadith hbook hread">كتب الحديث</a><a class="dsk" href="#nahj" data-n="nahj nitem">نهج البلاغة</a><a href="#talaba" data-n="talaba">طلبة العلم</a><a href="#adiya" data-n="adiya">الأدعية والزيارات</a><a href="#ahlam" data-n="ahlam dbook ditem">تفسير الأحلام</a><a href="#aqsam" data-n="aqsam">أقسام الكتب</a><a href="#tawrat" data-n="tawrat wread" class="mob dsk">التوراة والإنجيل</a><a href="#ukhra" data-n="ukhra" data-oth hidden>مؤلفون آخرون</a><a class="dsk" href="#maktaba" data-n="maktaba">مكتبة الشيخ علاء</a><a href="#raha" data-n="raha" class="mob">استراحة القارئ</a><a href="#mahfuz" data-n="mahfuz" class="mob">المحفوظات</a><a href="#raf" data-n="up" class="mob">ارفع كتابًا</a><a href="#rasil" data-n="rasil" data-say hidden class="mob">اسأل أو اقترح</a></nav>
+    <nav id="menu"><a href="#" data-n="gate">الرئيسية</a><a href="#quran" data-n="quran sura">القرآن الكريم</a><a class="dsk" href="#tafasir" data-n="tafasir">التفاسير</a><a class="dsk" href="#hadith" data-n="hadith hbook hread">كتب الحديث</a><a class="dsk" href="#nahj" data-n="nahj nitem">نهج البلاغة</a><a class="dsk" href="#talaba" data-n="talaba">طلبة العلم</a><a class="dsk" href="#adiya" data-n="adiya">الأدعية والزيارات</a><a href="#ahlam" data-n="ahlam dbook ditem">تفسير الأحلام</a><a href="#aqsam" data-n="aqsam">أقسام الكتب</a><a href="#tawrat" data-n="tawrat wread" class="mob dsk">التوراة والإنجيل</a><a href="#ukhra" data-n="ukhra" data-oth hidden>مؤلفون آخرون</a><a class="dsk" href="#maktaba" data-n="maktaba">مكتبة الشيخ علاء</a><a href="#muallifun" data-n="muallifun" class="mob">المؤلفون</a><a href="#raha" data-n="raha" class="mob">استراحة القارئ</a><a href="#mahfuz" data-n="mahfuz" class="mob">المحفوظات</a><a href="#raf" data-n="up" class="mob">ارفع كتابًا</a><a href="https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/hikma-app/hikma.apk" data-n="" id="appM" class="mob">تطبيق الهاتف</a><a href="#rasil" data-n="rasil" data-say hidden class="mob">اسأل أو اقترح</a></nav>
   </header>
 
   <main data-v="gate lib">
@@ -72,27 +72,30 @@
   </main>
 
   <main data-v="gate" id="dar" hidden>
-    <section class="stats"><div><b>٦٢٣٦</b><span>آية مع تفسيرها</span></div><div><b>٨</b><span>تفاسير كاملة</span></div><div><b>١١</b><span>كتابًا في الحديث</span></div><div><b>٧٩٦</b><span>نصًا من النهج</span></div></section>
-    <section class="sec"><h2>ابحث في الكتب كلها</h2>
+    <section id="fresh" aria-label="جديد المكتبة" hidden></section>
+    <section class="stats dkt"><div><b>٦٢٣٦</b><span>آية مع تفسيرها</span></div><div><b>٨</b><span>تفاسير كاملة</span></div><div><b>١١</b><span>كتابًا في الحديث</span></div><div><b>٧٩٦</b><span>نصًا من النهج</span></div></section>
+    <section class="sec dkt"><h2>ابحث في الكتب كلها</h2>
       <div class="how">
         <a href="#riwaya" data-try="إنما الأعمال بالنيات"><b>رواية ومصدرها</b><p>اكتب كلمات منها، يظهر نصها والكتاب والباب والمجلد والصفحة.</p><span>جرّب: إنما الأعمال بالنيات</span></a>
         <a href="#mawdu" data-try="صلة الرحم"><b>موضوع</b><p>اكتب موضوعًا، تعرف في أي كتاب ذُكر، وفي كم موضع.</p><span>جرّب: صلة الرحم</span></a>
         <a href="#quran" data-word="النار"><b>كلمة في القرآن</b><p>اكتب كلمة، يظهر عددها وسورها وآياتها.</p><span>جرّب: النار</span></a>
       </div></section>
     <section class="ayat" id="day" hidden><small>آية اليوم</small><p class="mus"></p><a class="btn gold"></a> <button class="btn" id="dayI">بطاقة مزخرفة</button></section>
-    <section class="sec"><h2>استراحة القارئ</h2><div class="how h2c"><a href="#raha"><b>من أي سورة؟</b><p>خمس آيات، وعليك أن تعرف سورة كل واحدة. فيها مستوى سهل ومستوى صعب.</p><span>ابدأ اللعب</span></a><a href="#raha"><b>حكمة لك</b><p>حكمة من نهج البلاغة تتبدل بضغطة، وتصير بطاقة مزخرفة ترسلها.</p><span>افتح حكمتك</span></a></div></section>
-    <section class="sec"><h2>من رفوف المكتبة</h2><div id="raff"></div></section>
-    <section class="sec"><h2>تصفّح بحسب القسم</h2><div class="aq" id="aqH"></div><p class="cen mor"><a class="btn" href="#aqsam">كل الأقسام</a></p></section>
-    <section class="sec" id="qH" hidden><h2>أسئلة القرّاء</h2><div></div><p class="cen"><a class="btn gold" href="#rasil">اسأل سؤالك</a></p></section>
-    <section class="call"><h2>لا تترك كتابك حبيس الأدراج</h2><p>كم من كتاب نافع كتبه صاحبه ثم بقي بين أوراقه، فلم يقرأه أحد. انشر كتابك هنا مجانًا، ليصل إلى القارئ أينما كان، ويبقى باسمك علمًا يُنتفع به.</p><a class="btn gold big" href="#raf">ارفع كتابًا</a></section>
-    <a id="appB" href="https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/hikma-app/hikma.apk"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="16" height="26" rx="3"/><path d="M16 9v10M12 15l4 4 4-4M14 25h4"/></svg><span><b>تطبيق المكتبة للهاتف</b><small>لهواتف أندرويد. القرآن وتفسير الجلالين ونهج البلاغة تعمل بلا إنترنت.</small></span></a>
+    <section class="sec dkt"><h2>استراحة القارئ</h2><div class="how h2c"><a href="#raha"><b>من أي سورة؟</b><p>خمس آيات، وعليك أن تعرف سورة كل واحدة. فيها مستوى سهل ومستوى صعب.</p><span>ابدأ اللعب</span></a><a href="#raha"><b>حكمة لك</b><p>حكمة من نهج البلاغة تتبدل بضغطة، وتصير بطاقة مزخرفة ترسلها.</p><span>افتح حكمتك</span></a></div></section>
+    <section class="sec dkt"><h2>من رفوف المكتبة</h2><div id="raff"></div></section>
+    <section class="sec"><h2>تصفّح بحسب القسم</h2><div class="aq" id="aqH"></div><p class="cen mor"><a class="btn" href="#aqsam">كل الأقسام</a> <a class="btn" href="#muallifun">فهرس المؤلفين</a></p></section>
+    <section class="sec dkt" id="qH" hidden><h2>أسئلة القرّاء</h2><div></div><p class="cen"><a class="btn gold" href="#rasil">اسأل سؤالك</a></p></section>
+    <section class="call dkt"><h2>لا تترك كتابك حبيس الأدراج</h2><p>كم من كتاب نافع كتبه صاحبه ثم بقي بين أوراقه، فلم يقرأه أحد. انشر كتابك هنا مجانًا، ليصل إلى القارئ أينما كان، ويبقى باسمك علمًا يُنتفع به.</p><a class="btn gold big" href="#raf">ارفع كتابًا</a></section>
+    <a id="appB" class="dkt" href="https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/hikma-app/hikma.apk"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="3" width="16" height="26" rx="3"/><path d="M16 9v10M12 15l4 4 4-4M14 25h4"/></svg><span><b>تطبيق المكتبة للهاتف</b><small>لهواتف أندرويد. القرآن وتفسير الجلالين ونهج البلاغة تعمل بلا إنترنت.</small></span></a>
     <a id="kalB" href="#kalima"><b>كلمة الشيخ</b><span>الحمد لله الذي هيّأ الأسباب، وفتح لطالب العلم الأبواب، وقرّب البعيد إلى قلوب الطلاب.</span><em>اقرأ الكلمة كاملة</em></a>
-    <footer id="foot"><div><b>مكتبة سراج الألباب</b><p>مكتبة مجانية للقراءة والبحث في كتب الدين والفكر.</p></div><nav><a href="#quran">القرآن الكريم</a><a href="#tafasir">التفاسير</a><a href="#hadith">كتب الحديث</a><a href="#nahj">نهج البلاغة</a><a href="#talaba">طلبة العلم</a><a href="#tawrat">التوراة والإنجيل</a><a href="#adiya">الأدعية والزيارات</a><a href="#sira">السيرة والأخلاق</a><a href="#ahlam">تفسير الأحلام</a><a href="#qamus">معاني الكلمات</a><a href="#taqwim">التقويم والمناسبات</a></nav><nav><a class="dsk" href="#sadra">ملا صدرا</a><a class="dsk" href="#tabatabai">السيد الطباطبائي</a><a class="dsk" href="#samarrai">الدكتور السامرائي</a><a class="dsk" href="#ukhra" data-oth hidden>مؤلفون آخرون</a><a href="#maktaba">مكتبة الشيخ علاء</a><a href="kitab/">قائمة الكتب</a><a href="#kalima">كلمة الشيخ</a><a href="#sheikh">عن الشيخ</a></nav><div data-khatm></div></footer>
+    <footer id="foot"><div><b>مكتبة سراج الألباب</b><p>مكتبة مجانية للقراءة والبحث في كتب الدين والفكر.</p></div><nav><a href="#quran">القرآن الكريم</a><a href="#tafasir">التفاسير</a><a href="#hadith">كتب الحديث</a><a href="#nahj">نهج البلاغة</a><a href="#talaba">طلبة العلم</a><a href="#tawrat">التوراة والإنجيل</a><a href="#adiya">الأدعية والزيارات</a><a href="#sira">السيرة والأخلاق</a><a href="#ahlam">تفسير الأحلام</a><a href="#qamus">معاني الكلمات</a><a href="#taqwim">التقويم والمناسبات</a></nav><nav><a class="dsk" href="#sadra">ملا صدرا</a><a class="dsk" href="#tabatabai">السيد الطباطبائي</a><a class="dsk" href="#samarrai">الدكتور السامرائي</a><a class="dsk" href="#ukhra" data-oth hidden>مؤلفون آخرون</a><a href="#maktaba">مكتبة الشيخ علاء</a><a href="kitab/">قائمة الكتب</a><a href="#muallifun">فهرس المؤلفين</a><a href="#kalima">كلمة الشيخ</a><a href="#sheikh">عن الشيخ</a></nav><div data-khatm></div></footer>
   </main>
   <main class="wrap" data-v="quran" hidden>
     <a class="back" href="#">→ رجوع إلى الرئيسية</a>
     <h2 class="big" id="qT">القرآن الكريم</h2><p class="mid" id="qS"></p><p class="mid" id="qB" hidden>ولد في آمل بطبرستان سنة ٢٢٤ هـ، وتوفي في بغداد سنة ٣١٠ هـ. مفسّر ومؤرّخ، له «جامع البيان» و«تاريخ الرسل والملوك».</p>
+    <a id="alama" hidden></a>
     <a class="btn gold" id="cont" hidden></a>
+    <div class="dlb" id="tfD" hidden></div>
     <input id="sq" type="search" enterkeyhint="search" placeholder="اسم سورة، أو كلمة، أو آية" aria-label="ابحث عن سورة أو آية" autocomplete="off" />
     <p class="mid" id="sqh">اكتب أي كلمة، مثل: النار، ليظهر عددها ومواضعها. أو اكتب: الكهف، أو: البقرة ٢٥٥</p>
     <div id="suras"></div><div id="qay"></div>
@@ -121,6 +124,7 @@
     <a class="back" id="hbB" href="#hadith">→ رجوع إلى كتب الحديث</a>
     <h2 class="big" id="hbT"></h2><p class="mid" id="hbS"></p><p class="mid" id="hbA" hidden></p>
     <form id="hbF"><input type="search" placeholder="ابحث في هذا الكتاب" aria-label="ابحث في هذا الكتاب" enterkeyhint="search" autocomplete="off" /><button class="btn gold">ابحث</button></form>
+    <div class="dlb" id="hbD" hidden></div>
     <div id="hbL"></div>
     <p class="src" id="hbN"></p>
   </main>
@@ -170,6 +174,12 @@
     <a class="back" href="#">→ رجوع إلى الرئيسية</a>
     <h2 class="big">أقسام الكتب</h2><p class="mid">كل كتب المكتبة مرتبة بحسب موضوعها. <a href="kitab/">قائمة الكتب كلها</a></p>
     <div id="aq"></div>
+  </main>
+  <main class="wrap" data-v="muallifun" hidden>
+    <a class="back" href="#">→ رجوع إلى الرئيسية</a>
+    <h2 class="big">فهرس المؤلفين</h2><p class="mid">الأسماء مرتبة على الحروف، بلا «ال» ولا الألقاب. اضغط الاسم لتظهر كتبه.</p>
+    <input id="muQ" type="search" enterkeyhint="search" placeholder="اسم مؤلف أو كتاب" aria-label="ابحث عن مؤلف" autocomplete="off" />
+    <div id="muH"></div><div id="muL"></div>
   </main>
   <main class="wrap narrow" data-v="rasil" hidden>
     <a class="back" href="#">→ رجوع إلى الرئيسية</a>
@@ -278,25 +288,26 @@
     addEventListener("DOMContentLoaded", async () => {
       const v = document.querySelector('script[src^="script.js"]').src.split("v=")[1];
       for (let n = 0; localStorage.hikma_full !== v && n < 60; n++) {
-        try { const u = await HKFULL(v), at = () => document.body.dataset.at; while (at() === "up" || at() !== "gate" && Date.now() - born > 2e4) await new Promise((k) => setTimeout(k, 1000)); return location.replace(u + location.hash); } catch (e) {}
+        try { const u = await HKFULL(v), at = () => document.body.dataset.at; while (window.HKBUSY || at() === "up" || at() !== "gate" && Date.now() - born > 2e4) await new Promise((k) => setTimeout(k, 1000)); return location.replace(u + location.hash); } catch (e) {}
         await new Promise((k) => setTimeout(k, 8e3));
       }
     });
   }
   </script>
-  <script src="data.js?v=53"></script>
-  <script src="quran.js?v=53"></script>
-  <script src="nahj.js?v=53"></script>
-  <script src="hadith.js?v=53"></script>
-  <script src="mawdu.js?v=53"></script>
-  <script src="ahlam.js?v=53"></script>
-  <script src="tawrat.js?v=53"></script>
-  <script src="tafaul.js?v=53"></script>
-  <script src="maana.js?v=53"></script>
-  <script src="taqwim.js?v=53"></script>
-  <script src="mutaa.js?v=53"></script>
-  <script src="idara/idara.js?v=53"></script>
-  <script src="script.js?v=53"></script>
+  <script src="data.js?v=54"></script>
+  <script src="quran.js?v=54"></script>
+  <script src="nahj.js?v=54"></script>
+  <script src="hadith.js?v=54"></script>
+  <script src="mawdu.js?v=54"></script>
+  <script src="ahlam.js?v=54"></script>
+  <script src="tawrat.js?v=54"></script>
+  <script src="tafaul.js?v=54"></script>
+  <script src="maana.js?v=54"></script>
+  <script src="taqwim.js?v=54"></script>
+  <script src="mutaa.js?v=54"></script>
+  <script src="idara/idara.js?v=54"></script>
+  <script src="fihris.js?v=54"></script>
+  <script src="script.js?v=54"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

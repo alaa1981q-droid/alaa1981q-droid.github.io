@@ -43,7 +43,9 @@
       B.querySelector(".rdo").hidden = v === "book"; B.querySelector("#img").hidden = v === "book" || v === "durs"; B.querySelector("#sv").hidden = v === "durs"; star();
     }
     clearTimeout(mT); if (RV[v]) { const h = location.hash; if (go) setTimeout(() => seek(v), 60); else mT = setTimeout(() => location.hash === h && mark(), 2500); }
-    if (v === "gate") { const x = places()[0], C = $("#goOn"); C.hidden = !x; if (x) { C.href = x.h; C.dataset.p = +x.p || 0; C.querySelector("b").textContent = x.s; } }
+    if (v === "gate") { const w = QURAN.sign(), C = $("#goOn"); let x = places()[0]; const mine = w && Date.now() - w[2] < 35 * 864e5;
+      // علامة القارئ أولى من آخر صفحة فُتحت، شهرًا كاملًا بعد وضعها
+      C.querySelector("span").textContent = mine ? "علامتي:" : "أكمل:"; if (mine) get("quran/q.json").then((q) => { C.querySelector("b").textContent = `سورة ${q.s[w[0] - 1].n}، الآية ${ar(w[1])}`; }).catch(() => {}); if (mine) x = { h: "#q-" + w[0], p: w[1] - 1, s: "…" }; C.hidden = !x; if (x) { C.href = x.h; C.dataset.p = +x.p || 0; C.querySelector("b").textContent = x.s; } }
     if (v === "mahfuz") saved();
     if (v === "raha") rest();
   }
