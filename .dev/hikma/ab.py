@@ -64,15 +64,19 @@ def book2(n,a,b,p0,p1,first,big,small,stop='\0',fix=()):
         n0=len(L)
         for x in lines(b,p):
             if x.startswith(stop): break
-            x=tidy(re.sub(r'« ?\d{1,2} ?»','',x))
+            cut=re.search(r'[^.:] ?\( ?\d ?\)$',x);x=tidy(re.sub(r'« ?\d{1,2} ?»','',x))
             if not re.search(r'\w',x):
                 if x and L and L[-1][0]!='#' or x and L and L[-1][:3]!='###': L[-1]+=x
                 continue
             if pend:
+                g=re.match(r'(.{2,125}?)(?:[.،:](?: (.*))?)?$',x) if pend==2 else re.match(r'((?:في|فيما|أن) [^.،:]{4,125})(?:[.،:] ?(.*))?$',x) # العنوان في السطر التالي، وقد يقطعه رقم هامش
+                if g:
+                    L[-1]+=(' ' if pend==2 else ': ')+g[1].strip();prev='.';pend=2 if cut and not g[2] else 0
+                    if not g[2]: continue
+                    x=g[2]
                 pend=0
-                if len(x)<150 and not re.search(r'[.:].{25}',x): L[-1]+=': '+x.rstrip(' .:');prev='.';continue
-            if len(x)<90 and prev[-1] in '.:؟!»﴾#' and (re.match(big,x) or re.match(small,x)):
-                g=re.match(big,x);t=re.sub(r'^\[ ?(.*?) ?\]$',r'\1',re.sub('^أمّا ','',x.rstrip(' .:')));L.append(('### | ' if g else '### || ')+t);H+=1;prev='#';pend=first and len(t.split())<4
+            if len(x)<90 and (prev[-1] in '.:؟!»﴾#' or first and re.match(rf'(?:{big}|{small}).{{0,14}}$',x) and len(x.split())<5) and (re.match(big,x) or re.match(small,x)):
+                g=re.match(big,x);t=re.sub(r'^\[ ?(.*?) ?\]$',r'\1',re.sub('^أمّا ','',x.rstrip(' .:')));L.append(('### | ' if g else '### || ')+t);H+=1;prev='#';pend=int(bool(first and len(t.split())<4 and not t.startswith('حكمة')))
                 if said: L.append('# '+said);prev=said;said='';prev='قال'
                 continue
             if x in('قال:','قال :'): said='قال:';prev='.';continue
@@ -95,4 +99,7 @@ if __name__=='__main__':
         ('# المقالة الأولى في المفردات وفيها','### | المقالة الأولى في المفردات\n# وفيها'),
         ('# قال: القسم الرابع: ما يتركب من الحملية والمنفصلة وهو','### || القسم الرابع: ما يتركب من الحملية والمنفصلة\n# قال: وهو'),
         ('# قال: و أمّا الخاتمة ففيها','### | الخاتمة\n# قال: ففيها'),*QF])
-    if all(os.path.exists(f'{D}/7550_{p}.html') for p in range(1,380)): book2('1050MullaSadra.ShawahidRububiyya','1050MullaSadra',7550,3,379,1,r'المشهد ',r'الشاهد ال|الإشراق ال|الباب ال|حكمة (?:أخرى )?(?:مشرقية|عرشية|قرآنية)$')
+    if all(os.path.exists(f'{D}/7550_{p}.html') for p in range(1,380)): book2('1050MullaSadra.ShawahidRububiyya','1050MullaSadra',7550,3,379,1,r'المشهد ',r'الشاهد ال|الإشراق ال|الباب ال|حكمة (?:أخرى )?(?:مشرقية|عرشية|قرآنية)$',fix=[
+        ('# بسم الله الرحمن الرحيم الحمد لله الذي تجلى','### | مقدمة المؤلف\n# بسم الله الرحمن الرحيم الحمد لله الذي تجلى'),
+        ('# وفيه شواهد الأول: في الوجود وفيه','# وفيه شواهد:\n### || الشاهد الأول: في الوجود\n# وفيه'),
+        (' طرائق ثلاثة الطريقة الأولي',' طرائق ثلاثة\n# الطريقة الأولي')])

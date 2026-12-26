@@ -23,7 +23,7 @@ B={
 'tajrid':('0672NasirDinTusi.TajridMantiq.ShamAY0035935',[],0,0),
 'isaghuji':('0663AthirDinAbhari.Isaghuji.Wikisource',[],0,0),'sullam':('0983Akhdari.Sullam.Wikisource',[],0,0), # من ws.py
 'muzaffar':('1383Muzaffar.Mantiq.Ablibrary',[],0,0),'usul':('1383Muzaffar.UsulFiqh.Ablibrary',[],0,0),
-'qawacid':('0726CallamaHilli.QawacidJaliyya.Ablibrary',[],0,0), # من ab.py
+'qawacid':('0726CallamaHilli.QawacidJaliyya.Ablibrary',[],0,0),'shawahid':('1050MullaSadra.ShawahidRububiyya.Ablibrary',[],0,0), # من ab.py
 # الأدعية والزيارات
 'sahifa':('0786ShahidAwwal.SahifaSajjadiyya.Zaydiyya',[],r'(?<=\n)### \| AUTO الصحيفة السجادية\s+### \|\| AUTO 1:',0), # بعد تقديم الناشر
 'kafcami':('0905IbnCaliTaqiDinKafcami.Misbah.Masaha',[],0,'# ![]('),'iqbal':('0664IbnTawus.IqbalAcmal.Masaha',[],r'### \| الباب الأول فيما نذكره من فوائد شهر رمضان','### |EDITOR'),
