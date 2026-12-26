@@ -31,3 +31,4 @@ const u=(l,p)=>`  <url><loc>${l}</loc><lastmod>${day}</lastmod><changefreq>weekl
 const all=u(H,'1.0')+u(H+'kitab/','0.8')+P.map(p=>u(`${H}kitab/${p.id}/`,'0.8')).join('');let s=fs.readFileSync(R+'sitemap.xml','utf8').replace(/  <url><loc>[^<]*\/hikma\/.*\n/g,'');fs.writeFileSync(R+'sitemap.xml',s.replace('</urlset>',all+'</urlset>'));
 fs.writeFileSync(R+'hikma/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+all+'</urlset>\n'); // خاصية Search Console هي /hikma/ فتحتاج خريطتها داخلها
 console.log(P.length+1,'صفحات');
+fs.writeFileSync(R+'hikma-v.txt',fs.readFileSync(R+'hikma/index.html','utf8').match(/script\.js\?v=(\d+)/)[1]+'\n'); // رقم الإصدار لتطبيق الهاتف، خارج hikma حتى لا يُخزَّن فيه

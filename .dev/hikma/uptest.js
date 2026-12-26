@@ -1,0 +1,9 @@
+// تحديث تطبيق الهاتف: node .dev/hikma/uptest.js
+const {chromium}=require('playwright'),h=require('http'),fs=require('fs'),R=__dirname+'/../..';let ver='',bad=0,mode='ok';const ck=(n,c)=>{if(!c)bad++;console.log(c?'ok':'BAD',n)};
+const s=h.createServer((q,r)=>{const u=q.url.split('?')[0];if(u==='/hikma-v.txt'){if(mode==='fail'){r.writeHead(503);return r.end()}return r.end(ver)}const f=R+decodeURIComponent(u).replace(/\/$/,'/index.html');fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':f.endsWith('css')?'text/css':f.endsWith('html')?'text/html':f.endsWith('js')?'text/javascript':'application/octet-stream'});r.end(b)})}).listen(8896,async()=>{
+const cur=fs.readFileSync(R+'/hikma-v.txt','utf8').trim(),b=await chromium.launch();ck('رقم الملف = رقم الصفحة',fs.readFileSync(R+'/hikma/index.html','utf8').includes('script.js?v='+cur));
+const c=await b.newContext({viewport:{width:360,height:740}}),p=await c.newPage();await p.addInitScript(()=>{window.HikmaApp={ver:()=>'1',text(){},image(){}}});p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});let nav=0;p.on('framenavigated',()=>nav++);const U='http://localhost:8896/hikma/';
+ver=cur;await p.goto(U);await p.waitForTimeout(2500);ck('لا إعادة فتح بلا جديد',nav===1);await p.click('#upB');await p.waitForTimeout(500);ck('آخر إصدار',(await p.textContent('#upM')).includes('عندك آخر إصدار'));
+mode='fail';await p.click('#upB');await p.waitForTimeout(500);ck('فشل صريح',(await p.textContent('#upM')).includes('ضعيف'));mode='ok';
+ver=String(+cur+1);await p.goto(U+'?x#quran');await p.waitForTimeout(4500);ck('يفتح الجديد وحده مرة واحدة، بالصفحة نفسها',p.url().includes('?u=')&&p.url().endsWith('#quran')&&nav===3);
+await p.click('#upB');await p.waitForTimeout(1500);ck('الزر يفتح الجديد',nav===4);console.log('bad='+bad);await b.close();s.close()});

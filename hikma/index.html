@@ -11,9 +11,9 @@
   <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Library","name":"مكتبة سراج الألباب","alternateName":"سراج الألباب","url":"https://alaa1981q-droid.github.io/hikma/","image":"https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg","inLanguage":"ar"}</script>
   <link rel="icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=48" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=49" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=48" />
+  <link rel="stylesheet" href="styles.css?v=49" />
 </head>
 <body>
   <header id="bar">
@@ -72,7 +72,7 @@
   </main>
 
   <main data-v="gate" id="dar" hidden>
-    <section class="stats"><div><b>٦٢٣٦</b><span>آية مع تفسيرها</span></div><div><b>٨</b><span>تفاسير كاملة</span></div><div><b>١١</b><span>كتابًا في الحديث</span></div><div><b>٧٩٦</b><span>نصًا من نهج البلاغة</span></div></section>
+    <section class="stats"><div><b>٦٢٣٦</b><span>آية مع تفسيرها</span></div><div><b>٨</b><span>تفاسير كاملة</span></div><div><b>١١</b><span>كتابًا في الحديث</span></div><div><b>٧٩٦</b><span>نصًا من النهج</span></div></section>
     <section class="sec"><h2>ابحث في الكتب كلها</h2>
       <div class="how">
         <a href="#riwaya" data-try="إنما الأعمال بالنيات"><b>رواية ومصدرها</b><p>اكتب كلمات منها، يظهر نصها والكتاب والباب والمجلد والصفحة.</p><span>جرّب: إنما الأعمال بالنيات</span></a>
@@ -264,19 +264,19 @@
   // داخل تطبيق الهاتف: إرسال الصور عن طريق التطبيق نفسه
   if (window.HikmaApp) { navigator.canShare = () => true; navigator.share = async (d) => { const f = d.files && d.files[0]; if (!f) return HikmaApp.text(d.text || d.url || ""); const u = await new Promise((k) => { const r = new FileReader(); r.onload = () => k(r.result); r.readAsDataURL(f); }); HikmaApp.image(f.name, f.type, u.split(",")[1]); }; }
   </script>
-  <script src="data.js?v=48"></script>
-  <script src="quran.js?v=48"></script>
-  <script src="nahj.js?v=48"></script>
-  <script src="hadith.js?v=48"></script>
-  <script src="mawdu.js?v=48"></script>
-  <script src="ahlam.js?v=48"></script>
-  <script src="tawrat.js?v=48"></script>
-  <script src="tafaul.js?v=48"></script>
-  <script src="maana.js?v=48"></script>
-  <script src="taqwim.js?v=48"></script>
-  <script src="mutaa.js?v=48"></script>
-  <script src="idara/idara.js?v=48"></script>
-  <script src="script.js?v=48"></script>
+  <script src="data.js?v=49"></script>
+  <script src="quran.js?v=49"></script>
+  <script src="nahj.js?v=49"></script>
+  <script src="hadith.js?v=49"></script>
+  <script src="mawdu.js?v=49"></script>
+  <script src="ahlam.js?v=49"></script>
+  <script src="tawrat.js?v=49"></script>
+  <script src="tafaul.js?v=49"></script>
+  <script src="maana.js?v=49"></script>
+  <script src="taqwim.js?v=49"></script>
+  <script src="mutaa.js?v=49"></script>
+  <script src="idara/idara.js?v=49"></script>
+  <script src="script.js?v=49"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

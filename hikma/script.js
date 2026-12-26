@@ -194,16 +194,21 @@
     $("#appB").remove();
     const mine = V.replace(/\D/g, ""); let t0 = Date.now(), tm = 0;
     $("#mnB").insertAdjacentHTML("beforebegin", '<button type="button" id="upB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M19.500 10A8 8 0 0 0 5.500 7.500M4.500 14a8 8 0 0 0 14 2.500"/></svg><span>تحديث</span></button><p id="upM" role="status" hidden></p>');
-    const newer = async () => { const m = (await (await fetch("index.html?c=" + Date.now())).text()).match(/script\.js\?v=(\d+)/); return m && m[1] !== mine; }; // بلا إنترنت تأتي النسخة المخزونة، فلا يظهر تحديث
+    // رقم آخر إصدار من ملف خارج مجلد المكتبة، فلا تأتي نسخته المخزونة في الهاتف أبدًا. kitab.js يكتبه
+    const last = async () => { const r = await fetch("/hikma-v.txt?c=" + Date.now(), { cache: "no-store" }), t = (await r.text()).trim(); if (!r.ok || !/^\d+$/.test(t)) throw 0; return t; };
+    const newer = async () => +(await last()) > +mine;
     const load = () => location.replace(location.pathname + "?u=" + Date.now() + location.hash);
     const say = (x) => { const M = $("#upM"); M.textContent = x; M.hidden = false; clearTimeout(tm); tm = setTimeout(() => (M.hidden = true), 4500); };
     $("#upB").onclick = async () => {
       if (!navigator.onLine) return say("لا يوجد إنترنت. اتصل بالإنترنت ثم المس «تحديث».");
       const B = $("#upB"); B.classList.add("on"); say("جارٍ البحث عن الجديد…");
-      try { if (await newer()) { say("وصل إصدار جديد، يُفتح الآن…"); return load(); } say(`عندك آخر إصدار: ${ar(mine)}`); } catch (e) { say("تعذّر الفحص. حاول مرة أخرى."); }
+      try { if (await newer()) { say("وصل إصدار جديد، يُفتح الآن…"); return load(); } say(`عندك آخر إصدار: ${ar(mine)}`); } catch (e) { say("الإنترنت ضعيف الآن، ولم يكتمل الفحص. حاول بعد قليل."); }
       B.classList.remove("on");
     };
-    addEventListener("visibilitychange", async () => { if (document.hidden) { t0 = Date.now(); return; } if (Date.now() - t0 > 6e4 && navigator.onLine) try { if (await newer()) load(); } catch (e) {} });
+    // فحص تلقائي: بعد الفتح، وعند الرجوع إلى التطبيق أو عودة الإنترنت. الإصدار الواحد يُفتح وحده مرة واحدة
+    const auto = async () => { if (document.hidden) return; try { const v = await last(); if (+v > +mine && sessionStorage.hikma_up !== v) { sessionStorage.hikma_up = v; load(); } } catch (e) {} };
+    setTimeout(auto, 1500); addEventListener("online", auto);
+    addEventListener("visibilitychange", () => { if (document.hidden) t0 = Date.now(); else if (Date.now() - t0 > 2e4) auto(); });
   }
   addEventListener("hashchange", show);
   show();
