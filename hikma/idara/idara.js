@@ -1,5 +1,6 @@
 // الإدارة داخل صفحة المكتبة (#idara): زرها يظهر في جهاز المدير فقط، والمفتاح يفحصه برنامج الاستلام في كل طلب
 (function () {
+  if (top !== self) { window.IDARA = { open() {} }; return; } // لا تعمل الإدارة داخل صفحة موقع آخر
   const $ = (s) => document.querySelector(s), KEY = "hikma_key";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   let H = null, B = [], C = [], tab = "wait", busy = 0;
