@@ -116,31 +116,36 @@
   const PR = ["صلاة واحدة", "صلاتان", "صلوات", "صلاة", "صلاة"], MO = ["شهر واحد", "شهران", "أشهر", "شهرًا", "شهر"], YR = ["سنة واحدة", "سنتان", "سنوات", "سنة", "سنة"];
   const span = (d) => { const y = Math.floor(d / 365), m = Math.floor((d % 365) / 30), r = (d % 365) % 30; return [y && N(y, YR), m && N(m, MO), r && N(r, DAY)].filter(Boolean).join(" و"); };
   const FD = [["شهر", 30], ["شهران", 60], ["٣ أشهر", 90], ["٦ أشهر", 180], ["سنة", 365], ["سنتان", 730]];
-  const each = (n) => { const a = Math.floor(n / 5), b = n % 5; return a ? `مع كل صلاة من صلوات اليوم ${N(a, PR)} قضاء${b ? `، ثم ${b === 1 ? "واحدة زيادة" : N(b, PR) + " زيادة"}` : ""}` : `${N(n, PR)} قضاء موزّعة على اليوم`; };
+  const TM = ["مرة واحدة", "مرتين", "مرات", "مرة", "مرة"], HR = ["ساعة", "ساعتان", "ساعات", "ساعة", "ساعة"], MN = ["دقيقة", "دقيقتان", "دقائق", "دقيقة", "دقيقة"];
+  // الخطة رقم واحد k: كم مرة يقضي مع كل صلاة. والسالب: يوم كامل كل كذا يوم. يُقرّب إلى الأقل إذا لم يزد الوقت على ٥٪
+  const pickK = (D, P) => { const f = Math.floor(D / P); return f ? (D / f <= P * 1.05 ? f : f + 1) : Math.floor(P / D) > 1 ? -Math.floor(P / D) : 1; };
+  const fin = (D, k) => (k > 0 ? Math.ceil(D / k) : D * -k);
+  const say = (k) => (k > 0 ? `مع كل صلاة ${N(k, TM)} قضاء` : `يوم كامل كل ${N(-k, ["يوم", "يومين", "أيام", "يومًا", "يوم"])}`);
   const inp = (id, l, v) => `<label>${l}<input id="${id}" inputmode="numeric" maxlength="4" autocomplete="off" value="${ar(v)}"></label>`;
   const val = (id) => +en($("#" + id).value) || 0;
-  let W = { y: 1, m: 0, d: 0, p: 3, u: 30, c: 5, g: 0 };
+  let W = { y: 1, m: 0, d: 0, p: 3, u: 30, c: 1, g: 0 };
   function calc() {
     return `${mem("q") ? '<div id="mqk"></div>' : ""}<form id="mqf"><fieldset><legend>كم عليك من الصلاة؟</legend>${inp("qy", "سنوات", W.y)}${inp("qm", "أشهر", W.m)}${inp("qd", "أيام", W.d)}</fieldset>
-      <fieldset><legend>${W.g ? "كم صلاة قضاء تستطيع كل يوم؟" : "في كم من الوقت تريد أن تقضيها؟"}</legend>${W.g ? inp("qc", "صلاة كل يوم", W.c) : inp("qp", "المدة", W.p) + `<label>النوع<select id="mqu">${[["يوم", 1], ["شهر", 30], ["سنة", 365]].map((x) => `<option value="${x[1]}"${x[1] === W.u ? " selected" : ""}>${x[0]}</option>`).join("")}</select></label>`}</fieldset>
-      <p class="cen"><button type="button" class="lnk" id="mqg">${W.g ? "أعرف المدة، وأريد عدد الصلوات" : "أعرف كم أستطيع كل يوم، وأريد المدة"}</button></p></form><div id="mqr" aria-live="polite"></div>${mem("q") ? "" : '<div id="mqk"></div>'}`;
+      <fieldset><legend>${W.g ? "كم مرة تقضي مع كل صلاة؟" : "في كم من الوقت تريد أن تقضيها؟"}</legend>${W.g ? inp("qc", "مرات القضاء", W.c) : inp("qp", "المدة", W.p) + `<label>النوع<select id="mqu">${[["يوم", 1], ["شهر", 30], ["سنة", 365]].map((x) => `<option value="${x[1]}"${x[1] === W.u ? " selected" : ""}>${x[0]}</option>`).join("")}</select></label>`}</fieldset>
+      <p class="cen"><button type="button" class="lnk" id="mqg">${W.g ? "أختار المدة بنفسي" : "أختار كم أقضي مع كل صلاة"}</button></p></form><div id="mqr" aria-live="polite"></div>${mem("q") ? "" : '<div id="mqk"></div>'}`;
   }
   function res() {
     ["y", "m", "d"].forEach((k) => (W[k] = val("q" + k))); if (W.g) W.c = val("qc"); else { W.p = val("qp"); W.u = +$("#mqu").value; }
-    const D = W.y * 365 + W.m * 30 + W.d, T = D * 5, R = $("#mqr"), P = W.p * W.u, n = W.g ? W.c : P ? Math.ceil(T / P) : 0; W.D = D; W.n = n;
-    if (!D || !n) { R.innerHTML = `<p class="mid">${D ? "اكتب الخانة الثانية." : "اكتب ما عليك في الخانات الأولى."}</p>`; return; }
-    const days = Math.ceil(T / n), rk = Math.round(n * 17 / 5), h = rk * 2, tm = h < 60 ? N(h, ["دقيقة", "دقيقتان", "دقائق", "دقيقة", "دقيقة"]) : `${N(Math.floor(h / 60), ["ساعة", "ساعتان", "ساعات", "ساعة", "ساعة"])}${h % 60 ? " و" + N(h % 60, ["دقيقة", "دقيقتان", "دقائق", "دقيقة", "دقيقة"]) : ""}`;
-    const rare = !W.g && T < P;
-    R.innerHTML = `<section class="qres"><small>عليك ${N(T, PR)}</small>${W.g ? `<h3>تنتهي في ${span(days)}</h3><p>${each(n)}.</p>` : rare ? `<h3>صلاة واحدة كل ${N(Math.floor(P / T), DAY)}</h3>` : `<h3>كل يوم ${N(n, PR)} قضاء</h3><p>أي ${each(n)}.</p>`}
-      ${rare ? "" : `<p>${h > 960 ? "هذا أكثر مما يتسع له اليوم. اختر مدة أطول." : `وهي نحو ${N(rk, ["ركعة", "ركعتين", "ركعات", "ركعة", "ركعة"])} في اليوم. الوقت التقريبي: ${tm}، إذا قدّرنا الركعة بدقيقتين.`}</p><p>إذا بدأت اليوم تنتهي إن شاء الله يوم ${date(day() + days - 1)}.</p>`}${h > 960 || rare ? "" : '<button type="button" class="btn gold" id="mqs">ابدأ وتابع ما بقي عليك</button>'}</section>
-      <table class="mtb qtb"><caption>ولو اخترت مدة أخرى</caption><tr><th>المدة</th><th>كل يوم</th></tr>${FD.map((x) => `<tr><td>${x[0]}</td><td>${x[1] > T ? "أقل من صلاة" : N(Math.ceil(T / x[1]), PR)}</td></tr>`).join("")}</table>`;
+    const D = W.y * 365 + W.m * 30 + W.d, R = $("#mqr"), P = W.p * W.u, k = D && (W.g ? W.c : P ? pickK(D, P) : 0);
+    if (!D || !k) { R.innerHTML = `<p class="mid">${D ? "اكتب الخانة الثانية." : "اكتب ما عليك في الخانات الأولى."}</p>`; return; }
+    const days = fin(D, k), n = k > 0 ? k * 5 : 5 / -k, h = Math.max(k, 1) * 34, tm = h < 60 ? N(h, MN) : N(Math.floor(h / 60), HR) + (h % 60 ? " و" + N(h % 60, MN) : ""), big = h > 960;
+    R.innerHTML = `<section class="qres">${big ? `<h3>هذه المدة قصيرة جدًا</h3><p>لا يتسع اليوم لهذا العدد من الصلاة. اختر مدة أطول.</p>` : `${k > 0 ? `<h3>مع كل صلاة تصلّيها، صلِّ مثلها ${N(k, TM)} قضاء</h3>
+      <table class="mtb q3"><tr><th>الصلاة</th><th>صلاة اليوم</th><th>ثم القضاء</th></tr>${F5.map((x) => `<tr><td>${x[0]}</td><td>مرة واحدة</td><td>${x[0]} ${N(k, TM)}</td></tr>`).join("")}</table>` : `<h3>كل ${N(-k, ["يوم", "يومين", "أيام", "يومًا", "يوم"])}، اقضِ صلاة يوم واحد</h3><p>أي: الصبح والظهر والعصر والمغرب والعشاء، كل واحدة مرة.</p>`}
+      <p>افعل هذا ${k > 0 ? "كل يوم" : "بانتظام"}، فتنتهي بعد <b>${span(days)}</b> إن شاء الله، يوم ${date(day() + days - 1)}.</p><p class="wen">يأخذ القضاء نحو ${tm} ${k > 0 ? "في اليوم" : "في كل مرة"}.</p>
+      ${!W.g && k > 1 && fin(D, k - 1) > P * 1.05 ? `<p>وإذا كان هذا كثيرًا عليك: ${N(k - 1, TM)} مع كل صلاة، وتنتهي بعد ${span(fin(D, k - 1))}.</p>` : ""}<button type="button" class="btn gold" id="mqs">ابدأ وتابع ما بقي عليك</button>`}</section>
+      <table class="mtb qtb"><caption>ولو اخترت مدة أخرى</caption><tr><th>المدة</th><th>القضاء</th></tr>${FD.map((x) => { const y = pickK(D, x[1]); return `<tr><td>${x[0]}</td><td>${y * 34 > 960 ? "لا يتسع اليوم" : say(y)}</td></tr>`; }).join("")}</table>`;
     if ($("#mqs")) $("#mqs").onclick = (e) => { const o = mem("q"); if (o && o.h && o.h.length) { if (o.D === D) { o.n = n; mem("q", o); track(); $("#mqk").scrollIntoView({ behavior: "smooth", block: "start" }); return; } if (!e.target.dataset.s) { e.target.dataset.s = 1; e.target.textContent = "عندك متابعة سابقة. اضغط مرة ثانية لتبدأ من جديد"; return; } } mem("q", { D, n, l: [D, D, D, D, D], h: [] }); track(); $("#mqk").scrollIntoView({ behavior: "smooth", block: "start" }); };
   }
   let sure = 0;
   function track() {
     const B = $("#mqk"), q = mem("q"); sure = 0; if (!q || !(q.D > 0) || !Array.isArray(q.l) || q.l.length !== 5) { B.innerHTML = ""; return; }
     const left = q.l.reduce((a, b) => a + b, 0), pc = Math.floor((1 - left / q.D / 5) * 100);
-    B.innerHTML = `<section class="qtr"><h3>${left ? "بقي عليك " + N(left, PR) : "أتممت القضاء، تقبّل الله منك"}</h3><div class="wbr" role="img" aria-label="أنجزت ${ar(pc)} بالمئة"><i style="width:${pc}%"></i></div>${left ? `<p>كلما صلّيت صلاة قضاء فالمس اسمها. خطتك كل يوم: ${N(q.n, PR)}، وتنتهي بهذا بعد ${span(Math.ceil(left / q.n))}.</p><div class="q5">${F5.map((x, i) => `<button type="button" data-q5="${i}"${q.l[i] ? "" : " disabled"}><b>${x[0]}</b><span>بقي ${ar(q.l[i])}</span></button>`).join("")}</div><p class="cen"><button type="button" class="btn" data-q5="a">قضيت يومًا كاملًا (الخمس)</button></p>` : ""}<p class="cen">${q.h && q.h.length ? '<button type="button" class="btn" data-q5="u">تراجع</button> ' : ""}<button type="button" class="btn" data-q5="x">امسح المتابعة</button></p></section>`;
+    B.innerHTML = `<section class="qtr"><h3>${left ? "بقي عليك " + N(left, PR) : "أتممت القضاء، تقبّل الله منك"}</h3><div class="wbr" role="img" aria-label="أنجزت ${ar(pc)} بالمئة"><i style="width:${pc}%"></i></div>${left ? `<p>كلما صلّيت صلاة قضاء فالمس اسمها. خطتك: ${q.n % 5 && q.n > 1 ? N(q.n, PR) + " كل يوم" : say(q.n >= 5 ? q.n / 5 : -Math.round(5 / q.n))}، وتنتهي بهذا بعد ${span(Math.ceil(left / q.n))}.</p><div class="q5">${F5.map((x, i) => `<button type="button" data-q5="${i}"${q.l[i] ? "" : " disabled"}><b>${x[0]}</b><span>بقي ${ar(q.l[i])}</span></button>`).join("")}</div><p class="cen"><button type="button" class="btn" data-q5="a">قضيت يومًا كاملًا (الخمس)</button></p>` : ""}<p class="cen">${q.h && q.h.length ? '<button type="button" class="btn" data-q5="u">تراجع</button> ' : ""}<button type="button" class="btn" data-q5="x">امسح المتابعة</button></p></section>`;
   }
 
   let sec = "";
@@ -149,7 +154,7 @@
     $("#msK").href = sec ? "#musalli" : "#"; $("#msK").textContent = sec ? "→ رجوع إلى صفحة المصلّي" : "→ رجوع إلى الرئيسية"; $("#msT").textContent = SEC[sec] || "المصلّي";
     if (!sec) { M.innerHTML = `<p class="mid">تعلّم الوضوء والصلاة خطوة خطوة، واعرف النوافل، واحسب ما عليك من قضاء.</p>${pick("تتعلّم على فقه من؟")}<div class="mhb">${Object.keys(SEC).map((k) => `<a href="#musalli-${k}"${k === "k" ? ' class="g"' : ""}><b>${SEC[k]}</b><span>${SUB[k]}</span></a>`).join("")}</div>${five()}`; return; }
     if (need && !im) { M.innerHTML = pick("اختر أولًا: تتعلّم على فقه من؟"); return; }
-    const s = sec, H = s === "w" || s === "s" ? await steps(s) : s === "n" ? naf() : s === "t" ? oth() : calc() + (im ? Qs("أحكام القضاء من كتب الفقه", IM[im].q, IM[im].q2) : "") + '<p class="mid">السنة هنا ٣٦٥ يومًا والشهر ٣٠ يومًا. وإذا كنت لا تعرف العدد بالضبط، أو كان في الأيام عذر لا يجب معه القضاء، فاسأل العالم الذي ترجع إليه.</p>';
+    const s = sec, H = s === "w" || s === "s" ? await steps(s) : s === "n" ? naf() : s === "t" ? oth() : calc() + (im ? Qs("أحكام القضاء من كتب الفقه", IM[im].q, IM[im].q2) : "") + '<p class="mid">يمكنك أيضًا أن تقضي يومًا بعد يوم بالترتيب: الصبح ثم الظهر ثم العصر ثم المغرب ثم العشاء، والعدد نفسه. وقد يلزم الترتيب عند بعض الفقهاء، فاسأل العالم الذي ترجع إليه. السنة هنا ٣٦٥ يومًا والشهر ٣٠ يومًا. وإذا كنت لا تعرف العدد بالضبط، أو كان في الأيام عذر لا يجب معه القضاء، فاسأله أيضًا.</p>';
     if (s !== sec) return;
     M.innerHTML = (need ? `<p class="mwh">على فقه ${IM[im].g || IM[im].n} <button type="button" class="lnk" data-im="0">تغيير</button></p>` : "") + H; wireQ();
     if (s === "k") { res(); track(); }
