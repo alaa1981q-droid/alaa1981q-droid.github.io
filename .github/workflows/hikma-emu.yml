@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: a86b959, path: old, fetch-depth: 0 }
+        with: { ref: a86b95921b6bd6dbb4faf4a6d7698f9cc63634a9, path: old }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
