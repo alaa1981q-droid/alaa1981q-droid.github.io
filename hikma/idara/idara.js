@@ -41,10 +41,11 @@
     msg(L.length ? "" : { wait: "لا يوجد كتاب ينتظر المراجعة.", ok: "لا يوجد كتاب منشور للزوار بعد.", back: "لا يوجد كتاب مُرجَع." }[tab]);
     $("#list").innerHTML = L.map((b) => `<form class="card" data-id="${esc(b.id)}">
       <small>${new Date(b.t).toLocaleDateString("ar-IQ")}، ${(b.size / 1048576).toFixed(1)} ميغابايت، ${b.me ? "رفعه المؤلف نفسه" : "رفعه شخص لمؤلف آخر"}${b.st === "ok" ? (/^kutub-/.test(b.f) ? "، ✅ في مكانه الدائم" : "، ⏳ ينتقل إلى مكانه الدائم") : ""}</small>
-      ${b.st === "wait" ? `<label><span>العنوان</span><input name="title" maxlength="100" value="${esc(b.title)}"></label>
+      ${b.st !== "back" ? `${b.st === "ok" ? `<b>${esc(b.title)}</b><span>${esc(b.author)}، ${esc(FUNUN.name(b.cat))}</span><details><summary>غيّر قسمه أو بياناته</summary>` : ""}<label><span>العنوان</span><input name="title" maxlength="100" value="${esc(b.title)}"></label>
       <label><span>المؤلف</span><input name="author" maxlength="60" value="${esc(b.author)}"></label>
-      <label><span>القسم</span><select name="cat">${[...new Set([...SITE.cats, b.cat])].map((c) => `<option${c === b.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
-      <label><span>النبذة</span><textarea name="desc" rows="2" maxlength="300">${esc(b.desc)}</textarea></label>`
+      <label><span>القسم (اختاره صاحب الكتاب، ولك أن تغيّره)</span><select name="cat">${FUNUN.options(b.cat, '<option value="+">＋ قسم جديد…</option>')}</select></label>
+      <label hidden><span>اسم القسم الجديد</span><input name="nc" maxlength="30" placeholder="مثال: علم الآثار"></label>
+      <label><span>النبذة</span><textarea name="desc" rows="2" maxlength="300">${esc(b.desc)}</textarea></label>${b.st === "ok" ? '<button class="btn gold" data-do="ok">احفظ التعديل</button></details>' : ""}`
       : `<b>${esc(b.title)}</b><span>${esc(b.author)}، ${esc(b.cat)}</span>${b.note ? `<span>ملاحظتك: ${esc(b.note)}</span>` : ""}`}
       <div class="acts">${b.f ? `<a class="btn" href="${/^kutub-/.test(b.f) ? SITE.gh + esc(b.f) : `https://drive.google.com/file/d/${encodeURIComponent(b.f)}/view`}" target="_blank" rel="noopener">اقرأ الكتاب</a>` : ""}
       ${b.st === "wait" ? '<button class="btn gold" data-do="ok">موافق، انشره</button><button class="btn" data-ask="back">أرجعه</button>' : ""}
@@ -54,7 +55,7 @@
   // الرسائل والتعليقات: الجديدة أولًا
   function says() {
     msg(C.length ? "" : "لا توجد رسائل بعد.");
-    const bk = (i) => { const b = SITE.books.concat(SITE.samarrai).find((x) => x.id === i) || B.find((x) => "z" + x.id === i); return b ? " على كتاب «" + esc(b.title) + "»" : ""; };
+    const bk = (i) => { const b = SITE.books.concat(SITE.samarrai, SITE.tabatabai, SITE.haydari).find((x) => x.id === i) || B.find((x) => "z" + x.id === i); return b ? " على كتاب «" + esc(b.title) + "»" : ""; };
     $("#list").innerHTML = [...C.filter((m) => m.st === "wait"), ...C.filter((m) => m.st !== "wait")].map((m) => `<form class="card" data-id="${esc(m.id)}" data-msg="1">
       <small>${{ c: "تعليق", s: "سؤال", m: "اقتراح", i: "رسالة لك" }[m.k] || ""}${m.b ? bk(m.b) : ""}، ${m.n ? esc(m.n) : "بلا اسم"}، ${new Date(m.t).toLocaleDateString("ar-IQ")}${{ ok: "، ✅ منشور", done: "، تمّ" }[m.st] || ""}</small>
       <b>${esc(m.x)}</b>
@@ -81,6 +82,7 @@
   document.querySelector("#tabs").onclick = (e) => { const t = e.target.dataset.t; if (t) { tab = t; draw(); } };
   $("#re").onclick = (e) => { e.preventDefault(); load(); };
   $("#list").onsubmit = (e) => e.preventDefault();
+  $("#list").onchange = (e) => { if (e.target.name === "cat") { const i = e.target.form.nc; i.closest("label").hidden = e.target.value !== "+"; if (e.target.value === "+") i.focus(); } };
   $("#list").onclick = async (e) => {
     const t = e.target.closest("button"); if (!t || busy) return;
     const F = t.closest("form"), A = F.querySelector(".ask"), k = t.dataset.ask;
@@ -92,13 +94,15 @@
     }
     if ("x" in t.dataset) { A.hidden = true; return; }
     if (!t.dataset.do) return;
+    const nw = F.cat && F.cat.value === "+", ed = tab === "ok" && t.dataset.do === "ok";
+    if (nw && t.dataset.do === "ok" && F.nc.value.trim().length < 2) { msg("اكتب اسم القسم الجديد."); return F.nc.focus(); }
     busy = 1; F.style.opacity = 0.5; msg("لحظة…");
     const M = F.dataset.msg, o = { a: M ? "msg" : "do", id: F.dataset.id, st: t.dataset.do };
-    ["title", "author", "cat", "desc", "note", "r"].forEach((n) => { if (F[n] && F[n].value !== undefined) o[n] = F[n].value; });
+    ["title", "author", "cat", "desc", "note", "r"].forEach((n) => { if (F[n] && F[n].value !== undefined) o[n] = F[n].value; }); if (nw) o.cat = F.nc.value.trim();
     try {
       const r = await call(o);
       if (r.er) { F.style.opacity = 1; msg("لم يتمّ. اضغط «حدّث» ثم أعد المحاولة."); }
-      else { dispatchEvent(new Event("hikma-list")); await load(); if (tab) msg(M ? { ok: "✅ نُشر للزوار.", done: "✅ وصل ردّك لصاحبه.", no: "✅ حُذفت الرسالة." }[o.st] : { ok: "✅ نُشر الكتاب في المكتبة.", back: "✅ أُرجِع الكتاب، وتظهر ملاحظتك لصاحبه.", no: "✅ حُذف الكتاب.", wait: "✅ توقف نشر الكتاب." }[o.st]); }
+      else { dispatchEvent(new Event("hikma-list")); await load(); if (tab) msg(M ? { ok: "✅ نُشر للزوار.", done: "✅ وصل ردّك لصاحبه.", no: "✅ حُذفت الرسالة." }[o.st] : { ok: ed ? "✅ حُفظ التعديل، والكتاب الآن في " + FUNUN.name(o.cat) + "." : "✅ نُشر الكتاب في " + FUNUN.name(o.cat || "") + ".", back: "✅ أُرجِع الكتاب، وتظهر ملاحظتك لصاحبه.", no: "✅ حُذف الكتاب.", wait: "✅ توقف نشر الكتاب." }[o.st]); }
     } catch (x) { F.style.opacity = 1; msg("تعذّر الاتصال. تأكد من الإنترنت."); }
     busy = 0;
   };
