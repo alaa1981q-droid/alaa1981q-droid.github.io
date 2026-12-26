@@ -96,7 +96,7 @@
       const c = kit(I, i), near = (d) => { let j = i + d; while (I[j] && I[j][4] < 0) j += d; return I[j] ? `<a class="btn" href="#h-${k}-${j}">${d < 0 ? "→ السابق" : "التالي ←"}</a>` : "<span></span>"; };
       $("#hR").href = `#hb-${k}-${c}`; let n = -1;
       W.innerHTML = `<h2>${esc(ar(name(I, i)))}</h2><h3>${b[1]}${c !== i ? "، " + esc(ar(I[c][1])) : ""}${x[3] ? "، " + vp(x[2], x[3]) : ""}</h3>${T.map((t) => typeof t === "number" ? `<p class="pg">صفحة ${ar(t)}</p>` : `<p${++n === p ? ' class="on"' : ""}>${esc(t)}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
-      document.title = `${name(I, i)} — ${b[1]} — مكتبة نور الحكمة`;
+      document.title = `${name(I, i)} — ${b[1]} — مكتبة سراج الألباب`;
       const o = W.querySelector(".on"); if (o) scrollBy(0, o.getBoundingClientRect().top - $("#bar").offsetHeight - 40);
     } catch (e) { if (location.hash === here) W.innerHTML = ERR; }
   }

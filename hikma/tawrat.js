@@ -32,14 +32,14 @@
 
   async function read(k, c, v) {
     const W = $("#wT"), b = of(k), here = location.hash; $("#wB").href = c ? "#w-" + k : "#tawrat"; $("#wB").textContent = c ? "→ رجوع إلى " + b[1] : "→ رجوع إلى التوراة والإنجيل";
-    if (!c) { W.innerHTML = `<h2>${b[1]}</h2><h3>${G[b[3]]}، اختر الأصحاح</h3><div class="wc">${Array.from({ length: b[2] }, (_, i) => `<a href="#w-${k}-${i + 1}">${ar(i + 1)}</a>`).join("")}</div>`; document.title = `${b[1]} — مكتبة نور الحكمة`; return; }
+    if (!c) { W.innerHTML = `<h2>${b[1]}</h2><h3>${G[b[3]]}، اختر الأصحاح</h3><div class="wc">${Array.from({ length: b[2] }, (_, i) => `<a href="#w-${k}-${i + 1}">${ar(i + 1)}</a>`).join("")}</div>`; document.title = `${b[1]} — مكتبة سراج الألباب`; return; }
     W.innerHTML = WAIT;
     try {
       const T = (await get(k))[c - 1]; if (location.hash !== here) return;
       if (!T) { W.innerHTML = '<p class="wait">هذا الأصحاح غير موجود.</p>'; return; }
       let n = 0; const i = B.indexOf(b), go = (d) => { const x = c + d, o = x < 1 ? B[i - 1] : x > b[2] ? B[i + 1] : b; return o ? `<a class="btn" href="#w-${o[0]}-${x < 1 ? o[2] : x > b[2] ? 1 : x}">${d < 0 ? "→ السابق" : "التالي ←"}</a>` : "<span></span>"; };
       W.innerHTML = `<h2>الأصحاح ${ar(c)}</h2><h3>${b[1]}</h3>${T.map((x) => x[0] === "#" ? `<h4>${esc(x.slice(1))}</h4>` : `<p${++n === v ? ' class="on"' : ""}><i>${ar(n)}</i> ${esc(x)}</p>`).join("")}<div class="nx">${go(-1)}${go(1)}</div>`;
-      document.title = `${b[1]}، الأصحاح ${ar(c)} — مكتبة نور الحكمة`;
+      document.title = `${b[1]}، الأصحاح ${ar(c)} — مكتبة سراج الألباب`;
       const o = W.querySelector(".on"); if (o) scrollTo(0, o.getBoundingClientRect().top + scrollY - $("#bar").offsetHeight - 30);
     } catch (e) { if (location.hash === here) W.innerHTML = ERR; }
   }

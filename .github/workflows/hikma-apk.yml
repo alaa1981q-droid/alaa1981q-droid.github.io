@@ -1,4 +1,4 @@
-name: Build «نور الحكمة» APK
+name: Build «سراج الألباب» APK
 # محتوى المكتبة يصل للهاتف وحده من الموقع، فلا نبني نسخة جديدة إلا إذا تغيّر التطبيق نفسه أو طُلب يدويًا.
 # المفتاح: يُصنع مرة واحدة ويُحفظ مشفّرًا بالسر MUSAFIR_KEY_PASS (نفس سر «أنا مسافر»). 🛑 لا يُحذف hikma.jks.enc، وإلا لا تتحدّث النسخ المثبّتة.
 on:
@@ -44,4 +44,4 @@ jobs:
           rm -f android-hikma/app/hikma.jks
           cp android-hikma/app/build/outputs/apk/release/app-release.apk hikma.apk
           gh release delete hikma-app --yes --cleanup-tag || true
-          gh release create hikma-app hikma.apk --title "مكتبة نور الحكمة - تطبيق أندرويد" --notes "حمّل ملف hikma.apk وثبّته على هاتف أندرويد."
+          gh release create hikma-app hikma.apk --title "مكتبة سراج الألباب - تطبيق أندرويد" --notes "حمّل ملف hikma.apk وثبّته على هاتف أندرويد."

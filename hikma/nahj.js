@@ -34,7 +34,7 @@
       if (!x) { W.innerHTML = '<p class="wait">هذا الرقم غير موجود.</p>'; return; }
       const go = (i, t) => D[i - 1] ? `<a class="btn" href="#n-${k}-${i}">${t}</a>` : "<span></span>";
       W.innerHTML = `<h2>${name(k, n - 1)}</h2>${k === "m" ? "" : `<h3>${esc(x[0])}</h3>`}${x[1].map((p) => `<p>${esc(p)}</p>`).join("")}<div class="nx">${go(n - 1, "→ السابقة")}${go(n + 1, "التالية ←")}</div>`;
-      document.title = name(k, n - 1) + " — نهج البلاغة — مكتبة نور الحكمة";
+      document.title = name(k, n - 1) + " — نهج البلاغة — مكتبة سراج الألباب";
     } catch (e) { if (location.hash === here) W.innerHTML = ERR; }
   }
   window.NAHJ = {

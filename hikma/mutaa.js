@@ -81,7 +81,7 @@
     let z = 78, L, lh; for (; z > 24; z -= 2) { g.font = `${z}px ${f}, serif`; L = wrap(x.t, W - 270); lh = z * (x.q ? 2.05 : 1.75); if (L.length * lh < 760) break; }
     g.fillStyle = ink; const y0 = 665 - (L.length - 1) * lh / 2; L.forEach((l, i) => g.fillText(l, W / 2, y0 + i * lh));
     g.fillStyle = ttl; g.font = "700 38px Amiri, serif"; const R = wrap(x.s, W - 420).slice(0, 2); R.forEach((l, i) => g.fillText(l, W / 2, 1140 + i * 48 - (R.length - 1) * 24));
-    g.fillStyle = soft; g.font = "700 30px Amiri, serif"; g.fillText("مكتبة نور الحكمة", W / 2, 1222);
+    g.fillStyle = soft; g.font = "700 30px Amiri, serif"; g.fillText("مكتبة سراج الألباب", W / 2, 1222);
     return c;
   }
   const D = document.createElement("dialog"); D.id = "bt"; document.body.append(D);

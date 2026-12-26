@@ -16,7 +16,7 @@
   const count = (b) => { const n = b.parts.length, v = /مجلّد/.test(b.parts[0][0]); return n === 1 ? "" : n === 2 ? (v ? "مجلّدان" : "جزءان") : ar(n) + (v ? " مجلّدات" : " أجزاء"); };
 
   // المكتبات: كل مكتبة لها عنوان في الرابط، والبحث يشمل الكل
-  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "مكتبة نور الحكمة"], riwaya: ["riw", "ابحث عن رواية"], mawdu: ["mwd", "ابحث عن موضوع"], ahlam: ["hlm", "تفسير الأحلام"], talaba: ["ilm", "مكتبة طلبة العلم"], adiya: ["dua", "الأدعية والزيارات"], sadra: ["sdr", "مكتبة ملا صدرا"], tabatabai: ["tbt", "مكتبة السيد الطباطبائي"] };
+  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "مكتبة سراج الألباب"], riwaya: ["riw", "ابحث عن رواية"], mawdu: ["mwd", "ابحث عن موضوع"], ahlam: ["hlm", "تفسير الأحلام"], talaba: ["ilm", "مكتبة طلبة العلم"], adiya: ["dua", "الأدعية والزيارات"], sadra: ["sdr", "مكتبة ملا صدرا"], tabatabai: ["tbt", "مكتبة السيد الطباطبائي"] };
   const dec = (x) => { try { return decodeURIComponent(x); } catch (e) { return x; } }, enc = encodeURIComponent;
   // #qism-<قسم> و #m-<مؤلف له مكتبة باسمه>
   const at = (h) => LIBS[h] || (h.startsWith("qism-") ? ["cat", dec(h.slice(5))] : h.startsWith("m-") ? ["auth", dec(h.slice(2))] : null);
@@ -161,7 +161,7 @@
     if (v === "tawrat") { if (was !== "wread") $("#wq").value = ""; TAWRAT.find(); }
     if (v === "nahj") { if (was !== "nitem") $("#nq").value = ""; NAHJ.list(norm); }
     if (v !== "sura") QURAN.shut();
-    if (v === "lib" || v === "gate") { from = h; $("#ttl").textContent = v === "lib" ? at(h)[1] : "نور الحكمة"; }
+    if (v === "lib" || v === "gate") { from = h; $("#ttl").textContent = v === "lib" ? at(h)[1] : "سراج الألباب"; }
     if (v === "aqsam") aqsam();
     MUTAA.show(v);
     if (v === "rasil") TAF.open();
@@ -171,7 +171,7 @@
     const xl = (hb || hr) && HADITH.libOf((hb || hr)[1]), vv = xl || v;
     document.querySelectorAll("#menu a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.n.split(" ").some((x) => x === vv || x === h) || (v === "book" && a.hash === $("#bk").hash)));
     if (v === "gate") dar();
-    document.title = v === "gate" ? TT : (ls ? ls[0].les[2][ls[1] - 1] + " — " : b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "kalima" ? "كلمة الشيخ — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة نور الحكمة";
+    document.title = v === "gate" ? TT : (ls ? ls[0].les[2][ls[1] - 1] + " — " : b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "kalima" ? "كلمة الشيخ — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة سراج الألباب";
     if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || ((was === "sura" || ((was === "nitem" || was === "hread" || was === "ditem" || was === "dbook" || was === "wread" || was === "durs") && v !== was) || (was === "hbook" && v === "hadith")) && v !== "gate") ? Y[v] || 0 : 0);
     was = v;
     if (v === "hbook") { if (was !== "hbook") $("#hbF input").value = ""; HADITH.book(hb[1], hb[2] || ""); }

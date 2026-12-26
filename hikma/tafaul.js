@@ -35,7 +35,7 @@
   /* بيانات الكتاب وصيغة الإحالة إليه */
   function data(b, n) {
     const who = b.author || b.by.replace(/^(تأليف|إعداد) /, "");
-    const ref = `${who}، ${b.title}، مكتبة نور الحكمة، ${HOME}#k-${b.id}`;
+    const ref = `${who}، ${b.title}، مكتبة سراج الألباب، ${HOME}#k-${b.id}`;
     data.ref = ref;
     return `<dl class="inf"><div><dt>${/^إعداد/.test(b.by) ? "إعداد" : "المؤلف"}</dt><dd>${esc(who)}</dd></div><div><dt>القسم</dt><dd><a href="#qism-${encodeURIComponent(b.cat)}">${esc(b.cat)}</a></dd></div>${n ? `<div><dt>الأجزاء</dt><dd>${n}</dd></div>` : ""}</dl><button class="btn" id="ref">انسخ بيانات الكتاب للمراجع</button>`;
   }

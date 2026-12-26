@@ -27,7 +27,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/** مكتبة نور الحكمة: تعرض الموقع نفسه، وكل كتاب يُفتح مرة يبقى في الهاتف ويُقرأ بلا إنترنت. القرآن وبعض الكتب داخل التطبيق من أول فتح. */
+/** مكتبة سراج الألباب: تعرض الموقع نفسه، وكل كتاب يُفتح مرة يبقى في الهاتف ويُقرأ بلا إنترنت. القرآن وبعض الكتب داخل التطبيق من أول فتح. */
 public class MainActivity extends ComponentActivity {
     static final String HOST = "alaa1981q-droid.github.io", SITE = "https://" + HOST + "/hikma/";
     static final int NAVY = Color.parseColor("#0b1730");

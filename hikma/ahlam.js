@@ -59,7 +59,7 @@
       if (!x || !x[2].length) { W.innerHTML = '<p class="wait">هذا الفصل غير موجود.</p>'; return; }
       const near = (s) => { let i = n - 1 + s; while (D[i] && !D[i][2].length) i += s; return D[i] ? `<a class="btn" href="#d-${k}-${i + 1}">${s < 0 ? "→ السابق" : "التالي ←"}</a>` : "<span></span>"; };
       W.innerHTML = `<h2>${esc(x[0])}</h2><h3>${of(k)[1]}</h3>${x[2].map((t, i) => `<p${i === p - 1 ? ' class="on"' : ""}>${esc(t)}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
-      document.title = x[0].slice(0, 60) + " — " + of(k)[1] + " — مكتبة نور الحكمة";
+      document.title = x[0].slice(0, 60) + " — " + of(k)[1] + " — مكتبة سراج الألباب";
       const e = W.querySelector(".on"); if (e) scrollTo(0, e.getBoundingClientRect().top + scrollY - $("#bar").offsetHeight - 30);
     } catch (e) { if (location.hash === here) W.innerHTML = ERR; }
   }
