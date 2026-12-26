@@ -139,7 +139,7 @@
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
     const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115, ni = h.match(/^n-([mkrh])-(\d+)$/), hb = h.match(/^hb-(\w+?)(?:-(\d+))?$/), hr = h.match(/^h-(\w+)-(\d+)(?:-(\d+))?$/), hk = (x) => x && HADITH.has(x[1]), db = h.match(/^db-(\w+)$/), wr = h.match(/^w-([A-Z]{3})(?:-(\d+))?(?:-(\d+))?$/), di = h.match(/^d-(\w+?)-(\d+)(?:-(\d+))?$/), dk = (x) => x && AHLAM.has(x[1]);
-    const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tawrat" ? "tawrat" : wr && TAWRAT.has(wr[1]) ? "wread" : dk(db) ? "dbook" : dk(di) ? "ditem" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "rasil", "idara", "raha", "mahfuz"].includes(h) ? h : h === "tafasir" ? "tafasir" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
+    const v = b ? "book" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tawrat" ? "tawrat" : wr && TAWRAT.has(wr[1]) ? "wread" : dk(db) ? "dbook" : dk(di) ? "ditem" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "rasil", "idara", "raha", "mahfuz", "kalima"].includes(h) ? h : h === "tafasir" ? "tafasir" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
     if (b) { book(b); $("#bk").href = "#" + (from && at(from) ? from : S.samarrai.includes(b) ? "samarrai" : S.tabatabai.includes(b) ? "tabatabai" : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
@@ -163,7 +163,7 @@
     const xl = (hb || hr) && HADITH.libOf((hb || hr)[1]), vv = xl || v;
     document.querySelectorAll("#menu a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.n.split(" ").some((x) => x === vv || x === h) || (v === "book" && a.hash === $("#bk").hash)));
     if (v === "gate") dar();
-    document.title = v === "gate" ? TT : (b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة نور الحكمة";
+    document.title = v === "gate" ? TT : (b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "kalima" ? "كلمة الشيخ — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة نور الحكمة";
     if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || ((was === "sura" || ((was === "nitem" || was === "hread" || was === "ditem" || was === "dbook" || was === "wread") && v !== was) || (was === "hbook" && v === "hadith")) && v !== "gate") ? Y[v] || 0 : 0);
     was = v;
     if (v === "hbook") { if (was !== "hbook") $("#hbF input").value = ""; HADITH.book(hb[1], hb[2] || ""); }
@@ -174,6 +174,11 @@
     if (ni) NAHJ.item(ni[1], +ni[2]);
     if (ok) QURAN.sura(+sr[1], +sr[2] || 0);
   }
+  // كلمة الشيخ: الصورة تُرسل من الهاتف، أو تُنزّل على الحاسبة
+  $("#kalS").onclick = async () => {
+    const u = $("#kalI").src, save = () => { const a = document.createElement("a"); a.href = u; a.download = "kalimat-alshaykh.jpg"; a.click(); };
+    try { const f = new File([await (await fetch(u)).blob()], "kalimat-alshaykh.jpg", { type: "image/jpeg" }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: "كلمة الشيخ" }); else save(); } catch (e) { if (e.name !== "AbortError") save(); }
+  };
   addEventListener("hashchange", show);
   show();
   // صفحة الرفع
