@@ -24,7 +24,7 @@
   const nB = (n) => n === 0 ? "ينتظر أول كتاب" : n === 1 ? "كتاب واحد" : n === 2 ? "كتابان" : ar(n) + (n < 11 ? " كتب" : " كتابًا");
   let top = "", cat = "الكل", tab = "mine", mode = "b";
   // نوع البحث: كتاب، أو رواية ومصدرها
-  const setMode = (m) => { mode = m; document.querySelectorAll("#mode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m)); $("#q").placeholder = m === "r" ? "اكتب كلمات من الرواية" : m === "t" ? "موضوع، مثل: الصبر" : m === "d" ? "ماذا رأيت في المنام؟" : "ابحث عن كتاب أو آية"; };
+  const setMode = (m) => { mode = m; document.querySelectorAll("#mode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m)); $("#q").placeholder = m === "r" ? "اكتب كلمات من الرواية" : m === "t" ? "موضوع، مثل: الصبر" : m === "d" ? "ماذا رأيت في المنام؟" : "اكتب سؤالك أو كتابًا أو آية"; };
   let rT = 0, run = 0;
   const riw = (q) => { clearTimeout(rT); const A = $("#riw"); if (q.length < 3) { HADITH.stop(); A.innerHTML = tab === "riw" ? '<p class="wait">اكتب كلمات من الرواية، مثل: إنما الأعمال بالنيات. يظهر نصها والكتاب والباب والمجلد والصفحة.</p>' : ""; return; } rT = setTimeout(() => HADITH.find($("#q").value, A, async () => { try { const [R, n] = await NAHJ.find(q, norm); return n ? nahjH(R, n) : ""; } catch (e) { return ""; } }), 350); };
   const nahjH = (R, n) => `<h3>في نهج البلاغة: ${n === 1 ? "موضع واحد" : n === 2 ? "موضعان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " مواضع" : " موضعًا")}</h3>` + R.map((r) => `<a href="#${r[0]}"><span>${esc(r[1])}</span><small>${r[2]}، ${esc(r[3])}</small></a>`).join("") + (n > R.length ? `<p class="mid">تظهر أول ${ar(R.length)} موضعًا. اكتب كلمات أكثر لتقليل النتائج.</p>` : "");
@@ -32,6 +32,7 @@
   // مكتبة طلبة العلم ومكتبة ملا صدرا: الكتابة في البحث تبحث داخل نصوصها
   const lx = (l) => LIB.filter((b) => b.href.startsWith("#hb-") && HADITH.libOf(b.href.slice(4)) === l), LX = { ilm: "talaba", sdr: "sadra", dua: "adiya", sir: "sira" };
   function draw() {
+    FAHM.stop();
     const words = norm($("#q").value).split(/\s+/).filter(Boolean);
     $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2]).length); document.querySelectorAll("[data-oth]").forEach((e) => (e.hidden = !S.others.length));
     if (tab === "riw" || tab === "mwd" || tab === "hlm") {
@@ -65,8 +66,8 @@
     const some = list.filter((b) => !G.some((x) => x[0] === b.author));
     $("#shelf").innerHTML = tab === "mine" && !words.length ? [["الكتب الدينية والفكرية", list.filter((b) => !tale(b))], ["القصص", list.filter(tale)]].map(([h, l]) => l.length ? `<h3>${h}</h3>` + row(l) : "").join("")
       : tab === "others" && !words.length ? (some.length ? "<h2>كتب متفرقة</h2>" + S.cats.map((c) => { const l = some.filter((b) => b.cat === c); return l.length ? `<h3>${esc(c)}</h3>` + row(l) : ""; }).join("") : "") : row(list);
-    $("#none").hidden = !!list.length || !words.length;
-    ayat(words.join(" "), list.length);
+    if (words.length && !list.length && cat === "الكل") $("#cats").hidden = true; $("#noF").innerHTML = ""; $("#none").hidden = !!list.length || !words.length;
+    ayat(words.join(" "), list.length, list.some((b) => norm(b.title).includes(words.join(" "))));
   }
   // الكتابة في الواجهة تصغّر القاعة، فتظهر النتائج تحت البحث مباشرة
   const MH = { b: "bahth", r: "riwaya", t: "mawdu", d: "ahlam" };
@@ -76,14 +77,19 @@
   $("#q").oninput = () => { if (norm($("#q").value).trim() === "اداره المكتبه") { $("#q").value = ""; $("#q").blur(); location.hash = "#idara"; return; } cat = "الكل"; draw(); lib(); };
   $("#find").onsubmit = (e) => { e.preventDefault(); $("#q").blur(); lib(); };
   // البحث نفسه يشمل آيات القرآن وأسماء السور
-  function ayat(q, books) {
+  function ayat(q, books, title) {
     const me = ++run, A = $("#ayat"), K = $("#kalam"); A.innerHTML = K.innerHTML = "";
     if (q.length < 3) return;
     setTimeout(async () => {
       if (me !== run) return;
       try {
-        const [R, n] = await QURAN.find(q, norm);
+        let [R, n] = await QURAN.find(q, norm); const raw = $("#q").value, W = q.split(" ").length, F = FAHM.words(raw).join(" ");
         if (me !== run) return;
+        // البحث الذكي: لا يظهر لنص آية مكتوب، ولا لعنوان كتاب من كلمتين فأكثر
+        const f = (W > 2 && n) || (W > 1 && title) ? 0 : await FAHM.show(raw).catch(() => 0);
+        if (me !== run) return;
+        if (f) $("#none").hidden = true;
+        else if (!books && !R.length && F.length > 2) { if (F !== q) { [R, n] = await QURAN.find(F, norm); if (me !== run) return; } $("#noF").innerHTML = `<button class="btn gold" data-go="r">ابحث عنه في الروايات</button> <button class="btn" data-go="t">ابحث عنه موضوعًا</button>`; $("#noF").dataset.f = F; }
         if (R.length) $("#none").hidden = true;
         if (R.length) A.innerHTML = `<h3>في القرآن الكريم${n ? `: ${n === 1 ? "آية واحدة" : n === 2 ? "آيتان" : ar(n) + (n < 11 ? " آيات" : " آية")}` : ""}</h3>` + R.map((r) => r[1] ? `<a href="#q-${r[0]}-${r[1]}"><span class="mus">${esc(r[2])}</span><small>سورة ${esc(r[3])}، الآية ${ar(r[1])}</small></a>` : `<a href="#q-${r[0]}"><b>${esc(r[2])}</b></a>`).join("") + (n > 40 ? `<p class="mid">تظهر أول ${ar(40)} آية. اكتب كلمات أكثر لتقليل النتائج.</p>` : "");
       } catch (e) {}
@@ -107,6 +113,8 @@
   $("#tq").oninput = () => QURAN.look($("#tq").value, $("#tqR"), norm);
   $("#riw").addEventListener("click", (e) => { const w = e.target.dataset.dw; if (w) { $("#q").value = w; draw(); } });
   $("#cats").onclick = (e) => { const c = e.target.dataset.cat; if (c) { cat = c; draw(); } };
+  $("#noF").onclick = (e) => { const g = e.target.dataset.go; if (g) FAHM.go($("#noF").dataset.f, g); };
+  FAHM.go = (w, m = "t") => { $("#q").value = w; keepQ = true; from = null; location.hash = MH[m]; scrollTo(0, 0); };
   $("#clear").onclick = () => { $("#q").value = ""; cat = "الكل"; draw(); };
   draw();
 

@@ -11,9 +11,9 @@
   <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Library","name":"مكتبة سراج الألباب","alternateName":"سراج الألباب","url":"https://alaa1981q-droid.github.io/hikma/","image":"https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg","inLanguage":"ar"}</script>
   <link rel="icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=56" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=57" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=56" />
+  <link rel="stylesheet" href="styles.css?v=57" />
 </head>
 <body>
   <header id="bar">
@@ -27,8 +27,8 @@
     <div class="say">
       <h1 id="ttl">سراج الألباب</h1>
       <a id="hij" href="#taqwim" hidden></a>
-      <div id="mode" role="group" aria-label="نوع البحث"><button type="button" data-m="b" aria-pressed="true">كتاب أو آية</button><button type="button" data-m="r" aria-pressed="false">رواية ومصدرها</button><button type="button" data-m="t" aria-pressed="false">موضوع</button><button type="button" data-m="d" aria-pressed="false">تفسير حلم</button></div>
-      <form class="search" id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن كتاب أو آية" aria-label="ابحث في المكتبة" /><button class="btn gold">ابحث</button></form>
+      <div id="mode" role="group" aria-label="نوع البحث"><button type="button" data-m="b" aria-pressed="true">اسأل أو ابحث</button><button type="button" data-m="r" aria-pressed="false">رواية ومصدرها</button><button type="button" data-m="t" aria-pressed="false">موضوع</button><button type="button" data-m="d" aria-pressed="false">تفسير حلم</button></div>
+      <form class="search" id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="اكتب سؤالك أو كتابًا أو آية" aria-label="ابحث في المكتبة" /><button class="btn gold">ابحث</button></form>
       <a id="goOn" hidden><span>أكمل:</span><b></b></a>
       <div id="cats"></div>
       <nav id="aut" aria-label="من علماء المكتبة">
@@ -59,6 +59,7 @@
     <p class="mid" id="psdr" hidden>ولد في شيراز نحو سنة ٩٧٩ هـ، وتوفي في البصرة سنة ١٠٥٠ هـ وهو في طريق الحج. صاحب «الحكمة المتعالية» وكتاب «الأسفار الأربعة». هذه كتبه المتوفرة نصًا، والبحث يعمل داخلها. ومن كتبه أيضًا <a href="https://ar.lib.eshia.ir/71477/1/5" target="_blank" rel="noopener">شرح الهداية الأثيرية</a>، وهو في موقع مكتبة مدرسة الفقاهة.</p>
     <p class="mid" id="ptbt" hidden>ولد في تبريز سنة ١٣٢١ هـ، وتوفي في قم سنة ١٤٠٢ هـ. مفسّر وفيلسوف، له «الميزان» و«بداية الحكمة» و«نهاية الحكمة». هذا فهرس بمؤلفاته للتعريف بها. حقوق الكتب محفوظة، ولذلك لا نضعها هنا للقراءة أو التحميل.</p>
     <p class="mid" id="sam" hidden>ولد في سامراء سنة ١٩٣٣ م. أستاذ النحو العربي، عُرف ببيان أسرار التعبير القرآني، وله «معاني النحو» و«التعبير القرآني». هذا فهرس بمؤلفاته للتعريف بها. حقوق الكتب محفوظة للمؤلف والناشر، ولذلك لا نضعها هنا للتحميل، ومع كل كتاب رابطه عند دار ابن كثير.</p>
+    <div id="fhm" hidden></div>
     <div id="dua" hidden></div>
     <div id="shelf"></div>
     <section id="invite" hidden>
@@ -67,7 +68,7 @@
       <a class="btn gold big" href="#raf">ارفع كتابًا</a>
     </section>
     <div id="ayat"></div><div id="kalam"></div><div id="riw"></div>
-    <div id="none" hidden><p>لا توجد نتيجة بهذا الاسم.</p><button class="btn" id="clear">اعرض كل الكتب</button></div>
+    <div id="none" hidden><p>لا توجد نتيجة بهذه الكلمات.</p><p id="noF"></p><button class="btn" id="clear">اعرض كل الكتب</button></div>
   </div>
   </main>
 
@@ -295,20 +296,21 @@
     });
   }
   </script>
-  <script src="data.js?v=56"></script>
-  <script src="quran.js?v=56"></script>
-  <script src="nahj.js?v=56"></script>
-  <script src="hadith.js?v=56"></script>
-  <script src="mawdu.js?v=56"></script>
-  <script src="ahlam.js?v=56"></script>
-  <script src="tawrat.js?v=56"></script>
-  <script src="tafaul.js?v=56"></script>
-  <script src="maana.js?v=56"></script>
-  <script src="taqwim.js?v=56"></script>
-  <script src="mutaa.js?v=56"></script>
-  <script src="idara/idara.js?v=56"></script>
-  <script src="fihris.js?v=56"></script>
-  <script src="script.js?v=56"></script>
+  <script src="data.js?v=57"></script>
+  <script src="quran.js?v=57"></script>
+  <script src="nahj.js?v=57"></script>
+  <script src="hadith.js?v=57"></script>
+  <script src="mawdu.js?v=57"></script>
+  <script src="ahlam.js?v=57"></script>
+  <script src="tawrat.js?v=57"></script>
+  <script src="tafaul.js?v=57"></script>
+  <script src="maana.js?v=57"></script>
+  <script src="taqwim.js?v=57"></script>
+  <script src="mutaa.js?v=57"></script>
+  <script src="idara/idara.js?v=57"></script>
+  <script src="fihris.js?v=57"></script>
+  <script src="fahm.js?v=57"></script>
+  <script src="script.js?v=57"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>
