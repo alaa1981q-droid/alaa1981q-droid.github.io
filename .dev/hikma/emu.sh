@@ -7,6 +7,7 @@ go(){ adb shell am start -W -n $P/.MainActivity >/dev/null; sleep $1; }
 dn(){ adb shell input swipe 500 1700 500 700 300; sleep 2; }
 sudo apt-get install -yq imagemagick >/dev/null 2>&1
 now(){ adb shell -n run-as $P head -n1 files/kutub/~hikma~styles.css | tr -d '\r'; }
+adb shell settings put global hide_error_dialogs 1; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 adb install -r app.apk; adb logcat -c
 go 20; dn; shot 1; A=$(now); echo "== أول فتح: $A"
 # التطبيق مفتوح ولا نلمسه، والموقع يُحدَّث في هذه الأثناء: WAIT=1
