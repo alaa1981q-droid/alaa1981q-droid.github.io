@@ -54,6 +54,45 @@ def book(n,a,V):
                 else: L[-1]+=f' PageV{v:02}P{p:03}'
     L=[re.sub(r'" ?([^"]*?) ?"(?!\w)',r'«\1»',x) for x in L] # الاقتباس بعد وصل الأسطر
     d=f'{O}/ab/data/{a}/{n}';os.makedirs(d,exist_ok=True);open(f'{d}/{n}.Ablibrary-ara1','w',encoding='utf8').write('######OpenITI#\n#META#Header#End#\n\n'+'\n'.join(L)+'\n');print(n,len(L),'عنوان',H);return L
+# الكتابان القواعد الجلية والشواهد الربوبية: كل جملة في سطر، والعناوين كلمات معروفة
+def lines(b,p):
+    s=open(f'{D}/{b}_{p}.html',encoding='utf8').read();s=s[s.find('imp-noto'):].split('<section data-abl-content="footnote"')[0].split('<nav')[0]
+    return [x.strip() for x in html.unescape(re.sub(r'<[^>]*>','\n',s[s.find('>')+1:])).split('\n') if x.strip()]
+def book2(n,a,b,p0,p1,first,big,small,stop='\0',fix=()):
+    L=[];H=0;prev='.';said='';pend=0
+    for p in range(p0,p1+1):
+        n0=len(L)
+        for x in lines(b,p):
+            if x.startswith(stop): break
+            x=tidy(re.sub(r'« ?\d{1,2} ?»','',x))
+            if not re.search(r'\w',x):
+                if x and L and L[-1][0]!='#' or x and L and L[-1][:3]!='###': L[-1]+=x
+                continue
+            if pend:
+                pend=0
+                if len(x)<150 and not re.search(r'[.:].{25}',x): L[-1]+=': '+x.rstrip(' .:');prev='.';continue
+            if len(x)<90 and prev[-1] in '.:؟!»﴾#' and (re.match(big,x) or re.match(small,x)):
+                g=re.match(big,x);t=re.sub(r'^\[ ?(.*?) ?\]$',r'\1',re.sub('^أمّا ','',x.rstrip(' .:')));L.append(('### | ' if g else '### || ')+t);H+=1;prev='#';pend=first and len(t.split())<4
+                if said: L.append('# '+said);prev=said;said='';prev='قال'
+                continue
+            if x in('قال:','قال :'): said='قال:';prev='.';continue
+            if said: x=said+' '+x;said=''
+            if prev[-1] in '.:؟!»﴾#' and x[0] not in '،.؛:': L.append('# '+x)
+            else: L[-1]+=('' if x[0] in '،.؛:' else ' ')+x
+            prev=x
+        if L:
+            q=f'PageV01P{p-2:03}'
+            if L[-1][:3]=='###': L.append(q);prev='#'
+            else: L[-1]+=' '+q
+    T='\n'.join(L)
+    for x,y in fix: assert T.count(x)==1,x;T=T.replace(x,y)
+    d=f'{O}/ab/data/{a}/{n}';os.makedirs(d,exist_ok=True);open(f'{d}/{n}.Ablibrary-ara1','w',encoding='utf8').write('######OpenITI#\n#META#Header#End#\n\n'+T+'\n');print(n,len(L),'عنوان',T.count('### '));return L
+QF=[('# الأوّل في التناقض حدّوه','### || البحث الأوّل: في التناقض\n# حدّوه'),('# قال: البحث الرابع: في لوازم الشرطيات أما','### || البحث الرابع: في لوازم الشرطيات\n# قال: أما')]
 if __name__=='__main__':
     book('1383Muzaffar.Mantiq','1383Muzaffar',[(4628,7,504,0)])
     if all(os.path.exists(f'{D}/5061_{p}.html') for p in range(1,77)): book('1383Muzaffar.UsulFiqh','1383Muzaffar',[(5058,49,256,0),(5059,3,165,0),(5060,5,263,0),(5061,4,76,0)])
+    if os.path.exists(f'{D}/8186_418.html'): book2('0726CallamaHilli.QawacidJaliyya','0726CallamaHilli',8186,181,417,0,r'\[ ?خطبة الكتاب|أمّا (?:المقدّمة|الخاتمة)$|المقالة |الأولى في المفردات',r'البحث ال|الفصل ال|القسم ال\S+ ?:(?! وهو)|الأوّل:? في م|الرابع: في لوازم|في التناقض$|أقسام الم(?:تصلات|نفصلات)','وجاء في آخر نسخة',[
+        ('# المقالة الأولى في المفردات وفيها','### | المقالة الأولى في المفردات\n# وفيها'),
+        ('# قال: القسم الرابع: ما يتركب من الحملية والمنفصلة وهو','### || القسم الرابع: ما يتركب من الحملية والمنفصلة\n# قال: وهو'),
+        ('# قال: و أمّا الخاتمة ففيها','### | الخاتمة\n# قال: ففيها'),*QF])
+    if all(os.path.exists(f'{D}/7550_{p}.html') for p in range(1,380)): book2('1050MullaSadra.ShawahidRububiyya','1050MullaSadra',7550,3,379,1,r'المشهد ',r'الشاهد ال|الإشراق ال|الباب ال|حكمة (?:أخرى )?(?:مشرقية|عرشية|قرآنية)$')

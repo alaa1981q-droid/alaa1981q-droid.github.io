@@ -22,7 +22,8 @@ B={
 'wusul':('0685NasirDinBaydawi.MatnMinhajWusul.ShamAY0037597',[],0,0),'lumac':('0476AbuIshaqShirazi.LumacFiUsulFiqh.Shamela0008536',[],'# بسم الله الرحمن الرحيم','# تم الكتاب'), # بعدها خاتمة الناشر
 'tajrid':('0672NasirDinTusi.TajridMantiq.ShamAY0035935',[],0,0),
 'isaghuji':('0663AthirDinAbhari.Isaghuji.Wikisource',[],0,0),'sullam':('0983Akhdari.Sullam.Wikisource',[],0,0), # من ws.py
-'muzaffar':('1383Muzaffar.Mantiq.Ablibrary',[],0,0),'usul':('1383Muzaffar.UsulFiqh.Ablibrary',[],0,0), # من ab.py
+'muzaffar':('1383Muzaffar.Mantiq.Ablibrary',[],0,0),'usul':('1383Muzaffar.UsulFiqh.Ablibrary',[],0,0),
+'qawacid':('0726CallamaHilli.QawacidJaliyya.Ablibrary',[],0,0), # من ab.py
 # الأدعية والزيارات
 'sahifa':('0786ShahidAwwal.SahifaSajjadiyya.Zaydiyya',[],r'(?<=\n)### \| AUTO الصحيفة السجادية\s+### \|\| AUTO 1:',0), # بعد تقديم الناشر
 'kafcami':('0905IbnCaliTaqiDinKafcami.Misbah.Masaha',[],0,'# ![]('),'iqbal':('0664IbnTawus.IqbalAcmal.Masaha',[],r'### \| الباب الأول فيما نذكره من فوائد شهر رمضان','### |EDITOR'),
@@ -152,7 +153,7 @@ def prep(k):
                 t=re.sub(r'^\[\d+ - |\]','',t)
             t=re.sub(r'^\d+ ?- ?|[\[\]]','',t).strip(' .:-')
             if t in('المجلد الأول','المجلد الثاني','المجلد الثالث','المجلد الرابع') or t=='مدخل' or not t: continue
-            l=1 if re.match('كتاب|'+('القسم|' if k!='tajrid' else '')+'مقدمة|المقدمة'+{'wusul':'|الكتاب','lumac':'|الكلام في|القول في','tajrid':'|الفصل ا'}.get(k,''),t) or k in('risala','waraqat','alfiyya','sadratafsir','shujac','ajrum','qatr','caqil','isaghuji','sullam') else (1 if _l==1 and (k in DU or k in SA or k in('muzaffar','usul')) else 2)
+            l=1 if re.match('كتاب|'+('القسم|' if k not in('tajrid','qawacid','shawahid') else '')+'مقدمة|المقدمة'+{'wusul':'|الكتاب','lumac':'|الكلام في|القول في','tajrid':'|الفصل ا'}.get(k,''),t) or k in('risala','waraqat','alfiyya','sadratafsir','shujac','ajrum','qatr','caqil','isaghuji','sullam') else (1 if _l==1 and (k in DU or k in SA or k in('muzaffar','usul','qawacid','shawahid')) else 2)
             put(l,t);continue
         parts=[t]
         if k=='asfar': parts=re.split(rf'(?<!في)(?<!هذا)(?<!من)(?<!كل)(?<!وفي) (?=(?:فصل|الفصل {OR}) في |(?:الموقف|المرحلة|الباب|الفن) {OR} في )',t)
