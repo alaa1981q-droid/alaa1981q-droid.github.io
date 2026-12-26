@@ -188,7 +188,17 @@
     const u = $("#kalI").src, save = () => { const a = document.createElement("a"); a.href = u; a.download = "kalimat-alshaykh.jpg"; a.click(); };
     try { const f = new File([await (await fetch(u)).blob()], "kalimat-alshaykh.jpg", { type: "image/jpeg" }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: "كلمة الشيخ" }); else save(); } catch (e) { if (e.name !== "AbortError") save(); }
   };
-  if (window.HikmaApp) $("#appB").remove(); // داخل التطبيق لا نعرض تنزيله
+  // داخل التطبيق: زر «تحديث» بدل زر التنزيل، وفحص تلقائي عند الرجوع إلى التطبيق (الشيخ: «شنو ينزل بالرابط ينزل عندي»)
+  if (window.HikmaApp) {
+    const B = $("#appB"), mine = V.replace(/\D/g, ""); let t0 = Date.now();
+    const newer = async () => { const m = (await (await fetch("index.html?c=" + Date.now())).text()).match(/script\.js\?v=(\d+)/); return m && m[1] !== mine; }; // بلا إنترنت تأتي النسخة المخزونة، فلا يظهر تحديث
+    const load = () => location.replace(location.pathname + "?u=" + Date.now() + location.hash);
+    B.removeAttribute("href"); B.setAttribute("role", "button"); B.tabIndex = 0;
+    const say = (b, x) => { B.querySelector("b").textContent = b; B.querySelector("small").textContent = x; };
+    say("تحديث المكتبة", `الإصدار ${ar(mine)}. كل جديد في الموقع يصل إلى هنا.`);
+    B.onclick = async () => { if (!navigator.onLine) return say("لا يوجد إنترنت", "اتصل بالإنترنت ثم المس هنا."); say("جارٍ البحث عن الجديد…", ""); try { if (await newer()) { say("وصل إصدار جديد", "يُفتح الآن…"); load(); } else say("عندك آخر إصدار", `الإصدار ${ar(mine)}. المس هنا للفحص مرة أخرى.`); } catch (e) { say("تعذّر الفحص", "المس هنا للمحاولة مرة أخرى."); } };
+    addEventListener("visibilitychange", async () => { if (document.hidden) { t0 = Date.now(); return; } if (Date.now() - t0 > 6e4 && navigator.onLine) try { if (await newer()) load(); } catch (e) {} });
+  }
   addEventListener("hashchange", show);
   show();
   // صفحة الرفع

@@ -11,9 +11,9 @@
   <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Library","name":"مكتبة نور الحكمة","alternateName":"نور الحكمة","url":"https://alaa1981q-droid.github.io/hikma/","image":"https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg","inLanguage":"ar"}</script>
   <link rel="icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=39" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=40" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=39" />
+  <link rel="stylesheet" href="styles.css?v=40" />
 </head>
 <body>
   <header id="bar">
@@ -44,7 +44,7 @@
         <a href="#hadith"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h5v20H5zM12 5h6v22h-6zM20 9l5-1 3 18-5 1zM12 10h6M12 22h6"/></svg><small>أمهات الكتب</small><b>كتب الحديث</b><em>١١ كتابًا</em></a>
         <a href="#tawrat"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5h18a3 3 0 0 1 0 6H7a3 3 0 0 1 0-6zM7 21h18a3 3 0 0 1 0 6H7a3 3 0 0 1 0-6zM8 11v10M24 11v10M12 14h8M12 18h8"/></svg><small>الكتب السماوية</small><b>التوراة والإنجيل</b><em>٩ أسفار</em></a>
         <a href="#maktaba"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 27h24M6 27V13M26 27V13M4 13h24L16 5zM12 27v-9M20 27v-9"/></svg><small>مكتبة</small><b>الشيخ علاء<span class="dk"> المطوري</span></b><em id="nMine"></em></a>
-        <a class="tlb" href="#talaba"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 12 16 6l14 6-14 6zM8 15v7c5 4 11 4 16 0v-7M28 13v9"/></svg><b>مكتبة طلبة العلم</b><em>النحو والفقه والأصول والمنطق، ٢٢ كتابًا</em></a>
+        <a class="tlb" href="#talaba"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 12 16 6l14 6-14 6zM8 15v7c5 4 11 4 16 0v-7M28 13v9"/></svg><b>مكتبة طلبة العلم</b><em>النحو والفقه والأصول والمنطق، ٢٤ كتابًا</em></a>
         <a class="tlb" href="#adiya"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 29V11c0-3-3-3-3 0v7l-5 5v6M18 29V11c0-3 3-3 3 0v7l5 5v6M16 2v4M10 4l1.500 3M22 4l-1.500 3"/></svg><b>الأدعية والزيارات</b><em>كميل، الجوشن، عاشوراء، أذكار اليوم</em></a>
       </nav>
     </div>
@@ -251,17 +251,17 @@
   // داخل تطبيق الهاتف: إرسال الصور عن طريق التطبيق نفسه
   if (window.HikmaApp) { navigator.canShare = () => true; navigator.share = async (d) => { const f = d.files && d.files[0]; if (!f) return HikmaApp.text(d.text || d.url || ""); const u = await new Promise((k) => { const r = new FileReader(); r.onload = () => k(r.result); r.readAsDataURL(f); }); HikmaApp.image(f.name, f.type, u.split(",")[1]); }; }
   </script>
-  <script src="data.js?v=39"></script>
-  <script src="quran.js?v=39"></script>
-  <script src="nahj.js?v=39"></script>
-  <script src="hadith.js?v=39"></script>
-  <script src="mawdu.js?v=39"></script>
-  <script src="ahlam.js?v=39"></script>
-  <script src="tawrat.js?v=39"></script>
-  <script src="tafaul.js?v=39"></script>
-  <script src="mutaa.js?v=39"></script>
-  <script src="idara/idara.js?v=39"></script>
-  <script src="script.js?v=39"></script>
+  <script src="data.js?v=40"></script>
+  <script src="quran.js?v=40"></script>
+  <script src="nahj.js?v=40"></script>
+  <script src="hadith.js?v=40"></script>
+  <script src="mawdu.js?v=40"></script>
+  <script src="ahlam.js?v=40"></script>
+  <script src="tawrat.js?v=40"></script>
+  <script src="tafaul.js?v=40"></script>
+  <script src="mutaa.js?v=40"></script>
+  <script src="idara/idara.js?v=40"></script>
+  <script src="script.js?v=40"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>
