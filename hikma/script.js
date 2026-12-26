@@ -192,23 +192,39 @@
   // داخل التطبيق: زر «تحديث» في الشريط العلوي بدل زر التنزيل، وفحص تلقائي عند الرجوع إلى التطبيق (الشيخ: «شنو ينزل بالرابط ينزل عندي»)
   if (window.HikmaApp) {
     $("#appB").remove();
-    const mine = V.replace(/\D/g, ""); let t0 = Date.now(), tm = 0;
+    const mine = V.replace(/\D/g, ""); let tm = 0;
     $("#mnB").insertAdjacentHTML("beforebegin", '<button type="button" id="upB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M19.500 10A8 8 0 0 0 5.500 7.500M4.500 14a8 8 0 0 0 14 2.500"/></svg><span>تحديث</span></button><p id="upM" role="status" hidden></p>');
     // رقم آخر إصدار من ملف خارج مجلد المكتبة، فلا تأتي نسخته المخزونة في الهاتف أبدًا. kitab.js يكتبه
-    const last = async () => { const r = await fetch("/hikma-v.txt?c=" + Date.now(), { cache: "no-store" }), t = (await r.text()).trim(); if (!r.ok || !/^\d+$/.test(t)) throw 0; return t; };
-    const newer = async () => +(await last()) > +mine;
-    const load = () => location.replace(location.pathname + "?u=" + Date.now() + location.hash);
+    const last = async () => { const c = new AbortController(); setTimeout(() => c.abort(), 12e3); const r = await fetch("/hikma-v.txt?c=" + Date.now(), { cache: "no-store", signal: c.signal }), t = (await r.text()).trim(); if (!r.ok || !/^\d+$/.test(t)) throw 0; return t; };
+    // ينزّل الصفحة الجديدة وملفاتها كاملة أولًا (التطبيق يخزنها)، ثم يفتحها من الهاتف. فإذا انقطع الإنترنت لا نرجع إلى القديم، بل نعيد المحاولة
+    const bring = async (v) => {
+      const u = location.pathname + "?u=" + Date.now(), h = await (await fetch(u, { cache: "no-store" })).text();
+      if (!h.includes("script.js?v=" + v)) throw 0;
+      const L = [...new Set([...h.matchAll(/(?:src|href)="([^":]+\?v=\d+)"/g)].map((m) => m[1]))];
+      await Promise.all(L.map(async (x) => { const r = await fetch(x); if (!r.ok) throw 0; await r.arrayBuffer(); }));
+      return u;
+    };
+    const load = (u) => location.replace(u + location.hash);
     const say = (x) => { const M = $("#upM"); M.textContent = x; M.hidden = false; clearTimeout(tm); tm = setTimeout(() => (M.hidden = true), 4500); };
     $("#upB").onclick = async () => {
       if (!navigator.onLine) return say("لا يوجد إنترنت. اتصل بالإنترنت ثم المس «تحديث».");
       const B = $("#upB"); B.classList.add("on"); say("جارٍ البحث عن الجديد…");
-      try { if (await newer()) { say("وصل إصدار جديد، يُفتح الآن…"); return load(); } say(`عندك آخر إصدار: ${ar(mine)}`); } catch (e) { say("الإنترنت ضعيف الآن، ولم يكتمل الفحص. حاول بعد قليل."); }
+      try { const v = await last(); if (+v > +mine) { say("وصل إصدار جديد، يُفتح الآن…"); return load(ready || (await bring(v))); } say(`عندك آخر إصدار: ${ar(mine)}`); } catch (e) { say("الإنترنت ضعيف الآن، ولم يكتمل الفحص. حاول بعد قليل."); }
       B.classList.remove("on");
     };
-    // فحص تلقائي: بعد الفتح، وعند الرجوع إلى التطبيق أو عودة الإنترنت. الإصدار الواحد يُفتح وحده مرة واحدة
-    const auto = async () => { if (document.hidden) return; try { const v = await last(); if (+v > +mine && sessionStorage.hikma_up !== v) { sessionStorage.hikma_up = v; load(); } } catch (e) {} };
-    setTimeout(auto, 1500); addEventListener("online", auto);
-    addEventListener("visibilitychange", () => { if (document.hidden) t0 = Date.now(); else if (Date.now() - t0 > 2e4) auto(); });
+    // فحص تلقائي: بعد الفتح، وعند الرجوع إلى التطبيق، وكل دقيقة ما دام مفتوحًا، وكل عشر ثوانٍ إذا فشل الإنترنت.
+    // الجديد يُفتح فورًا في الواجهة؛ ومن يقرأ أو يرفع كتابًا لا تُقطع صفحته، بل يُفتح عند رجوعه إلى الواجهة
+    let ready = "", work = false, wait = 0;
+    const calm = () => Date.now() - born < 15e3 && document.body.dataset.at !== "up" || document.body.dataset.at === "gate" && !$("#q").value, born = Date.now();
+    const open = () => { if (ready && calm()) load(ready); };
+    const auto = async () => {
+      if (document.hidden || work) return;
+      clearTimeout(wait); work = true; let s = 6e4;
+      try { if (!ready) { const v = await last(); if (+v > +mine) ready = await bring(v); } open(); } catch (e) { s = 1e4; }
+      work = false; wait = setTimeout(auto, s);
+    };
+    setTimeout(auto, 1000); addEventListener("online", auto); addEventListener("hashchange", () => setTimeout(open, 50));
+    addEventListener("visibilitychange", auto);
   }
   addEventListener("hashchange", show);
   show();

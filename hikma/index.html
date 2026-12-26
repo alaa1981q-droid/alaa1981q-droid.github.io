@@ -11,9 +11,9 @@
   <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Library","name":"مكتبة سراج الألباب","alternateName":"سراج الألباب","url":"https://alaa1981q-droid.github.io/hikma/","image":"https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg","inLanguage":"ar"}</script>
   <link rel="icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=50" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=51" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=50" />
+  <link rel="stylesheet" href="styles.css?v=51" />
 </head>
 <body>
   <header id="bar">
@@ -264,19 +264,19 @@
   // داخل تطبيق الهاتف: إرسال الصور عن طريق التطبيق نفسه
   if (window.HikmaApp) { navigator.canShare = () => true; navigator.share = async (d) => { const f = d.files && d.files[0]; if (!f) return HikmaApp.text(d.text || d.url || ""); const u = await new Promise((k) => { const r = new FileReader(); r.onload = () => k(r.result); r.readAsDataURL(f); }); HikmaApp.image(f.name, f.type, u.split(",")[1]); }; }
   </script>
-  <script src="data.js?v=50"></script>
-  <script src="quran.js?v=50"></script>
-  <script src="nahj.js?v=50"></script>
-  <script src="hadith.js?v=50"></script>
-  <script src="mawdu.js?v=50"></script>
-  <script src="ahlam.js?v=50"></script>
-  <script src="tawrat.js?v=50"></script>
-  <script src="tafaul.js?v=50"></script>
-  <script src="maana.js?v=50"></script>
-  <script src="taqwim.js?v=50"></script>
-  <script src="mutaa.js?v=50"></script>
-  <script src="idara/idara.js?v=50"></script>
-  <script src="script.js?v=50"></script>
+  <script src="data.js?v=51"></script>
+  <script src="quran.js?v=51"></script>
+  <script src="nahj.js?v=51"></script>
+  <script src="hadith.js?v=51"></script>
+  <script src="mawdu.js?v=51"></script>
+  <script src="ahlam.js?v=51"></script>
+  <script src="tawrat.js?v=51"></script>
+  <script src="tafaul.js?v=51"></script>
+  <script src="maana.js?v=51"></script>
+  <script src="taqwim.js?v=51"></script>
+  <script src="mutaa.js?v=51"></script>
+  <script src="idara/idara.js?v=51"></script>
+  <script src="script.js?v=51"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>
