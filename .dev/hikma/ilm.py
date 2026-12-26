@@ -21,6 +21,7 @@ B={
 'caqil':('0769IbnCaqilBahaDinMisri.SharhCalaAlfiyya.JK001328',[],0,'# | تكملة في تصريف الأفعال'), # التكملة للمحقق
 'wusul':('0685NasirDinBaydawi.MatnMinhajWusul.ShamAY0037597',[],0,0),'lumac':('0476AbuIshaqShirazi.LumacFiUsulFiqh.Shamela0008536',[],'# بسم الله الرحمن الرحيم','# تم الكتاب'), # بعدها خاتمة الناشر
 'tajrid':('0672NasirDinTusi.TajridMantiq.ShamAY0035935',[],0,0),
+'isaghuji':('0663AthirDinAbhari.Isaghuji.Wikisource',[],0,0),'sullam':('0983Akhdari.Sullam.Wikisource',[],0,0), # من ws.py
 'asfar':('1050SadrDinShirazi.HikmaMutacaliya.Shia',[(1,f'(?:المرحلة|الموقف|الباب|الفن) {OR}|المرحلة في علم|السفر الأول وهو|السفر من الخلق|السفر الثالث في|السفر الرابع في|واما المطالب|المنهج {OR}'),(2,f'فصل|الفصل {OR}')],0,'#####ENDNOTES#'),
 'mabda':('1050SadrDinShirazi.MabdaWaMacad.Shia',[(1,f'(?:الفن|المقالة) {OR}'),(2,'فصل')],0,0),
 'mashacir':('1050SadrDinShirazi.Mashacir.Shia',[(1,f'الفاتحة في|المنهج {OR}|المشعر الثامن في كيفية الجعل'),(2,f'المشعر {OR}|خاتمة')],0,0),
@@ -69,7 +70,7 @@ def prep(k):
         if not t or t=='¶': continue
         if P and P[-1][0]==0 and (re.fullmatch(PG,t) or P[-1][2]): # علامة الصفحة تتبع ما قبلها، والرقم يتبعه بنده
             P[-1][1]+=' '+t;P[-1][2]=P[-1][2] and bool(re.fullmatch(PG,t));continue
-        if k!='alfiyya' and P and not (k=='caqil' and '…' in P[-1][1][-90:]) and P[-1][0]==0 and re.search(PG+'$',P[-1][1]) and not re.search(r'[.:؟!»"]$',re.sub(rf'(\s*{PG})+$','',P[-1][1])) and not (HD and any(re.match(h,t) for _,h in HD)): P[-1][1]+=' '+t;continue
+        if k not in('alfiyya','sullam') and P and not (k=='caqil' and '…' in P[-1][1][-90:]) and P[-1][0]==0 and re.search(PG+'$',P[-1][1]) and not re.search(r'[.:؟!»"]$',re.sub(rf'(\s*{PG})+$','',P[-1][1])) and not (HD and any(re.match(h,t) for _,h in HD)): P[-1][1]+=' '+t;continue
         P.append([0,t,0])
     if k=='asfar':
         P=[p for p in P if not re.search('عنينا بتصحيح|ولا يخفى على ذوي البصائر وأهل النظر انه قلما|^تم المجلد الثالث من كتاب',p[1])]
@@ -88,7 +89,7 @@ def prep(k):
     out=[];last=''
     soft=re.compile(r' (?=(?:ومن|وإن|وان|وإذا|وإذ|ولا|ويجوز|وأما|واما|وليس|واعلم|ولو|وقال|وقيل|ثم|ومنها|فصل|فإن|فان|والحاصل|ولهذا|وكذلك|ولما|وفي) )')
     def cut(t): # فقرة طويلة بلا ترقيم: أسطر جديدة فقط، ولا يُقطع داخل آية
-        if len(t.split())<=170 or k in('alfiyya','makasib','sharaic','lumca','kifaya'): return [t]
+        if len(t.split())<=170 or k in('alfiyya','sullam','makasib','sharaic','lumca','kifaya'): return [t]
         R=[]
         for x in soft.split(t):
             if R and (len(R[-1].split())<80 or R[-1].count('{')>R[-1].count('}') or R[-1].count('(')>R[-1].count(')')): R[-1]+=' '+x
@@ -121,7 +122,7 @@ def prep(k):
                 t=re.sub(r'^\[\d+ - |\]','',t)
             t=re.sub(r'^\d+ ?- ?|[\[\]]','',t).strip(' .:-')
             if t in('المجلد الأول','المجلد الثاني','المجلد الثالث','المجلد الرابع') or t=='مدخل' or not t: continue
-            l=1 if re.match('كتاب|'+('القسم|' if k!='tajrid' else '')+'مقدمة|المقدمة'+{'wusul':'|الكتاب','lumac':'|الكلام في|القول في','tajrid':'|الفصل ا'}.get(k,''),t) or k in('risala','waraqat','alfiyya','sadratafsir','shujac','ajrum','qatr','caqil') else 2
+            l=1 if re.match('كتاب|'+('القسم|' if k!='tajrid' else '')+'مقدمة|المقدمة'+{'wusul':'|الكتاب','lumac':'|الكلام في|القول في','tajrid':'|الفصل ا'}.get(k,''),t) or k in('risala','waraqat','alfiyya','sadratafsir','shujac','ajrum','qatr','caqil','isaghuji','sullam') else 2
             put(l,t);continue
         parts=[t]
         if k=='asfar': parts=re.split(rf'(?<!في)(?<!هذا)(?<!من)(?<!كل)(?<!وفي) (?=(?:فصل|الفصل {OR}) في |(?:الموقف|المرحلة|الباب|الفن) {OR} في )',t)

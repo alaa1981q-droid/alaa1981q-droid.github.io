@@ -93,7 +93,7 @@ def parse(k,s,bare):
     for l,t,Q in reversed(out):
         for q in reversed(Q):
             if q[1]: nxt=q[1][0]
-            q.append(nxt or (1,1))
+            q.append(nxt or ((0,0) if k in('isaghuji','sullam') else (1,1)))
     NM={('faqih',1):'أبواب الطهارة',('tahdhib',0):'أبواب الطهارة',('tahdhib',1):'تتمة أبواب الصلاة'};R=[];c=0
     for i,x in enumerate(out): # كتاب بلا عنوان في الأصل: يأخذ عنوان أول باب فيه
         if k=='kafi' and x[0]==1: x[1]=re.sub(' من كتاب الكافي.*','',x[1])

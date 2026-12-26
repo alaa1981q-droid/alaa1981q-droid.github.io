@@ -33,7 +33,7 @@
   const lx = (l) => LIB.filter((b) => b.href.startsWith("#hb-") && HADITH.libOf(b.href.slice(4)) === l), LX = { ilm: "talaba", sdr: "sadra" };
   function draw() {
     const words = norm($("#q").value).split(/\s+/).filter(Boolean);
-    $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2]).length); $("#nSam").textContent = nB(S.samarrai.length); $("#nTal").textContent = nB(lx("talaba").length); $("#nSdr").textContent = nB(lx("sadra").length); $("#nTbt").textContent = nB(S.tabatabai.length);
+    $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2]).length); document.querySelectorAll("[data-oth]").forEach((e) => (e.hidden = !S.others.length));
     if (tab === "riw" || tab === "mwd" || tab === "hlm") {
       ["cats", "invite", "auth", "sam", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; $("#shelf").innerHTML = $("#ayat").innerHTML = $("#kalam").innerHTML = "";
       $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى الرئيسية"; HADITH.stop(); clearTimeout(rT); AHLAM.stop(); if (tab === "hlm") { MAWDU.stop(); rT = setTimeout(() => AHLAM.find($("#q").value, $("#riw"), norm), words.length ? 350 : 0); return; } if (tab === "mwd") { rT = setTimeout(() => MAWDU.find($("#q").value, $("#riw"), all.filter((b) => /^#k-/.test(b.href || "#k-")), norm), 350); return; } MAWDU.stop(); return riw(words.join(" "));
@@ -41,7 +41,7 @@
     ["tal", "sdr", "tbt"].forEach((i) => ($("#p" + i).hidden = !!words.length || tab !== (i === "tal" ? "ilm" : i)));
     if (LX[tab]) {
       ["cats", "invite", "auth", "sam", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; clearTimeout(rT); HADITH.stop(); MAWDU.stop(); AHLAM.stop(); $("#ayat").innerHTML = $("#kalam").innerHTML = "";
-      const l = LX[tab], q = $("#q").value; $("#lib .back").href = l === "sadra" ? "#ukhra" : "#"; $("#lib .back").textContent = l === "sadra" ? "→ رجوع إلى مكتبات المؤلفين" : "→ رجوع إلى الرئيسية";
+      const l = LX[tab], q = $("#q").value; $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى الرئيسية";
       if (words.join("").length > 1) { $("#shelf").innerHTML = ""; rT = setTimeout(() => HADITH.find(q, $("#riw"), 0, l), 350); return; }
       $("#riw").innerHTML = ""; const L = lx(l);
       $("#shelf").innerHTML = HADITH.XG.map((g, i) => { const k = HADITH.X.filter((b) => b[4] === i).map((b) => "#hb-" + b[0]), r = L.filter((b) => k.includes(b.href)); return r.length ? `<h3>${g}</h3>` + shelf(r) : ""; }).join(""); return;
@@ -53,7 +53,7 @@
     $("#invite").hidden = $("#auth").hidden = !!words.length || tab !== "others";
     const G = big(); if (tab === "others") { document.querySelectorAll("#auth .own").forEach((e) => e.remove()); $("#auth").insertAdjacentHTML("beforeend", G.map(([a, n]) => `<a class="own" href="#m-${enc(a)}"><small>مكتبة</small><b>${esc(a)}</b><em>${nB(n)}</em></a>`).join("")); }
     $("#sam").hidden = !!words.length || tab !== "sam";
-    const up = tab === "sam" || tab === "tbt" || tab === "auth"; $("#lib .back").href = up ? "#ukhra" : tab === "cat" ? "#aqsam" : "#"; $("#lib .back").textContent = up ? "→ رجوع إلى مكتبات المؤلفين" : tab === "cat" ? "→ رجوع إلى الأقسام" : "→ رجوع إلى الرئيسية";
+    const up = tab === "auth"; $("#lib .back").href = up ? "#ukhra" : tab === "cat" ? "#aqsam" : "#"; $("#lib .back").textContent = up ? "→ رجوع إلى مكتبات المؤلفين" : tab === "cat" ? "→ رجوع إلى الأقسام" : "→ رجوع إلى الرئيسية";
     $("#cats").innerHTML = cats.map((c) => `<button data-cat="${esc(c)}" aria-pressed="${c === cat}">${esc(c)}</button>`).join("");
     const list = src.filter((b) => {
       const t = norm([b.title, b.by, b.cat, b.desc, ...b.parts.map((p) => p[0])].join(" "));

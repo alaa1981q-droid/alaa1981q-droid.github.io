@@ -42,6 +42,8 @@
     ["wusul", "منهاج الوصول إلى علم الأصول", "القاضي البيضاوي", "ت ٦٨٥ هـ", 2, "", "", FQ],
     ["lumac", "اللمع في أصول الفقه", "أبو إسحاق الشيرازي", "ت ٤٧٦ هـ", 2, "", "", FQ],
     ["tajrid", "تجريد المنطق", "نصير الدين الطوسي", "ت ٦٧٢ هـ", 3, "", "", "منطق"],
+    ["isaghuji", "إيساغوجي", "أثير الدين الأبهري", "ت ٦٦٣ هـ", 3, "ويكي مصدر", "", "منطق"],
+    ["sullam", "السلم المنورق", "عبد الرحمن الأخضري", "ت ٩٨٣ هـ", 3, "ويكي مصدر", "", "منطق"],
     ["asfar", "الأسفار الأربعة", "ملا صدرا الشيرازي", "ت ١٠٥٠ هـ", 4, "دار إحياء التراث العربي، تسعة مجلدات", "اسمه الكامل: الحكمة المتعالية في الأسفار العقلية الأربعة. حُذفت تعليقات الشراح، وقد يبقى منها شيء يسير داخل المتن في هذه النسخة الرقمية.", "فلسفة"],
     ["mabda", "المبدأ والمعاد", "ملا صدرا الشيرازي", "ت ١٠٥٠ هـ", 4, "السيد جلال الدين الآشتياني", "", "فلسفة"],
     ["mashacir", "المشاعر", "ملا صدرا الشيرازي", "ت ١٠٥٠ هـ", 4, "", "", "فلسفة"],
@@ -49,7 +51,7 @@
   const S6 = 4, XD = "../ilm/", isX = (k) => X.some((b) => b[0] === k), dir = (k) => isX(k) ? XD : "";
   const libOf = (k) => { const b = X.find((x) => x[0] === k); return b ? (b[4] < S6 ? "talaba" : "sadra") : ""; };
   const bk = (k) => B.find((b) => b[0] === k) || X.find((b) => b[0] === k);
-  const vp = (v, p) => (v ? `ج ${ar(v)} ` : "") + `ص ${ar(p)}`;
+  const vp = (v, p) => !p ? "" : (v ? `ج ${ar(v)} ` : "") + `ص ${ar(p)}`;
   const V = document.currentScript.src.split("?")[1] || "", box = {};
   const get = (p, bin) => box[p] || (box[p] = fetch("hadith/" + p + "?" + V).then((r) => { if (!r.ok) throw 0; return bin ? r.arrayBuffer() : r.json(); }).catch((e) => { delete box[p]; throw e; }));
   const ERR = '<p class="wait">تعذّر التحميل. تأكد من الإنترنت ثم أعد المحاولة.</p>', WAIT = '<p class="wait">جارٍ التحميل…</p>';
@@ -66,11 +68,11 @@
     const b = bk(k), here = location.hash, L = $("#hbL");
     $("#hbT").textContent = b[1]; $("#hbS").textContent = `${b[2]}، ${b[3]}`; const lb = libOf(k); $("#hbB").href = c === "" ? "#" + (lb || "hadith") : "#hb-" + k;
     $("#hbB").textContent = c === "" ? (lb === "talaba" ? "→ رجوع إلى مكتبة طلبة العلم" : lb ? "→ رجوع إلى مكتبة ملا صدرا" : "→ رجوع إلى كتب الحديث") : `→ رجوع إلى ${b[1]}`; $("#hbF").hidden = c !== ""; $("#hbF").dataset.k = k;
-    $("#hbN").textContent = `${b[5] ? `الترقيم على طبعة ${b[5]}.` : "الترقيم على الطبعة التي أُخذ منها النص الرقمي."} ${b[6] || ""}${lb ? " المتن وحده بلا حواشي المحققين، من مدوّنة OpenITI. العناوين المنتهية بنقاط مختصرة من أول الفصل. للنقل العلمي ارجع إلى الطبعة المحقّقة." : ""}`; L.innerHTML = WAIT;
+    $("#hbN").textContent = `${b[5] === "ويكي مصدر" ? "النص من ويكي مصدر، بلا أرقام صفحات." : b[5] ? `الترقيم على طبعة ${b[5]}.` : "الترقيم على الطبعة التي أُخذ منها النص الرقمي."} ${b[6] || ""}${lb ? " المتن وحده بلا حواشي المحققين" + (b[5] === "ويكي مصدر" ? "." : "، من مدوّنة OpenITI.") + " العناوين المنتهية بنقاط مختصرة من أول الفصل. للنقل العلمي ارجع إلى الطبعة المحقّقة." : ""}`; L.innerHTML = WAIT;
     try {
       const I = await idx(k); if (location.hash !== here) return;
       const end = (i) => { let j = i + 1; while (j < I.length && I[j][0] !== 1) j++; return j; };
-      if (c === "") { L.innerHTML = I.map((x, i) => { if (x[0] !== 1) return ""; const e = end(i), n = I.slice(i + 1, e).filter((y) => y[0]).length; return `<a href="${n ? `#hb-${k}-${i}` : `#h-${k}-${i}`}"><b>${esc(ar(x[1]))}</b><small>${n ? (n === 1 ? "باب واحد" : n === 2 ? "بابان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " أبواب" : n % 100 > 10 ? " بابًا" : " باب")) : "نص واحد"}${k === "bihar" ? "" : `، ${vp(x[2], x[3])}`}</small></a>`; }).join(""); return; }
+      if (c === "") { L.innerHTML = I.map((x, i) => { if (x[0] !== 1) return ""; const e = end(i), n = I.slice(i + 1, e).filter((y) => y[0]).length; return `<a href="${n ? `#hb-${k}-${i}` : `#h-${k}-${i}`}"><b>${esc(ar(x[1]))}</b><small>${n ? (n === 1 ? "باب واحد" : n === 2 ? "بابان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " أبواب" : n % 100 > 10 ? " بابًا" : " باب")) : "نص واحد"}${k === "bihar" ? "" : (x[3] ? "، " + vp(x[2], x[3]) : "")}</small></a>`; }).join(""); return; }
       const x = I[c]; if (!x || x[0] !== 1) { L.innerHTML = '<p class="wait">هذا القسم غير موجود.</p>'; return; }
       $("#hbS").textContent = ar(x[1]);
       L.innerHTML = I.slice(+c, end(+c)).map((y, j) => { const i = +c + j; if (!y[0] || (!j && y[4] < 0)) return ""; return y[4] < 0 ? `<h3>${esc(ar(y[1]))}</h3>` : `<a href="#h-${k}-${i}"><b>${esc(j ? ar(y[1]) : "أول الكتاب")}</b><small>${vp(y[2], y[3])}</small></a>`; }).join("");
@@ -86,7 +88,7 @@
       const T = (await get(`${dir(k)}${k}/${x[4]}.json`))[x[5]]; if (location.hash !== here) return;
       const c = kit(I, i), near = (d) => { let j = i + d; while (I[j] && I[j][4] < 0) j += d; return I[j] ? `<a class="btn" href="#h-${k}-${j}">${d < 0 ? "→ السابق" : "التالي ←"}</a>` : "<span></span>"; };
       $("#hR").href = `#hb-${k}-${c}`; let n = -1;
-      W.innerHTML = `<h2>${esc(ar(name(I, i)))}</h2><h3>${b[1]}${c !== i ? "، " + esc(ar(I[c][1])) : ""}، ${vp(x[2], x[3])}</h3>${T.map((t) => typeof t === "number" ? `<p class="pg">صفحة ${ar(t)}</p>` : `<p${++n === p ? ' class="on"' : ""}>${esc(t)}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
+      W.innerHTML = `<h2>${esc(ar(name(I, i)))}</h2><h3>${b[1]}${c !== i ? "، " + esc(ar(I[c][1])) : ""}${x[3] ? "، " + vp(x[2], x[3]) : ""}</h3>${T.map((t) => typeof t === "number" ? `<p class="pg">صفحة ${ar(t)}</p>` : `<p${++n === p ? ' class="on"' : ""}>${esc(t)}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
       document.title = `${name(I, i)} — ${b[1]} — مكتبة نور الحكمة`;
       const o = W.querySelector(".on"); if (o) scrollBy(0, o.getBoundingClientRect().top - $("#bar").offsetHeight - 40);
     } catch (e) { if (location.hash === here) W.innerHTML = ERR; }
