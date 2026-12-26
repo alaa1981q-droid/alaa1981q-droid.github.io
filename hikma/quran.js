@@ -26,6 +26,7 @@
   async function list(norm) {
     const L = $("#suras"), t = T.find((x) => x[0] === list.t);
     $("#qT").textContent = t ? t[1] : "القرآن الكريم"; $("#qS").textContent = t ? t[2] + "، " + t[3] + ". اختر السورة." : "ابحث أو اختر السورة، ثم اضغط على أي آية لقراءة تفسيرها.";
+    $("#qB").hidden = list.t !== "tabari";
     const m = mem("last"), y = MUTAA.last("q"); $("#cont").hidden = !(m || y) || !!t;
     try {
       Q = (await get("q")).s;
