@@ -198,7 +198,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
 document.addEventListener('input',function(e){if(e.target.dataset.t&&M&&M.on.t)M.on.t(e.target.dataset.t,e.target.value)});
 document.addEventListener('contextmenu',function(e){if(!isText(e.target))e.preventDefault()});
 /* ---------- our own letters keyboard: the phone's keyboard does not turn with the screen and hides half of it ---------- */
-var TC=matchMedia('(any-pointer:coarse)').matches,KL='ar',kbt,KR={ar:['ضصثقفغعهخحج','شسيبلاتنمكط','ذءؤرىةوزظد<'],en:['1234567890','qwertyuiop','asdfghjkl','zxcvbnm.-<']};
+var TC=!!AP||navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches,KL='ar',kbt,KR={ar:['ضصثقفغعهخحج','شسيبلاتنمكط','ذءؤرىةوزظد<'],en:['1234567890','qwertyuiop','asdfghjkl','zxcvbnm.-<']};
 function kbDraw(){$('kb').className=KL;var k=function(c,l,w){return'<button data-kb="'+c+'" style="flex:'+(w||1)+'"'+(c==='ok'?' class="ok"':'')+'>'+l+'</button>'};$('kb').innerHTML=KR[KL].map(function(r){return'<div>'+r.split('').map(function(c){return c==='<'?k('del','⌫',1.4):k(c,c)}).join('')+'</div>'}).join('')+'<div>'+k('sw',KL==='ar'?'123 abc':'أ ب ت',1.7)+(KL==='ar'?['أ','إ','آ','ئ']:[]).map(function(c){return k(c,c)}).join('')+k(' ','مسافة',3.5)+k('ok','✔ تم',1.9)+'</div>'}
 function kbSee(){var e=document.activeElement,on=!!(TC&&M&&isText(e));if(on&&$('kb').hidden){KL='ar';kbDraw()}$('kb').hidden=!on;document.documentElement.classList.toggle('kbo',on);if(on)e.scrollIntoView({block:'nearest'})}
 function kbPut(c){var e=document.activeElement;if(!isText(e))return kbSee();if(c==='sw'){KL=KL==='ar'?'en':'ar';return kbDraw()}if(c==='ok'){e.blur();return kbSee()}

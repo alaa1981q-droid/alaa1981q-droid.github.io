@@ -9,7 +9,8 @@ scan(){ adb shell "input text $1 && input keyevent 66"; sleep 1; }
 tot='return $("#tot").textContent'
 sudo apt-get install -yq imagemagick >/dev/null 2>&1
 adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed
-adb install -r app.apk >/dev/null; adb logcat -c; go 9
+sleep 25; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
+adb install -r app.apk >/dev/null; adb logcat -c; go 9; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; sleep 1
 echo "RES info $(js 'return navigator.userAgent.match(/Chrome\/[0-9]+/)[0]+" "+innerWidth+"x"+innerHeight+" rot="+document.documentElement.className+" ready="+window.__READY')"; shot 1
 js '$("[data-a=menu]").click();await z(200);return 1' >/dev/null; sleep 1; shot 2
 js '$("#mo [data-m=demo]").click();await z(500);return 1' >/dev/null
@@ -20,7 +21,9 @@ scan 6291041500213; ok 'التمريرة الثانية' "$(js "$tot")" 1,000
 adb shell input keyevent 10; sleep 1; scan 6291041500213; echo "RES info 3 ثم تمريرة: $(js "$tot")"
 A=$(js "$tot"); adb shell am force-stop $P; adb shell svc wifi disable; adb shell svc data disable; sleep 3; go 8; echo "RES info عملية: $(adb shell pidof $P)"
 ok 'انطفاء وبلا إنترنت: الفاتورة باقية' "$(js "$tot")" "$A"; shot 4
-js '$("[data-a=find]").click();await z(300);return 1' >/dev/null; sleep 1; shot 5; ok 'كيبوردنا' "$(js 'return !$("#kb").hidden')" true
+js '$("[data-a=find]").click();await z(300);return 1' >/dev/null; sleep 1; ok 'كيبوردنا' "$(js 'return !$("#kb").hidden')" true
+js '$("#kb [data-kb=ل]").dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));return 1' >/dev/null; shot 5
+ok 'الكتابة' "$(js 'return $("#mo input").value')" ل
 echo "RES info كيبورد الهاتف: $(adb shell dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*')"
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; ok 'رجوع يسد النافذة' "$(js 'return $("#mo").hidden')" true
 adb shell input keyevent 4; sleep 2; ok 'رجوع من البيع لا يغلق' "$(adb shell pidof $P >/dev/null && echo 1)" 1; go 2
