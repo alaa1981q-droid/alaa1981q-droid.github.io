@@ -1,0 +1,32 @@
+#!/bin/bash
+# هاتف أندرويد وهمي داخل GitHub: فتح، قارئ (لوحة مفاتيح)، انطفاء، بلا إنترنت، رجوع، نسخة احتياطية
+P=io.github.alaa1981qdroid.kashir; mkdir -p out
+shot(){ adb exec-out screencap -p > out/$1.png; echo "IMG$1 $(convert out/$1.png -resize 700x -quality 45 jpg:- | base64 -w0)"; }
+go(){ adb shell am start -W -n $P/.MainActivity >/dev/null; sleep $1; }
+js(){ adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $P | tr -d '\r') >/dev/null; timeout 40 node .dev/kashir/cdp.mjs "$1"; }
+ok(){ [ "$2" = "$3" ] && echo "RES ✅ $1" || echo "RES ❌ $1: [$2] ≠ [$3]"; }
+scan(){ adb shell "input text $1 && input keyevent 66"; sleep 1; }
+tot='return $("#tot").textContent'
+sudo apt-get install -yq imagemagick >/dev/null 2>&1
+adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed
+adb install -r app.apk >/dev/null; adb logcat -c; go 9
+echo "RES info $(js 'return navigator.userAgent.match(/Chrome\/[0-9]+/)[0]+" "+innerWidth+"x"+innerHeight+" rot="+document.documentElement.className+" ready="+window.__READY')"; shot 1
+js '$("[data-a=menu]").click();await z(200);return 1' >/dev/null; sleep 1; shot 2
+js '$("#mo [data-m=demo]").click();await z(500);return 1' >/dev/null
+# بلا أي لمسة قبلها: القارئ يكتب رقم مادة جديدة
+scan 6291041500213; ok 'القارئ: مادة جديدة تسأل عن السعر' "$(js 'return !!$("#mo [data-m=pr]")')" true; shot 3
+js '$("#mo [data-m=pr][data-v=\"500\"]").click();await z(400);return 1' >/dev/null; ok 'انباعت' "$(js "$tot")" 500
+scan 6291041500213; ok 'التمريرة الثانية' "$(js "$tot")" 1,000
+adb shell input keyevent 10; sleep 1; scan 6291041500213; echo "RES info 3 ثم تمريرة: $(js "$tot")"
+A=$(js "$tot"); adb shell am force-stop $P; adb shell svc wifi disable; adb shell svc data disable; go 7
+ok 'انطفاء وبلا إنترنت: الفاتورة باقية' "$(js "$tot")" "$A"; shot 4
+js '$("[data-a=find]").click();await z(300);return 1' >/dev/null; sleep 1; shot 5; ok 'كيبوردنا' "$(js 'return !$("#kb").hidden')" true
+echo "RES info كيبورد الهاتف: $(adb shell dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*')"
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; ok 'رجوع يسد النافذة' "$(js 'return $("#mo").hidden')" true
+adb shell input keyevent 4; sleep 2; ok 'رجوع من البيع لا يغلق' "$(adb shell pidof $P >/dev/null && echo 1)" 1; go 2
+js '$("[data-a=menu]").click();await z(200);$("#mo [data-m=exp]").click();await z(900);return 1' >/dev/null; sleep 1
+echo "RES info نسخة: $(adb shell 'ls -s /sdcard/Download' | tr '\n' ' ')"; shot 6
+js '$("[data-a=cam]").click();return 1' >/dev/null; sleep 4; shot 7; adb shell input keyevent 4; adb shell input keyevent 4; sleep 1; go 2
+js 'KashirApp.print("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",80,120);return 1' >/dev/null; sleep 6; shot 8
+echo "RES info أعطال: $(adb logcat -d | grep -c 'FATAL EXCEPTION')"; adb logcat -d | grep -A6 'FATAL EXCEPTION' | head -20
+true

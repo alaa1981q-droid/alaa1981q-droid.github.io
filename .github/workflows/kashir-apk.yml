@@ -1,0 +1,47 @@
+name: Build «الكاشير» APK
+# كل تعديل على kashir/ يصل للتطبيق وحده من الموقع؛ هذا يبني ملف التثبيت نفسه.
+# المفتاح: يُصنع مرة واحدة ويُحفظ مشفّرًا بالسر MUSAFIR_KEY_PASS (نفس سر «أنا مسافر»). 🛑 لا يُحذف kashir.jks.enc، وإلا لا تتحدّث النسخ المثبّتة.
+on:
+  push:
+    branches: [main]
+    paths: ['android-kashir/**', '!android-kashir/kashir.jks.enc', '.dev/kashir/app.sh', 'kashir/**', '.github/workflows/kashir-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: kashir-apk
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEY_PASS: ${{ secrets.MUSAFIR_KEY_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Signing key
+        run: |
+          test -n "$KEY_PASS"
+          E=android-kashir/kashir.jks.enc K=android-kashir/app/kashir.jks
+          if [ ! -f $E ]; then
+            keytool -genkeypair -storetype PKCS12 -keystore $K -alias kashir -keyalg RSA -keysize 3072 -validity 12000 -dname "CN=Kashir" -storepass:env KEY_PASS -keypass:env KEY_PASS
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -in $K -out $E -pass env:KEY_PASS
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add $E; git commit -qm "kashir app: encrypted signing key"; git pull -q --rebase; git push -q
+          else
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in $E -out $K -pass env:KEY_PASS
+          fi
+      - run: sh .dev/kashir/app.sh
+      - name: Build
+        working-directory: android-kashir
+        run: VERSION_CODE=$GITHUB_RUN_NUMBER gradle --no-daemon :app:assembleRelease
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f android-kashir/app/kashir.jks
+          cp android-kashir/app/build/outputs/apk/release/app-release.apk kashir.apk
+          gh release delete kashir --yes --cleanup-tag || true
+          gh release create kashir kashir.apk --title "الكاشير - تطبيق أندرويد" --notes "حمّل ملف kashir.apk وثبّته على هاتف أندرويد."
