@@ -11,7 +11,7 @@
   // درجة التفسير بحسب حجمه، ليختار القارئ ما يناسبه
   const LV = [["مختصر", ["jalalayn", "qummi"]], ["متوسط", ["kathir", "safi"]], ["موسّع", ["tabari", "qurtubi", "tibyan", "majma"]]];
   // قسمان بطلب الشيخ (2026-12-27) ليعرف كل قارئ أين يذهب، وداخل كل قسم بحسب زمن المؤلف
-  const G2 = [[1, "تفاسير المذهب الشيعي", "الشيعي"], [0, "تفاسير المذاهب الأخرى", "الأخرى"]], TG = (g) => T.filter((t) => t[4] === g);
+  const G2 = [[1, "تفاسير المذهب الجعفري", "<i>المذهب </i>الجعفري"], [0, "تفاسير المذاهب الأخرى", "<i>المذاهب </i>الأخرى"]], TG = (g) => T.filter((t) => t[4] === g);
   const V = document.currentScript.src.split("?")[1] || "";
   const box = {}, get = (p) => box[p] || (box[p] = fetch("quran/" + p + ".json?" + V).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { delete box[p]; throw e; }));
   const mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("hikma_q_" + k)); localStorage.setItem("hikma_q_" + k, JSON.stringify(v)); } catch (e) {} };

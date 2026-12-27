@@ -390,4 +390,5 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 /* اسأل كتب الشيخ */
 #askB{margin:14px 0 6px;padding:16px;border:1px solid var(--gold);border-radius:16px;background:var(--panel);text-align:center}#askB[hidden]{display:none}#askB p{margin:10px auto 0;max-width:640px;font-size:16px;line-height:1.8;color:var(--soft)}
 .mnj{margin:26px 0 0;border:1px solid var(--gold);border-radius:14px;background:var(--panel)}.mnj summary{padding:14px 18px;font:700 24px/1.4 var(--serif);color:var(--gold2);cursor:pointer}.mnj small{display:inline-block;margin-inline-start:12px;color:var(--soft)}.mnj .du{padding:4px 14px 18px}
-@media(max-width:400px){#tfC .tfs{gap:4px}#tfC .tfs button{padding-inline:5px}#tfC .tfs span{width:38px;font-size:13px}}
+#tfC .tfs span{width:48px}@media(max-width:400px){#tfC .tfs{gap:4px}#tfC .tfs button{padding-inline:5px}#tfC .tfs span{width:42px;font-size:12.5px}}
+#tfC .tfs i{display:none;font-style:normal}@media(min-width:900px){#tfC .tfs i{display:inline}#tfC .tfs span{width:100%;color:var(--gold2);font-weight:600;font-size:15px}}
