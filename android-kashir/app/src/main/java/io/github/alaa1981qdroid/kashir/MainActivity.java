@@ -45,6 +45,7 @@ public class MainActivity extends ComponentActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        side(getPreferences(MODE_PRIVATE).getBoolean("tul", false));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -64,6 +65,15 @@ public class MainActivity extends ComponentActivity {
             }
         });
     }
+
+    /** أندرويد قد يعيد بناء الشاشة (تغيير ألوان الهاتف مثلًا): الصفحة القديمة تُغلق، وإلا بقيت تمسك البيانات والجديدة تنتظرها */
+    @Override protected void onDestroy() {
+        if (web != null) { ((FrameLayout) web.getParent()).removeAllViews(); web.destroy(); }
+        super.onDestroy();
+    }
+
+    /** الشاشة بالطول أو بالعرض، كما اختار صاحب الجهاز */
+    void side(boolean tul) { setRequestedOrientation(tul ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE); }
 
     void bars() {
         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
@@ -194,6 +204,7 @@ public class MainActivity extends ComponentActivity {
             if (busy) return; busy = true;
             new Thread(() -> { String r = MainActivity.this.update(); busy = false; js("window.kUpd&&kUpd('" + r + "'," + loud + ")"); }).start();
         }
+        @JavascriptInterface public void turn(boolean tul) { getPreferences(MODE_PRIVATE).edit().putBoolean("tul", tul).apply(); runOnUiThread(() -> side(tul)); }
         @JavascriptInterface public void reload() { runOnUiThread(() -> { choose(); web.loadUrl(START); }); }
         /** النسخة الاحتياطية في مجلد التنزيلات */
         @JavascriptInterface public boolean save(String name, String txt) {
@@ -243,7 +254,7 @@ public class MainActivity extends ComponentActivity {
         /** مربّع التفعيل وحده: مربّعات الإعلان على البضاعة لا تُقرأ أثناء البيع */
         @JavascriptInterface public void scanQr() { shoot("وجّه الكاميرا إلى مربّع التفعيل", "QR_CODE"); }
         void shoot(String say, String... kinds) {
-            runOnUiThread(() -> new IntentIntegrator(MainActivity.this).setPrompt(say).setBeepEnabled(false).setOrientationLocked(false).setDesiredBarcodeFormats(kinds).initiateScan());
+            runOnUiThread(() -> new IntentIntegrator(MainActivity.this).setPrompt(say).setBeepEnabled(false).setOrientationLocked(false).setCaptureActivity(ScanActivity.class).addExtra("tul", getPreferences(MODE_PRIVATE).getBoolean("tul", false)).setDesiredBarcodeFormats(kinds).initiateScan());
         }
         /** رقم ثابت لهذا الجهاز، يبقى نفسه إذا حُذف التطبيق وثُبّت من جديد */
         @JavascriptInterface public String id() { String s = android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.ANDROID_ID); return s == null ? "" : s; }
