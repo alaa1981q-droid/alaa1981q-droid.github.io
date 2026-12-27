@@ -1,0 +1,48 @@
+name: «سراج الألباب» لسوق بلاي (AAB)
+# يبني ملف المتجر فقط، ولا يرفع شيئًا إلى جوجل. يدوي، أو عند تعديل هذا الملف.
+# المفتاح نفسه مفتاح ملف الهاتف hikma.jks.enc، ورقم الإصدار فوق 1000 حتى يبقى أكبر من ملف الهاتف المباشر.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/hikma-play.yml']
+permissions:
+  contents: write
+concurrency: hikma-play
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    env:
+      KEY_PASS: ${{ secrets.MUSAFIR_KEY_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Signing key
+        run: |
+          test -n "$KEY_PASS"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android-hikma/hikma.jks.enc -out android-hikma/app/hikma.jks -pass env:KEY_PASS
+          keytool -list -v -keystore android-hikma/app/hikma.jks -storepass:env KEY_PASS | grep SHA256:
+      - run: sh .dev/hikma/app.sh android-hikma/app/src/main/assets/www
+      - name: Build AAB
+        working-directory: android-hikma
+        run: VERSION_CODE=$((GITHUB_RUN_NUMBER + 1000)) gradle --no-daemon :app:bundleRelease
+      - name: Check the package
+        run: |
+          rm -f android-hikma/app/hikma.jks
+          cp android-hikma/app/build/outputs/bundle/release/app-release.aab hikma-play.aab
+          jarsigner -verify hikma-play.aab | head -3
+          curl -sSLo bt.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
+          java -jar bt.jar validate --bundle=hikma-play.aab >/dev/null
+          java -jar bt.jar dump manifest --bundle=hikma-play.aab | grep -o 'versionCode="[0-9]*"\|package="[^"]*"\|SdkVersion="[0-9]*"\|permission android:name="[^"]*"\|allowBackup="[a-z]*"\|debuggable="[a-z]*"'
+          unzip -l hikma-play.aab | grep -c www/ ; unzip -l hikma-play.aab | grep '\.so$' || echo 'no native libs'
+          ls -la hikma-play.aab
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete hikma-play --yes --cleanup-tag || true
+          gh release create hikma-play hikma-play.aab --prerelease --title "سراج الألباب - Google Play" --notes "ملف AAB يُرفع في Google Play Console فقط (لا يُثبَّت على الهاتف)."
