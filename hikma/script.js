@@ -33,13 +33,14 @@
   const lx = (l) => LIB.filter((b) => b.href.startsWith("#hb-") && HADITH.libOf(b.href.slice(4)) === l), LX = { ilm: "talaba", sdr: "sadra", dua: "adiya", sir: "sira" };
   function draw() {
     FAHM.stop();
+    $("#askB").hidden = true;
     const words = norm($("#q").value).split(/\s+/).filter(Boolean);
     $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2]).length); document.querySelectorAll("[data-oth]").forEach((e) => (e.hidden = !S.others.length));
     if (tab === "riw" || tab === "mwd" || tab === "hlm") {
       ["cats", "invite", "auth", "sam", "pcat", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; $("#shelf").innerHTML = $("#ayat").innerHTML = $("#kalam").innerHTML = "";
       $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى الرئيسية"; HADITH.stop(); clearTimeout(rT); AHLAM.stop(); if (tab === "hlm") { MAWDU.stop(); rT = setTimeout(() => AHLAM.find($("#q").value, $("#riw"), norm), words.length ? 350 : 0); return; } if (tab === "mwd") { rT = setTimeout(() => MAWDU.find($("#q").value, $("#riw"), all.filter((b) => /^#k-/.test(b.href || "#k-")), norm), 350); return; } MAWDU.stop(); return riw(words.join(" "));
     }
-    $("#dua").hidden = !!words.length || tab !== "dua"; ["tal", "sdr", "tbt", "hyd"].forEach((i) => ($("#p" + i).hidden = !!words.length || tab !== (i === "tal" ? "ilm" : i)));
+    $("#askB").hidden = !!words.length || tab !== "mine"; $("#dua").hidden = !!words.length || tab !== "dua"; ["tal", "sdr", "tbt", "hyd"].forEach((i) => ($("#p" + i).hidden = !!words.length || tab !== (i === "tal" ? "ilm" : i)));
     if (LX[tab]) {
       ["cats", "invite", "auth", "sam", "pcat", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; clearTimeout(rT); HADITH.stop(); MAWDU.stop(); AHLAM.stop(); $("#ayat").innerHTML = $("#kalam").innerHTML = "";
       const l = LX[tab], q = $("#q").value; $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى الرئيسية";

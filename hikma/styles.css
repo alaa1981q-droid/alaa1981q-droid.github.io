@@ -386,3 +386,6 @@ form input:not([type=radio],[type=checkbox],[type=file]),select,textarea{width:1
 
 /* إبلاغ أو إخفاء */
 .rp{margin-top:8px;font-size:15.5px}.rp summary{display:inline-block;padding:8px 0;color:var(--gold2);cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:5px}.rp summary::-webkit-details-marker{display:none}.rp div{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}.rp div>span{flex-basis:100%}.rp div button{padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer}.rp div button:disabled{opacity:.5}.ok a{color:var(--gold2)}
+
+/* اسأل كتب الشيخ */
+#askB{margin:14px 0 6px;padding:16px;border:1px solid var(--gold);border-radius:16px;background:var(--panel);text-align:center}#askB[hidden]{display:none}#askB p{margin:10px auto 0;max-width:640px;font-size:16px;line-height:1.8;color:var(--soft)}
