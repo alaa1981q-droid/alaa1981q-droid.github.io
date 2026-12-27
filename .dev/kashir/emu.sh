@@ -39,6 +39,7 @@ echo "RES info نسخة: $(adb shell 'ls -s /sdcard/Download' | tr '\n' ' ')"; s
 js '$("[data-a=cam]").click();return 1' >/dev/null; sleep 4; shot 7; adb shell input keyevent 4; adb shell input keyevent 4; sleep 1; go 2
 js 'KashirApp.print("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",80,120);return 1' >/dev/null; sleep 6; shot 8
 js '$("[data-a=menu]").click();await z(200);$("#mo [data-m=turn]").click();return 1' >/dev/null; sleep 4; ok 'بالطول' "$(js 'return innerHeight>innerWidth&&document.documentElement.classList.contains("v")')" true; shot 11
+adb shell pm grant $P android.permission.CAMERA
 sz(){ adb exec-out screencap -p > out/s.png; identify -format '%[fx:h>w]' out/s.png; }
 js '$("[data-a=cam]").click();return 1' >/dev/null; sleep 5; ok 'الكاميرا بالطول' "$(sz) $(adb shell dumpsys activity activities | grep -c 'ResumedActivity.*ScanActivity' | sed 's/[1-9].*/1/')" '1 1'; shot 12
 adb shell input keyevent 4; sleep 2; ok 'رجوع من الكاميرا للبيع بالطول' "$(js 'return innerHeight>innerWidth&&document.querySelector("#mo").hidden')" true
