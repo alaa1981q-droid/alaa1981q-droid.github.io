@@ -47,7 +47,7 @@
   addEventListener("hashchange", () => D.open && D.close());
 
   // وضع المعاني: لمسة على أي كلمة في صفحة القراءة تفتح معناها
-  let on = false; const ZONE = "#sura .mus,#sura .bsm,#hT p,#nI p,#dI p,#wT p,#dX,#tfB p";
+  let on = false; const ZONE = "#sura .mus,#sura .bsm,#hT p,#nI p,#dI p,#wT p,#dX,#tfB p,#tS p";
   const set = (v) => { on = v; document.body.classList.toggle("mnon", on); document.querySelectorAll("[data-mn]").forEach((b) => b.setAttribute("aria-pressed", on)); };
   function word(e) {
     let n, o; if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(e.clientX, e.clientY); if (p) { n = p.offsetNode; o = p.offset; } } else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(e.clientX, e.clientY); if (r) { n = r.startContainer; o = r.startOffset; } }
@@ -59,7 +59,7 @@
     if (!on || !e.target.closest(ZONE) || e.target.closest("button,.btn")) return;
     const x = word(e); if (!x || !/[\u0621-\u064A]/.test(x.w)) return; e.preventDefault(); e.stopPropagation();
     // كلمة المصحف بالرسم الإملائي إذا تطابق عدد كلمات الرسمين
-    const q = e.target.closest("#sura .mus a"), m = q && q.hash.match(/^#q-(\d+)-(\d+)$/);
+    const q = e.target.closest("#sura .mus a,#tS .mus a"), m = q && q.hash.match(/^#q-(\d+)-(\d+)$/);
     if (m) try { const I2 = (await get("quran/i.json"))[m[1] - 1][m[2] - 1].split(" "), W = q.firstChild.data.trim().split(" "), i = q.firstChild === x.n ? x.n.data.slice(0, x.a).trim().split(" ").filter(Boolean).length : -1; if (i >= 0 && W.length === I2.length) return open(I2[i]); } catch (er) {}
     open(x.w);
   }, true);

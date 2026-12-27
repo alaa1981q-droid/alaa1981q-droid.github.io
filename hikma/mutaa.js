@@ -16,6 +16,7 @@
     if (v === "ditem") { const p = $("#dI .on") || $("#dI p:not(.wait)"); return p ? { h: location.hash, t: T(p), s: T($("#dI h3")) + "، " + T($("#dI h2")) } : null; }
     if (v === "wread") { const p = $("#wT .on") || $("#wT p:not(.wait)"); return p ? { h: location.hash, t: T(p), s: T($("#wT h3")) + "، " + T($("#wT h2")) } : null; }
     if (v === "nitem") { const P = [...document.querySelectorAll("#nI p")]; return P.length ? { h: location.hash, t: P.map(T).join(" "), s: "نهج البلاغة، " + T($("#nI h2")) } : null; }
+    if (v === "tfull") { const s = T($("#tS h2")); return s ? { h: location.hash, t: "", s: `${T($("#tS h3"))}، ${s}، الآية ${ar(QURAN.fullAt())}` } : null; }
     if (v === "book") return { h: location.hash, t: "", s: T($("#book h2")) };
     return null;
   }
@@ -38,9 +39,9 @@
   const cut = (t) => (t.length > 220 ? t.slice(0, t.lastIndexOf(" ", 220)) + "…" : t);
   function keep(x) { const L = mem("fav") || []; mem("fav", L.some((y) => y.h === x.h) ? L.filter((y) => y.h !== x.h) : [{ h: x.h, s: x.s, t: cut(x.t), q: x.q }, ...L].slice(0, 300)); }
   function show(v) {
-    if (v === "sura" || v === "hread" || v === "nitem" || v === "ditem" || v === "durs" || (v === "wread" && /\d/.test(location.hash)) || v === "book") {
+    if (v === "sura" || v === "hread" || v === "nitem" || v === "ditem" || v === "durs" || v === "tfull" || (v === "wread" && /\d/.test(location.hash)) || v === "book") {
       const M = document.querySelector(`main[data-v="${v}"]`), a = M.querySelector(".back"); if (B.previousElementSibling !== a) a.after(B);
-      B.querySelector(".rdo").hidden = v === "book"; B.querySelector("#img").hidden = v === "book" || v === "durs"; B.querySelector("#sv").hidden = v === "durs"; star();
+      B.querySelector(".rdo").hidden = v === "book"; B.querySelector("#img").hidden = v === "book" || v === "durs" || v === "tfull"; B.querySelector("#sv").hidden = v === "durs"; star();
     }
     clearTimeout(mT); if (RV[v]) { const h = location.hash; if (go) setTimeout(() => seek(v), 60); else mT = setTimeout(() => location.hash === h && mark(), 2500); }
     if (v === "gate") { const w = QURAN.sign(), C = $("#goOn"); let x = places()[0]; const mine = w && Date.now() - w[2] < 35 * 864e5;
@@ -53,15 +54,16 @@
 
 
   /* أكمل من حيث وقفت: موضع القارئ في كل كتاب على حدة، يُحفظ في هذا الجهاز أثناء القراءة */
-  const RV = { sura: "#sura .mus a", hread: "#hT p:not(.pg)", nitem: "#nI p", ditem: "#dI p", wread: "#wT p", durs: "#dX>*" };
+  const RV = { sura: "#sura .mus a", hread: "#hT p:not(.pg)", nitem: "#nI p", ditem: "#dI p", wread: "#wT p", tfull: "#tS .tsu", durs: "#dX>*" };
   const key = (h) => { const m = h.match(/^#(?:h|d)-(\w+?)-\d/); return m ? m[1] : h.slice(1).split("-")[0]; };
-  const HD2 = { sura: () => T($("#sura h2")), hread: () => `${T($("#hT h3")).split("، ")[0]}، ${T($("#hT h2"))}`, nitem: () => "نهج البلاغة، " + T($("#nI h2")), ditem: () => `${T($("#dI h3"))}، ${T($("#dI h2"))}`, wread: () => `${T($("#wT h3"))}، ${T($("#wT h2"))}`, durs: () => `${T($("#nD h3")).split("، ")[0]}، ${T($("#nD h2"))}` };
+  const HD2 = { tfull: () => `${T($("#tS h3"))}، ${T($("#tS h2"))}، الآية ${ar(QURAN.fullAt())}`, sura: () => T($("#sura h2")), hread: () => `${T($("#hT h3")).split("، ")[0]}، ${T($("#hT h2"))}`, nitem: () => "نهج البلاغة، " + T($("#nI h2")), ditem: () => `${T($("#dI h3"))}، ${T($("#dI h2"))}`, wread: () => `${T($("#wT h3"))}، ${T($("#wT h2"))}`, durs: () => `${T($("#nD h3")).split("، ")[0]}، ${T($("#nD h2"))}` };
   const places = () => (Array.isArray(mem("at")) ? mem("at") : []).filter((x) => x && /^#[\w-]+$/.test(x.h) && x.s);
   const topB = () => $("#bar").offsetHeight + 14;
   function mark() {
     const v = document.body.dataset.at, h = location.hash; if (!RV[v] || document.querySelector(`main[data-v="${v}"] .wait`)) return;
     const L = [...document.querySelectorAll(RV[v])]; if (!L.length) return;
     let p = Math.max(0, L.findIndex((e) => e.getBoundingClientRect().bottom > topB() + 6)), s = HD2[v](), g = h.split("-").slice(0, v === "sura" ? 2 : v === "hread" || v === "ditem" || v === "wread" ? 3 : 9).join("-");
+    if (v === "tfull") p = 0; // الرابط نفسه يحمل رقم الآية
     if (v === "sura") { const o = L.findIndex((e) => e.classList.contains("on")); if (o >= 0) p = o; s += "، الآية " + ar(p + 1); }
     mem("at", [{ k: key(h), h: g, s, p }, ...places().filter((x) => x.k !== key(h))].slice(0, 30));
   }
