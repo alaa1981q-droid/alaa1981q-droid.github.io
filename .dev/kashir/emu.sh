@@ -18,7 +18,7 @@ scan 6291041500213; ok 'القارئ: مادة جديدة تسأل عن السع
 js '$("#mo [data-m=pr][data-v=\"500\"]").click();await z(400);return 1' >/dev/null; ok 'انباعت' "$(js "$tot")" 500
 scan 6291041500213; ok 'التمريرة الثانية' "$(js "$tot")" 1,000
 adb shell input keyevent 10; sleep 1; scan 6291041500213; echo "RES info 3 ثم تمريرة: $(js "$tot")"
-A=$(js "$tot"); adb shell am force-stop $P; adb shell svc wifi disable; adb shell svc data disable; go 7
+A=$(js "$tot"); adb shell am force-stop $P; adb shell svc wifi disable; adb shell svc data disable; sleep 3; go 8; echo "RES info عملية: $(adb shell pidof $P)"
 ok 'انطفاء وبلا إنترنت: الفاتورة باقية' "$(js "$tot")" "$A"; shot 4
 js '$("[data-a=find]").click();await z(300);return 1' >/dev/null; sleep 1; shot 5; ok 'كيبوردنا' "$(js 'return !$("#kb").hidden')" true
 echo "RES info كيبورد الهاتف: $(adb shell dumpsys input_method | grep -m1 -o 'mInputShown=[a-z]*')"

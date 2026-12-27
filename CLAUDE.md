@@ -18,6 +18,9 @@ EVERY reply to the owner — including short progress notes while working — is
 
 Owner: الشيخ علاء المطوري (Iraq). Talk to him in Iraqi Arabic, simply, step by step with exact taps/clicks (he is not a programmer; ask for screenshots when stuck, one step at a time — he asked «وحده وحده وياي»).
 
+## 📱 برامج الشيخ (قائمة وحدة؛ أي برنامج جديد ينضاف هنا)
+- جنّتي الصغيرة (مستودع usool-deeni) · ميادين النصر (usool-deeni/maydan) · إدارة المدارس (madrasa، madrasa-zuhr، hashd) · بيع بالأقساط (aqsat) · أنا مسافر (musafir) · قاصتي (qasati) · ارسم خارطة بيتك (kharita) · مكتبة سراج الألباب (hikma) · عالمي (alami) · **الكاشير (kashir، موقع + تطبيق أندرويد android-kashir) — سجّله الشيخ 2026-12-27**.
+
 This repo has two things:
 - `index.html` — landing page of the owner's kids app «جنّتي الصغيرة» (the app itself is the `usool-deeni` repo).
 - `madrasa/` — **«تطبيق إدارة المدرسة الأهلية»** (the owner calls it that). When he says that name, this is the app.
@@ -703,3 +706,6 @@ Owner: «تطبيق اسمه أنا مسافر: يكتب الدولة والفل
 ## تطبيق «الكاشير» (`kashir/`) — بدأ 2026-12-27
 - سوبرماركت صغير بقارئ باركود، بلا إنترنت وبلا سيرفر (البيانات بالجهاز فقط، IndexedDB). index.html + app.js + mawad.js (المواد الجاهزة) + style.css + sw.js. أي تعديل: ارفع VER بـ app.js و CACHE و ?v= سوية.
 - 🛑 شرط الشيخ: بلا أي خلل گدام صاحب المحل. لا نشر قبل ما تنجح كل الفحوصات (bad=0)، وهي مع التفاصيل بالمستودع الخاص khas/kashir.md. نصوصه فصحى بسيطة.
+- 📲 تطبيق أندرويد (2026-12-27، الشيخ: «سوي تطبيق أفضل، المتصفح مزعج»): android-kashir/، التنزيل releases/download/kashir/kashir.apk، يبنيه kashir-apk.yml. الملفات داخله فيفتح بلا إنترنت من أول مرة، وتعديل kashir/ ينزل له وحده من الموقع (update) ويثبّته من القائمة. ملف تثبيت جديد فقط إذا تغيّر MainActivity أو الأيقونة.
+  - 🛑 HOST بـ MainActivity لا يتغيّر (بيانات المحل تحته)، و kashir.jks.enc لا ينمسح. ملف جديد بالموقع = ينضاف لـ LIVE و app.sh.
+  - الجسر KashirApp: save, share, print, scan (كاميرا ZXing), update. أي تغيير بالجافا ينجرّب بـ kashir-emu.yml (هاتفان وهميان، أندرويد 10 و14) قبل النشر.
