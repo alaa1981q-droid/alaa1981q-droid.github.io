@@ -1,12 +1,11 @@
 // حجم خط الجهاز: من كبّر الخط من إعدادات هاتفه أو لوحه تكبر الكتابة داخل التطبيق ولا تكبر البطاقات فتخرج الأسماء منها.
 // هنا نقيس التكبير، ونعيد خط الشريط العلوي والواجهة إلى قياسه. صفحات القراءة تبقى مكبّرة كما يريد صاحب الجهاز.
-(async function () {
-  const F = '600 100px "IBM Plex Sans Arabic"', T = "سراج الألباب", W = 460.9;
-  try { if (!(await document.fonts.load(F, T)).length) return; } catch (e) { return; }
-  const s = document.createElement("span");
-  s.textContent = T; s.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;top:0;left:0;font:${F}`;
+(function () {
+  // ارتفاع السطر المكتوب بالبكسل يكبر مع خط الجهاز، فنعرف التكبير فورًا بلا انتظار تحميل الخط
+  const s = document.createElement("div");
+  s.textContent = "ا"; s.style.cssText = "position:absolute;visibility:hidden;top:0;left:0;padding:0;font-size:20px;line-height:200px";
   document.body.append(s);
-  const r = s.getBoundingClientRect().width / W; s.remove();
+  const r = s.getBoundingClientRect().height / 200; s.remove();
   document.documentElement.dataset.khatt = r.toFixed(2);
   if (!(r > 1.04 && r < 4)) return;
   const IN = ":where(#bar,#bar *,#hero,#hero *)", SZ = /(?:clamp|min|max|calc)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|[\d.]+px/;
