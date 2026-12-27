@@ -15,7 +15,7 @@
       const r = await call({ a: "admin" });
       if (r.er) return r.er === "key" ? ($("#adm").hidden = $("#ph").hidden = true, document.body.classList.remove("isadm"), key("هذا الرابط لم يعد صالحًا. انسخ آخر رابط وصل إلى بريد المكتبة.")) : msg("تعذّر التحميل. اضغط «حدّث».");
       $("#kf").hidden = true;
-      B = r.b; C = (r.c || []).filter((m) => m.b !== "hijri"); draw(); day();
+      B = r.b; C = (r.c || []).filter((m) => m.b !== "hijri"); draw(); day(); dl();
       // رسالة تاريخ من زائر: تُحذف وحدها، حتى لا تحجب بريد الرسائل
       for (const m of r.c || []) if (m.b === "hijri" && m.st === "wait") call({ a: "msg", id: m.id, st: "no" }).catch(() => 0);
     } catch (e) { msg("تعذّر الاتصال. تأكد من الإنترنت ثم اضغط «حدّث»."); }
@@ -79,6 +79,15 @@
     } catch (e) { b.disabled = false; hs("لم يتمّ. تأكد من الإنترنت ثم أعد المحاولة."); }
     busy = 0;
   };
+  // عدد التنزيلات من GitHub: الملف الحالي + ما سبقه (n= في ملاحظات الإصدار، يكتبه hikma-apk.yml قبل استبدال الملف)
+  async function dl() {
+    const D = $("#dlA"), f = (n) => n.toLocaleString("ar-IQ"); D.hidden = false;
+    try {
+      const L = await fetch("https://api.github.com/repos/alaa1981q-droid/alaa1981q-droid.github.io/releases?per_page=100").then((r) => { if (!r.ok) throw 0; return r.json(); });
+      const sum = (t) => L.filter((r) => t.test(r.tag_name)).reduce((n, r) => n + +((r.body || "").match(/<!-- n=(\d+) -->/) || [0, 0])[1] + r.assets.reduce((m, a) => m + a.download_count, 0), 0), k = sum(/^kutub-\d+$/);
+      D.innerHTML = `<span>مرات تنزيل تطبيق المكتبة</span><b>${f(sum(/^hikma-app$/))}</b>${k ? `<span>ومرات تنزيل الكتب المرفوعة: ${f(k)}</span>` : ""}`;
+    } catch (e) { D.innerHTML = "<span>تعذّر جلب عدد التنزيلات الآن. اضغط «حدّث» بعد قليل.</span>"; }
+  }
   document.querySelector("#tabs").onclick = (e) => { const t = e.target.dataset.t; if (t) { tab = t; draw(); } };
   $("#re").onclick = (e) => { e.preventDefault(); load(); };
   $("#list").onsubmit = (e) => e.preventDefault();

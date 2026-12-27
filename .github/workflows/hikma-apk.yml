@@ -43,5 +43,8 @@ jobs:
         run: |
           rm -f android-hikma/app/hikma.jks
           cp android-hikma/app/build/outputs/apk/release/app-release.apk hikma.apk
+          # العدّاد يصفر مع كل ملف جديد، فنجمع القديم في الملاحظات (تقرؤه صفحة الإدارة). وإذا تعذّرت قراءته نتوقف ولا نضيّعه
+          N=$(gh api repos/$GITHUB_REPOSITORY/releases/tags/hikma-app --jq '((.body|capture("<!-- n=(?<n>[0-9]+) -->").n|tonumber)? // 0) + ([.assets[].download_count]|add // 0)')
+          echo "التنزيلات حتى الآن: $N"; test "$N" -ge 0
           gh release delete hikma-app --yes --cleanup-tag || true
-          gh release create hikma-app hikma.apk --title "مكتبة سراج الألباب - تطبيق أندرويد" --notes "حمّل ملف hikma.apk وثبّته على هاتف أندرويد."
+          gh release create hikma-app hikma.apk --title "مكتبة سراج الألباب - تطبيق أندرويد" --notes "حمّل ملف hikma.apk وثبّته على هاتف أندرويد. <!-- n=$N -->"
