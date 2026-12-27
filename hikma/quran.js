@@ -10,8 +10,8 @@
     ["majma", "مجمع البيان", "الشيخ الطبرسي", "ت 548 هـ", 1], ["safi", "الصافي", "الفيض الكاشاني", "ت 1091 هـ", 1]];
   // درجة التفسير بحسب حجمه، ليختار القارئ ما يناسبه
   const LV = [["مختصر", ["jalalayn", "qummi"]], ["متوسط", ["kathir", "safi"]], ["موسّع", ["tabari", "qurtubi", "tibyan", "majma"]]];
-  // العرض بحسب زمن المؤلف. رقم المجموعة في T لا يظهر، وتستعمله «الدرجة» فقط
-  const TY = "tabari qummi tibyan majma qurtubi kathir jalalayn safi".split(" ").map((k) => T.find((t) => t[0] === k));
+  // قسمان بطلب الشيخ (2026-12-27) ليعرف كل قارئ أين يذهب، وداخل كل قسم بحسب زمن المؤلف
+  const G2 = [[1, "تفاسير المذهب الشيعي", "الشيعي"], [0, "تفاسير المذاهب الأخرى", "الأخرى"]], TG = (g) => T.filter((t) => t[4] === g);
   const V = document.currentScript.src.split("?")[1] || "";
   const box = {}, get = (p) => box[p] || (box[p] = fetch("quran/" + p + ".json?" + V).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { delete box[p]; throw e; }));
   const mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("hikma_q_" + k)); localStorage.setItem("hikma_q_" + k, JSON.stringify(v)); } catch (e) {} };
@@ -153,7 +153,7 @@
     const s = S, a = at, k = tf, B = $("#tfB"), n = Q[s - 1].a.length;
     $("#tfT").textContent = `سورة ${Q[s - 1].n}، الآية ${ar(a)}`;
     $("#tfP").href = `#q-${s}-${Math.max(1, a - 1)}`; $("#tfN").href = `#q-${s}-${Math.min(n, a + 1)}`;
-    $("#tfC").innerHTML = `<div class="lv"><span>الدرجة</span>${LV.map(([n, K], i) => `<button data-lv="${i}" aria-pressed="${K.includes(k)}">${n}</button>`).join("")}</div>` + `<div class="tfs">${TY.map((t) => `<button data-tf="${t[0]}" aria-pressed="${t[0] === k}">${[ "tibyan", "majma", "safi", "qummi", "jalalayn"].includes(t[0]) ? { qummi: "القمي", jalalayn: "الجلالين" }[t[0]] || t[1] : t[2]}</button>`).join("")}</div>`;
+    $("#tfC").innerHTML = `<div class="lv"><span>الدرجة</span>${LV.map(([n, K], i) => `<button data-lv="${i}" aria-pressed="${K.includes(k)}">${n}</button>`).join("")}</div>` + G2.map(([g, , n]) => `<div class="tfs"><span>${n}</span>${TG(g).map((t) => `<button data-tf="${t[0]}" aria-pressed="${t[0] === k}">${[ "tibyan", "majma", "safi", "qummi", "jalalayn"].includes(t[0]) ? { qummi: "القمي", jalalayn: "الجلالين" }[t[0]] || t[1] : t[2]}</button>`).join("")}</div>`).join("");
     B.innerHTML = '<p class="wait">جارٍ التحميل…</p>'; B.scrollTop = 0;
     const t = T.find((x) => x[0] === k), top = `<div class="act"><button class="btn gold" data-pl="استمع">${P && !AU.paused ? "إيقاف التلاوة" : "استمع"}</button><button class="btn" data-wq>ضع علامتي هنا</button><button class="btn" data-tool="img">بطاقة مزخرفة</button><button class="btn" data-tool="sv">☆ احفظ</button><button class="btn" data-mn aria-pressed="${MAANA.on}">معاني</button></div><b class="bn">${t[1]}<small>${t[2]}، ${t[3]}</small></b>`;
     try {
@@ -171,7 +171,7 @@
   $("#tfX").onclick = () => { history.replaceState(null, "", "#q-" + S); shut(); };
   addEventListener("keydown", (e) => { if (e.key === "Escape" && at) $("#tfX").click(); });
 
-  $("#tafs").innerHTML = `<div class="tg">${TY.map((t) => `<a class="book" href="#t-${t[0]}">${jild(T.indexOf(t) + 1, t[1], t[2], ar(t[3]))}</a>`).join("")}</div>`;
+  $("#tafs").innerHTML = G2.map(([g, n]) => `<h3>${n}</h3><div class="tg">${TG(g).map((t) => `<a class="book" href="#t-${t[0]}">${jild(T.indexOf(t) + 1, t[1], t[2], ar(t[3]))}</a>`).join("")}</div>`).join("");
 
   window.QURAN = {
     list, sura, sign, shut() { quiet(); shut(); }, T, stat,
