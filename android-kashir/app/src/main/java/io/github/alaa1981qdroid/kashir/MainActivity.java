@@ -45,6 +45,7 @@ public class MainActivity extends ComponentActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        side(getPreferences(MODE_PRIVATE).getBoolean("tul", false));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -64,6 +65,9 @@ public class MainActivity extends ComponentActivity {
             }
         });
     }
+
+    /** الشاشة بالطول أو بالعرض، كما اختار صاحب الجهاز */
+    void side(boolean tul) { setRequestedOrientation(tul ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE); }
 
     void bars() {
         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
@@ -194,6 +198,7 @@ public class MainActivity extends ComponentActivity {
             if (busy) return; busy = true;
             new Thread(() -> { String r = MainActivity.this.update(); busy = false; js("window.kUpd&&kUpd('" + r + "'," + loud + ")"); }).start();
         }
+        @JavascriptInterface public void turn(boolean tul) { getPreferences(MODE_PRIVATE).edit().putBoolean("tul", tul).apply(); runOnUiThread(() -> side(tul)); }
         @JavascriptInterface public void reload() { runOnUiThread(() -> { choose(); web.loadUrl(START); }); }
         /** النسخة الاحتياطية في مجلد التنزيلات */
         @JavascriptInterface public boolean save(String name, String txt) {
