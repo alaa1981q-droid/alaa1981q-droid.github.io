@@ -22,6 +22,6 @@
   const c = document.createElement("style");
   for (const h of document.styleSheets) if (h.href && h.href.includes("/styles.css")) c.textContent += walk(h.cssRules);
   // الشريط والواجهة يرثان خط الصفحة
-  c.textContent += `#bar,#hero{font-size:calc(17px / ${r.toFixed(3)})}`;
+  c.textContent += `#bar,#hero{font-size:calc(17px / ${r.toFixed(3)})}@media(min-width:1000px){#menu a{line-height:calc(30px / ${r.toFixed(3)})}}`;
   document.head.append(c);
 })();
