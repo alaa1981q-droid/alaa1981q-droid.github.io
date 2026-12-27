@@ -248,7 +248,7 @@ public class MainActivity extends ComponentActivity {
         /** مربّع التفعيل وحده: مربّعات الإعلان على البضاعة لا تُقرأ أثناء البيع */
         @JavascriptInterface public void scanQr() { shoot("وجّه الكاميرا إلى مربّع التفعيل", "QR_CODE"); }
         void shoot(String say, String... kinds) {
-            runOnUiThread(() -> new IntentIntegrator(MainActivity.this).setPrompt(say).setBeepEnabled(false).setOrientationLocked(false).setDesiredBarcodeFormats(kinds).initiateScan());
+            runOnUiThread(() -> new IntentIntegrator(MainActivity.this).setPrompt(say).setBeepEnabled(false).setOrientationLocked(false).setCaptureActivity(ScanActivity.class).addExtra("tul", getPreferences(MODE_PRIVATE).getBoolean("tul", false)).setDesiredBarcodeFormats(kinds).initiateScan());
         }
         /** رقم ثابت لهذا الجهاز، يبقى نفسه إذا حُذف التطبيق وثُبّت من جديد */
         @JavascriptInterface public String id() { String s = android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.ANDROID_ID); return s == null ? "" : s; }
