@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),p=require('path');const O=__dirname,R=process.cwd(),[a,b,st]=process.argv.slice(2).map(Number);
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'};
+const s=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]),f=u.startsWith('/_v/')?p.join(O,u.slice(4)):p.join(R,u);fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':T[p.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0,async()=>{
+const B=await chromium.launch(),g=await B.newPage({viewport:{width:1080,height:1920}});await g.goto(`http://localhost:${s.address().port}/_v/v.html`);await g.evaluate(()=>document.fonts.ready);await g.waitForTimeout(600);fs.mkdirSync(O+'/f',{recursive:true});
+for(let i=a;i<b;i+=st){await g.evaluate(t=>at(t),i/25);await g.screenshot({path:`${O}/f/${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:93})}await B.close();s.close()});
