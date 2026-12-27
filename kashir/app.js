@@ -1,5 +1,5 @@
 (function(){'use strict';
-var VER='2.0';
+var VER='2.1';
 /* ---------- helpers ---------- */
 var $=function(i){return document.getElementById(i)},D,IT=new Map(),CODE=new Map(),CU=new Map(),LOG=[],DAYS=[],KV={},CART=[],HELD=[],M=null,LAST=null,BUSY=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
@@ -76,8 +76,8 @@ document.addEventListener('keydown',function(e){if(e.ctrlKey||e.altKey||e.metaKe
  if(buf&&(e.timeStamp-bt>120||bel!==tx))flush();if(!buf){bel=tx;bval=tx?tx.value:''}buf+=ch;bt=e.timeStamp;if(!tx)e.preventDefault();clearTimeout(btm);btm=setTimeout(flush,170)},true);
 /* ---------- windows ---------- */
 function open_(o){camStop();M=o;M.on=M.on||{};if(document.activeElement)document.activeElement.blur();mdraw()}
-function mdraw(){if(!M)return;var y=$('mo').firstElementChild?$('mo').firstElementChild.scrollTop:0;$('mo').innerHTML='<div class="m '+(M.wide?'w':'')+'"><h2><span>'+esc(M.title)+'</span><button data-m="shut" aria-label="إغلاق">✕</button></h2>'+M.html()+'</div>';$('mo').hidden=false;$('mo').firstElementChild.scrollTop=y}
-function shut(){camStop();M=null;$('mo').hidden=true;$('mo').innerHTML='';draw()}
+function mdraw(){if(!M)return;var y=$('mo').firstElementChild?$('mo').firstElementChild.scrollTop:0;$('mo').innerHTML='<div class="m '+(M.wide?'w':'')+'"><h2><span>'+esc(M.title)+'</span><button data-m="shut" aria-label="إغلاق">✕</button></h2>'+M.html()+'</div>';$('mo').hidden=false;$('mo').firstElementChild.scrollTop=y;if(TC)$('mo').querySelectorAll('input').forEach(function(i){i.setAttribute('inputmode','none');i.autocomplete='off';i.spellcheck=false});kbSee()}
+function shut(){camStop();M=null;$('mo').hidden=true;$('mo').innerHTML='';kbSee();draw()}
 function run(a,v){if(M&&M.on[a])M.on[a](v)}
 function numKey(c){if(!M||!M.num)return;var v=String(M.v[M.num]||'');if(M.fresh){v='';M.fresh=false}if(c==='<')v=v.slice(0,-1);else if(c==='.'){if(M.dec&&M.dec.indexOf(M.num)>=0&&v.indexOf('.')<0)v=(v||'0')+'.'}else{if(v.replace('.','').length>8)return;if(/\.\d{3}/.test(v))return;v=(v==='0'?'':v)+c}M.v[M.num]=v;if(M.chg)M.chg(M.num);mdraw()}
 function NP(){return'<div class="np">'+['1','2','3','4','5','6','7','8','9','.','0','<'].map(function(c){return'<button data-n="'+esc(c)+'">'+(c==='<'?'⌫':c)+'</button>'}).join('')+'</div>'}
@@ -192,8 +192,21 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
  if(d.c){var n=+d.i,l=CART[n];if(!l)return;if(d.c==='n')return setQty(n);if(d.c==='x'||(d.c==='-'&&l.q<=1))CART.splice(n,1);else{l.q+=d.c==='+'?1:-1;l.t=l.p*l.q}if(!CART.length)LAST=null;saveCart();draw()}});
 document.addEventListener('input',function(e){if(e.target.dataset.t&&M&&M.on.t)M.on.t(e.target.dataset.t,e.target.value)});
 document.addEventListener('contextmenu',function(e){if(!isText(e.target))e.preventDefault()});
+/* ---------- our own letters keyboard: the phone's keyboard does not turn with the screen and hides half of it ---------- */
+var TC=matchMedia('(any-pointer:coarse)').matches,KL='ar',kbt,KR={ar:['ضصثقفغعهخحج','شسيبلاتنمكط','ذءؤرىةوزظد<'],en:['1234567890','qwertyuiop','asdfghjkl','zxcvbnm.-<']};
+function kbDraw(){$('kb').className=KL;var k=function(c,l,w){return'<button data-kb="'+c+'" style="flex:'+(w||1)+'"'+(c==='ok'?' class="ok"':'')+'>'+l+'</button>'};$('kb').innerHTML=KR[KL].map(function(r){return'<div>'+r.split('').map(function(c){return c==='<'?k('del','⌫',1.4):k(c,c)}).join('')+'</div>'}).join('')+'<div>'+k('sw',KL==='ar'?'123 abc':'أ ب ت',1.7)+(KL==='ar'?['أ','إ','آ','ئ']:[]).map(function(c){return k(c,c)}).join('')+k(' ','مسافة',3.5)+k('ok','✔ تم',1.9)+'</div>'}
+function kbSee(){var e=document.activeElement,on=!!(TC&&M&&isText(e));if(on&&$('kb').hidden){KL='ar';kbDraw()}$('kb').hidden=!on;document.documentElement.classList.toggle('kbo',on);if(on)e.scrollIntoView({block:'nearest'})}
+function kbPut(c){var e=document.activeElement;if(!isText(e))return kbSee();if(c==='sw'){KL=KL==='ar'?'en':'ar';return kbDraw()}if(c==='ok'){e.blur();return kbSee()}
+ var s=e.selectionStart,t=e.selectionEnd;if(c==='del'){if(s===t&&s>0)s--;if(s===t)return;e.setRangeText('',s,t,'end')}else{if(e.maxLength>0&&e.value.length-(t-s)>=e.maxLength)return;e.setRangeText(c,s,t,'end')}e.dispatchEvent(new Event('input',{bubbles:true}))}
+$('kb').addEventListener('pointerdown',function(e){e.preventDefault();var b=e.target.closest('[data-kb]'),c=b&&b.dataset.kb;if(!c)return;clearTimeout(kbt);kbPut(c);if(c==='del'){var go=function(){kbPut('del');kbt=setTimeout(go,70)};kbt=setTimeout(go,420)}});
+$('kb').addEventListener('mousedown',function(e){e.preventDefault()});['pointerup','pointercancel'].forEach(function(n){addEventListener(n,function(){clearTimeout(kbt)})});
+document.addEventListener('focusin',function(e){if(isText(e.target))kbSee()});document.addEventListener('focusout',function(){setTimeout(kbSee,180)});
+/* ---------- first touch on a phone: whole screen, really sideways (Android); elsewhere the page is turned by fit() ---------- */
+var FS=0;document.addEventListener('visibilitychange',function(){if(!document.hidden)FS=0});
+document.addEventListener('click',function(){var d=document.documentElement;if(!TC||FS||M||document.fullscreenElement||!d.requestFullscreen||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches)return;FS=1;
+ d.requestFullscreen({navigationUI:'hide'}).then(function(){return screen.orientation.lock('landscape')}).catch(function(){})},true);
 /* ---------- always sideways: an upright phone gets the screen turned for it ---------- */
-function fit(){if(document.activeElement&&isText(document.activeElement)&&fit.w===innerWidth)return;fit.w=innerWidth;var w=innerWidth,h=innerHeight,r=h>w,L=Math.max(w,h),S=Math.min(w,h),c=document.documentElement;c.classList.toggle('rot',r);c.classList.toggle('sm',S<=540);document.body.style.width=L+'px';document.body.style.height=S+'px'}
+function fit(){if(!TC&&document.activeElement&&isText(document.activeElement)&&fit.w===innerWidth)return;fit.w=innerWidth;var w=innerWidth,h=innerHeight,r=h>w,L=Math.max(w,h),S=Math.min(w,h),c=document.documentElement;c.classList.toggle('rot',r);c.classList.toggle('sm',S<=540);document.body.style.width=L+'px';document.body.style.height=S+'px'}
 addEventListener('resize',fit);fit();
 /* ---------- start ---------- */
 async function start(){try{D=await openDB();D.onversionchange=function(){D.close()};(await all('items')).forEach(function(i){IT.set(i.id,i);if(!i.x)i.b.forEach(function(c){CODE.set(c,i.id)})});(await all('cust')).forEach(function(c){CU.set(c.id,c)});DAYS=await all('days');
