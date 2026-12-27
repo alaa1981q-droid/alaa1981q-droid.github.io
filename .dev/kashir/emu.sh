@@ -15,6 +15,7 @@ echo "RES info $(js 'return navigator.userAgent.match(/Chrome\/[0-9]+/)[0]+" "+i
 # القفل: أول فتح مقفول وبيه رقم الجهاز، ثم نجعله محلًا قديمًا (مهلة أسبوع) لنكمل الفحص
 ok 'أول فتح مقفول' "$(js 'return $("#mo h2 span").textContent')" 'تفعيل البرنامج'; D=$(js 'return $("#mo .big span").textContent')
 ok 'رقم الجهاز ثابت وبيه لصق وكاميرا' "$(js 'return /^[0-9a-f]{12,16}$/.test(KashirApp.id())&&typeof KashirApp.paste()==="string"&&!!$("#mo [data-m=qr]")&&!!$("#mo [data-m=ps]")')" true; shot 9
+P2=$(js 'const b=$("#mo [data-m=cd]").getBoundingClientRect(),d=devicePixelRatio;return Math.round((b.x+b.width/2)*d)+" "+Math.round((b.y+b.height/2)*d)'); adb shell input tap $P2; sleep 1; ok 'نسخ رقم الجهاز' "$(js 'return KashirApp.paste()')" "$D"
 js '$("#mo [data-m=qr]").click();return 1' >/dev/null; sleep 4; shot 10; adb shell input keyevent 4; sleep 1; go 2
 js 'await new Promise(o=>{const r=indexedDB.open("kashir",1);r.onsuccess=()=>{const t=r.result.transaction("kv","readwrite"),k=t.objectStore("kv");k.put(1,"seq");k.delete("lv");t.oncomplete=()=>{r.result.close();o()}}});location.reload();return 1' >/dev/null; sleep 4
 ok 'محل قديم مفتوح' "$(js 'return $("#mo").hidden')" true; echo "RES info الجهاز $D"
