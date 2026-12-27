@@ -46,37 +46,56 @@
   const TK = "hikma_sent", mem = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   const call = (o) => fetch(SITE.upload, { method: "POST", body: JSON.stringify(o) }).then((r) => r.json());
   let L = mem("hikma_say"), cur = null;
-  const row = (m) => `<article class="kl"><small>${m.n ? esc(m.n) : "قارئ"}</small><p>${esc(m.x)}</p>${m.r ? `<p class="rd"><b>جواب المكتبة</b>${esc(m.r)}</p>` : ""}</article>`;
+  // الإبلاغ عن تعليق أو سؤال أو كتاب، وإخفاء ما يكتبه قارئ معيّن (في هذا الجهاز). تطلبه سياسة سوق بلاي لما يكتبه الناس
+  const HD = "hikma_hide", who = (m) => (m.n ? "n:" + m.n : "x:" + m.x), hid = () => { const h = mem(HD); return Array.isArray(h) ? h : []; };
+  const seen = () => { const h = hid(); return (L || []).filter((m) => !h.includes(who(m))); };
+  const rep = (what, m) => `<details class="rp"><summary>إبلاغ${m ? " أو إخفاء" : ""}</summary><div data-what="${esc(what)}"${m ? ` data-who="${esc(who(m))}"` : ""}><span>ما المشكلة؟</span>${["إساءة", "مخالفة حقوق", "معلومات خاصة", "غير صحيح"].map((t) => `<button type="button" data-rp>${t}</button>`).join("")}${m ? `<button type="button" data-hd>${m.n ? "أخفِ كل ما يكتبه هذا القارئ" : "أخفِ هذا الكلام عني"}</button>` : ""}</div></details>`;
+  const back = () => { const n = hid().length; return n ? '<button type="button" class="btn" data-un>أظهر ما أخفيته</button>' : ""; };
+  const again = () => { const v = document.body.dataset.at; if (v === "rasil") qs(); if (v === "gate") TAF.home($("#qH")); if (v === "book" && cur) klam(cur); };
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-rp],[data-hd],[data-un]"); if (!b) return;
+    if ("un" in b.dataset) { mem(HD, []); return again(); }
+    const D = b.parentElement;
+    if ("hd" in b.dataset) { mem(HD, [...hid(), D.dataset.who].slice(-200)); return again(); }
+    const B = [...D.querySelectorAll("button")]; B.forEach((x) => (x.disabled = true));
+    try { const r = await call({ a: "say", k: "i", b: "", n: "بلاغ", x: `بلاغ (${b.textContent}): ${D.dataset.what}`.slice(0, 600) }); if (r.er) throw 0; mem(TK, [...(mem(TK) || []), r.t].slice(-50)); D.innerHTML = '<span role="status">✅ وصل بلاغك، وستراجعه الإدارة.</span>'; }
+    catch (x) { B.forEach((x) => (x.disabled = false)); D.querySelector("span").textContent = "تعذّر الإرسال. تأكد من الإنترنت ثم أعد المحاولة."; }
+  });
+  // الموافقة على شروط النشر قبل أول إرسال، وتبقى محفوظة في الجهاز
+  const AG = "hikma_terms", terms = () => `<label class="ok"><input type="checkbox" name="ok"${mem(AG) === 1 ? " checked" : ""}><span>أوافق على <a href="khususiya.html#shurut" target="_blank">شروط النشر</a>.</span></label>`;
+  const row = (m) => `<article class="kl"><small>${m.n ? esc(m.n) : "قارئ"}</small><p>${esc(m.x)}</p>${m.r ? `<p class="rd"><b>جواب المكتبة</b>${esc(m.r)}</p>` : ""}${rep((m.k === "c" ? "تعليق" : "سؤال") + ` «${m.x}»`, m)}</article>`;
   async function send(F, k, b) {
-    const M = F.querySelector(".say2"), B = F.querySelector("button"), x = F.x.value.trim();
+    const M = F.querySelector(".say2"), B = F.querySelector("button.gold"), x = F.x.value.trim();
     M.className = "say2";
     if (x.length < 3) { M.textContent = "اكتب رسالتك أولًا."; return; }
-    B.disabled = true; M.textContent = "";
+    if (!F.ok.checked) { M.textContent = "وافق على شروط النشر أولًا."; return; }
+    mem(AG, 1); B.disabled = true; M.textContent = "";
     try {
       const r = await call({ a: "say", k, b, n: F.n.value, x });
       if (r.er) M.textContent = r.er === "full" ? "الرسائل كثيرة اليوم. أعد المحاولة غدًا." : "لم تُرسل. أعد المحاولة.";
-      else { mem(TK, [...(mem(TK) || []), r.t].slice(-50)); F.reset(); M.className = "say2 good"; M.textContent = k === "c" ? "✅ وصل تعليقك، ويظهر هنا بعد المراجعة." : "✅ وصلت رسالتك، والرد يظهر لك في صفحة «اسأل أو اقترح»."; if (k !== "c") { label(); own(); } }
+      else { mem(TK, [...(mem(TK) || []), r.t].slice(-50)); F.reset(); F.ok.checked = true; M.className = "say2 good"; M.textContent = k === "c" ? "✅ وصل تعليقك، ويظهر هنا بعد المراجعة." : "✅ وصلت رسالتك، والرد يظهر لك في صفحة «اسأل أو اقترح»."; if (k !== "c") { label(); own(); } }
     } catch (e) { M.textContent = "تعذّر الإرسال. تأكد من الإنترنت ثم أعد المحاولة."; }
     B.disabled = false;
   }
   function klam(b) {
     cur = b; const K = $("#klam"); if (!L) { K.innerHTML = ""; return; }
-    const A = L.filter((m) => m.k === "c" && m.b === b.id);
-    K.innerHTML = `<h3>آراء القرّاء</h3>${A.map(row).join("") || '<p class="mid0">لا توجد تعليقات بعد. كن أول من يكتب رأيه.</p>'}<form novalidate><label><span>اسمك (اختياري)</span><input name="n" maxlength="40"></label><label><span>تعليقك على الكتاب</span><textarea name="x" rows="3" maxlength="600"></textarea></label><p class="say2" role="alert"></p><button class="btn gold">أرسل التعليق</button></form>`;
+    const A = seen().filter((m) => m.k === "c" && m.b === b.id);
+    K.innerHTML = `<h3>آراء القرّاء</h3>${A.map(row).join("") || '<p class="mid0">لا توجد تعليقات بعد. كن أول من يكتب رأيه.</p>'}<form novalidate><label><span>اسمك (اختياري)</span><input name="n" maxlength="40"></label><label><span>تعليقك على الكتاب</span><textarea name="x" rows="3" maxlength="600"></textarea></label>${terms()}<p class="say2" role="alert"></p><button class="btn gold">أرسل التعليق</button></form>${back()}${b.author ? rep(`كتاب «${b.title}»، ${b.author}`) : ""}`;
     K.querySelector("form").onsubmit = (e) => { e.preventDefault(); send(e.target, "c", b.id); };
   }
   const R = $("#rsF"), label = () => ($("#rsL").textContent = { s: "سؤالك", m: "اقتراحك", i: "رسالتك" }[R.k.value]);
+  R.querySelector(".say2").insertAdjacentHTML("beforebegin", terms());
   R.k.forEach((r) => (r.onchange = label));
   R.onsubmit = (e) => { e.preventDefault(); if (L) send(R, R.k.value, ""); };
   async function own() {
     const t = mem(TK) || []; if (!t.length) return;
     try { const r = await call({ a: "mine", t }); $("#rsM").innerHTML = (r.c || []).length ? "<h3>رسائلك</h3>" + r.c.map((m) => `<article class="kl"><small>${m.r ? "وصل الرد" : m.st === "wait" ? "بانتظار المراجعة" : "قُرئت"}</small><p>${esc(m.x)}</p>${m.r ? `<p class="rd"><b>جواب المكتبة</b>${esc(m.r)}</p>` : ""}</article>`).join("") : ""; } catch (e) {}
   }
-  function qs() { const Q = (L || []).filter((m) => m.k === "s"); $("#rsQ").innerHTML = Q.length ? "<h3>أسئلة القرّاء</h3>" + Q.map(row).join("") : ""; R.querySelector("button").disabled = !L; if (!L) R.querySelector(".say2").textContent = "تُفتح الرسائل قريبًا."; else if (R.querySelector(".say2").textContent.includes("قريبًا")) R.querySelector(".say2").textContent = ""; }
+  function qs() { const Q = seen().filter((m) => m.k === "s"); $("#rsQ").innerHTML = (Q.length ? "<h3>أسئلة القرّاء</h3>" + Q.map(row).join("") : "") + back(); R.querySelector("button").disabled = !L; if (!L) R.querySelector(".say2").textContent = "تُفتح الرسائل قريبًا."; else if (R.querySelector(".say2").textContent.includes("قريبًا")) R.querySelector(".say2").textContent = ""; }
   const links = () => document.querySelectorAll("[data-say]").forEach((e) => (e.hidden = !L));
   links();
   window.TAF = {
-    home(E) { const Q = (L || []).filter((m) => m.k === "s").slice(0, 3); E.hidden = !Q.length; E.querySelector("div").innerHTML = Q.map(row).join(""); },
+    home(E) { const Q = seen().filter((m) => m.k === "s").slice(0, 3); E.hidden = !Q.length; E.querySelector("div").innerHTML = Q.map(row).join(""); },
     data, klam, open() { label(); qs(); own(); },
     got(c) { const was = !!L; L = Array.isArray(c) ? c : null; mem("hikma_say", L); links(); const v = document.body.dataset.at; if (v === "rasil") qs(); if (v === "gate") TAF.home($("#qH")); if (v === "book" && cur && !($("#klam").contains(document.activeElement) && was)) { const f = $("#klam form"); if (!f || !f.x.value) klam(cur); } },
   };
