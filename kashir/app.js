@@ -1,5 +1,5 @@
 (function(){'use strict';
-var AP=window.KashirApp,UPD=0,VER='2.4';
+var AP=window.KashirApp,UPD=0,VER='2.5';
 /* ---------- helpers ---------- */
 var $=function(i){return document.getElementById(i)},D,IT=new Map(),CODE=new Map(),CU=new Map(),LOG=[],DAYS=[],KV={},CART=[],HELD=[],M=null,LAST=null,BUSY=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
