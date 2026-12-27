@@ -1,4 +1,4 @@
-var C='kashir-v12',F=['./','index.html','style.css?v=12','app.js?v=12','mawad.js?v=12','manifest.json','icon-192.png','icon-512.png','cairo-ar.woff2','cairo-la.woff2'];
+var C='kashir-v13',F=['./','index.html','style.css?v=13','app.js?v=13','mawad.js?v=13','manifest.json','icon-192.png','icon-512.png','cairo-ar.woff2','cairo-la.woff2'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F.map(function(u){return new Request(u,{cache:'reload'})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('kashir-')===0&&x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.searchParams.has('chk'))return;

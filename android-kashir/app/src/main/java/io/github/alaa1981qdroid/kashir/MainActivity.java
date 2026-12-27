@@ -50,7 +50,7 @@ public class MainActivity extends ComponentActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         choose();
         FrameLayout box = new FrameLayout(this);
-        box.setBackgroundColor(Color.parseColor("#0c5a55"));
+        box.setBackgroundColor(Color.parseColor("#2c3e46"));
         ViewCompat.setOnApplyWindowInsetsListener(box, (v, in) -> {
             Insets i = in.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             v.setPadding(i.left, i.top, i.right, i.bottom);
@@ -239,9 +239,19 @@ public class MainActivity extends ComponentActivity {
                 prn.loadDataWithBaseURL(null, "<style>@page{margin:0}body{margin:0;text-align:center}img{width:94%}</style><img src='" + png + "'>", "text/html", "utf-8", null);
             });
         }
-        @JavascriptInterface public void scan() {
-            runOnUiThread(() -> new IntentIntegrator(MainActivity.this).setPrompt("وجّه الكاميرا إلى الباركود").setBeepEnabled(false).setOrientationLocked(false)
-                .setDesiredBarcodeFormats("EAN_13", "EAN_8", "UPC_A", "UPC_E", "CODE_128", "CODE_39").initiateScan());
+        @JavascriptInterface public void scan() { shoot("وجّه الكاميرا إلى الباركود", "EAN_13", "EAN_8", "UPC_A", "UPC_E", "CODE_128", "CODE_39"); }
+        /** مربّع التفعيل وحده: مربّعات الإعلان على البضاعة لا تُقرأ أثناء البيع */
+        @JavascriptInterface public void scanQr() { shoot("وجّه الكاميرا إلى مربّع التفعيل", "QR_CODE"); }
+        void shoot(String say, String... kinds) {
+            runOnUiThread(() -> new IntentIntegrator(MainActivity.this).setPrompt(say).setBeepEnabled(false).setOrientationLocked(false).setDesiredBarcodeFormats(kinds).initiateScan());
+        }
+        /** رقم ثابت لهذا الجهاز، يبقى نفسه إذا حُذف التطبيق وثُبّت من جديد */
+        @JavascriptInterface public String id() { String s = android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.ANDROID_ID); return s == null ? "" : s; }
+        @JavascriptInterface public String paste() {
+            String[] o = {""}; java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> { try { android.content.ClipData c = ((android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE)).getPrimaryClip(); if (c != null && c.getItemCount() > 0) o[0] = String.valueOf(c.getItemAt(0).coerceToText(MainActivity.this)); } catch (Exception ignored) {} l.countDown(); });
+            try { l.await(2, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+            return o[0];
         }
     }
 
