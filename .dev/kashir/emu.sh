@@ -43,3 +43,4 @@ adb shell am force-stop $P; sleep 1; go 8; ok 'بالطول بعد الإغلا�
 js '$("[data-a=menu]").click();await z(200);$("#mo [data-m=turn]").click();return 1' >/dev/null; sleep 4; ok 'رجع بالعرض' "$(js 'return innerWidth>innerHeight&&document.documentElement.className.indexOf("v")<0')" true
 echo "RES info أعطال: $(adb logcat -d | grep -c 'FATAL EXCEPTION')"; adb logcat -d | grep -A6 'FATAL EXCEPTION' | head -20
 true
+# 3.0
