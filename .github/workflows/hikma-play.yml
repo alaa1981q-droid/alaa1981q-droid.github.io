@@ -27,6 +27,11 @@ jobs:
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android-hikma/hikma.jks.enc -out android-hikma/app/hikma.jks -pass env:KEY_PASS
           keytool -list -v -keystore android-hikma/app/hikma.jks -storepass:env KEY_PASS | grep SHA256:
       - run: sh .dev/hikma/app.sh android-hikma/app/src/main/assets/www
+      # «الحماية التلقائية» في سوق بلاي تشترط أندرويد 7 (24)؛ ملف الهاتف المباشر يبقى على 23
+      - name: Play minSdk 24
+        run: |
+          sed -i 's/minSdk 23/minSdk 24/' android-hikma/app/build.gradle
+          grep -q 'minSdk 24' android-hikma/app/build.gradle
       - name: Build AAB
         working-directory: android-hikma
         run: VERSION_CODE=$((GITHUB_RUN_NUMBER + 1000)) gradle --no-daemon :app:bundleRelease
