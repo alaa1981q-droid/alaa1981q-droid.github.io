@@ -46,6 +46,7 @@ adb shell input keyevent 4; sleep 2; ok 'رجوع من الكاميرا للبي
 adb shell am force-stop $P; sleep 1; go 8; ok 'بالطول بعد الإغلاق' "$(js 'return innerHeight>innerWidth&&document.documentElement.classList.contains("v")')" true
 js '$("[data-a=menu]").click();await z(200);$("#mo [data-m=turn]").click();return 1' >/dev/null; sleep 4; ok 'رجع بالعرض' "$(js 'return innerWidth>innerHeight&&document.documentElement.className.indexOf("v")<0')" true
 js '$("[data-a=cam]").click();return 1' >/dev/null; sleep 5; ok 'الكاميرا بالعرض' "$(sz)" 0; shot 13; adb shell input keyevent 4; sleep 1
+adb shell am start -W -f 0x10008000 -n $P/.MainActivity >/dev/null; sleep 8; ok 'أندرويد أعاد بناء الشاشة: يفتح عاديًا' "$(js 'return window.__READY+" "+$("#fatal").hidden')" '1 true'; ok 'والفاتورة باقية' "$(js "$tot")" "$A"
 echo "RES info أعطال: $(adb logcat -d | grep -c 'FATAL EXCEPTION')"; adb logcat -d | grep -A6 'FATAL EXCEPTION' | head -20
 true
 # 3.0

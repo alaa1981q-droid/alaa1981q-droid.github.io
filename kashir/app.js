@@ -1,5 +1,5 @@
 (function(){'use strict';
-var AP=window.KashirApp,VER='3.0';
+var AP=window.KashirApp,VER='3.1';
 /* ---------- helpers ---------- */
 var $=function(i){return document.getElementById(i)},D,IT=new Map(),CODE=new Map(),CU=new Map(),LOG=[],DAYS=[],KV={},CART=[],HELD=[],M=null,LAST=null,BUSY=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
@@ -261,5 +261,7 @@ async function start(){try{D=await openDB();D.onversionchange=function(){D.close
  var g=function(k){return new Promise(function(ok,no){var r=D.transaction('kv').objectStore('kv').get(k);r.onsuccess=function(){ok(r.result)};r.onerror=no})};KV={seq:await g('seq')||0,shop:await g('shop'),bak:await g('bak'),sec:await g('sec')||[],qk:await g('qk')||[],pin:await g('pin')||'',bill:await g('bill')||0,dev:await g('dev')||'',lic:await g('lic')||'',gr:await g('gr')||0,lv:await g('lv')||0,pw:await g('pw')||80};CART=await g('cart')||[];HELD=await g('held')||[];
  var ln=DAYS.length?DAYS[DAYS.length-1].n:0;LOG=await all('log',IDBKeyRange.lowerBound(Math.min(ln+1,Math.max(1,KV.seq-200))));draw();
  if(AP||'BarcodeDetector'in window&&navigator.mediaDevices)$('camB').hidden=false;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();if(!AP&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});linit();window.__READY=1;if(AP){try{var o=localStorage.kUp;if(o){localStorage.removeItem('kUp');toast(o===VER?'عندك آخر إصدار':'تم التحديث إلى الإصدار '+VER)}}catch(e){}AP.update(false);setInterval(function(){AP.update(false)},216e5)}}catch(e){bad(e)}}
-if(navigator.locks)navigator.locks.request('kashir',{ifAvailable:true},function(l){if(!l){fatal('الكاشير مفتوح في نافذة أخرى على هذا الجهاز. أغلق هذه النافذة وأكمل هناك.');return}start();return new Promise(function(){})});else start();
+/* one open copy only: two would write over each other. inside the app Android may rebuild the screen while the old one is still closing, so wait for it; a second browser tab says so and starts by itself when the first is closed */
+if(navigator.locks){var LKS='الكاشير مفتوح في نافذة أخرى على هذا الجهاز. أغلق هذه النافذة وأكمل هناك.',hold=function(){return new Promise(function(){})};navigator.locks.request('kashir',{ifAvailable:true},function(l){if(l){start();return hold()}
+ var t=setTimeout(function(){fatal(LKS)},AP?6000:0);navigator.locks.request('kashir',function(){clearTimeout(t);$('fatal').hidden=true;start();return hold()})})}else start();
 })();

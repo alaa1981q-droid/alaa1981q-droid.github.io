@@ -66,6 +66,12 @@ public class MainActivity extends ComponentActivity {
         });
     }
 
+    /** أندرويد قد يعيد بناء الشاشة (تغيير ألوان الهاتف مثلًا): الصفحة القديمة تُغلق، وإلا بقيت تمسك البيانات والجديدة تنتظرها */
+    @Override protected void onDestroy() {
+        if (web != null) { ((FrameLayout) web.getParent()).removeAllViews(); web.destroy(); }
+        super.onDestroy();
+    }
+
     /** الشاشة بالطول أو بالعرض، كما اختار صاحب الجهاز */
     void side(boolean tul) { setRequestedOrientation(tul ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE); }
 
