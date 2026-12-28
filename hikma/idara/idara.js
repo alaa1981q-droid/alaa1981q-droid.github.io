@@ -30,7 +30,13 @@
     if (!m) return msg("هذا ليس رابط الإدارة. انسخ الرابط كاملًا من البريد ثم الصقه.");
     localStorage.setItem(KEY, m[0]); $("#kf input").blur(); load();
   };
-  function draw() {
+  // خانات الكتابة تكبر على قدر النص، فيُقرأ كاملًا بلا سحب داخلها
+  const fit = (t) => { t.style.height = "auto"; if (t.scrollHeight) t.style.height = t.scrollHeight + 4 + "px"; }, fits = (E) => E.querySelectorAll("textarea").forEach(fit);
+  $("#list").addEventListener("input", (e) => { if (e.target.tagName === "TEXTAREA") fit(e.target); });
+  $("#list").addEventListener("toggle", (e) => fits(e.target), true);
+  addEventListener("resize", () => fits($("#list")));
+  function draw() { cards(); fits($("#list")); }
+  function cards() {
     const n = B.filter((b) => b.st === "wait").length + C.filter((m) => m.st === "wait").length;
     $("#adm").hidden = $("#ph").hidden = false; document.body.classList.add("isadm"); $("#adm").innerHTML = "الإدارة" + (n ? ` <i>${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])}</i>` : "");
     document.querySelectorAll("[data-t]").forEach((e) => {
@@ -47,7 +53,7 @@
       <label><span>المؤلف</span><input name="author" maxlength="60" value="${esc(b.author)}"></label>
       <label><span>القسم (اختاره صاحب الكتاب، ولك أن تغيّره)</span><select name="cat">${FUNUN.options(b.cat, '<option value="+">＋ قسم جديد…</option>')}</select></label>
       <label hidden><span>اسم القسم الجديد</span><input name="nc" maxlength="30" placeholder="مثال: علم الآثار"></label>
-      <label><span>النبذة</span><textarea name="desc" rows="2" maxlength="285">${esc(b.desc.replace(PD, ""))}</textarea></label>${b.st === "ok" ? '<button class="btn gold" data-do="ok">احفظ التعديل</button></details>' : ""}`
+      <label><span>النبذة</span><textarea name="desc" rows="2" maxlength="287">${esc(b.desc.replace(PD, "").slice(0, 287))}</textarea></label>${b.st === "ok" ? '<button class="btn gold" data-do="ok">احفظ التعديل</button></details>' : ""}`
       : `<b>${esc(b.title)}</b><span>${esc(b.author)}، ${esc(b.cat)}</span>${b.note ? `<span>ملاحظتك: ${esc(b.note)}</span>` : ""}`}
       <div class="acts">${b.f ? `<a class="btn" href="${/^kutub-/.test(b.f) ? SITE.gh + esc(b.f) : `https://drive.google.com/file/d/${encodeURIComponent(b.f)}/view`}" target="_blank" rel="noopener">اقرأ الكتاب</a>` : ""}
       ${b.st === "wait" ? '<button class="btn gold" data-do="ok">موافق، انشره</button><button class="btn" data-ask="back">أرجعه</button>' : ""}
@@ -110,7 +116,7 @@
     busy = 1; F.style.opacity = 0.5; msg("لحظة…");
     const M = F.dataset.msg, o = { a: M ? "msg" : "do", id: F.dataset.id, st: t.dataset.do };
     ["title", "author", "cat", "desc", "note", "r"].forEach((n) => { if (F[n] && F[n].value !== undefined) o[n] = F[n].value; }); if (nw) o.cat = F.nc.value.trim();
-    if (!M && o.st === "ok") { const b = B.find((x) => x.id === o.id), d = ed && (b.desc.match(/⟦(\d{4}-\d\d-\d\d)⟧$/) || [0, SITE.dates[b.id]])[1]; o.desc = o.desc.replace(PD, "").slice(0, 285) + (ed && !d ? "" : ` ⟦${d || today()}⟧`); }
+    if (!M && o.st === "ok") { const b = B.find((x) => x.id === o.id), d = ed && (b.desc.match(/⟦(\d{4}-\d\d-\d\d)⟧$/) || [0, SITE.dates[b.id]])[1]; o.desc = o.desc.replace(PD, "").slice(0, 287) + (ed && !d ? "" : ` ⟦${d || today()}⟧`); }
     try {
       const r = await call(o);
       if (r.er) { F.style.opacity = 1; msg("لم يتمّ. اضغط «حدّث» ثم أعد المحاولة."); }
@@ -137,5 +143,5 @@
     const m = (l.c || []).find((y) => y.k === "c" && y.b === b && y.x === x && y.st === "wait"); if (!m) return "miss";
     return (await call({ a: "msg", id: m.id, st: "ok", r })).er;
   }
-  window.IDARA = { open() { if (!busy) load(); }, comment };
+  window.IDARA = { open() { fits($("#list")); if (!busy) load(); }, comment };
 })();
