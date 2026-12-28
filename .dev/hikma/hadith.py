@@ -27,8 +27,16 @@ def clean(t):
     t=re.sub(r'<a?[^<>]*">|&[lg]t;|[|#]|\bAUTO\b|\bN\b(?= \()|ms\d+|\\ ?\d+ ?\\|\[\d+\]|\[ص: ?\d+\]|\\',' ',t).replace('@QB@','{').replace('@QE@','}')
     t=re.sub(r'(?<=\S)\s*\(\d{1,3}\)(?!\s*-)(?!\s*\d+ -)','',t) # أرقام الحواشي، ويبقى ترقيم الحديث في أول الفقرة
     t=re.sub(r'\s\*\s|^\*\s|\s\*$|%~%|~~',' ',t);t=one(t.replace('<','{').replace('>','}'));t=re.sub(r' ([،؛:؟.])(?=\s|$)',r'\1',t);return t.replace('( ','(').replace(' )',')')
-SRC={}
+SRC={};PUB=set()
+def old(k): # كتاب مصدره ليس هنا: كلماته للفهرس من ملفاته المنشورة نفسها، وملفاته لا تُمس
+    I=json.load(open(f'{D}/{k}.json',encoding='utf8'));F={};U=[]
+    for x in I:
+        if x[4]<0: continue
+        if x[4] not in F: F[x[4]]=json.load(open(f'{D}/{k}/{x[4]}.json',encoding='utf8'))
+        U+=[sorted(set(toks(y))) for y in F[x[4]][x[5]] if isinstance(y,str)]
+    return k,len([x for x in I if x[0]==1]),len([x for x in I if x[0]]),len(F),U,0,0,0,'منشور'
 def book(k):
+    if k in PUB: return old(k)
     if k in SRC: return parse(k,SRC[k],2) # نص مجهّز من ilm.py
     n,bare=B[k];f=[x for x in glob.glob(f'{O}/*/data/*/*/{n}*') if not x.endswith('.yml')];assert len(f)==1,(k,f)
     return parse(k,open(f[0],encoding='utf8').read().split('#META#Header#End#')[1],bare)

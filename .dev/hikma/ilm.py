@@ -39,7 +39,9 @@ B={
 'tahdhibakh':('0421Miskawayh.TahdhibAkhlaq.Shamela0012720',[],0,0),'adab':('0450AbuHasanMawardi.AdabDunyaWaDin.Shamela0000765',[],0,0),
 'makarim':('0548IbnHasanTabarsi.MakarimAkhlaq.Shia001340',[(1,f'الباب {OR}|مقدمة المؤلف'),(2,f'الفصل {OR}')],0,0),
 'jamic':('1209MuhammadMahdiNaraqi.JamicSacadat.Shia004042Vols',[(1,f'(?:الباب|المقام) {OR}|بسم الله الرحمن الرحيم مقدمة'),(2,r'فصل|وصل|\(?(?:تتميم|تذنيب|تنبيه)')],0,'# هذا آخر ما كتبه المصنف')}
-SA=('sira','shamail','yacqubi','luhuf','tahdhibakh','adab')
+B.update({'nassar':('Nassariyyat',[],0,0),'anwar':('AnwarMukhtar',[],0,0),'abuhubb':('AbuHubb',[],0,0),'muthir':('MuthirAhzan',[],0,0)}) # النعي والمراثي، من nai.py
+POEM=('nassar','anwar','abuhubb')
+SA=('muthir','nassar','anwar','abuhubb','sira','shamail','yacqubi','luhuf','tahdhibakh','adab')
 DU=('sahifa','kafcami','iqbal','mazar','adhkar')
 CUT={'jamic':r'(?:[إا]?علم|قد|لما|لا ريب|لا شك|ما عرفت|إذا|كل|قال|كان|كما|ثم|من تمكن|سبب|اعلم|من عرف|لو|الظاهر|لا تظن|ينبغي|للمزاج|ولا تظن|هو|وهو|وهي|هي|إن) ','makarim':r'(?:من (?:كتاب|طب|أمالي|صحيفة|روضة|مسموعات|مجموع|جوامع)|عن|روي|روى|قال|سأل|في الحديث|سئل|كان|وهو|هذا الباب|وفيه|إن|لمولاي|برواية)[ :]'} # نهاية العنوان في نسخة بلا أسطر عناوين
 VOL={1:4,2:1,3:7,4:3,5:9,6:5,7:2,8:6,9:8} # مجلدات الأسفار مبعثرة في المدوّنة، وهذا ترتيبها الصحيح
@@ -100,7 +102,7 @@ def prep(k):
         if not t or t=='¶': continue
         if P and P[-1][0]==0 and (re.fullmatch(PG,t) or P[-1][2]): # علامة الصفحة تتبع ما قبلها، والرقم يتبعه بنده
             P[-1][1]+=' '+t;P[-1][2]=P[-1][2] and bool(re.fullmatch(PG,t));continue
-        if k not in('alfiyya','sullam') and P and not (k=='caqil' and '…' in P[-1][1][-90:]) and P[-1][0]==0 and re.search(PG+'$',P[-1][1]) and not re.search(r'[.:؟!»"]$',re.sub(rf'(\s*{PG})+$','',P[-1][1])) and not (HD and any(re.match(h,t) for _,h in HD)): P[-1][1]+=' '+t;continue
+        if k not in('alfiyya','sullam')+POEM and P and not (k=='caqil' and '…' in P[-1][1][-90:]) and P[-1][0]==0 and re.search(PG+'$',P[-1][1]) and not re.search(r'[.:؟!»"]$',re.sub(rf'(\s*{PG})+$','',P[-1][1])) and not (HD and any(re.match(h,t) for _,h in HD)): P[-1][1]+=' '+t;continue
         P.append([0,t,0])
     if k=='asfar':
         P=[p for p in P if not re.search('عنينا بتصحيح|ولا يخفى على ذوي البصائر وأهل النظر انه قلما|^تم المجلد الثالث من كتاب',p[1])]
@@ -119,7 +121,7 @@ def prep(k):
     out=[];last=''
     soft=re.compile(r' (?=(?:ومن|وإن|وان|وإذا|وإذ|ولا|ويجوز|وأما|واما|وليس|واعلم|ولو|وقال|وقيل|ثم|ومنها|فصل|فإن|فان|والحاصل|ولهذا|وكذلك|ولما|وفي) )')
     def cut(t): # فقرة طويلة بلا ترقيم: أسطر جديدة فقط، ولا يُقطع داخل آية
-        if len(t.split())<=170 or k in('alfiyya','sullam','makasib','sharaic','lumca','kifaya'): return [t]
+        if len(t.split())<=170 or k in POEM+('alfiyya','sullam','makasib','sharaic','lumca','kifaya'): return [t]
         R=[]
         for x in soft.split(t):
             if R and (len(R[-1].split())<80 or R[-1].count('{')>R[-1].count('}') or R[-1].count('(')>R[-1].count(')')): R[-1]+=' '+x
@@ -183,7 +185,9 @@ def prep(k):
     i=next(i for i,x in enumerate(out) if not re.fullmatch('# '+PG,x));return '\n'.join(out[i:])
 if __name__=='__main__':
     K=sys.argv[2:] or list(B)
-    H.SRC.update({k:prep(k) for k in K});H.B={k:0 for k in B};H.run(K,len(K)==len(B))
+    has=lambda k:any(not x.endswith('.yml') for x in glob.glob(f'{O}/*/data/*/*/{B[k][0]}*'))
+    if len(K)==len(B): H.PUB={k for k in K if not has(k)};assert all(os.path.exists(f'{H.D}/{k}.json') for k in H.PUB) # المصدر غائب: يبقى كما نُشر
+    H.SRC.update({k:prep(k) for k in K if k not in H.PUB});H.B={k:0 for k in B};H.run(K,len(K)==len(B))
     # أشهر الأدعية والزيارات: رابط أول فقرة فيها النص المميز، بشرط العنوان
     import json
     A=[['أدعية مشهورة',[('دعاء كميل','kafcami','دعاء كميل',''),('الجوشن الكبير','kafcami','دعاء الجوشن الكبير',''),('دعاء أبي حمزة الثمالي','kafcami','دعاء السحر دعاء أبي حمزة',''),('دعاء الافتتاح','kafcami','دعاء الافتتاح','أفتتح الثناء'),('دعاء السمات','kafcami','','بدعاء السمات آخر ساعة'),('دعاء المشلول','kafcami','دعاء المشلول',''),('دعاء المجير','kafcami','دعاء المجير',''),('دعاء العهد','kafcami','دعاء العهد',''),('دعاء الندبة','mazar','الدعاء للندبة',''),('دعاء الحسين يوم عرفة','iqbal','','ليس لقضائه دافع'),('المناجاة الشعبانية','iqbal','مروي عن ابن خالويه',''),('مكارم الأخلاق','sahifa','مكارم الاخلاق',''),('الجوشن الصغير','bihar','','إلهي كم من عدو انتضى علي سيف عداوته'),('دعاء يستشير','kafcami','','المدبر بلا وزير ولا خلق')]],

@@ -46,7 +46,7 @@ def bayt(ref,typed):
         return V,s,h
     V=[]
     for t in P:
-        v=[y.strip(' .') for y in re.split(r'…|\.\.\.',t)];assert len(v)==2 or 'وإنما الأمر إلى الجليل' in t,(ref,t)
+        v=[y.strip(' .') for y in re.split(r'…|\.\.\.',t)];assert len(v)==2 or 'وإنما الأمر إلى الجليل' in t or ref.startswith('nassar') and len(t.split())<8,(ref,t)
         if len(v)==1: V.append(v);continue # شطر مفرد في الأرجوزة
         CUT={'مسطور':1,'ركوبه':1}
         for w in CUT:
@@ -79,6 +79,16 @@ for l in open('.dev/hikma/majalis20.txt',encoding='utf8'):
     if k=='ش':
         V,s,h=bayt(r[1],r[2] if len(r)>2 else '');T[-1]['b'].append([r[0],'\n'.join(' … '.join(v) for v in V),s,h])
     else: T[-1][{'ق':'q','م':'m'}[k]].append([r[0],*nass(r[1],*(r[2:]+['',''])[:2])])
+# النعي: لكل معصوم وشهيد، من nai20.txt
+NAI=[]
+for l in open('.dev/hikma/nai20.txt',encoding='utf8'):
+    l=l.strip()
+    if l.startswith('## '): t,w=[x.strip() for x in l[3:].rsplit('|',1)] if l.count('|')==1 else [x.strip() for x in l[3:].split('|',1)];NAI.append({'t':t,'w':w,'n':[]})
+    elif l.startswith('ش '):
+        r=[x.strip() for x in l[2:].split('|')];V,s,h=bayt(r[1],r[2] if len(r)>2 else '');s=re.sub('^(بحار الأنوار)،.*?(، ج [٠-٩]+ ص [٠-٩]+)$',r'\1\2',s);NAI[-1]['n'].append([r[0],'\n'.join(' … '.join(v) for v in V),s,h])
+assert len(NAI)==21 and all(x['n'] for x in NAI)
+json.dump(NAI,open(H+'nai.json','w',encoding='utf8',newline='\n'),ensure_ascii=False,separators=(',',':'))
+print('النعي:',len(NAI),'اسمًا،',sum(len(x['n']) for x in NAI),'قطعة،',sum(x[1].count('\n')+1 for y in NAI for x in y['n']),'بيتًا')
 assert len(T)==21 and set(W)<={x['t'] for x in T}
 # الترتيب هنا هو ترتيب الاقتراح: الأخص قبل الأعم
 for x in T: x['w']=[list(W).index(x['t']),x['w']] if x['w'] else 0

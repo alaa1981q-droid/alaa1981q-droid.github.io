@@ -2,7 +2,7 @@
 (function () {
   const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";"), ar = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
   const nrm = (s) => String(s || "").replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
-  const SEC = ["الآية", "الموضوع", "الرواية", "القصة", "الأبيات", "المصيبة"], KEY = "hikma_majlis", CODE = "MAJLISI1:";
+  const SEC = ["الآية", "الموضوع", "الرواية", "القصة", "الأبيات", "المصيبة", "النعي"], KEY = "hikma_majlis", CODE = "MAJLISI1:";
   const HM = ["محرّم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"], GM = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"], WD = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
   const N = (n, w) => n === 1 ? w[0] : n === 2 ? w[1] : ar(n) + " " + (n % 100 > 2 && n % 100 < 11 ? w[2] : w[3]);
   // العدّاد يمنع تكرار الرقم في مواعيد تُضاف دفعة واحدة
@@ -18,6 +18,8 @@
     b: uniq(A(d && d.b).filter((x) => x && okId(x.id) && (/^\d{4}-\d\d-\d\d$/.test(x.g) || (x.h && x.h.y > 1400 && x.h.y < 1600 && x.h.m > 0 && x.h.m < 13 && x.h.d > 0 && x.h.d < 31))).map((x) => ({ id: x.id, g: /^\d{4}-\d\d-\d\d$/.test(x.g) ? x.g : "", h: x.h ? { y: +x.h.y, m: +x.h.m, d: +x.h.d, l: x.h.l ? 1 : 0 } : null, t: /^\d\d:\d\d$/.test(x.t) ? x.t : "20:00", n: Math.min(240, Math.max(10, +x.n || 45)), p: S(x.p, 80), m: okId(x.m) ? x.m : "", o: S(x.o, 200) }))),
   });
   let D; const load = () => { try { D = clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { D = clean(null); } }; load();
+  // المجالس المحفوظة قبل الإصدار ٨٦: يُضاف لها قسم «النعي» بعد «المصيبة» مرة واحدة
+  try { if (!localStorage.getItem("hikma_mj_nai")) { let c = 0; D.m.forEach((m) => { const i = m.s.findIndex((s) => s.n === "المصيبة"); if (i >= 0 && !m.s.some((s) => s.n === "النعي")) { m.s.splice(i + 1, 0, { n: "النعي", i: [] }); c = 1; } }); if (c) localStorage.setItem(KEY, JSON.stringify(D)); localStorage.setItem("hikma_mj_nai", "1"); } } catch (e) { /* ذاكرة ممتلئة: يُعاد في الفتح القادم */ }
   // إذا لم يتسع الجهاز نخبر الخطيب، ولا نُظهر أنه حُفظ
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch (e) { note("لم يُحفظ آخر تغيير: ذاكرة المتصفح ممتلئة. أرسل نسخة احتياطية، ثم احذف مجالس قديمة.", 1); return false; } };
   addEventListener("storage", (e) => { if (e.key === KEY) { load(); const T = document.activeElement; if (page && !(T && T.closest("#mj"))) draw(); } });
@@ -62,7 +64,7 @@
   const G = document.createElement("dialog"); G.id = "mjA"; document.body.append(G); let X = null, last = "";
   function choose(x) {
     if (!x || !x.t) return note("اختر آية أو نصًا أولًا.", 1); X = x; if (!get(last)) last = D.m[0] ? D.m[0].id : "";
-    const sug = x.q ? "الآية" : /^#h-(?:bukhari|muslim|abudawud|tirmidhi|nasai|majah|kafi|faqih|tahdhib|istibsar|bihar)/.test(x.h) ? "الرواية" : "", list = () => { const m = get($("#mjAm") ? $("#mjAm").value : last), s = m ? m.s : SEC.map((n) => ({ n, i: [] })); $("#mjAs").innerHTML = s.map((y, i) => `<button class="btn${y.n === sug ? " gold" : ""}" data-s="${i}">${esc(y.n)}</button>`).join(""); };
+    const sug = x.q ? "الآية" : /^#h-(?:bukhari|muslim|abudawud|tirmidhi|nasai|majah|kafi|faqih|tahdhib|istibsar|bihar)/.test(x.h) ? "الرواية" : /^#h-(?:nassar|anwar|abuhubb)-/.test(x.h) ? "النعي" : "", list = () => { const m = get($("#mjAm") ? $("#mjAm").value : last), s = m ? m.s : SEC.map((n) => ({ n, i: [] })); $("#mjAs").innerHTML = s.map((y, i) => `<button class="btn${y.n === sug ? " gold" : ""}" data-s="${i}">${esc(y.n)}</button>`).join(""); };
     G.innerHTML = `<div class="mh"><h3>أضفه إلى مجلسي</h3><button class="btn" data-x aria-label="أغلق">✕</button></div><blockquote${x.q ? ' class="mus"' : ""}>${esc(x.t.length > 260 ? x.t.slice(0, x.t.lastIndexOf(" ", 260)) + "…" : x.t)}</blockquote><small>${esc(x.s)}</small>
       <label><span>المجلس</span>${D.m.length ? `<select id="mjAm">${D.m.map((m) => `<option value="${m.id}"${m.id === last ? " selected" : ""}>${esc(m.t)}</option>`).join("")}<option value="">مجلس جديد…</option></select>` : ""}<input id="mjAn" maxlength="80" placeholder="اسم المجلس الجديد، مثل: ليلة ٧ محرم"${D.m.length ? " hidden" : ""} /></label>
       <p>اختر القسم، فيُضاف النص مع مصدره:</p><div class="op" id="mjAs"></div>`;
@@ -78,11 +80,15 @@
   addEventListener("hashchange", () => { if (G.open) G.close(); });
 
   /* المجلس الجاهز: من آية أو موضوع. النصوص كلها من كتب المكتبة (majlis20.json من .dev/hikma/majalis20.py)، والخطيب يغيّر الموضوع ويختار ويكتب */
-  const KIN = [["q", "القصة", "قصص"], ["b", "الأبيات", "أبيات"], ["m", "المصيبة", "مصائب"]]; let P = null, T20, FH, QS;
+  const KIN = [["q", "القصة", "قصص"], ["b", "الأبيات", "أبيات"], ["m", "المصيبة", "مصائب"], ["n", "النعي", "نعي"]]; let P = null, T20, FH, QS, NAI;
+  // النعي بحسب المعصوم لا الموضوع (nai.json). NAI فارغ = النصوص الجاهزة لم تُعتمد بعد
+  const src = (k) => (k === "n" ? NAI : T20), whom = (i) => { const t = i >= 0 && T20[i].m[0] ? T20[i].m[0][0] : "", g = NAI.map((x, j) => [x.w.split("|").map((w) => t.indexOf(w)).filter((p) => p >= 0).sort((a, b) => a - b)[0], j]).filter((x) => x[0] >= 0).sort((a, b) => a[0] - b[0])[0]; return g ? g[1] : NAI.findIndex((x) => /الحسين/.test(x.t)); };
+  // 🛑 نصوص النعي الجاهزة تنتظر مراجعة الشيخ: تظهر لمن فتح الموقع برابط ?nai=1 فقط. بعد موافقته: return true
+  const NAIOK = () => { try { if (/[?&]nai=1/.test(location.search)) localStorage.setItem("hikma_nai", "1"); return localStorage.getItem("hikma_nai") === "1"; } catch (e) { return false; } }; NAIOK();
   async function prep(v, to) {
     const me = (P = { v, to: to || "", nm: "", t: "", own: "", tf: QURAN.T.some((t) => t[0] === mem()) ? mem() : "jalalayn", on: new Set(), man: new Set(), g: {}, mine: "", taf: null });
     G.className = "prep"; G.innerHTML = `${hd}<p>جارٍ التحضير…</p>`; if (!G.open) G.showModal();
-    try { [T20, FH, QS] = await Promise.all([HADITH.get("../majlis20.json"), HADITH.get("../fahm.json"), HADITH.get("../quran/q.json").then((x) => x.s)]); } catch (e) { if (P === me) G.innerHTML = `${hd}<p>تعذّر التحميل. تأكد من الإنترنت ثم حاول من جديد.</p><button class="btn gold" data-pr="again">حاول من جديد</button>`; return; }
+    try { [T20, FH, QS, NAI] = await Promise.all([HADITH.get("../majlis20.json"), HADITH.get("../fahm.json"), HADITH.get("../quran/q.json").then((x) => x.s), NAIOK() ? HADITH.get("../nai.json") : []]); } catch (e) { if (P === me) G.innerHTML = `${hd}<p>تعذّر التحميل. تأكد من الإنترنت ثم حاول من جديد.</p><button class="btn gold" data-pr="again">حاول من جديد</button>`; return; }
     if (P !== me || !G.open) return; let how = "";
     // من داخل مجلس: نبدأ بموضوعه وآيته ليكتمل ما ينقصه، والموجود لا يتكرر
     const m = !v && get(P.to), kt = m && m.k ? (T20.findIndex((x) => x.t === m.k && x.v.length) + 1 ? "t" + T20.findIndex((x) => x.t === m.k && x.v.length) : FH.findIndex((x) => x[0] === m.k) + 1 ? "f" + FH.findIndex((x) => x[0] === m.k) : "") : "";
@@ -103,7 +109,7 @@
   const vk = (y) => `v:${y[0]}:${y[1]}`, vsrc = ([s, a]) => `سورة ${QS[s - 1].n}، الآية ${ar(a)}`, v1 = () => vs().find((y) => P.on.has(vk(y)));
   function topic() {
     const i = P.t[0] === "t" ? +P.t.slice(1) : -1, L = vs(); P.on = new Set(P.man); if (L[0]) P.on.add(vk(L[0])); P.on.add("taf"); if (fh()[0] && fh()[0][4][0]) P.on.add("h:0");
-    KIN.forEach(([k]) => { P.g[k] = i; if (i >= 0 && T20[i][k][0]) P.on.add(`${k}:${i}:0`); }); tafsir(); paint();
+    KIN.forEach(([k]) => { if (k === "n") { const j = (P.g.n = NAI.length ? whom(i) : -1); if (j >= 0) P.on.add(`n:${j}:0`); return; } P.g[k] = i; if (i >= 0 && T20[i][k][0]) P.on.add(`${k}:${i}:0`); }); tafsir(); paint();
   }
   async function tafsir() {
     const y = v1(), p = P, k = P.tf; P.taf = null; if (!y) return; const key = (P.tk = k + y); let L = null, u = k, why = "";
@@ -117,9 +123,9 @@
   const row = (k, n, t, s, o = {}) => `<div class="mjp"><label><input type="checkbox" data-k="${k}"${P.on.has(k) ? " checked" : ""} /><span>${n ? `<b>${esc(n)}</b>` : ""}${o.q ? `<i class="mus">${esc(t)}</i>` : o.b ? `<i class="bt">${esc(t)}</i>` : ""}<small>${esc(s)}</small></span></label>${o.q || o.b ? "" : `<details><summary>اقرأ النص (${words(t)})</summary><p>${esc(t)}</p></details>`}</div>`;
   const tafH = () => (!v1() ? "<p>اختر آية أولًا.</p>" : !P.taf ? "<p>جارٍ تحميل التفسير…</p>" : P.taf.e ? '<p>تعذّر تحميل التفسير. تأكد من الإنترنت. <button class="btn" data-pr="taf">حاول من جديد</button></p>' : !P.taf.x ? "<p>لا يوجد في هذا الكتاب تفسير مستقل لهذه الآية. اختر تفسيرًا آخر.</p>" : (P.taf.why ? `<p class="mjw">${esc(P.taf.why)}</p>` : "") + row("taf", "", P.taf.x, P.taf.s) + (P.taf.cut ? "<p>هذا التفسير طويل، فأخذنا أوله فقط.</p>" : ""));
   function kin([k, n, w]) {
-    const g = P.g[k], L = g >= 0 ? T20[g][k].map((_, i) => `${k}:${g}:${i}`) : [], O = [...P.on].filter((x) => x[0] === k && x[1] === ":" && !L.includes(x)), it = (key) => { const [, a, b] = key.split(":"), x = T20[a][k][b]; return k === "b" ? row(key, x[0], x[1], x[2], { b: 1 }) : row(key, x[0], x[1], x[2]); };
+    if (k === "n" && !NAI.length) return ""; const X = src(k), g = P.g[k], L = g >= 0 ? X[g][k].map((_, i) => `${k}:${g}:${i}`) : [], O = [...P.on].filter((x) => x[0] === k && x[1] === ":" && !L.includes(x)), it = (key) => { const [, a, b] = key.split(":"), x = X[a][k][b]; return k === "b" || k === "n" ? row(key, x[0], x[1], x[2], { b: 1 }) : row(key, x[0], x[1], x[2]); };
     return `<section><h4>${n}</h4>${O.concat(L).map(it).join("") || `<p>لا توجد هنا ${w} معدّة لهذا الموضوع بعد. خذها من موضوع آخر${k === "b" ? "، أو اكتبها بنفسك" : ""}.</p>`}
-      <label><span>${w} من موضوع آخر</span><select id="mjp-${k}" data-g="${k}"><option value="-1">اختر الموضوع</option>${T20.map((x, i) => (x[k].length ? `<option value="${i}"${i === g ? " selected" : ""}>${esc(x.t)}</option>` : "")).join("")}</select></label>
+      <label><span>${k === "n" ? "نعي مَن؟" : w + " من موضوع آخر"}</span><select id="mjp-${k}" data-g="${k}">${k === "n" ? "" : '<option value="-1">اختر الموضوع</option>'}${X.map((x, i) => (x[k].length ? `<option value="${i}"${i === g ? " selected" : ""}>${esc(x.t)}</option>` : "")).join("")}</select></label>
       ${k === "b" ? `<label><span>أو اكتب أبياتك هنا</span><textarea id="mjpB" rows="3" maxlength="9000" placeholder="كل بيت في سطر">${esc(P.mine)}</textarea></label>` : ""}</section>`;
   }
   function paint() {
@@ -136,18 +142,18 @@
   function picks() {
     const L = []; vs().forEach((v) => { if (P.on.has(vk(v))) L.push([0, { x: QS[v[0] - 1].a[v[1] - 1], s: vsrc(v), h: `#q-${v[0]}-${v[1]}`, q: 1 }]); });
     if (P.on.has("taf") && P.taf && P.taf.x) L.push([1, { x: P.taf.x, s: P.taf.s, h: P.taf.h, q: 0 }]); fh().flatMap((x) => x[4]).forEach((h, i) => { if (P.on.has("h:" + i)) L.push([2, { x: h[1], s: h[2].slice(0, 300), h: h[0], q: 0 }]); });
-    KIN.forEach(([k], j) => { [...P.on].filter((x) => x[0] === k && x[1] === ":").forEach((key) => { const [, a, b] = key.split(":"), x = T20[a][k][b]; L.push([3 + j, { x: x[1], s: ((k === "b" ? x[0] + "، " : "") + x[2]).slice(0, 300), h: x[3], q: 0 }]); }); if (k === "b" && P.mine.trim()) L.push([4, { x: P.mine.trim(), s: "", h: "", q: 0 }]); }); return L;
+    KIN.forEach(([k], j) => { [...P.on].filter((x) => x[0] === k && x[1] === ":").forEach((key) => { const [, a, b] = key.split(":"), x = src(k)[a][k][b]; L.push([3 + j, { x: x[1], s: ((k === "b" || k === "n" ? x[0] + "، " : "") + x[2]).slice(0, 300), h: x[3], q: 0 }]); }); if (k === "b" && P.mine.trim()) L.push([4, { x: P.mine.trim(), s: "", h: "", q: 0 }]); }); return L;
   }
   const count = () => { const b = G.querySelector("[data-pr=go]"); if (!b) return; const n = picks().length, w = P.on.has("taf") && v1() && !P.taf; b.disabled = !n || w; b.textContent = w ? "جارٍ تحميل التفسير…" : n ? `أضف المختار: ${N(n, ["نص واحد", "نصان", "نصوص", "نصًا"])}` : "لم تختر شيئًا"; };
   function put() {
     const L = picks(); if (!L.length) return; const was = JSON.stringify(D), m = get(P.to) || make((P.nm.trim() || tn()).slice(0, 80)); let n = 0;
-    L.forEach(([i, x]) => { let s = m.s.find((y) => y.n === SEC[i]); if (!s) m.s.push((s = { n: SEC[i], i: [] })); if (!s.i.some((y) => y.x === x.x)) { s.i.push(x); n++; } }); if (!m.k) m.k = tn().slice(0, 80); last = m.id; G.close(); getSelection().removeAllRanges();
+    L.forEach(([i, x]) => { let s = m.s.find((y) => y.n === SEC[i]); if (!s) { s = { n: SEC[i], i: [] }; const j = i === 6 ? m.s.findIndex((y) => y.n === "المصيبة") : -1; j < 0 ? m.s.push(s) : m.s.splice(j + 1, 0, s); } if (!s.i.some((y) => y.x === x.x)) { s.i.push(x); n++; } }); if (!m.k) m.k = tn().slice(0, 80); last = m.id; G.close(); getSelection().removeAllRanges();
     if (touch(m)) { open = -1; if (page === "majlis-" + m.id) draw(); else location.hash = "majlis-" + m.id; setTimeout(() => (n ? undo(was, `نزل في «${esc(m.t)}» ${N(n, ["نص واحد", "نصان", "نصوص", "نصًا"])}، كل نص في قسمه.`) : note("هذه النصوص موجودة في المجلس من قبل.")), 60); } else D = clean(JSON.parse(was));
   }
   G.addEventListener("click", (e) => { const b = e.target.closest("[data-pr]"); if (!b || !P) return; const a = b.dataset.pr; if (a === "again") prep(P.v, P.to); if (a === "taf") { tafsir(); $("#mjpT").innerHTML = tafH(); } if (a === "go") put(); });
   G.addEventListener("change", (e) => {
     const t = e.target; if (!P || !G.classList.contains("prep")) return;
-    if (t.dataset.k) { const k = t.dataset.k, was = String(v1()); if (t.checked) { P.on.add(k); if (/^[qbm]:/.test(k)) P.man.add(k); } else { P.on.delete(k); P.man.delete(k); } if (k[0] === "v" && String(v1()) !== was) { tafsir(); $("#mjpT").innerHTML = tafH(); } return count(); }
+    if (t.dataset.k) { const k = t.dataset.k, was = String(v1()); if (t.checked) { P.on.add(k); if (/^[qbmn]:/.test(k)) P.man.add(k); } else { P.on.delete(k); P.man.delete(k); } if (k[0] === "v" && String(v1()) !== was) { tafsir(); $("#mjpT").innerHTML = tafH(); } return count(); }
     if (t.id === "mjpK") { P.t = t.value; if (P.mv) P.v = P.mv = null; P.how = /^f/.test(P.t) ? "هذا الموضوع فيه آيات وروايات فقط، ولم نُعدّ له قصصًا وأبياتًا ومصائب بعد. خذها من موضوع آخر إن شئت." : ""; topic(); if (P.t === "own") $("#mjpO").focus(); }
     if (t.id === "mjpF") { P.tf = t.value; P.on.add("taf"); tafsir(); $("#mjpT").innerHTML = tafH(); count(); } if (t.dataset.g) { P.g[t.dataset.g] = +t.value; paint(); } if (t.id === "mjpM") { P.to = t.value; paint(); }
   });

@@ -16,7 +16,7 @@
   const count = (b) => { const n = b.parts.length, v = /مجلّد/.test(b.parts[0][0]); return n === 1 ? "" : n === 2 ? (v ? "مجلّدان" : "جزءان") : ar(n) + (v ? " مجلّدات" : " أجزاء"); };
 
   // المكتبات: كل مكتبة لها عنوان في الرابط، والبحث يشمل الكل
-  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "مكتبة سراج الألباب"], riwaya: ["riw", "ابحث عن رواية"], mawdu: ["mwd", "ابحث عن موضوع"], ahlam: ["hlm", "تفسير الأحلام"], talaba: ["ilm", "مكتبة طلبة العلم"], adiya: ["dua", "الأدعية والزيارات"], sira: ["sir", "السيرة والأخلاق"], sadra: ["sdr", "مكتبة ملا صدرا"], tabatabai: ["tbt", "مكتبة السيد الطباطبائي"], haydari: ["hyd", "مكتبة السيد كمال الحيدري"] };
+  const LIBS = { maktaba: ["mine", "مكتبة الشيخ علاء المطوري"], ukhra: ["others", "مكتبات المؤلفين الآخرين"], samarrai: ["sam", "مكتبة الدكتور فاضل السامرائي"], bahth: ["all", "مكتبة سراج الألباب"], riwaya: ["riw", "ابحث عن رواية"], mawdu: ["mwd", "ابحث عن موضوع"], ahlam: ["hlm", "تفسير الأحلام"], talaba: ["ilm", "مكتبة طلبة العلم"], adiya: ["dua", "الأدعية والزيارات"], sira: ["sir", "السيرة والأخلاق والمراثي"], sadra: ["sdr", "مكتبة ملا صدرا"], tabatabai: ["tbt", "مكتبة السيد الطباطبائي"], haydari: ["hyd", "مكتبة السيد كمال الحيدري"] };
   const dec = (x) => { try { return decodeURIComponent(x); } catch (e) { return x; } }, enc = encodeURIComponent;
   // #qism-<قسم> و #m-<مؤلف له مكتبة باسمه>
   const at = (h) => LIBS[h] || (h.startsWith("qism-") ? ["cat", dec(h.slice(5))] : h.startsWith("m-") ? ["auth", dec(h.slice(2))] : null);
