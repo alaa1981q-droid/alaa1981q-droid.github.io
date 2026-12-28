@@ -215,7 +215,14 @@
     $("#mjT").textContent = m ? m.t : "مجلسي"; $("#mjK").href = m || (page !== "majlis" && !page.startsWith("majlis-j") && !page.startsWith("majlis-s")) ? "#majlis" : "#"; $("#mjK").textContent = $("#mjK").getAttribute("href") === "#" ? "→ رجوع إلى الرئيسية" : "→ رجوع إلى مجالسي";
     grow(); if (form) checkF();
   }
-  const grow = () => R().querySelectorAll("textarea[data-f]").forEach((t) => { if (!t.offsetParent) return; t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; });
+  /* الخانة تكبر على قدر النص من غير أن تقصر الصفحة لحظةً، وإلا قفزت من تحت يد الكاتب */
+  const FIT = (window.FIT = (L, on) => {
+    const T = [...L].filter((t) => t.offsetParent), B = document.body, y = scrollY; if (!T.length) return; B.style.minHeight = B.offsetHeight + "px";
+    T.forEach((t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; }); B.style.minHeight = "";
+    const v = window.visualViewport, d = on && on.selectionEnd === on.value.length ? on.getBoundingClientRect().bottom + 14 - (v ? v.offsetTop + v.height : innerHeight) : 0;
+    if (scrollY !== y || d > 0) scrollTo({ top: y + Math.max(0, d), behavior: "instant" });
+  });
+  const grow = (on) => FIT(on ? [on] : R().querySelectorAll("textarea[data-f]"), on);
   const keep = () => { const y = scrollY; draw(); scrollTo(0, y); };
   const ask = (E, lab, val, go, fn) => { E.innerHTML = `<form class="mjq"><input maxlength="80" aria-label="${lab}" placeholder="${lab}" value="${esc(val)}" /><button class="btn gold">${go}</button></form>`; const I = E.querySelector("input"); I.focus(); I.select(); E.firstChild.onsubmit = (e) => { e.preventDefault(); if (I.value.trim()) fn(I.value.trim()); }; };
   // «قرأته»: المكان والتاريخ، مع التنبيه على التكرار
@@ -280,7 +287,7 @@
   document.addEventListener("input", (e) => {
     const t = e.target; if (t.closest("#mjF")) return checkF(); if (t.id === "mjQ") { const q = nrm(t.value); R().querySelectorAll(".mjg").forEach((x) => (x.hidden = !x.dataset.q.includes(q))); return; }
     const f = t.dataset.f, m = cur(); if (!f || !m || !t.closest("#mj")) return;
-    if (f === "x") { m.s[+t.closest("[data-j]").dataset.j].i[+t.dataset.k].x = t.value; grow(); } if (f === "t") { m.t = t.value.trim() || "مجلس"; $("#mjT").textContent = m.t; } if (f === "k") m.k = t.value.trim();
+    if (f === "x") { m.s[+t.closest("[data-j]").dataset.j].i[+t.dataset.k].x = t.value; grow(t); } if (f === "t") { m.t = t.value.trim() || "مجلس"; $("#mjT").textContent = m.t; } if (f === "k") m.k = t.value.trim();
     if (f === "d") { const n = +t.value.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, ""); if (n >= 5 && n <= 240) m.d = n; } late(m);
   });
   // الخروج أثناء الكتابة لا يضيّع آخر حرف

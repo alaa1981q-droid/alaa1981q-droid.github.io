@@ -35,8 +35,8 @@
     localStorage.setItem(KEY, m[0]); $("#kf input").blur(); load();
   };
   // خانات الكتابة تكبر على قدر النص، فيُقرأ كاملًا بلا سحب داخلها
-  const fit = (t) => { t.style.height = "auto"; if (t.scrollHeight) t.style.height = t.scrollHeight + 4 + "px"; }, fits = (E) => E.querySelectorAll("textarea").forEach(fit);
-  $("#list").addEventListener("input", (e) => { if (e.target.tagName === "TEXTAREA") fit(e.target); });
+  const fits = (E) => FIT(E.querySelectorAll("textarea"));
+  $("#list").addEventListener("input", (e) => { if (e.target.tagName === "TEXTAREA") FIT([e.target], e.target); });
   $("#list").addEventListener("toggle", (e) => fits(e.target), true);
   addEventListener("resize", () => fits($("#list")));
   function draw() { cards(); fits($("#list")); }
