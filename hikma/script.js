@@ -238,7 +238,7 @@
   // صفحة الرفع
   const f = $("#upF"), MAX = 10, tooBig = (x) => x.size > MAX * 1048576 ? `حجم الملف ${ar((Math.ceil(x.size / 104857.6) / 10).toFixed(1))} ميغابايت، والحد الأعلى ${ar(MAX)} ميغابايت. صغّر حجم الملف، أو قسّم الكتاب إلى أجزاء وأرسل كل جزء وحده.` : "";
   $("#pcat a").onclick = () => { f.cat.value = S.cats.includes(top) ? top : ""; }; // يصل إلى النموذج والقسم مختار
-  f.who.forEach((r) => (r.onchange = () => { $("#uAl").textContent = f.who.value === "me" ? "اسمك كما يُكتب على الكتاب" : "اسم المؤلف"; }));
+  f.who.forEach((r) => (r.onchange = () => { $("#uAl").textContent = f.who.value === "me" ? "اسمك كما يُكتب على الكتاب" : "اسم المؤلف"; $("#uHq").hidden = f.who.value === "me"; }));
   f.pdf.onchange = () => { const x = f.pdf.files[0]; $("#uFn").textContent = x ? x.name + " — " + ar((x.size / 1048576).toFixed(1)) + " ميغابايت" : "اضغط لاختيار ملف PDF"; say(x ? tooBig(x) : ""); };
   const call = (o) => fetch(S.upload, { method: "POST", body: JSON.stringify(o) }).then((r) => r.json());
   // كل جزء يُعاد إرساله ثلاث مرات إذا انقطع الإنترنت
