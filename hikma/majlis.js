@@ -84,7 +84,10 @@
     G.className = "prep"; G.innerHTML = `${hd}<p>جارٍ التحضير…</p>`; if (!G.open) G.showModal();
     try { [T20, FH, QS] = await Promise.all([HADITH.get("../majlis20.json"), HADITH.get("../fahm.json"), HADITH.get("../quran/q.json").then((x) => x.s)]); } catch (e) { if (P === me) G.innerHTML = `${hd}<p>تعذّر التحميل. تأكد من الإنترنت ثم حاول من جديد.</p><button class="btn gold" data-pr="again">حاول من جديد</button>`; return; }
     if (P !== me || !G.open) return; let how = "";
-    if (v) {
+    // من داخل مجلس: نبدأ بموضوعه وآيته ليكتمل ما ينقصه، والموجود لا يتكرر
+    const m = !v && get(P.to), kt = m && m.k ? (T20.findIndex((x) => x.t === m.k && x.v.length) + 1 ? "t" + T20.findIndex((x) => x.t === m.k && x.v.length) : FH.findIndex((x) => x[0] === m.k) + 1 ? "f" + FH.findIndex((x) => x[0] === m.k) : "") : "";
+    if (kt) { const q = m.s.flatMap((s) => s.i).map((i) => /^#q-(\d+)-(\d+)$/.exec(i.h || "")).find(Boolean); P.t = kt; if (q && QS[q[1] - 1] && QS[q[1] - 1].a[q[2] - 1]) { P.v = [+q[1], +q[2]]; P.mv = 1; } }
+    else if (v) {
       const [s, a] = v, at = (L) => L.findIndex((y) => y[0] === s && y[1] === a), best = (L, f) => L.map((x, i) => [at(f(x)), i]).filter((x) => x[0] >= 0).sort((x, y) => x[0] - y[0])[0], tx = QS[s - 1].a[a - 1].replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
       const i = best(T20, (x) => x.v), w = i ? null : T20.map((x, j) => [x.w && new RegExp(x.w[1]).test(tx) ? x.w[0] : -1, j]).filter((x) => x[0] >= 0).sort((x, y) => x[0] - y[0])[0], f = i || w ? null : best(FH, (x) => x[3]);
       P.t = i || w ? "t" + (i || w)[1] : f ? "f" + f[1] : ""; how = i ? "" : w ? "اقترحنا هذا الموضوع من لفظ الآية، فغيّره إن كان غيره أنسب." : "";
@@ -103,14 +106,16 @@
     KIN.forEach(([k]) => { P.g[k] = i; if (i >= 0 && T20[i][k][0]) P.on.add(`${k}:${i}:0`); }); tafsir(); paint();
   }
   async function tafsir() {
-    const y = v1(), p = P, k = P.tf; P.taf = null; if (!y) return; const key = (P.tk = k + y); let L = null;
-    try { const I = (await HADITH.get(`../quran/${k}.json`))[y[0]] || [], E = I.filter((e) => e[0] <= y[1] && y[1] <= e[1]); L = []; for (const e of E) L.push(...(await HADITH.get(`../quran/${k}/${y[0]}-${e[2]}.json`))[e[3]]); } catch (e) { L = 0; }
+    const y = v1(), p = P, k = P.tf; P.taf = null; if (!y) return; const key = (P.tk = k + y); let L = null, u = k, why = "";
+    const load = async (k) => { try { const I = (await HADITH.get(`../quran/${k}.json`))[y[0]] || [], E = I.filter((e) => e[0] <= y[1] && y[1] <= e[1]), L = []; for (const e of E) L.push(...(await HADITH.get(`../quran/${k}/${y[0]}-${e[2]}.json`))[e[3]]); return L; } catch (e) { return 0; } }, has = (L) => L && L.some((x) => x.trim());
+    // تفسير لا يشرح هذه الآية (القمي في ثلث القرآن) أو لم يُحمَّل: نأخذ غيره ونقول ذلك، فلا يبقى قسم «الموضوع» فارغًا
+    L = await load(k); if (!has(L)) { const g = QURAN.T.find((x) => x[0] === k)[4]; for (const o of L === 0 ? ["jalalayn"] : [...(g ? ["safi", "majma", "tibyan"] : []), "jalalayn"]) { if (o === k) continue; const Z = await load(o); if (has(Z)) { why = L === 0 ? "تعذّر تحميل" : "لا يوجد شرح مستقل لهذه الآية في"; L = Z; u = o; break; } } }
     if (P !== p || P.tk !== key) return; let t = "", cut = 0; if (L) for (const x of L) { const z = x.replace(/\{\s*([^{}]*?)\s*\}/g, "«$1»").trim(); if (t.length + z.length > 3e4) { cut = 1; break; } t += (t ? "\n" : "") + z; }
-    const T = QURAN.T.find((x) => x[0] === k); P.taf = L === 0 ? { e: 1 } : { x: t, cut, s: `${/^تفسير/.test(T[1]) ? T[1] : "تفسير " + T[1]}، ${T[2]}، ${vsrc(y)}`, h: `#ts-${k}-${y[0]}-${y[1]}` }; const E = $("#mjpT"); if (E) E.innerHTML = tafH(); count();
+    const T = QURAN.T.find((x) => x[0] === u), O = QURAN.T.find((x) => x[0] === k), nm = (T) => (/^تفسير/.test(T[1]) ? T[1] : "تفسير " + T[1]); P.taf = L === 0 ? { e: 1 } : { x: t, cut, why: why && `${why} «${nm(O)}»، فأخذنا لك من «${nm(T)}».`, s: `${nm(T)}، ${T[2]}، ${vsrc(y)}`, h: `#ts-${u}-${y[0]}-${y[1]}` }; const E = $("#mjpT"); if (E) E.innerHTML = tafH(); count();
   }
   const words = (t) => N(t.split(/\s+/).filter(Boolean).length, ["كلمة واحدة", "كلمتان", "كلمات", "كلمة"]);
   const row = (k, n, t, s, o = {}) => `<div class="mjp"><label><input type="checkbox" data-k="${k}"${P.on.has(k) ? " checked" : ""} /><span>${n ? `<b>${esc(n)}</b>` : ""}${o.q ? `<i class="mus">${esc(t)}</i>` : o.b ? `<i class="bt">${esc(t)}</i>` : ""}<small>${esc(s)}</small></span></label>${o.q || o.b ? "" : `<details><summary>اقرأ النص (${words(t)})</summary><p>${esc(t)}</p></details>`}</div>`;
-  const tafH = () => (!v1() ? "<p>اختر آية أولًا.</p>" : !P.taf ? "<p>جارٍ تحميل التفسير…</p>" : P.taf.e ? '<p>تعذّر تحميل التفسير. تأكد من الإنترنت. <button class="btn" data-pr="taf">حاول من جديد</button></p>' : !P.taf.x ? "<p>لا يوجد في هذا الكتاب تفسير مستقل لهذه الآية. اختر تفسيرًا آخر.</p>" : row("taf", "", P.taf.x, P.taf.s) + (P.taf.cut ? "<p>هذا التفسير طويل، فأخذنا أوله فقط.</p>" : ""));
+  const tafH = () => (!v1() ? "<p>اختر آية أولًا.</p>" : !P.taf ? "<p>جارٍ تحميل التفسير…</p>" : P.taf.e ? '<p>تعذّر تحميل التفسير. تأكد من الإنترنت. <button class="btn" data-pr="taf">حاول من جديد</button></p>' : !P.taf.x ? "<p>لا يوجد في هذا الكتاب تفسير مستقل لهذه الآية. اختر تفسيرًا آخر.</p>" : (P.taf.why ? `<p class="mjw">${esc(P.taf.why)}</p>` : "") + row("taf", "", P.taf.x, P.taf.s) + (P.taf.cut ? "<p>هذا التفسير طويل، فأخذنا أوله فقط.</p>" : ""));
   function kin([k, n, w]) {
     const g = P.g[k], L = g >= 0 ? T20[g][k].map((_, i) => `${k}:${g}:${i}`) : [], O = [...P.on].filter((x) => x[0] === k && x[1] === ":" && !L.includes(x)), it = (key) => { const [, a, b] = key.split(":"), x = T20[a][k][b]; return k === "b" ? row(key, x[0], x[1], x[2], { b: 1 }) : row(key, x[0], x[1], x[2]); };
     return `<section><h4>${n}</h4>${O.concat(L).map(it).join("") || `<p>لا توجد هنا ${w} معدّة لهذا الموضوع بعد. خذها من موضوع آخر${k === "b" ? "، أو اكتبها بنفسك" : ""}.</p>`}
@@ -143,7 +148,7 @@
   G.addEventListener("change", (e) => {
     const t = e.target; if (!P || !G.classList.contains("prep")) return;
     if (t.dataset.k) { const k = t.dataset.k, was = String(v1()); if (t.checked) { P.on.add(k); if (/^[qbm]:/.test(k)) P.man.add(k); } else { P.on.delete(k); P.man.delete(k); } if (k[0] === "v" && String(v1()) !== was) { tafsir(); $("#mjpT").innerHTML = tafH(); } return count(); }
-    if (t.id === "mjpK") { P.t = t.value; P.how = /^f/.test(P.t) ? "هذا الموضوع فيه آيات وروايات فقط، ولم نُعدّ له قصصًا وأبياتًا ومصائب بعد. خذها من موضوع آخر إن شئت." : ""; topic(); if (P.t === "own") $("#mjpO").focus(); }
+    if (t.id === "mjpK") { P.t = t.value; if (P.mv) P.v = P.mv = null; P.how = /^f/.test(P.t) ? "هذا الموضوع فيه آيات وروايات فقط، ولم نُعدّ له قصصًا وأبياتًا ومصائب بعد. خذها من موضوع آخر إن شئت." : ""; topic(); if (P.t === "own") $("#mjpO").focus(); }
     if (t.id === "mjpF") { P.tf = t.value; P.on.add("taf"); tafsir(); $("#mjpT").innerHTML = tafH(); count(); } if (t.dataset.g) { P.g[t.dataset.g] = +t.value; paint(); } if (t.id === "mjpM") { P.to = t.value; paint(); }
   });
   G.addEventListener("input", (e) => { const t = e.target; if (!P) return; if (t.id === "mjpB") { P.mine = t.value; count(); } if (t.id === "mjpO") { P.own = t.value; const I = $("#mjpN"); if (I) I.placeholder = P.own.trim() || "اسم المجلس"; } if (t.id === "mjpN") P.nm = t.value; });

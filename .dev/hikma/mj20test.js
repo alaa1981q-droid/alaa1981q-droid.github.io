@@ -26,6 +26,10 @@ await prep(111,1);ck(w+' آية بلا موضوع: تنبيه',(await p.textCont
 // كل تفسير
 for(const t of ['kathir','tabari','qurtubi','qummi','tibyan','majma','safi','jalalayn']){await p.selectOption('#mjpF',t);await p.waitForFunction(()=>!/جارٍ/.test(document.querySelector('#mjpT').textContent));ck(`${w} تفسير ${t}`,!(await p.textContent('#mjpT')).includes('تعذّر'))}
 await cl('#mjA [data-x]');
+// تفسير لا يشرح الآية: لا يبقى الموضوع فارغًا، وإكمال مجلس ناقص بلا تكرار
+await I(()=>localStorage.setItem('hikma_q_t','"qummi"'));await prep(2,155);ck(w+' القمي بلا شرح: أخذ غيره وقال ذلك',/لا يوجد شرح مستقل.*القمي.*فأخذنا لك من/.test(await p.textContent('#mjpT .mjw')));await sh('taf');await cl('[data-pr=go]');await z(500);d=await data();m=d.m[0];ck(w+' الموضوع ليس فارغًا',m.s[1].i.length===1&&m.s[1].i[0].x.length>40&&/^#ts-safi-2-155/.test(m.s[1].i[0].h));
+const b5=m.s.map(x=>x.i.length).join();await I(id=>{const d=JSON.parse(localStorage.hikma_majlis),m=d.m.find(x=>x.id===id);m.s[1].i=[];localStorage.hikma_majlis=JSON.stringify(d)},m.id);await p.reload();await z(500);await go('majlis-'+m.id);await cl('#mj [data-a=prep]');await p.waitForSelector('#mjpK');await p.waitForFunction(()=>!document.querySelector('#mjA [data-pr=go]').disabled);await cl('[data-pr=go]');await z(400);d=await data();m=d.m.find(x=>x.id===m.id);ck(w+' إكمال المجلس القديم: الموضوع وحده',m.s.map(x=>x.i.length).join()===b5);
+await p.route('**/quran/tabari*',r=>r.abort());await I(()=>localStorage.setItem('hikma_q_t','"tabari"'));await prep(2,155);ck(w+' تفسير لم يُحمّل: الجلالين بدله',/تعذّر تحميل.*الجلالين/.test(await p.textContent('#mjpT .mjw')));await cl('#mjA [data-x]');
 // لفظ الآية يقترح موضوعًا
 for(const [s,a,t] of [[31,14,'برّ الوالدين'],[68,48,'الصبر'],[67,2,null]]){await go('q-'+s+'-'+a);await cl('#tfB [data-tool=mj]');await cl('#mjA [data-prep]');await p.waitForSelector('#mjpK');const x=await I(()=>document.querySelector('#mjpK').selectedOptions[0].text);if(t)ck(`${w} ${s}:${a} ${t}`,x===t);else console.log('  ',s,a,x);await cl('#mjA [data-x]')}
 // كل المواضيع العشرين تُفتح وتُضاف كاملة
