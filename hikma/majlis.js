@@ -110,14 +110,12 @@
 
   /* المجلس الجاهز: من آية أو موضوع. النصوص كلها من كتب المكتبة (majlis20.json من .dev/hikma/majalis20.py)، والخطيب يغيّر الموضوع ويختار ويكتب */
   const KIN = [["q", "القصة", "قصص"], ["b", "الأبيات", "أبيات"], ["m", "المصيبة", "مصائب"], ["n", "النعي", "نعي"]]; let P = null, T20, FH, QS, NAI;
-  // النعي بحسب المعصوم لا الموضوع (nai.json). NAI فارغ = النصوص الجاهزة لم تُعتمد بعد
+  // النعي بحسب المعصوم لا الموضوع (nai.json).
   const src = (k) => (k === "n" ? NAI : T20), whom = (i) => whomT(i >= 0 && T20[i].m[0] ? T20[i].m[0][0] : ""), whomT = (t) => { const g = NAI.map((x, j) => [x.w.split("|").map((w) => t.indexOf(w)).filter((p) => p >= 0).sort((a, b) => a - b)[0], j]).filter((x) => x[0] >= 0).sort((a, b) => a[0] - b[0])[0]; return g ? g[1] : NAI.findIndex((x) => /الحسين/.test(x.t)); };
-  // 🛑 نصوص النعي الجاهزة تنتظر مراجعة الشيخ: تظهر للمدير (مفتاح الإدارة) ولمن فتح الموقع برابط ?nai=1 فقط. بعد موافقته: return true
-  const NAIOK = () => { try { if (/[?&]nai=1/.test(location.search)) localStorage.setItem("hikma_nai", "1"); return localStorage.getItem("hikma_nai") === "1" || !!localStorage.getItem("hikma_key"); } catch (e) { return false; } }; NAIOK();
   async function prep(v, to) {
     const me = (P = { v, to: to || "", nm: "", t: "", own: "", tf: QURAN.T.some((t) => t[0] === mem()) ? mem() : "jalalayn", on: new Set(), man: new Set(), g: {}, mine: "", taf: null });
     G.className = "prep"; G.innerHTML = `${hd}<p>جارٍ التحضير…</p>`; if (!G.open) G.showModal();
-    try { [T20, FH, QS, NAI] = await Promise.all([HADITH.get("../majlis20.json"), HADITH.get("../fahm.json"), HADITH.get("../quran/q.json").then((x) => x.s), NAIOK() ? HADITH.get("../nai.json") : []]); } catch (e) { if (P === me) G.innerHTML = `${hd}<p>تعذّر التحميل. تأكد من الإنترنت ثم حاول من جديد.</p><button class="btn gold" data-pr="again">حاول من جديد</button>`; return; }
+    try { [T20, FH, QS, NAI] = await Promise.all([HADITH.get("../majlis20.json"), HADITH.get("../fahm.json"), HADITH.get("../quran/q.json").then((x) => x.s), HADITH.get("../nai.json")]); } catch (e) { if (P === me) G.innerHTML = `${hd}<p>تعذّر التحميل. تأكد من الإنترنت ثم حاول من جديد.</p><button class="btn gold" data-pr="again">حاول من جديد</button>`; return; }
     if (P !== me || !G.open) return; let how = "";
     // من داخل مجلس: نبدأ بموضوعه وآيته ليكتمل ما ينقصه، والموجود لا يتكرر
     const m = !v && get(P.to), kt = m && m.k ? (T20.findIndex((x) => x.t === m.k && x.v.length) + 1 ? "t" + T20.findIndex((x) => x.t === m.k && x.v.length) : FH.findIndex((x) => x[0] === m.k) + 1 ? "f" + FH.findIndex((x) => x[0] === m.k) : "") : "";
@@ -207,7 +205,7 @@
 
   const secs = (m) => m.s.map((s, j) => `<details class="mjs" data-j="${j}"${j === open ? " open" : ""}><summary><b>${esc(s.n)}</b><small>${s.i.length ? N(s.i.length, ["نص واحد", "نصان", "نصوص", "نصًا"]) : "فارغ"}</small></summary><div>
       ${s.i.map((i, k) => `<div class="mji">${i.q ? `<p class="mus">${esc(i.x)}</p>` : `<textarea data-f="x" data-k="${k}" rows="3" aria-label="النص">${esc(i.x)}</textarea>`}${i.s ? `<small>${i.h ? `<a href="${esc(i.h)}">${esc(i.s)}</a>` : esc(i.s)}</small>` : ""}<div class="acts"><button class="btn" data-a="up" data-k="${k}"${k ? "" : " disabled"}>قدّم</button><button class="btn" data-a="down" data-k="${k}"${k < s.i.length - 1 ? "" : " disabled"}>أخّر</button><button class="btn" data-a="idel" data-k="${k}">${sure === j + "-" + k ? "اضغط مرة ثانية للحذف" : "احذف هذا النص"}</button></div></div>`).join("")}
-      ${s.n === "النعي" ? `<p class="nbt">اختر قصيدة من كتب النعي، فتنزل هنا وحدها:</p>${bks(NB)}${NAIOK() ? '<button class="btn gold" data-a="auto">اختر لي نعيًا يناسب المصيبة</button>' : ""}` : s.n === "المصيبة" ? `<p class="nbt">اختر من كتب المقتل:</p>${bks(MB)}` : ""}
+      ${s.n === "النعي" ? `<p class="nbt">اختر قصيدة من كتب النعي، فتنزل هنا وحدها:</p>${bks(NB)}<button class="btn gold" data-a="auto">اختر لي نعيًا يناسب المصيبة</button>` : s.n === "المصيبة" ? `<p class="nbt">اختر من كتب المقتل:</p>${bks(MB)}` : ""}
       <button class="btn gold" data-a="write">اكتب نصًا هنا</button>
       <div class="acts mjsm"><button class="btn" data-a="sup"${j ? "" : " disabled"}>ارفع القسم</button><button class="btn" data-a="sdown"${j < m.s.length - 1 ? "" : " disabled"}>أنزل القسم</button><button class="btn" data-a="sname">غيّر اسمه</button><button class="btn" data-a="sdel">${sure === "s" + j ? "اضغط مرة ثانية للحذف" : "احذف القسم"}</button></div><div class="mjx"></div></div></details>`).join("");
   function one(m) {
