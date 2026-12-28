@@ -117,7 +117,7 @@
       $("#hR").href = `#hb-${k}-${c}`; let n = -1;
       W.innerHTML = `<h2>${esc(ar(name(I, i)))}</h2><h3>${b[1]}${c !== i ? "، " + esc(ar(I[c][1])) : ""}${x[3] ? "، " + vp(x[2], x[3]) : ""}</h3>${T.map((t) => typeof t === "number" ? `<p class="pg">صفحة ${ar(t)}</p>` : `<p${++n === p ? ' class="on"' : ""}>${esc(t)}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
       document.title = `${name(I, i)} — ${b[1]} — مكتبة سراج الألباب`;
-      const o = W.querySelector(".on"); if (o) scrollBy(0, o.getBoundingClientRect().top - $("#bar").offsetHeight - 40);
+      W.classList.remove("nai"); MAJLIS.naiBar(); const o = W.querySelector(".on"); if (o) scrollBy(0, o.getBoundingClientRect().top - $("#bar").offsetHeight - 40);
     } catch (e) { if (location.hash === here) W.innerHTML = ERR; }
   }
 
