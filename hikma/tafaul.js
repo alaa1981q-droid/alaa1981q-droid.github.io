@@ -43,7 +43,7 @@
     const who = b.author || b.by.replace(/^(تأليف|إعداد) /, "");
     const ref = `${who}، ${b.title}، مكتبة سراج الألباب، ${HOME}#k-${b.id}`;
     data.ref = ref;
-    return `<dl class="inf"><div><dt>${/^إعداد/.test(b.by) ? "إعداد" : "المؤلف"}</dt><dd>${esc(who)}</dd></div><div><dt>القسم</dt><dd><a href="#qism-${encodeURIComponent(b.cat)}">${esc(b.cat)}</a></dd></div>${n ? `<div><dt>الأجزاء</dt><dd>${n}</dd></div>` : ""}</dl><button class="btn" id="ref">انسخ بيانات الكتاب للمراجع</button>`;
+    return `<dl class="inf"><div><dt>${/^إعداد/.test(b.by) ? "إعداد" : "المؤلف"}</dt><dd>${esc(who)}</dd></div><div><dt>القسم</dt><dd><a href="#qism-${encodeURIComponent(b.cat)}">${esc(b.cat)}</a></dd></div>${b.pd ? `<div><dt>تاريخ النشر في المكتبة</dt><dd>${b.pd}</dd></div>` : ""}${n ? `<div><dt>الأجزاء</dt><dd>${n}</dd></div>` : ""}</dl><button class="btn" id="ref">انسخ بيانات الكتاب للمراجع</button>`;
   }
   $("#book").onclick = (e) => { if (e.target.id === "ref") copy(data.ref, e.target); };
 
@@ -53,7 +53,7 @@
   let L = mem("hikma_say"), cur = null;
   // الإبلاغ عن تعليق أو سؤال أو كتاب، وإخفاء ما يكتبه قارئ معيّن (في هذا الجهاز). تطلبه سياسة سوق بلاي لما يكتبه الناس
   const HD = "hikma_hide", who = (m) => (m.n ? "n:" + m.n : "x:" + m.x), hid = () => { const h = mem(HD); return Array.isArray(h) ? h : []; };
-  const seen = () => { const h = hid(); return (L || []).filter((m) => !h.includes(who(m))); };
+  const seen = () => { const h = hid(); return (L || []).filter((m) => isA(m) || !h.includes(who(m))); };
   const rep = (what, m) => `<details class="rp"><summary>إبلاغ${m ? " أو إخفاء" : ""}</summary><div data-what="${esc(what)}"${m ? ` data-who="${esc(who(m))}"` : ""}><span>ما المشكلة؟</span>${["إساءة", "مخالفة حقوق", "معلومات خاصة", "غير صحيح"].map((t) => `<button type="button" data-rp>${t}</button>`).join("")}${m ? `<button type="button" data-hd>${m.n ? "أخفِ كل ما يكتبه هذا القارئ" : "أخفِ هذا الكلام عني"}</button>` : ""}</div></details>`;
   const back = () => { const n = hid().length; return n ? '<button type="button" class="btn" data-un>أظهر ما أخفيته</button>' : ""; };
   const again = () => { const v = document.body.dataset.at; if (v === "rasil") qs(); if (v === "gate") TAF.home($("#qH")); if (v === "book" && cur) klam(cur); };
@@ -68,7 +68,9 @@
   });
   // الموافقة على شروط النشر قبل أول إرسال، وتبقى محفوظة في الجهاز
   const AG = "hikma_terms", terms = () => `<label class="ok"><input type="checkbox" name="ok"${mem(AG) === 1 ? " checked" : ""}><span>أوافق على <a href="khususiya.html#shurut" target="_blank">شروط النشر</a>.</span></label>`;
-  const row = (m) => `<article class="kl"><small>${m.n ? esc(m.n) : "قارئ"}</small><p>${esc(m.x)}</p>${m.r ? `<p class="rd"><b>جواب المكتبة</b>${esc(m.r)}</p>` : ""}${rep((m.k === "c" ? "تعليق" : "سؤال") + ` «${m.x}»`, m)}</article>`;
+  // تعليق الإدارة: نصه في خانة الرد، ولا يكتبها إلا صاحب مفتاح الإدارة، فلا يستطيع زائر أن ينتحله. ولا يظهر اسم زائر فيه «إدارة»
+  const ADM = "تعليق الإدارة", isA = (m) => m.k === "c" && m.x === ADM && m.r, nm = (n) => (n && !/[اإأ]د[اآ]ر/.test(n.replace(/[^\u0621-\u064A]|\u0640/g, "")) ? esc(n) : "قارئ");
+  const row = (m) => isA(m) ? `<article class="kl adk"><small>✦ ${ADM}</small><p>${esc(m.r)}</p></article>` : `<article class="kl"><small>${nm(m.n)}</small><p>${esc(m.x)}</p>${m.r ? `<p class="rd"><b>جواب المكتبة</b>${esc(m.r)}</p>` : ""}${rep((m.k === "c" ? "تعليق" : "سؤال") + ` «${m.x}»`, m)}</article>`;
   async function send(F, k, b) {
     const M = F.querySelector(".say2"), B = F.querySelector("button.gold"), x = F.x.value.trim();
     M.className = "say2";
@@ -82,11 +84,25 @@
     } catch (e) { M.textContent = "تعذّر الإرسال. تأكد من الإنترنت ثم أعد المحاولة."; }
     B.disabled = false;
   }
+  let half = ""; // وصل التعليق ولم يكتمل نشره: المحاولة التالية تكمله ولا تكرره
+  async function admin(F, b) {
+    const M = F.querySelector(".say2"), B = F.querySelector("button.gold"), r = F.x.value.trim().replace(/[<>\s]+/g, " ");
+    const say = (t) => (M.textContent = t); M.className = "say2";
+    if (r.length < 3) return say("اكتب تعليقك أولًا.");
+    B.disabled = true; say("لحظة…");
+    try {
+      if (half !== b.id) { const s = await call({ a: "say", k: "c", b: b.id, n: "", x: ADM }); if (s.er) throw s.er; half = b.id; }
+      const e = await IDARA.comment(b.id, ADM, r); if (e) throw e;
+      half = ""; L = [{ k: "c", b: b.id, n: "", x: ADM, r, t: Date.now() }, ...L]; mem("hikma_say", L);
+      if (cur === b || cur.id === b.id) { klam(b); const m = $("#klam .say2"); m.className = "say2 good"; m.textContent = "✅ نُشر تعليق الإدارة، ويراه كل الزوار."; }
+    } catch (e) { say(e === "key" ? "مفتاح الإدارة لم يعد صالحًا. افتح صفحة الإدارة وألصق الرابط الجديد." : e === "full" ? "الرسائل كثيرة اليوم. أعد المحاولة غدًا." : "لم يُنشر. تأكد من الإنترنت ثم أعد المحاولة."); B.disabled = false; }
+  }
   function klam(b) {
     cur = b; const K = $("#klam"); if (!L) { K.innerHTML = ""; return; }
-    const A = seen().filter((m) => m.k === "c" && m.b === b.id);
-    K.innerHTML = `<h3>آراء القرّاء</h3>${A.map(row).join("") || '<p class="mid0">لا توجد تعليقات بعد. كن أول من يكتب رأيه.</p>'}<form novalidate><label><span>اسمك (اختياري)</span><input name="n" maxlength="40"></label><label><span>تعليقك على الكتاب</span><textarea name="x" rows="3" maxlength="600"></textarea></label>${terms()}<p class="say2" role="alert"></p><button class="btn gold">أرسل التعليق</button></form>${back()}${b.author ? rep(`كتاب «${b.title}»، ${b.author}`) : ""}`;
-    K.querySelector("form").onsubmit = (e) => { e.preventDefault(); send(e.target, "c", b.id); };
+    const A = seen().filter((m) => m.k === "c" && m.b === b.id), me = !!(window.IDARA && IDARA.comment && localStorage.getItem("hikma_key"));
+    A.sort((x, y) => !!isA(y) - !!isA(x)); // تعليق الإدارة أولًا
+    K.innerHTML = `<h3>آراء القرّاء</h3>${A.map(row).join("") || '<p class="mid0">لا توجد تعليقات بعد. كن أول من يكتب رأيه.</p>'}${me ? `<form novalidate><label><span>تعليقك باسم الإدارة</span><textarea name="x" rows="3" maxlength="1000"></textarea></label><p class="say2" role="alert"></p><button class="btn gold">انشر تعليق الإدارة</button></form>` : `<form novalidate><label><span>اسمك (اختياري)</span><input name="n" maxlength="40"></label><label><span>تعليقك على الكتاب</span><textarea name="x" rows="3" maxlength="600"></textarea></label>${terms()}<p class="say2" role="alert"></p><button class="btn gold">أرسل التعليق</button></form>`}${back()}${b.author ? rep(`كتاب «${b.title}»، ${b.author}`) : ""}`;
+    K.querySelector("form").onsubmit = (e) => { e.preventDefault(); me ? admin(e.target, b) : send(e.target, "c", b.id); };
   }
   const R = $("#rsF"), label = () => ($("#rsL").textContent = { s: "سؤالك", m: "اقتراحك", i: "رسالتك" }[R.k.value]);
   R.querySelector(".say2").insertAdjacentHTML("beforebegin", terms());

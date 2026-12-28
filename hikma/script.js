@@ -28,7 +28,7 @@
   let rT = 0, run = 0;
   const riw = (q) => { clearTimeout(rT); const A = $("#riw"); if (q.length < 3) { HADITH.stop(); A.innerHTML = tab === "riw" ? '<p class="wait">اكتب كلمات من الرواية، مثل: إنما الأعمال بالنيات. يظهر نصها والكتاب والباب والمجلد والصفحة.</p>' : ""; return; } rT = setTimeout(() => HADITH.find($("#q").value, A, async () => { try { const [R, n] = await NAHJ.find(q, norm); return n ? nahjH(R, n) : ""; } catch (e) { return ""; } }), 350); };
   const nahjH = (R, n) => `<h3>في نهج البلاغة: ${n === 1 ? "موضع واحد" : n === 2 ? "موضعان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " مواضع" : " موضعًا")}</h3>` + R.map((r) => `<a href="#${r[0]}"><span>${esc(r[1])}</span><small>${r[2]}، ${esc(r[3])}</small></a>`).join("") + (n > R.length ? `<p class="mid">تظهر أول ${ar(R.length)} موضعًا. اكتب كلمات أكثر لتقليل النتائج.</p>` : "");
-  const shelf = (l) => l.map((b) => `<a class="book" href="${b.href || "#k-" + b.id}"><span class="cv">${cover(b)}${/^https:/.test(b.parts[0][2]) ? "<i>تعريف فقط</i>" : ""}</span><b>${esc(b.title)}</b><small>${b.author ? esc(b.author) + "، " : ""}${esc(b.cat)}${b.parts[0][2] ? "" : "، قيد الإعداد"}${count(b) ? "، " + count(b) : ""}</small></a>`).join("");
+  const shelf = (l) => l.map((b) => `<a class="book" href="${b.href || "#k-" + b.id}"><span class="cv">${cover(b)}${/^https:/.test(b.parts[0][2]) ? "<i>تعريف فقط</i>" : ""}</span><b>${esc(b.title)}</b><small>${b.author ? esc(b.author) + "، " : ""}${esc(b.cat)}${b.parts[0][2] ? "" : "، قيد الإعداد"}${count(b) ? "، " + count(b) : ""}</small>${b.pd ? `<small>نُشر: ${b.pd}</small>` : ""}</a>`).join("");
   // مكتبة طلبة العلم ومكتبة ملا صدرا: الكتابة في البحث تبحث داخل نصوصها
   const lx = (l) => LIB.filter((b) => b.href.startsWith("#hb-") && HADITH.libOf(b.href.slice(4)) === l), LX = { ilm: "talaba", sdr: "sadra", dua: "adiya", sir: "sira" };
   function draw() {
@@ -49,7 +49,7 @@
       $("#shelf").innerHTML = HADITH.XG.map((g, i) => { const k = HADITH.X.filter((b) => b[4] === i).map((b) => "#hb-" + b[0]), r = L.filter((b) => k.includes(b.href)); return r.length ? `<h3>${g}</h3>` + shelf(r) : ""; }).join(""); return;
     }
     clearTimeout(rT); HADITH.stop(); MAWDU.stop(); AHLAM.stop(); $("#riw").innerHTML = "";
-    const src = words.length || tab === "all" ? all : tab === "mine" ? S.books : tab === "sam" ? S.samarrai : tab === "tbt" ? S.tabatabai : tab === "hyd" ? S.haydari : tab === "cat" ? all.filter((b) => b.cat === top) : tab === "auth" ? S.others.filter((b) => b.author === top) : S.others;
+    const src = words.length || tab === "all" ? all : tab === "mine" ? S.books : tab === "sam" ? S.samarrai : tab === "tbt" ? S.tabatabai : tab === "hyd" ? S.haydari : tab === "cat" ? S.others.concat(all.filter((b) => !S.others.includes(b))).filter((b) => b.cat === top) : tab === "auth" ? S.others.filter((b) => b.author === top) : S.others;
     const cats = ["الكل", ...S.cats.filter((c) => src.some((b) => b.cat === c))];
     $("#cats").hidden = !src.length || tab === "cat";
     $("#invite").hidden = $("#auth").hidden = !!words.length || tab !== "others";
@@ -286,10 +286,13 @@
 
   // كتب الزوار الموافق عليها: النسخة المحفوظة أولًا ثم الجديدة
   const OT = "hikma_others";
+  // تاريخ النشر تكتبه الإدارة تلقائيًا بآخر النبذة: ⟦2026-12-28⟧ (idara.js). الأحدث أولًا
+  const pd = (b) => (b.desc.match(/⟦(\d{4}-\d\d-\d\d)⟧$/) || [0, S.dates[b.id] || ""])[1];
+  const day = (d) => (d ? new Date(d).toLocaleDateString("ar-IQ", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "");
   const put = (L) => {
-    S.others = L.filter((b) => !(S.hide || []).includes(b.id) && /^(kutub-\d+\/\w+\.pdf|[\w-]{10,80})$/.test(b.f) && /^\w+$/.test(b.id)).map((b) => ({ id: "z" + b.id, title: b.title, author: b.author, by: "تأليف " + b.author, cat: b.cat, desc: b.desc, parts: [["الكتاب كاملًا", "ملف PDF", b.f]] }));
+    S.others = L.filter((b) => !(S.hide || []).includes(b.id) && /^(kutub-\d+\/\w+\.pdf|[\w-]{10,80})$/.test(b.f) && /^\w+$/.test(b.id)).sort((a, b) => pd(b).localeCompare(pd(a))).map((b) => ({ pd: day(pd(b)), id: "z" + b.id, title: b.title, author: b.author, by: "تأليف " + b.author, cat: b.cat, desc: b.desc.replace(/\s*⟦.*$/, ""), parts: [["الكتاب كاملًا", "ملف PDF", b.f]] }));
     S.others.forEach((b) => { if (!S.cats.includes(b.cat)) S.cats.push(b.cat); });
-    all = LIB.concat(S.books, S.samarrai, S.tabatabai, S.haydari, S.others); draw(); if (document.body.dataset.at === "aqsam") aqsam();
+    all = LIB.concat(S.books, S.samarrai, S.tabatabai, S.haydari, S.others); draw(); if (document.body.dataset.at === "aqsam") aqsam(); if (document.body.dataset.at === "gate") FIHRIS.fresh(all, S);
     if (location.hash.startsWith("#k-z") && document.body.dataset.at !== "book") show();
   };
   if (S.upload) {

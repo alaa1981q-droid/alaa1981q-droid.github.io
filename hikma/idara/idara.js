@@ -3,6 +3,8 @@
   if (top !== self) { window.IDARA = { open() {} }; return; } // لا تعمل الإدارة داخل صفحة موقع آخر
   const $ = (s) => document.querySelector(s), KEY = "hikma_key";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  // تاريخ النشر يُكتب وحده بآخر النبذة يوم الموافقة (يقرؤه script.js)، ولا يتغيّر بتعديل الكتاب
+  const PD = /\s*⟦.*$/, today = () => new Date(Date.now() + 108e5).toISOString().slice(0, 10);
   let H = null, B = [], C = [], tab = "wait", busy = 0;
   const msg = (t) => ($("#msg").textContent = t);
   const call = (o) => fetch(SITE.upload, { method: "POST", body: JSON.stringify({ ...o, k: localStorage.getItem(KEY) }) }).then((r) => r.json());
@@ -45,7 +47,7 @@
       <label><span>المؤلف</span><input name="author" maxlength="60" value="${esc(b.author)}"></label>
       <label><span>القسم (اختاره صاحب الكتاب، ولك أن تغيّره)</span><select name="cat">${FUNUN.options(b.cat, '<option value="+">＋ قسم جديد…</option>')}</select></label>
       <label hidden><span>اسم القسم الجديد</span><input name="nc" maxlength="30" placeholder="مثال: علم الآثار"></label>
-      <label><span>النبذة</span><textarea name="desc" rows="2" maxlength="300">${esc(b.desc)}</textarea></label>${b.st === "ok" ? '<button class="btn gold" data-do="ok">احفظ التعديل</button></details>' : ""}`
+      <label><span>النبذة</span><textarea name="desc" rows="2" maxlength="285">${esc(b.desc.replace(PD, ""))}</textarea></label>${b.st === "ok" ? '<button class="btn gold" data-do="ok">احفظ التعديل</button></details>' : ""}`
       : `<b>${esc(b.title)}</b><span>${esc(b.author)}، ${esc(b.cat)}</span>${b.note ? `<span>ملاحظتك: ${esc(b.note)}</span>` : ""}`}
       <div class="acts">${b.f ? `<a class="btn" href="${/^kutub-/.test(b.f) ? SITE.gh + esc(b.f) : `https://drive.google.com/file/d/${encodeURIComponent(b.f)}/view`}" target="_blank" rel="noopener">اقرأ الكتاب</a>` : ""}
       ${b.st === "wait" ? '<button class="btn gold" data-do="ok">موافق، انشره</button><button class="btn" data-ask="back">أرجعه</button>' : ""}
@@ -108,6 +110,7 @@
     busy = 1; F.style.opacity = 0.5; msg("لحظة…");
     const M = F.dataset.msg, o = { a: M ? "msg" : "do", id: F.dataset.id, st: t.dataset.do };
     ["title", "author", "cat", "desc", "note", "r"].forEach((n) => { if (F[n] && F[n].value !== undefined) o[n] = F[n].value; }); if (nw) o.cat = F.nc.value.trim();
+    if (!M && o.st === "ok") { const b = B.find((x) => x.id === o.id), d = ed && (b.desc.match(/⟦(\d{4}-\d\d-\d\d)⟧$/) || [0, SITE.dates[b.id]])[1]; o.desc = o.desc.replace(PD, "").slice(0, 285) + (ed && !d ? "" : ` ⟦${d || today()}⟧`); }
     try {
       const r = await call(o);
       if (r.er) { F.style.opacity = 1; msg("لم يتمّ. اضغط «حدّث» ثم أعد المحاولة."); }
@@ -128,5 +131,11 @@
     } catch (e) { msg("تعذّر إظهار المربع. تأكد من الإنترنت."); }
   };
   if (SITE.upload && localStorage.getItem(KEY)) load();
-  window.IDARA = { open() { if (!busy) load(); } };
+  // ينشر تعليق الإدارة على كتاب (tafaul.js). يرجع رمز الخطأ، أو لا شيء إذا تم
+  async function comment(b, x, r) {
+    const l = await call({ a: "admin" }); if (l.er) return l.er;
+    const m = (l.c || []).find((y) => y.k === "c" && y.b === b && y.x === x && y.st === "wait"); if (!m) return "miss";
+    return (await call({ a: "msg", id: m.id, st: "ok", r })).er;
+  }
+  window.IDARA = { open() { if (!busy) load(); }, comment };
 })();

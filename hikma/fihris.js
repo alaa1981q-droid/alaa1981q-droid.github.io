@@ -20,11 +20,11 @@
     $("#muL").innerHTML = R.map(([n, B]) => `<details${R.length === 1 ? " open" : ""}><summary><b>${esc(n)}</b><small>${nB(B.length)}</small></summary>${B.map((b) => `<a href="${url(b)}">${esc(b.title)}<small>${/^https:/.test(b.parts[0][2]) ? "تعريف فقط" : esc(b.cat)}</small></a>`).join("")}</details>`).join("") || '<p class="wait">لم نجد مؤلفًا بهذا الاسم.</p>';
   }
 
-  // الجديد: مفاتيح SITE.fresh، وقبلها آخر كتاب وافقت عليه الإدارة
+  // الجديد: مفاتيح SITE.fresh، وقبلها أحدث ما نشرته الإدارة من كتب الزوار
   function fresh(all, S) {
-    const N = S.others.slice(-1).concat(S.fresh.map((k) => all.find((b) => b.href === "#hb-" + k)).filter(Boolean)).slice(0, 3);
+    const N = S.others.slice(0, 3).concat(S.fresh.map((k) => all.find((b) => b.href === "#hb-" + k)).filter(Boolean)).slice(0, 3);
     $("#fresh").hidden = !N.length;
-    $("#fresh").innerHTML = "<b>جديد المكتبة</b>" + N.map((b) => `<a href="${url(b)}"><span>${esc(b.title)}</span><small>${esc(who(b))}</small></a>`).join("");
+    $("#fresh").innerHTML = "<b>جديد المكتبة</b>" + N.map((b) => `<a href="${url(b)}"><span>${esc(b.title)}</span><small>${esc(who(b))}${b.pd ? "، " + b.pd : ""}</small></a>`).join("");
   }
 
   // التنزيل: التطبيق يخزّن كل ملف يُطلب من المكتبة، فنطلب ملفات الكتاب كلها. الموجود لا ينزل مرة ثانية
