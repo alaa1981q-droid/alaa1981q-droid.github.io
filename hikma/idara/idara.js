@@ -6,7 +6,11 @@
   // تاريخ النشر يُكتب وحده بآخر النبذة يوم الموافقة (يقرؤه script.js)، ولا يتغيّر بتعديل الكتاب
   const PD = /\s*⟦.*$/, today = () => new Date(Date.now() + 108e5).toISOString().slice(0, 10);
   let H = null, B = [], C = [], tab = "wait", busy = 0;
-  const msg = (t) => ($("#msg").textContent = t);
+  const msg = (t) => { $("#msg").textContent = t; $("#msg").className = ""; };
+  // بعد كل قرار: ماذا صار بالكتاب، وأين هو الآن
+  const done = (t, h) => { msg(t); $("#msg").className = "ntc"; if (h) $("#msg").insertAdjacentHTML("beforeend", ` <a href="${h}">شاهده في المكتبة</a>`); $("#tabs").scrollIntoView({ block: "start" }); };
+  // زر قرار، وتحته سطر يشرح ما يحدث
+  const bt = (a, t, s, c = "") => `<button class="btn dc ${c}" ${a}><b>${t}</b><small>${s}</small></button>`;
   const call = (o) => fetch(SITE.upload, { method: "POST", body: JSON.stringify({ ...o, k: localStorage.getItem(KEY) }) }).then((r) => r.json());
 
   async function load() {
@@ -41,24 +45,25 @@
     $("#adm").hidden = $("#ph").hidden = false; document.body.classList.add("isadm"); $("#adm").innerHTML = "الإدارة" + (n ? ` <i>${String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d])}</i>` : "");
     document.querySelectorAll("[data-t]").forEach((e) => {
       const n = e.dataset.t === "say" ? C.filter((m) => m.st === "wait").length : B.filter((b) => b.st === e.dataset.t).length;
-      e.textContent = { wait: "بانتظارك", ok: "منشور", back: "مُرجَع", say: "الرسائل" }[e.dataset.t] + (n ? " (" + n + ")" : "");
+      e.textContent = { wait: "كتب تنتظر قرارك", ok: "كتب منشورة للناس", back: "كتب أعدتها لأصحابها", say: "رسائل القرّاء" }[e.dataset.t] + (n ? " (" + n + ")" : "");
       e.setAttribute("aria-pressed", e.dataset.t === tab);
     });
     if (tab === "say") return says();
     const L = B.filter((b) => b.st === tab);
-    msg(L.length ? "" : { wait: "لا يوجد كتاب ينتظر المراجعة.", ok: "لا يوجد كتاب منشور للزوار بعد.", back: "لا يوجد كتاب مُرجَع." }[tab]);
+    msg(L.length ? "" : { wait: "لا يوجد كتاب ينتظر قرارك الآن.", ok: "لا يوجد كتاب منشور للناس بعد.", back: "لم تُعد أي كتاب إلى صاحبه." }[tab]);
     $("#list").innerHTML = L.map((b) => `<form class="card" data-id="${esc(b.id)}">
-      <small>${new Date(b.t).toLocaleDateString("ar-IQ")}، ${(b.size / 1048576).toFixed(1)} ميغابايت، ${b.me ? "رفعه المؤلف نفسه" : "رفعه شخص لمؤلف آخر"}${b.st === "ok" ? (/^kutub-/.test(b.f) ? "، ✅ في مكانه الدائم" : "، ⏳ ينتقل إلى مكانه الدائم") : ""}</small>
+      <p class="stt ${b.st}">${{ wait: "جديد: لا يراه الناس حتى تنشره", ok: "منشور: يراه كل الناس الآن", back: "أعدته لصاحبه: لا يراه الناس" }[b.st]}</p>
+      <small>${new Date(b.t).toLocaleDateString("ar-IQ")}، ${(b.size / 1048576).toFixed(1)} ميغابايت، ${b.me ? "من رفعه يقول: أنا المؤلف" : "من رفعه يقول: الكتاب لمؤلف آخر"}</small>
       ${b.st !== "back" ? `${b.st === "ok" ? `<b>${esc(b.title)}</b><span>${esc(b.author)}، ${esc(FUNUN.name(b.cat))}</span><details><summary>غيّر قسمه أو بياناته</summary>` : ""}<label><span>العنوان</span><input name="title" maxlength="100" value="${esc(b.title)}"></label>
       <label><span>المؤلف</span><input name="author" maxlength="60" value="${esc(b.author)}"></label>
       <label><span>القسم (اختاره صاحب الكتاب، ولك أن تغيّره)</span><select name="cat">${FUNUN.options(b.cat, '<option value="+">＋ قسم جديد…</option>')}</select></label>
       <label hidden><span>اسم القسم الجديد</span><input name="nc" maxlength="30" placeholder="مثال: علم الآثار"></label>
       <label><span>النبذة</span><textarea name="desc" rows="2" maxlength="287">${esc(b.desc.replace(PD, "").slice(0, 287))}</textarea></label>${b.st === "ok" ? '<button class="btn gold" data-do="ok">احفظ التعديل</button></details>' : ""}`
       : `<b>${esc(b.title)}</b><span>${esc(b.author)}، ${esc(b.cat)}</span>${b.note ? `<span>ملاحظتك: ${esc(b.note)}</span>` : ""}`}
-      <div class="acts">${b.f ? `<a class="btn" href="${/^kutub-/.test(b.f) ? SITE.gh + esc(b.f) : `https://drive.google.com/file/d/${encodeURIComponent(b.f)}/view`}" target="_blank" rel="noopener">اقرأ الكتاب</a>` : ""}
-      ${b.st === "wait" ? '<button class="btn gold" data-do="ok">موافق، انشره</button><button class="btn" data-ask="back">أرجعه</button>' : ""}
-      ${b.st === "ok" ? '<button class="btn" data-do="wait">أوقف نشره</button>' : ""}
-      <button class="btn" data-ask="no">احذفه</button></div><div class="ask" hidden></div></form>`).join("");
+      <div class="acts dcs">${b.f ? `<a class="btn" href="${/^kutub-/.test(b.f) ? SITE.gh + esc(b.f) : `https://drive.google.com/file/d/${encodeURIComponent(b.f)}/view`}" target="_blank" rel="noopener">${b.st === "wait" ? "أولًا: افتح الكتاب واقرأه" : "افتح الكتاب"}</a>` : ""}
+      ${b.st === "wait" ? bt('data-do="ok"', "أوافق: انشره للناس", "يظهر في المكتبة فورًا", "gold") + bt('data-ask="back"', "لا أوافق: أعده إلى صاحبه", "تكتب له السبب، فيصحّحه ويرفعه من جديد") : ""}
+      ${b.st === "ok" ? bt('data-do="wait"', "أخفِه عن الناس", "يرجع إلى «كتب تنتظر قرارك»، ويمكنك نشره لاحقًا") : ""}
+      ${bt('data-ask="no"', "احذفه نهائيًا", "يُمسح الكتاب، ولا يمكن استرجاعه")}</div><div class="ask" hidden></div></form>`).join("");
   }
   // الرسائل والتعليقات: الجديدة أولًا
   function says() {
@@ -68,7 +73,7 @@
       <small>${{ c: "تعليق", s: "سؤال", m: "اقتراح", i: "رسالة لك" }[m.k] || ""}${m.b ? bk(m.b) : ""}، ${m.n ? esc(m.n) : "بلا اسم"}، ${new Date(m.t).toLocaleDateString("ar-IQ")}${{ ok: "، ✅ منشور", done: "، تمّ" }[m.st] || ""}</small>
       <b>${esc(m.x)}</b>
       <label><span>ردّك (اختياري)</span><textarea name="r" rows="2" maxlength="1000">${esc(m.r)}</textarea></label>
-      <div class="acts">${m.k === "c" || m.k === "s" ? `<button class="btn gold" data-do="ok">${m.st === "ok" ? "احفظ الرد" : "انشره مع الرد"}</button>` : ""}<button class="btn${m.k === "c" || m.k === "s" ? "" : " gold"}" data-do="done">${m.st === "ok" ? "أوقف نشره" : "الرد لصاحبه فقط"}</button>
+      <div class="acts">${m.k === "c" || m.k === "s" ? `<button class="btn gold" data-do="ok">${m.st === "ok" ? "احفظ الرد" : "انشره للناس"}</button>` : ""}<button class="btn${m.k === "c" || m.k === "s" ? "" : " gold"}" data-do="done">${m.st === "ok" ? "أخفِه عن الناس" : "لا تنشره، وأرسل الرد لصاحبه"}</button>
       <button class="btn" data-ask="no">احذفه</button></div><div class="ask" hidden></div></form>`).join("");
   }
   // التاريخ الهجري: تقديم يوم أو تأخيره، ثم اعتماده لكل الزوار
@@ -105,7 +110,7 @@
     const F = t.closest("form"), A = F.querySelector(".ask"), k = t.dataset.ask;
     if (k) {
       A.hidden = false;
-      A.innerHTML = k === "back" ? '<label><span>ملاحظة لصاحب الكتاب</span><textarea name="note" rows="2" maxlength="300" placeholder="مثال: الملف ناقص، ارفعه كاملًا"></textarea></label><button class="btn gold" data-do="back">أرجِعه الآن</button> <button class="btn" data-x>تراجع</button>'
+      A.innerHTML = k === "back" ? '<label><span>اكتب السبب لصاحب الكتاب</span><textarea name="note" rows="2" maxlength="300" placeholder="مثال: نحتاج موافقة المؤلف مكتوبة"></textarea></label><p>ملف الكتاب يُمسح من المكتبة، فإذا أكمل المطلوب يرفعه مرة ثانية.</p><button class="btn gold" data-do="back">نعم، أعده إلى صاحبه</button> <button class="btn" data-x>تراجع</button>'
         : (F.dataset.msg ? '<p>هل تحذف هذه الرسالة؟</p>' : '<p>هل تحذف هذا الكتاب من المكتبة؟</p>') + '<button class="btn gold" data-do="no">نعم، احذفه</button> <button class="btn" data-x>تراجع</button>';
       return;
     }
@@ -120,7 +125,7 @@
     try {
       const r = await call(o);
       if (r.er) { F.style.opacity = 1; msg("لم يتمّ. اضغط «حدّث» ثم أعد المحاولة."); }
-      else { dispatchEvent(new Event("hikma-list")); await load(); if (tab) msg(M ? { ok: "✅ نُشر للزوار.", done: "✅ وصل ردّك لصاحبه.", no: "✅ حُذفت الرسالة." }[o.st] : { ok: ed ? "✅ حُفظ التعديل، والكتاب الآن في " + FUNUN.name(o.cat) + "." : "✅ نُشر الكتاب في " + FUNUN.name(o.cat || "") + ".", back: "✅ أُرجِع الكتاب، وتظهر ملاحظتك لصاحبه.", no: "✅ حُذف الكتاب.", wait: "✅ توقف نشر الكتاب." }[o.st]); }
+      else { dispatchEvent(new Event("hikma-list")); if (!M && o.st !== "no" && !ed) tab = o.st; await load(); if (tab) done(M ? { ok: "✅ نُشر للزوار.", done: "✅ وصل ردّك لصاحبه.", no: "✅ حُذفت الرسالة." }[o.st] : { ok: ed ? "✅ حُفظ التعديل، والكتاب الآن في " + FUNUN.name(o.cat) + "." : "✅ نُشر الكتاب، ويراه الناس الآن في «" + FUNUN.name(o.cat || "") + "». تجده هنا في «كتب منشورة للناس».", back: "✅ أُعيد الكتاب إلى صاحبه، ويقرأ السبب الذي كتبته في صفحة الرفع. تجده هنا في «كتب أعدتها لأصحابها».", no: "✅ حُذف الكتاب نهائيًا.", wait: "✅ أُخفي الكتاب عن الناس. تجده هنا في «كتب تنتظر قرارك»." }[o.st], !M && o.st === "ok" ? "#k-z" + o.id : ""); }
     } catch (x) { F.style.opacity = 1; msg("تعذّر الاتصال. تأكد من الإنترنت."); }
     busy = 0;
   };
