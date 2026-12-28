@@ -86,13 +86,13 @@
   const MORE = "إذا كانت الصلاة ثلاثًا أو أربعًا نقوم بعد التشهّد الأول، ونصلّي ما بقي بسورة الفاتحة وحدها، ثم نجلس في آخر الصلاة للتشهّد كاملًا والتسليم.";
   const OT = [["jum", "صلاة الجمعة"], ["eid", "صلاة العيدين"], ["safar", "صلاة المسافر"], ["mayt", "الصلاة على الميت"], ["kus", "صلاة الكسوف والخسوف"], ["ist", "صلاة الاستسقاء"]];
   const F5 = [["الصبح", 2], ["الظهر", 4], ["العصر", 4], ["المغرب", 3], ["العشاء", 4]];
-  const SEC = { w: "الوضوء", s: "الصلاة خطوة خطوة", n: "النوافل", t: "صلوات أخرى", k: "حاسبة القضاء" };
-  const SUB = { w: "كيف نتوضأ، بالترتيب", s: "من النية إلى التسليم", n: "عددها ووقتها مع كل صلاة", t: "الجمعة والعيد والسفر وغيرها", k: "كم عليك، وكم تصلي كل يوم" };
+  const SEC = { w: "الوضوء", s: "الصلاة خطوة خطوة", n: "النوافل", t: "صلوات أخرى", z: "تسبيح الزهراء", k: "حاسبة القضاء" };
+  const SUB = { w: "كيف نتوضأ، بالترتيب", s: "من النية إلى التسليم", n: "عددها ووقتها مع كل صلاة", t: "الجمعة والعيد والسفر وغيرها", z: "مسبحة تعدّ لك بلمسة", k: "كم عليك، وكم تصلي كل يوم" };
 
   /* النص من الكتاب كما هو، ومعه رابط موضعه */
   async function quote(r) {
     try {
-      const [k, n, I] = r, c = (await get(k))[n], P = (await get(k + "/" + c[4]))[c[5]], b = HADITH.name(k);
+      const [k, n, I] = r, d = /^(kafi|bukhari)$/.test(k) ? "../hadith/" : "", c = (await get(d + k))[n], P = (await get(d + k + "/" + c[4]))[c[5]], b = HADITH.name(k);
       return I.map((i) => `<p>${esc(P[i])}</p>`).join("") + `<a href="#h-${k}-${n}-${I[0]}">${esc(b)}، ${esc(c[1].split(/[:،]/)[0])}: اقرأ الباب</a>`;
     } catch (e) { return "<p>تعذّر التحميل. تأكد من الإنترنت.</p>"; }
   }
@@ -111,6 +111,35 @@
   const five = () => `<table class="mtb"><caption>الصلوات الخمس: ١٧ ركعة كل يوم</caption><tr><th>الصلاة</th><th>الركعات</th><th>قراءة الركعتين الأوليين</th></tr>${F5.map((x) => `<tr><td>${x[0]}</td><td>${ar(x[1])}</td><td>${/الظهر|العصر/.test(x[0]) ? "بصوت خافت" : "بصوت مسموع"}</td></tr>`).join("")}</table>`;
   const naf = () => { const I = IM[im]; return `<table class="mtb"><caption>النوافل مع الصلوات الخمس</caption><tr><th>الصلاة</th><th>قبلها</th><th>بعدها</th></tr>${I.nw.map((x) => `<tr><td>${x[0]}</td><td>${x[1] || "—"}</td><td>${x[2] || "—"}</td></tr>`).join("")}</table><p class="nt2">${I.nl}</p><p class="mid">نصلّي النافلة كما نصلّي الصبح، بنيّة النافلة.</p>` + Qs("النص من الكتاب", I.nq, I.vq); };
   const oth = () => `<p class="mid">اضغط الصلاة لتقرأ كيفيتها من كتب الفقه، بنصها كما هو.</p>` + OT.map((x) => Qs(x[0] === "kus" && im === "j" ? "صلاة الآيات (الكسوف والزلزلة)" : x[1], IM[im].ot[x[0]])).join("");
+
+  /* مسبحة تسبيح الزهراء: ٣٤ ثم ٣٣ ثم ٣٣. العدد محفوظ في الجهاز، فلا يضيع إذا أُغلقت الصفحة */
+  const ZK = [["اللَّهُ أَكْبَرُ", 34], ["الْحَمْدُ لِلَّهِ", 33], ["سُبْحَانَ اللَّهِ", 33]];
+  const zGet = () => { const z = mem("z") || {}, t = day(); return { n: Math.min(100, Math.max(0, z.n | 0)), t, c: z.t === t ? z.c | 0 : 0 }; };
+  const zAt = (n) => { let i = 0; while (i < 2 && n >= ZK[i][1]) n -= ZK[i++][1]; return [i, n]; }; // [الذكر، ما عُدّ منه]
+  const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  function tasbih() {
+    return `<div class="zk" id="zk"><ol class="zs">${ZK.map((x) => `<li><b>${x[0]}</b><span></span></li>`).join("")}</ol><button type="button" id="zB"><svg viewBox="0 0 200 200" aria-hidden="true"></svg><b></b><i></i><small></small></button><p id="zL" class="hid" aria-live="polite"></p><p class="cen"><button type="button" class="btn" data-z="u">تراجع</button> <button type="button" class="btn" data-z="r">من جديد</button></p><p class="mid" id="zD"></p></div>`
+      + Qs("من نصوص الحديث في تسبيح الزهراء عليها السلام", ["kafi", 710, [11, 9, 19]], ["bukhari", 2974, [0]]);
+  }
+  function zDraw(m) {
+    const z = zGet(), [i, k] = zAt(z.n), M = ZK[i][1], B = $("#zB"), end = z.n === 100;
+    document.querySelectorAll("#zk li").forEach((l, j) => { const f = j < i || end; l.className = f ? "f" : j === i ? "on" : ""; l.lastChild.textContent = f ? "✓" : ar(j === i ? k : 0) + " / " + ar(ZK[j][1]); });
+    B.firstChild.innerHTML = Array.from({ length: M }, (_, j) => { const a = (j / M) * 2 * Math.PI - Math.PI / 2; return `<circle cx="${(100 + 90 * Math.cos(a)).toFixed(1)}" cy="${(100 + 90 * Math.sin(a)).toFixed(1)}" r="6.500"${j < k || end ? ' class="f"' : ""}/>`; }).join("");
+    B.className = end ? "end" : ""; B.children[1].textContent = end ? "تقبّل الله منك" : ZK[i][0]; B.children[2].textContent = end ? "✓" : ar(k); B.children[3].textContent = end ? "المس لتبدأ من جديد" : "من " + ar(M);
+    if (m) $("#zL").textContent = m;
+    $("#zk [data-z=u]").disabled = !z.n; $("#zk [data-z=r]").disabled = !z.n;
+    $("#zD").textContent = z.c ? `أتممت التسبيح اليوم ${N(z.c, TM)}.` : "المس المسبحة مع كل تسبيحة.";
+  }
+  function zTap(a) {
+    const z = zGet();
+    if (a === "r" || (a === "+" && z.n === 100)) z.n = 0;
+    else if (a === "u") { if (z.n === 100 && z.c) z.c--; z.n = Math.max(0, z.n - 1); }
+    else z.n++;
+    const [i, k] = zAt(z.n), next = a === "+" && z.n && z.n < 100 && !k; if (a === "+" && z.n === 100) z.c++;
+    mem("z", z); if (a === "+") buzz(z.n === 100 ? [120, 80, 120, 80, 250] : next ? [150, 80, 150] : 18);
+    zDraw(z.n === 100 && a === "+" ? "أتممت التسبيح" : next ? "الآن: " + ZK[i][0] : " ");
+    if (next) { const B = $("#zB"); B.classList.remove("nx"); void B.offsetWidth; B.classList.add("nx"); }
+  }
 
   /* حاسبة القضاء */
   const PR = ["صلاة واحدة", "صلاتان", "صلوات", "صلاة", "صلاة"], MO = ["شهر واحد", "شهران", "أشهر", "شهرًا", "شهر"], YR = ["سنة واحدة", "سنتان", "سنوات", "سنة", "سنة"];
@@ -152,15 +181,16 @@
   async function open(h) {
     sec = h.split("-")[1] || ""; const M = $("#ms"), need = "wsnt".includes(sec) && sec;
     $("#msK").href = sec ? "#musalli" : "#"; $("#msK").textContent = sec ? "→ رجوع إلى صفحة المصلّي" : "→ رجوع إلى الرئيسية"; $("#msT").textContent = SEC[sec] || "المصلّي";
-    if (!sec) { M.innerHTML = `<p class="mid">تعلّم الوضوء والصلاة خطوة خطوة، واعرف النوافل، واحسب ما عليك من قضاء.</p>${pick("تتعلّم على فقه من؟")}<div class="mhb">${Object.keys(SEC).map((k) => `<a href="#musalli-${k}"${k === "k" ? ' class="g"' : ""}><b>${SEC[k]}</b><span>${SUB[k]}</span></a>`).join("")}</div>${five()}`; return; }
+    if (!sec) { M.innerHTML = `<p class="mid">تعلّم الوضوء والصلاة خطوة خطوة، واعرف النوافل، وسبّح تسبيح الزهراء، واحسب ما عليك من قضاء.</p>${pick("تتعلّم على فقه من؟")}<div class="mhb">${Object.keys(SEC).map((k) => `<a href="#musalli-${k}"${k === "k" || k === "z" ? ' class="g h"' : ""}><b>${SEC[k]}</b><span>${SUB[k]}</span></a>`).join("")}</div>${five()}`; return; }
     if (need && !im) { M.innerHTML = pick("اختر أولًا: تتعلّم على فقه من؟"); return; }
-    const s = sec, H = s === "w" || s === "s" ? await steps(s) : s === "n" ? naf() : s === "t" ? oth() : calc() + (im ? Qs("أحكام القضاء من كتب الفقه", IM[im].q, IM[im].q2) : "") + '<p class="mid">يمكنك أيضًا أن تقضي يومًا بعد يوم بالترتيب: الصبح ثم الظهر ثم العصر ثم المغرب ثم العشاء، والعدد نفسه. وقد يلزم الترتيب عند بعض الفقهاء، فاسأل العالم الذي ترجع إليه. السنة هنا ٣٦٥ يومًا والشهر ٣٠ يومًا. وإذا كنت لا تعرف العدد بالضبط، أو كان في الأيام عذر لا يجب معه القضاء، فاسأله أيضًا.</p>';
+    const s = sec, H = s === "w" || s === "s" ? await steps(s) : s === "n" ? naf() : s === "t" ? oth() : s === "z" ? tasbih() : calc() + (im ? Qs("أحكام القضاء من كتب الفقه", IM[im].q, IM[im].q2) : "") + '<p class="mid">يمكنك أيضًا أن تقضي يومًا بعد يوم بالترتيب: الصبح ثم الظهر ثم العصر ثم المغرب ثم العشاء، والعدد نفسه. وقد يلزم الترتيب عند بعض الفقهاء، فاسأل العالم الذي ترجع إليه. السنة هنا ٣٦٥ يومًا والشهر ٣٠ يومًا. وإذا كنت لا تعرف العدد بالضبط، أو كان في الأيام عذر لا يجب معه القضاء، فاسأله أيضًا.</p>';
     if (s !== sec) return;
     M.innerHTML = (need ? `<p class="mwh">على فقه ${IM[im].g || IM[im].n} <button type="button" class="lnk" data-im="0">تغيير</button></p>` : "") + H; wireQ();
-    if (s === "k") { res(); track(); }
+    if (s === "k") { res(); track(); } if (s === "z") zDraw();
   }
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#ms")) return; const b = e.target.closest("[data-im]"), c = e.target.closest("[data-q5]"), go = () => open("musalli" + (sec ? "-" + sec : ""));
+    const z = e.target.closest("#zB, [data-z]"); if (z) return zTap(z.dataset.z || "+");
     if (b) { im = b.dataset.im === "0" ? "" : b.dataset.im; mem("im", im); go(); if (sec) scrollTo(0, 0); }
     if (e.target.id === "mqg") { W.g = W.g ? 0 : 1; go(); }
     if (c) { const q = mem("q"), k = c.dataset.q5; if (!q) return; q.h = q.h || [];
@@ -172,5 +202,5 @@
   });
   document.addEventListener("input", (e) => { if (e.target.closest("#mqf")) res(); });
   document.addEventListener("submit", (e) => { if (e.target.id === "mqf") e.preventDefault(); });
-  window.MUSALLI = { open, has: (h) => /^musalli(-[wsntk])?$/.test(h), title: (h) => SEC[h.split("-")[1]] || "المصلّي", IM, quote };
+  window.MUSALLI = { open, has: (h) => /^musalli(-[wsntkz])?$/.test(h), title: (h) => SEC[h.split("-")[1]] || "المصلّي", IM, quote };
 })();
