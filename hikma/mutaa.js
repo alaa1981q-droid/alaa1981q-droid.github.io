@@ -25,29 +25,30 @@
   const rd = Object.assign({ z: 1, bg: "w" }, mem("rd"));
   const paint = () => { document.documentElement.style.setProperty("--z", rd.z); document.body.dataset.bg = rd.bg; mem("rd", rd); };
   const B = document.createElement("div"); B.id = "tools";
-  B.innerHTML = '<span class="rdo"><button class="btn" data-z="1" aria-label="كبّر الخط">أ+</button><button class="btn" data-z="-1" aria-label="صغّر الخط">أ−</button><button class="btn" data-bg>لون الصفحة</button><button class="btn" data-mn aria-pressed="false">معاني الكلمات</button></span><button class="btn" id="sv">احفظ</button><button class="btn" id="img">بطاقة مزخرفة</button>';
+  B.innerHTML = '<span class="rdo"><button class="btn" data-z="1" aria-label="كبّر الخط">أ+</button><button class="btn" data-z="-1" aria-label="صغّر الخط">أ−</button><button class="btn" data-bg>لون الصفحة</button><button class="btn" data-mn aria-pressed="false">معاني الكلمات</button></span><button class="btn" id="sv">احفظ</button><button class="btn" id="img">بطاقة مزخرفة</button><button class="btn" id="mjB">أضفه إلى مجلسي</button>';
   B.onclick = (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.z) { rd.z = Math.min(1.6, Math.max(0.8, +(rd.z + b.dataset.z * 0.1).toFixed(1))); return paint(); }
     if ("bg" in b.dataset) { rd.bg = { w: "l", l: "d", d: "w" }[rd.bg]; return paint(); }
     const x = now(); if (!x) return;
-    if (b.id === "sv") { keep(x); star(); } else card(x, b);
+    if (b.id === "sv") { keep(x); star(); } else if (b.id === "mjB") MAJLIS.choose(x); else card(x, b);
   };
   paint();
-  $("#tfB").addEventListener("click", (e) => { const k = e.target.dataset.tool, x = k && now(); if (!x) return; if (k === "sv") { keep(x); star(); } else card(x, e.target); });
+  $("#tfB").addEventListener("click", (e) => { const k = e.target.dataset.tool, x = k && now(); if (!x) return; if (k === "sv") { keep(x); star(); } else if (k === "mj") MAJLIS.choose(x); else card(x, e.target); });
   const star = () => { const on = (mem("fav") || []).some((x) => x.h === location.hash); [B.querySelector("#sv"), $("#tfB [data-tool=sv]")].forEach((b) => { if (b) { b.textContent = on ? "★ محفوظ" : "☆ احفظ"; b.classList.toggle("gold", on); } }); };
   const cut = (t) => (t.length > 220 ? t.slice(0, t.lastIndexOf(" ", 220)) + "…" : t);
   function keep(x) { const L = mem("fav") || []; mem("fav", L.some((y) => y.h === x.h) ? L.filter((y) => y.h !== x.h) : [{ h: x.h, s: x.s, t: cut(x.t), q: x.q }, ...L].slice(0, 300)); }
   function show(v) {
     if (v === "sura" || v === "hread" || v === "nitem" || v === "ditem" || v === "durs" || v === "tfull" || (v === "wread" && /\d/.test(location.hash)) || v === "book") {
       const M = document.querySelector(`main[data-v="${v}"]`), a = M.querySelector(".back"); if (B.previousElementSibling !== a) a.after(B);
-      B.querySelector(".rdo").hidden = v === "book"; B.querySelector("#img").hidden = v === "book" || v === "durs" || v === "tfull"; B.querySelector("#sv").hidden = v === "durs"; star();
+      B.querySelector(".rdo").hidden = v === "book"; B.querySelector("#img").hidden = v === "book" || v === "durs" || v === "tfull"; B.querySelector("#sv").hidden = v === "durs"; B.querySelector("#mjB").hidden = B.querySelector("#img").hidden; star();
     }
     clearTimeout(mT); if (RV[v]) { const h = location.hash; if (go) setTimeout(() => seek(v), 60); else mT = setTimeout(() => location.hash === h && mark(), 2500); }
     if (v === "gate") { const w = QURAN.sign(), C = $("#goOn"); let x = places()[0]; const mine = w && Date.now() - w[2] < 35 * 864e5;
       // علامة القارئ أولى من آخر صفحة فُتحت، شهرًا كاملًا بعد وضعها
       C.querySelector("span").textContent = mine ? "علامتي:" : "أكمل:"; if (mine) get("quran/q.json").then((q) => { C.querySelector("b").textContent = `سورة ${q.s[w[0] - 1].n}، الآية ${ar(w[1])}`; }).catch(() => {}); if (mine) x = { h: "#q-" + w[0], p: w[1] - 1, s: "…" }; C.hidden = !x; if (x) { C.href = x.h; C.dataset.p = +x.p || 0; C.querySelector("b").textContent = x.s; }
-      const du = WIRD.due(); if (du) { C.hidden = false; C.href = du.h; C.dataset.p = 0; C.querySelector("span").textContent = du.l; C.querySelector("b").textContent = du.s; } }
+      const du = WIRD.due(); if (du) { C.hidden = false; C.href = du.h; C.dataset.p = 0; C.querySelector("span").textContent = du.l; C.querySelector("b").textContent = du.s; }
+      const mj = MAJLIS.due(); if (mj) { C.hidden = false; C.href = mj.h; C.dataset.p = 0; C.querySelector("span").textContent = mj.l; C.querySelector("b").textContent = mj.s; } }
     if (v === "mahfuz") saved();
     if (v === "raha") rest();
   }

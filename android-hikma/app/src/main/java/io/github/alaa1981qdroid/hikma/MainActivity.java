@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -73,13 +74,30 @@ public class MainActivity extends ComponentActivity {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (pick != null) pick.onReceiveValue(null);
                 pick = cb;
-                try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf"), 7); return true; }
+                try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(text(p) ? "text/*" : "application/pdf"), 7); return true; }
                 catch (Exception e) { pick = null; return false; }
             }
         });
         web.addJavascriptInterface(new Object() {
-            @JavascriptInterface public String ver() { return "2"; }
+            @JavascriptInterface public String ver() { return "3"; }
             @JavascriptInterface public void text(String t) { send(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t)); }
+            /** وضع المنبر: الشاشة لا تنطفئ ما دام مفتوحًا */
+            @JavascriptInterface public void awake(boolean on) {
+                runOnUiThread(() -> { if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
+            }
+            /** نسخة «مجلسي» الاحتياطية: ملف نصي يُرسل من نافذة المشاركة */
+            @JavascriptInterface public void file(String name, String t) {
+                if (!name.matches("[A-Za-z0-9-]{1,40}\\.txt")) return;
+                try {
+                    File d = new File(getCacheDir(), "shot"), f = new File(d, name);
+                    d.mkdirs();
+                    try (FileOutputStream o = new FileOutputStream(f)) { o.write(t.getBytes("UTF-8")); }
+                    Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                    Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    i.setClipData(ClipData.newRawUri("", u));
+                    send(i);
+                } catch (Exception ignored) {}
+            }
             @JavascriptInterface public void image(String name, String mime, String b64) {
                 if (!"image/png".equals(mime) && !"image/jpeg".equals(mime)) return;
                 try {
@@ -97,6 +115,12 @@ public class MainActivity extends ComponentActivity {
             @Override public void handleOnBackPressed() { goBack(); }
         });
         if (b == null || web.restoreState(b) == null) web.loadUrl(SITE);
+    }
+
+    // «مجلسي» يطلب ملف نسخته النصي، وما عداه كتب PDF
+    static boolean text(WebChromeClient.FileChooserParams p) {
+        for (String a : p.getAcceptTypes()) if (a.startsWith("text/")) return true;
+        return false;
     }
 
     void send(Intent i) { runOnUiThread(() -> { try { startActivity(Intent.createChooser(i, null)); } catch (Exception ignored) {} }); }
@@ -185,8 +209,9 @@ public class MainActivity extends ComponentActivity {
     }
 
     /** زر الرجوع: يسدّ القائمة، ثم خطوة للخلف، ومن الواجهة يخرج. */
+    // من المنبر يرجع إلى المجلس دائمًا، ولا يخرج من التطبيق والخطيب يقرأ
     void goBack() {
-        web.evaluateJavascript("(function(){var b=document.body;if(b.classList.contains('mn')){document.getElementById('mnB').click();return 'm'}return b.dataset.at==='gate'?'g':'b'})()", v -> {
+        web.evaluateJavascript("(function(){var b=document.body;if(b.classList.contains('mn')){document.getElementById('mnB').click();return 'm'}var e=b.dataset.at==='minbar'&&document.querySelector('#mb a');if(e){e.click();return 'm'}return b.dataset.at==='gate'?'g':'b'})()", v -> {
             if (v != null && v.contains("m")) return;
             if (v != null && v.contains("g") || !web.canGoBack()) finish(); else web.goBack();
         });

@@ -14,24 +14,29 @@
     }
     if (box.id === "tfB") { const k = $("#tfC [data-tf][aria-pressed=true]"), t = k && QURAN.T.find((x) => x[0] === k.dataset.tf); return t ? `${t[1]}، ${t[2]}، ${TXT($("#tfT"))}` : ""; }
     if (box.id === "dI" || box.id === "wT") return TXT(box.querySelector("h3")) + "، " + TXT(box.querySelector("h2"));
+    if (box.id === "tS") { const t = el(r.startContainer).closest(".tsu"); return `${TXT(box.querySelector("h3"))}، ${TXT(box.querySelector("h2"))}${t ? "، الآية " + String(t.dataset.a).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]) : ""}`; }
+    if (box.id === "nD") return TXT(box.querySelector("h3")) + "، " + TXT(box.querySelector("h2"));
+    if (box.id === "as") { const d = el(r.startContainer).closest(".mqt"); return d ? `${TXT(d.querySelector("summary"))}، ${TXT(d.querySelector("a")).replace(/^المصدر: /, "")}` : ""; }
     if (box.id === "nI") return "نهج البلاغة، " + TXT(box.querySelector("h2"));
     let p = el(r.startContainer).closest("#hT > *"), g = ""; while (p && !g) { if (p.className === "pg") g = TXT(p).replace(/\D*([٠-٩]+).*/, "$1"); p = p.previousElementSibling; }
     const h = TXT(box.querySelector("h3")).replace(/[٠-٩]+$/, (x) => g || x), i = h.lastIndexOf("، ج "), b = TXT(box.querySelector("h2"));
     return i < 0 ? h : h.slice(0, i) + "، " + b + h.slice(i);
   }
-  let pick = null, wait = 0, wd = ""; const C = $("#cite"), CM = $("#citeM");
+  let pick = null, wait = 0, wd = ""; const C = $("#cite"), CM = $("#citeM"), CJ = $("#citeJ"); let pj = null;
   document.addEventListener("selectionchange", () => {
     clearTimeout(wait); wait = setTimeout(() => {
-      const s = getSelection(), n = s.rangeCount && s.getRangeAt(0).commonAncestorContainer, box = n && (n.nodeType === 1 ? n : n.parentElement).closest("#sura,#tfB,#nI, #dI, #wT,#hT");
+      const s = getSelection(), n = s.rangeCount && s.getRangeAt(0).commonAncestorContainer, box = n && (n.nodeType === 1 ? n : n.parentElement).closest("#sura,#tfB,#nI, #dI, #wT,#hT,#tS,#nD,#as");
       const t = String(s).replace(/\u06DD?[٠-٩]*\u06DD[٠-٩]*/g, " ").replace(/\s+/g, " ").trim();
-      wd = box && /^\S*[\u0621-\u064A]{2,}\S*$/.test(t) ? t : ""; CM.hidden = !wd;
+      wd = box && /^\S*[\u0621-\u064A]{2,}\S*$/.test(t) ? t : ""; CM.hidden = !wd; CJ.hidden = true;
       if (!box || t.length < 4) { if (!C.dataset.old || C.textContent === C.dataset.old) C.hidden = true; return; }
       const src = source(box, s.getRangeAt(0)); pick = src && `«${t}»\n[${src}]`; C.hidden = !src;
+      // للمجلس تبقى أرقام الآيات بين الآية والآية
+      const q = box.id === "sura"; pj = src && { t: q ? String(s).replace(/\s+/g, " ").trim().replace(/\s*\u06DD?[٠-٩]*\u06DD?[٠-٩]*$/, "") : t, s: src, h: location.hash, q: q ? 1 : 0 }; CJ.hidden = !src || !!wd;
     }, 250);
   });
   C.onpointerdown = (e) => e.preventDefault(); // حتى لا يزول التحديد
-  C.onclick = () => pick && copy(pick, C); CM.onpointerdown = C.onpointerdown; CM.onclick = () => { const w = wd; getSelection().removeAllRanges(); CM.hidden = true; if (w) MAANA.open(w); };
-  addEventListener("hashchange", () => (C.hidden = CM.hidden = true));
+  C.onclick = () => pick && copy(pick, C); CM.onpointerdown = CJ.onpointerdown = C.onpointerdown; CJ.onclick = () => { CJ.hidden = C.hidden = true; if (pj) MAJLIS.choose(pj); }; CM.onclick = () => { const w = wd; getSelection().removeAllRanges(); CM.hidden = true; if (w) MAANA.open(w); };
+  addEventListener("hashchange", () => (C.hidden = CM.hidden = CJ.hidden = true));
 
   /* بيانات الكتاب وصيغة الإحالة إليه */
   function data(b, n) {
