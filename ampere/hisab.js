@@ -187,12 +187,12 @@ const RECEIPT = '✅ مولدة [اسم المولدة]\nوصل تسديد رق�
 function fresh(now) {
   return { v: 1, demo: false, month: mkOf(now), seq: 0, rcpt: 1000,
     set: { gen: '', owner: '', phone: '', addr: '', cap: 500, usd: false, rate: 1310, rateAt: 0, worker: 0, tplR: REMIND, tplP: RECEIPT, pin: '', rec: '', gov: 0, market: 0,
-      stock: 0, stockAt: 0, burn: 0, hours: 0, oilAt: +now, oilDays: 15, power: 'ON', priceMk: '', backupAt: 0, view: 'g' },
+      stock: 0, stockAt: 0, burn: 0, hours: 0, oilAt: +now, oilDays: 15, power: 'ON', priceMk: '', backupAt: 0, view: 'g', pin2: '', gasOn: false, oilOn: false },
     plans: [], cust: [], tx: [], wal: [], workers: [], adv: [], partners: [], snaps: [], log: [] };
 }
 function demo(now) {
   const S = fresh(now); S.demo = true;
-  Object.assign(S.set, { gen: 'مولدة النور الأهلية', owner: 'أبو علي العراقي', phone: '07700000000', addr: 'بغداد - الكرادة', gov: 450, market: 750, stock: 400, stockAt: +now, burn: 10, hours: 12 });
+  Object.assign(S.set, { gen: 'مولدة النور الأهلية', owner: 'أبو علي العراقي', phone: '07701234567', addr: 'بغداد - الكرادة - محلة 903', gov: 400, market: 750, stock: 400, stockAt: +now, burn: 10, hours: 12 });
   const g = id(S), n = id(S);
   S.plans.push({ id: g, name: 'ذهبي', hours: '24 ساعة متواصلة', price: 15000, gold: true }, { id: n, name: 'عادي', hours: '12 ساعة يومياً', price: 10000, gold: false });
   S.workers.push({ id: id(S), name: 'علي حسن', role: 'جابي', phone: '', salary: 600000, start: '2024-03-01' }, { id: id(S), name: 'حيدر جاسم', role: 'مشغل مولدة', phone: '', salary: 750000, start: '2023-11-15' });
@@ -201,8 +201,9 @@ function demo(now) {
   const A = [['أبو مصطفى الكعبي', '101', g, 10, {}], ['حسين علي محمد', '102', n, 8, {}], ['سعد عبد الكريم', '103', g, 6, { prev: 25000 }], ['أم زينب البصري', '104', n, 5, { free: true, notes: 'عائلة متعففة - إعفاء من المدير' }],
     ['مهند كريم جابر', '105', g, 15, {}], ['ماجد فاضل عباس', '106', g, 4, { prev: 60000, over: 1 }], ['ضياء الدين طارق', '107', n, 10, {}], ['خالد نوري السامرائي', '108', n, 6, { used: 0, st: 'P', notes: 'سفر مؤقت خارج المحافظة' }]]
     .map(a => addCust(S, Object.assign({ name: a[0], br: a[1], plan: a[2], amps: a[3], addr: 'شارع 42' }, a[4]), now));
-  pay(S, A[0].id, 150000, now); pay(S, A[1].id, 40000, now, 'دفعة أولى'); pay(S, A[4].id, 225000, now); pay(S, A[6].id, 100000, now);
+  pay(S, A[0].id, 150000, now); pay(S, A[1].id, 40000, now, 'دفعة أولى'); pay(S, A[4].id, 225000, now); pay(S, A[6].id, 100000, now - 864e5);
   spend(S, 'GAS', 300000, 'تجهيز گاز', now); spend(S, 'MAINT', 75000, 'تبديل فلاتر دهن', now);
+  log(S, now, 'تشغيل أولي', '', 0, 'تم تجهيز أنواع الاشتراك والبيانات الأولية (قابلة للمسح من الإعدادات)');
   let m = S.month; const back = k => { const [y, x] = m.split('-').map(Number); return mkOf(new Date(y, x - 1 - k, 1)); };
   [[3, 720, 640, 410], [2, 750, 690, 395], [1, 780, 705, 430]].forEach(a => S.snaps.push({ mk: back(a[0]), due: a[1] * 1e3, col: a[2] * 1e3, exp: a[3] * 1e3, net: (a[2] - a[3]) * 1e3, debt: (a[1] - a[2]) * 1e3 }));
   return S;
@@ -215,7 +216,7 @@ function clean(o, now) {
   const list = (k, m, f) => { S[k] = (Array.isArray(o[k]) ? o[k] : []).filter(x => x && typeof x === 'object').map(x => { const r = like(m, x); if (f) f(r, x); return r; }); };
   S.demo = !!o.demo; S.month = o.month; S.rcpt = N(o.rcpt);
   S.set = like(S.set, Object.assign({}, S.set, o.set));
-  list('plans', { id: 0, name: '', hours: '', price: 0, gold: false });
+  list('plans', { id: 0, name: '', hours: '', price: 0, gold: false, fix: 0 });
   list('cust', { id: 0, uid: '', name: '', phone: '', addr: '', br: '', plan: 0, amps: 0, from: 1, used: 0, prev: 0, paid: 0, fines: 0, disc: 0, free: false, st: '', over: 0, notes: '', start: 0, last: 0 },
     (r, x) => { r.special = x.special == null ? null : N(x.special); if (!['A', 'P', 'E'].includes(r.st)) r.st = 'A'; });
   list('tx', { id: 0, cid: 0, name: '', no: 0, type: '', amt: 0, left: 0, over: 0, by: '', t: 0, mk: '', rev: false, revMk: '', note: '' });
