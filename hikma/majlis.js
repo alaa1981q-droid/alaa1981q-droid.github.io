@@ -5,14 +5,17 @@
   const SEC = ["الآية", "الموضوع", "الرواية", "القصة", "الأبيات", "المصيبة"], KEY = "hikma_majlis", CODE = "MAJLISI1:";
   const HM = ["محرّم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"], GM = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"], WD = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
   const N = (n, w) => n === 1 ? w[0] : n === 2 ? w[1] : ar(n) + " " + (n % 100 > 2 && n % 100 < 11 ? w[2] : w[3]);
-  const id = () => Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  // العدّاد يمنع تكرار الرقم في مواعيد تُضاف دفعة واحدة
+  let idN = Math.floor(Math.random() * 1296); const id = () => Date.now().toString(36) + ((idN = (idN + 1) % 1296) + 1296).toString(36);
+  // إصدار ٧٧ وما قبله كان يكرر الرقم نادرًا، فيضيع موعد عند الاسترجاع: المكرر يأخذ رقمًا ثابتًا مشتقًا من رقمه
+  const uniq = (L) => { const H = new Set(); return L.map((x) => { let i = x.id, n = 1; while (H.has(i)) i = x.id.slice(0, 20) + "x" + n++; H.add(i); return i === x.id ? x : { ...x, id: i }; }); };
 
   /* البيانات: m المجالس، r ما قُرئ، b الحجوزات. ما لا يُفهم يُترك، ولا يُدخل إلى الصفحة شيء بلا تنظيف */
   const S = (x, n) => (typeof x === "string" ? x.slice(0, n) : ""), A = (x) => (Array.isArray(x) ? x : []), okId = (x) => typeof x === "string" && /^[a-z0-9]{4,24}$/.test(x);
   const clean = (d) => ({
-    m: A(d && d.m).filter((x) => x && okId(x.id)).map((x) => ({ id: x.id, t: S(x.t, 80) || "مجلس", k: S(x.k, 80), d: Math.min(240, Math.max(5, +x.d || 45)), s: A(x.s).filter(Boolean).slice(0, 30).map((s) => ({ n: S(s.n, 40) || "قسم", i: A(s.i).filter((i) => i && typeof i.x === "string").map((i) => ({ x: S(i.x, 60000), s: S(i.s, 300), h: /^#[\w-]+$/.test(i.h) ? i.h : "", q: i.q ? 1 : 0 })) })), u: +x.u || 0 })),
-    r: A(d && d.r).filter((x) => x && okId(x.id) && /^\d{4}-\d\d-\d\d$/.test(x.g)).map((x) => ({ id: x.id, m: okId(x.m) ? x.m : "", t: S(x.t, 80), k: S(x.k, 80), p: S(x.p, 80), g: x.g })),
-    b: A(d && d.b).filter((x) => x && okId(x.id) && (/^\d{4}-\d\d-\d\d$/.test(x.g) || (x.h && x.h.y > 1400 && x.h.y < 1600 && x.h.m > 0 && x.h.m < 13 && x.h.d > 0 && x.h.d < 31))).map((x) => ({ id: x.id, g: /^\d{4}-\d\d-\d\d$/.test(x.g) ? x.g : "", h: x.h ? { y: +x.h.y, m: +x.h.m, d: +x.h.d, l: x.h.l ? 1 : 0 } : null, t: /^\d\d:\d\d$/.test(x.t) ? x.t : "20:00", n: Math.min(240, Math.max(10, +x.n || 45)), p: S(x.p, 80), m: okId(x.m) ? x.m : "", o: S(x.o, 200) })),
+    m: uniq(A(d && d.m).filter((x) => x && okId(x.id)).map((x) => ({ id: x.id, t: S(x.t, 80) || "مجلس", k: S(x.k, 80), d: Math.min(240, Math.max(5, +x.d || 45)), s: A(x.s).filter(Boolean).slice(0, 30).map((s) => ({ n: S(s.n, 40) || "قسم", i: A(s.i).filter((i) => i && typeof i.x === "string").map((i) => ({ x: S(i.x, 60000), s: S(i.s, 300), h: /^#[\w-]+$/.test(i.h) ? i.h : "", q: i.q ? 1 : 0 })) })), u: +x.u || 0 }))),
+    r: uniq(A(d && d.r).filter((x) => x && okId(x.id) && /^\d{4}-\d\d-\d\d$/.test(x.g)).map((x) => ({ id: x.id, m: okId(x.m) ? x.m : "", t: S(x.t, 80), k: S(x.k, 80), p: S(x.p, 80), g: x.g }))),
+    b: uniq(A(d && d.b).filter((x) => x && okId(x.id) && (/^\d{4}-\d\d-\d\d$/.test(x.g) || (x.h && x.h.y > 1400 && x.h.y < 1600 && x.h.m > 0 && x.h.m < 13 && x.h.d > 0 && x.h.d < 31))).map((x) => ({ id: x.id, g: /^\d{4}-\d\d-\d\d$/.test(x.g) ? x.g : "", h: x.h ? { y: +x.h.y, m: +x.h.m, d: +x.h.d, l: x.h.l ? 1 : 0 } : null, t: /^\d\d:\d\d$/.test(x.t) ? x.t : "20:00", n: Math.min(240, Math.max(10, +x.n || 45)), p: S(x.p, 80), m: okId(x.m) ? x.m : "", o: S(x.o, 200) }))),
   });
   let D; const load = () => { try { D = clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { D = clean(null); } }; load();
   // إذا لم يتسع الجهاز نخبر الخطيب، ولا نُظهر أنه حُفظ
@@ -54,8 +57,8 @@
   const pl = () => `<datalist id="mjP">${places().map((p) => `<option value="${esc(p)}">`).join("")}</datalist>`;
 
   /* إضافة نص من صفحات القراءة: نص مُحدّد، أو الآية أو الرواية المفتوحة */
-  // «تراجع» بعد كل إضافة: يعيد المجالس كما كانت قبلها
-  const undo = (was, t) => { note("", 0, `${t} <button class="btn" data-undo>تراجع</button>`); clearTimeout(nt); nt = setTimeout(() => (NT.hidden = true), 12000); NT.querySelector("[data-undo]").onclick = () => { const h = page.slice(7); D = clean(JSON.parse(was)); save(); if (page) { if (h.length > 3 && !get(h) && page.startsWith("majlis-") && page !== "majlis-jadwal" && page !== "majlis-sijil") location.hash = "majlis"; else draw(); } setTimeout(() => note("أُلغيت الإضافة."), 60); }; };
+  // «تراجع» بعد كل إضافة أو حذف مجلس: يعيد المجالس كما كانت قبلها
+  const undo = (was, t) => { note("", 0, `${t} <button class="btn" data-undo>تراجع</button>`); clearTimeout(nt); nt = setTimeout(() => (NT.hidden = true), 12000); NT.querySelector("[data-undo]").onclick = () => { const h = page.slice(7); D = clean(JSON.parse(was)); save(); if (page) { if (h.length > 3 && !get(h) && page.startsWith("majlis-") && page !== "majlis-jadwal" && page !== "majlis-sijil") location.hash = "majlis"; else draw(); } setTimeout(() => note("رجع كل شيء كما كان."), 60); }; };
   const G = document.createElement("dialog"); G.id = "mjA"; document.body.append(G); let X = null, last = "";
   function choose(x) {
     if (!x || !x.t) return note("اختر آية أو نصًا أولًا.", 1); X = x; if (!get(last)) last = D.m[0] ? D.m[0].id : "";
@@ -156,7 +159,7 @@
     const n = coming()[0];
     return tabs("majlis") + `<p class="mid">حضّر مجلسك من كتب المكتبة، ثم اقرأه على المنبر بخط كبير.</p><p class="cen"><button class="btn gold big" data-a="new">مجلس جديد</button> <button class="btn big" data-a="prep">حضّر مجلسًا من موضوع</button></p>
       ${n ? `<section class="mjn"><small>موعدك القادم</small><b>${esc(n.p || "بلا مكان")}</b><span>${line(n)}</span>${get(n.m) ? `<a class="btn" href="#majlis-${n.m}">${esc(get(n.m).t)}</a>` : ""}</section>` : ""}
-      ${D.m.length ? `<div class="mjl">${[...D.m].sort((a, b) => b.u - a.u).map((m) => { const f = full(m).length, r = D.r.filter((x) => x.m === m.id).length; return `<div class="mjc"><a class="mjo" href="#majlis-${m.id}"><b>${esc(m.t)}</b><span>${m.k ? esc(m.k) + "، " : ""}${f ? N(f, ["قسم واحد جاهز", "قسمان جاهزان", "أقسام جاهزة", "قسمًا جاهزًا"]) : "لم يُكتب فيه شيء بعد"}${r ? `، قرأته ${N(r, ["مرة واحدة", "مرتين", "مرات", "مرة"])}` : ""}</span></a>${f ? `<a class="btn gold" href="#minbar-${m.id}">اصعد المنبر</a>` : ""}</div>`; }).join("")}</div>`
+      ${D.m.length ? `<div class="mjl">${[...D.m].sort((a, b) => b.u - a.u).map((m) => { const f = full(m).length, r = D.r.filter((x) => x.m === m.id).length; return `<div class="mjc"><a class="mjo" href="#majlis-${m.id}"><b>${esc(m.t)}</b><span>${m.k ? esc(m.k) + "، " : ""}${f ? N(f, ["قسم واحد جاهز", "قسمان جاهزان", "أقسام جاهزة", "قسمًا جاهزًا"]) : "لم يُكتب فيه شيء بعد"}${r ? `، قرأته ${N(r, ["مرة واحدة", "مرتين", "مرات", "مرة"])}` : ""}</span></a>${f ? `<a class="btn gold" href="#minbar-${m.id}">اصعد المنبر</a>` : ""}<button class="btn mjdel" data-a="hdel" data-i="${m.id}" aria-label="احذف المجلس: ${esc(m.t)}">${sure === m.id ? "اضغط مرة ثانية للحذف" : "احذف المجلس"}</button></div>`; }).join("")}</div>`
         : `<ol class="stp"><li>اضغط «مجلس جديد» واكتب اسمه، مثل: ليلة ٧ محرم.</li><li>افتح أي كتاب في المكتبة، وحدّد النص، ثم اضغط «أضفه إلى مجلسي».</li><li>وقت المجلس اضغط «اصعد المنبر».</li></ol>`}
       <section class="mjb"><h3>نسخة احتياطية</h3><p>مجالسك محفوظة في هذا الجهاز وحده، وتزول إذا حُذف التطبيق أو مُسحت بيانات المتصفح. أرسل نسخة منها إلى نفسك بالواتساب.</p><div class="acts"><button class="btn gold" data-a="out"${D.m.length + D.r.length + D.b.length ? "" : " disabled"}>أرسل نسخة</button><button class="btn" data-a="in">استرجع نسخة</button></div><div id="mjI"></div></section>`;
   }
@@ -170,7 +173,7 @@
     return `<label class="mjf"><span>اسم المجلس</span><input data-f="t" maxlength="80" value="${esc(m.t)}" /></label><div class="mj2"><label class="mjf"><span>موضوعه (اختياري)</span><input data-f="k" maxlength="80" value="${esc(m.k)}" placeholder="مثل: الصبر" /></label><label class="mjf"><span>مدته بالدقائق</span><input data-f="d" inputmode="numeric" maxlength="3" value="${ar(m.d)}" /></label></div>
       <p class="cen">${f ? `<a class="btn gold big" href="#minbar-${m.id}">اصعد المنبر</a>` : ""}</p>${w ? `<p class="mid" id="mjW">النص المكتوب ${N(w, ["كلمة واحدة", "كلمتان", "كلمات", "كلمة"])}، وقراءته بلا شرح نحو ${N(Math.max(1, Math.round(w / 110)), ["دقيقة واحدة", "دقيقتين", "دقائق", "دقيقة"])}.</p>` : `<p class="mid">افتح أي قسم واكتب فيه، أو أضف إليه من كتب المكتبة. والقسم الفارغ لا يظهر على المنبر.</p>`}
       <p class="cen"><button class="btn" data-a="prep">أضف نصوصًا من موضوع</button></p><div id="mjS">${secs(m)}</div><p class="cen"><button class="btn" data-a="sadd">أضف قسمًا آخر</button></p><div id="mjSN"></div>
-      <section class="mjb"><h3>بعد المجلس</h3><div class="acts"><button class="btn gold" data-a="done" data-m="${m.id}">قرأته</button><button class="btn" data-a="book" data-m="${m.id}">حدّد له موعدًا</button><button class="btn" data-a="send">أرسله نصًا</button><button class="btn" data-a="copy">اصنع نسخة منه</button><button class="btn" data-a="mdel">${sure === "m" ? "اضغط مرة ثانية للحذف" : "احذف المجلس"}</button></div><div id="mjD"></div>${L.length ? `<h4>قرأت هذا الموضوع في</h4><ul class="mjr">${L.map((r) => `<li><b>${esc(r.p || "بلا مكان")}</b><span>${both(r.g)}</span></li>`).join("")}</ul>` : ""}</section>`;
+      <section class="mjb"><h3>بعد المجلس</h3><div class="acts"><button class="btn gold" data-a="done" data-m="${m.id}">قرأته</button><button class="btn" data-a="book" data-m="${m.id}">حدّد له موعدًا</button><button class="btn" data-a="send">أرسله نصًا</button><button class="btn" data-a="copy">اصنع نسخة منه</button><button class="btn mjdel" data-a="mdel">${sure === "m" ? "اضغط مرة ثانية للحذف" : "احذف المجلس"}</button></div><div id="mjD"></div>${L.length ? `<h4>قرأت هذا الموضوع في</h4><ul class="mjr">${L.map((r) => `<li><b>${esc(r.p || "بلا مكان")}</b><span>${both(r.g)}</span></li>`).join("")}</ul>` : ""}</section>`;
   }
 
   /* نموذج الموعد: بالتاريخ الهجري أو الميلادي، ولليالٍ متتابعة */
@@ -263,7 +266,7 @@
     if (a === "sdel") { const go = () => { m.s.splice(j, 1); open = -1; touch(m); keep(); }; s.i.length ? twice("s" + j, go) : go(); }
     if (a === "sadd") ask($("#mjSN"), "اسم القسم الجديد", "", "أضفه", (v) => { m.s.push({ n: v.slice(0, 40), i: [] }); open = m.s.length - 1; touch(m); keep(); });
     if (a === "copy") { const n = JSON.parse(JSON.stringify(m)); n.id = id(); n.t = (m.t + "، نسخة").slice(0, 80); D.m.unshift(n); if (touch(n)) { location.hash = "majlis-" + n.id; note("هذه نسخة جديدة، غيّر فيها ما تشاء."); } }
-    if (a === "mdel") twice("m", () => { D.m = D.m.filter((x) => x !== m); save(); location.hash = "majlis"; note("حُذف المجلس. وسجلّ قراءته باقٍ."); });
+    if (a === "mdel" || a === "hdel") { const x = a === "mdel" ? m : get(i); if (x) twice(a === "mdel" ? "m" : i, () => { const was = JSON.stringify(D); D.m = D.m.filter((y) => y !== x); if (!save()) { D = clean(JSON.parse(was)); return keep(); } if (a === "mdel") location.hash = "majlis"; else keep(); setTimeout(() => undo(was, `حُذف مجلس «${esc(x.t)}».`), 60); }); }
     if (a === "done") { const x = get(b.dataset.m), B = D.b.find((y) => y.id === i); let E = $("#mjD"); if (!E) { E = b.closest(".mjc").querySelector(".mjd") || b.closest(".mjc").appendChild(Object.assign(document.createElement("div"), { className: "mjd" })); } if (x) doneF(E, x, B); }
     if (a === "book") { form = { p: "", o: "", m: b.dataset.m || "" }; tab = "next"; if (m) { form.n = m.d; location.hash = "majlis-jadwal"; } else { draw(); $("#mjF [name=p]").focus(); } }
     if (a === "bed") { const x = D.b.find((y) => y.id === i); if (x) { form = { ...x }; draw(); scrollTo(0, 0); } }
