@@ -444,6 +444,8 @@ body[data-at=minbar]{overflow:hidden}body[data-at=minbar] :is(#bar,#pl,#foot,#ci
 #nD .fg{text-align:center}.fg img{width:100%;max-width:640px;border-radius:10px;background:#fff}.mnj .drs{padding:0 14px 16px}
 #nD .tb{width:100%;border-collapse:collapse;margin:18px 0;font-family:var(--serif);font-size:calc(19px*var(--z,1));line-height:1.7}.tb td,.tb th{border:1px solid #b8914a;padding:7px 9px;text-align:center}.tb th{background:#e9d5a3;color:#3b2a08}
 
+/* فصل المقتل بارز بين الفصول */
+#hbL a.mqG{grid-column:1/-1;text-align:center;border-color:#c65560;background:#8f2632;color:#fff}#hbL a.mqC{border:2px solid #c65560;background:#4a1620;color:#fff}#hbL a.mqC small{color:#f0ccd0}#hbL a.mqC i{justify-self:start;padding:1px 12px;border-radius:8px;background:#fff;color:#8f2632;font:700 15px/1.8 var(--sans)}
 /* ألوان الزيارات والأدعية (alwan.js) */
 #hT .al-f{--c:#8a5a00;--b:#fbe7ae;--t:#4a3200}#hT .al-r{--c:#5a6f97;--b:#e6ecf6;--t:#27344e}#hT .al-d{--c:#2f7a47;--b:#e0f0e1;--t:#173f25}#hT .al-z{--c:#9c2f3a;--b:#fffdf8;--t:#1d1608}
 [data-bg=d] #hT .al-f{--c:#e0b24a;--b:#3a2f12;--t:#f6e6bb}[data-bg=d] #hT .al-r{--c:#8fa6d6;--b:#1b2844;--t:#cfdaf0}[data-bg=d] #hT .al-d{--c:#6fc389;--b:#15321f;--t:#cdeed6}[data-bg=d] #hT .al-z{--c:#e08a92;--b:#0d1526;--t:#f3ecdc}

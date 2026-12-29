@@ -94,6 +94,8 @@
   const NB = {
     "محمد بن إسماعيل البخاري": "ولد في بخارى سنة ١٩٤ هـ، وتوفي قرب سمرقند سنة ٢٥٦ هـ. رحل في طلب الحديث، وجمع صحيحه في نحو ست عشرة سنة.",
     "محيي الدين النووي": "ولد في نوى بالشام سنة ٦٣١ هـ، وتوفي فيها سنة ٦٧٦ هـ. فقيه ومحدّث، له «منهاج الطالبين» و«رياض الصالحين» و«الأذكار»." };
+  // فصل يوم عاشوراء في كتب المقتل، يبرز بين الفصول: [رقمه، الرابط المباشر إلى أول المقتل]
+  const MQT = { khwarizmi: [21, "h-khwarizmi-21-16"], muqarram: [82, "hb-muqarram-82"], luhuf: [3, "h-luhuf-3"], muthir: [3, "h-muthir-3"] };
   // صفحة كتاب: أقسامه، ثم أبواب القسم
   async function book(k, c) {
     const b = bk(k), here = location.hash, L = $("#hbL");
@@ -103,7 +105,7 @@
     try {
       const I = await idx(k); if (location.hash !== here) return;
       const end = (i) => { let j = i + 1; while (j < I.length && I[j][0] !== 1) j++; return j; };
-      const on = MUTAA.last(k); if (c === "") { L.innerHTML = (on ? `<p class="on2">${MUTAA.goOn(on)}<small>${esc(on.s)}</small></p>` : "") + I.map((x, i) => { if (x[0] !== 1) return ""; const e = end(i), n = I.slice(i + 1, e).filter((y) => y[0]).length; return `<a href="${n ? `#hb-${k}-${i}` : `#h-${k}-${i}`}"><b>${esc(ar(x[1]))}</b>${b[3] ? `<small>${n ? (n === 1 ? "باب واحد" : n === 2 ? "بابان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " أبواب" : n % 100 > 10 ? " بابًا" : " باب")) : "نص واحد"}${k === "bihar" ? "" : (x[3] ? "، " + vp(x[2], x[3]) : "")}</small>` : ""}</a>`; }).join(""); return; }
+      const on = MUTAA.last(k); const mq = MQT[k]; if (c === "") { L.innerHTML = (mq ? `<a class="mqG" href="#${mq[1]}"><b>اقرأ المقتل يوم عاشوراء ←</b></a>` : "") + (on ? `<p class="on2">${MUTAA.goOn(on)}<small>${esc(on.s)}</small></p>` : "") + I.map((x, i) => { if (x[0] !== 1) return ""; const e = end(i), n = I.slice(i + 1, e).filter((y) => y[0]).length; return `<a${mq && mq[0] === i ? ' class="mqC"' : ""} href="${n ? `#hb-${k}-${i}` : `#h-${k}-${i}`}">${mq && mq[0] === i ? "<i>هنا المقتل</i>" : ""}<b>${esc(ar(x[1]))}</b>${b[3] ? `<small>${n ? (n === 1 ? "باب واحد" : n === 2 ? "بابان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " أبواب" : n % 100 > 10 ? " بابًا" : " باب")) : "نص واحد"}${k === "bihar" ? "" : (x[3] ? "، " + vp(x[2], x[3]) : "")}</small>` : ""}</a>`; }).join(""); return; }
       const x = I[c]; if (!x || x[0] !== 1) { L.innerHTML = '<p class="wait">هذا القسم غير موجود.</p>'; return; }
       $("#hbS").textContent = ar(x[1]);
       L.innerHTML = I.slice(+c, end(+c)).map((y, j) => { const i = +c + j; if (!y[0] || (!j && y[4] < 0)) return ""; return y[4] < 0 ? `<h3>${esc(ar(y[1]))}</h3>` : `<a href="#h-${k}-${i}"><b>${esc(j ? ar(y[1]) : "أول الكتاب")}</b><small>${vp(y[2], y[3])}</small></a>`; }).join("");
