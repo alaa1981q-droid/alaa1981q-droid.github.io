@@ -101,7 +101,7 @@
     try {
       const I = await idx(k); if (location.hash !== here) return;
       const end = (i) => { let j = i + 1; while (j < I.length && I[j][0] !== 1) j++; return j; };
-      const on = MUTAA.last(k); if (c === "") { L.innerHTML = (on ? `<p class="on2">${MUTAA.goOn(on)}<small>${esc(on.s)}</small></p>` : "") + I.map((x, i) => { if (x[0] !== 1) return ""; const e = end(i), n = I.slice(i + 1, e).filter((y) => y[0]).length; return `<a href="${n ? `#hb-${k}-${i}` : `#h-${k}-${i}`}"><b>${esc(ar(x[1]))}</b>${b[3] ? `<small>${n ? (n === 1 ? "باب واحد" : n === 2 ? "بابان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " أبواب" : n % 100 > 10 ? " بابًا" : " باب")) : "نص واحد"}${k === "bihar" ? "" : (x[3] ? "، " + vp(x[2], x[3]) : "")}</small>` : ""}</a>`; }).join(""); return; }
+      const on = MUTAA.last(k); if (c === "") { L.innerHTML = SAWT.maqtal(k) + (on ? `<p class="on2">${MUTAA.goOn(on)}<small>${esc(on.s)}</small></p>` : "") + I.map((x, i) => { if (x[0] !== 1) return ""; const e = end(i), n = I.slice(i + 1, e).filter((y) => y[0]).length; return `<a href="${n ? `#hb-${k}-${i}` : `#h-${k}-${i}`}"><b>${esc(ar(x[1]))}</b>${b[3] ? `<small>${n ? (n === 1 ? "باب واحد" : n === 2 ? "بابان" : ar(n) + (n % 100 > 2 && n % 100 < 11 ? " أبواب" : n % 100 > 10 ? " بابًا" : " باب")) : "نص واحد"}${k === "bihar" ? "" : (x[3] ? "، " + vp(x[2], x[3]) : "")}</small>` : ""}</a>`; }).join(""); return; }
       const x = I[c]; if (!x || x[0] !== 1) { L.innerHTML = '<p class="wait">هذا القسم غير موجود.</p>'; return; }
       $("#hbS").textContent = ar(x[1]);
       L.innerHTML = I.slice(+c, end(+c)).map((y, j) => { const i = +c + j; if (!y[0] || (!j && y[4] < 0)) return ""; return y[4] < 0 ? `<h3>${esc(ar(y[1]))}</h3>` : `<a href="#h-${k}-${i}"><b>${esc(j ? ar(y[1]) : "أول الكتاب")}</b><small>${vp(y[2], y[3])}</small></a>`; }).join("");
@@ -119,7 +119,7 @@
       $("#hR").href = `#hb-${k}-${c}`; let n = -1;
       W.innerHTML = `<h2>${esc(ar(name(I, i)))}</h2><h3>${b[1]}${c !== i ? "، " + esc(ar(I[c][1])) : ""}${x[3] ? "، " + vp(x[2], x[3]) : ""}</h3>${T.map((t) => typeof t === "number" ? `<p class="pg">صفحة ${ar(t)}</p>` : `<p${++n === p ? ' class="on"' : ""}>${esc(t)}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
       document.title = `${name(I, i)} — ${b[1]} — مكتبة سراج الألباب`;
-      W.classList.remove("nai"); MAJLIS.naiBar(); const o = W.querySelector(".on"); if (o) scrollBy(0, o.getBoundingClientRect().top - $("#bar").offsetHeight - 40);
+      W.classList.remove("nai"); MAJLIS.naiBar(); SAWT.page(W); const o = W.querySelector(".lis") && W.querySelector(".on") ? W.querySelector(".lis") : W.querySelector(".on"); if (o) scrollBy(0, o.getBoundingClientRect().top - $("#bar").offsetHeight - 40);
     } catch (e) { if (location.hash === here) W.innerHTML = ERR; }
   }
 

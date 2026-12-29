@@ -42,6 +42,7 @@
     try {
       Q = (await get("q")).s;
       signCard();
+      $("#nqL").hidden = !!t; $("#nqL div").innerHTML = SAWT.names(Q);
       if (y) { $("#cont").href = y.h; $("#cont").dataset.p = y.p; $("#cont").textContent = "أكمل القراءة: " + y.s; } else if (m) { $("#cont").href = `#q-${m[0]}-${m[1]}`; $("#cont").textContent = `تابع القراءة: سورة ${Q[m[0] - 1].n}، الآية ${ar(m[1])}`; }
       const w = norm($("#sq").value).replace(/[^\u0621-\u064A0-9 ]/g, " ").replace(/\s+/g, " ").trim(), f = w.replace(/^سوره /, "");
       L.innerHTML = Q.map((s, i) => norm(s.n).includes(f) ? `<a href="#q-${i + 1}${t ? "-1" : ""}"><i>${ar(i + 1)}</i><b>${esc(s.n)}</b><small>${nA(s.a.length)}</small></a>` : "").join("") ;
@@ -108,7 +109,7 @@
   const rep = PL.querySelector("[data-p=r]"), sel = PL.querySelector("select"); sel.value = rd;
   const ico = () => { const on = !AU.paused; PL.querySelector("[data-p=t]").textContent = on ? "إيقاف" : "تشغيل"; document.querySelectorAll("[data-pl]").forEach((b) => (b.textContent = P && on ? "إيقاف التلاوة" : b.dataset.pl)); };
   function say(s, a) {
-    P = [s, a]; PL.hidden = false; document.body.classList.add("plon"); PL.querySelector("b").textContent = a ? `${Q[s - 1].n} ${ar(a)}` : "البسملة";
+    SAWT.stop(); P = [s, a]; PL.hidden = false; document.body.classList.add("plon"); PL.querySelector("b").textContent = a ? `${Q[s - 1].n} ${ar(a)}` : "البسملة";
     document.querySelectorAll(".mus .pl").forEach((e) => e.classList.remove("pl"));
     AU.src = src(a ? s : 1, a || 1); AU.play().catch((e) => { if (e.name !== "AbortError") fail(); });
     if (a < Q[s - 1].a.length) { nxt = new Audio(); nxt.preload = "auto"; nxt.src = src(s, a + 1); }
@@ -124,6 +125,7 @@
   const from = (s, a) => { if (P && !AU.paused) return AU.pause(); if (P && P[0] === s && P[1] === a) return say(s, a); say(s, a === 1 && s !== 1 && s !== 9 ? 0 : a); };
   PL.onclick = (e) => { const k = e.target.dataset.p; if (k === "x") quiet(); if (k === "r") rep.setAttribute("aria-pressed", rep.getAttribute("aria-pressed") !== "true"); if (k === "t") { if (!AU.paused) AU.pause(); else if (P) AU.error ? say(...P) : AU.play().catch(fail); } };
   sel.onchange = () => { rd = +sel.value; mem("rd", rd); if (P) say(...P); };
+  $("#sura").addEventListener("click", (e) => { if (e.target.dataset.nq === undefined) return; if (P) quiet(); const x = SAWT.nq(S); SAWT.play(e.target.closest("p"), x[1], SAWT.NAME, x[2]); });
   $("#sura").addEventListener("click", (e) => { if (e.target.dataset.pl) P && P[0] === S && AU.paused && !AU.error ? AU.play().catch(fail) : from(S, 1); });
   $("#tfB").addEventListener("click", (e) => { if (e.target.dataset.pl) from(S, at); });
   $("#tfB").addEventListener("click", (e) => { if (e.target.dataset.wq === undefined) return; const w = sign(); mem("wq", w && w[0] === S && w[1] === at ? 0 : [S, at, Date.now()]); signs(); });
@@ -136,7 +138,7 @@
       try { Q = (await get("q")).s; } catch (e) { W.innerHTML = ERR; return; }
       if (!location.hash.startsWith("#q-" + s)) return;
       S = s; const x = Q[s - 1], go = (n, t) => n > 0 && n < 115 ? `<a class="btn" href="#q-${n}">${t} ${esc(Q[n - 1].n)}</a>` : "<span></span>";
-      W.innerHTML = `<h2>سورة ${esc(x.n)}</h2><p class="lis"><button class="btn" data-pl="استمع إلى السورة">استمع إلى السورة</button> <a class="btn" href="#ts-${tf}-${s}">تفسير السورة كاملة</a></p><p class="mid wqh">تريد أن تختم القرآن؟ <a class="lnk" href="#khatma">افتح صفحة الختمة</a>، تجد وردك جاهزًا كل يوم.</p>${s !== 1 && s !== 9 ? `<p class="bsm">${esc(Q[0].a[0])}</p>` : ""}<p class="mus">${x.a.map((t, i) => `<a id="a${i + 1}" href="#q-${s}-${i + 1}">${esc(t)} <span class="no">\u06DD${ar(i + 1)}</span></a>`).join(" ")}</p><div class="nx">${go(s - 1, "→")}${go(s + 1, "←")}</div>`;
+      W.innerHTML = `<h2>سورة ${esc(x.n)}</h2><p class="lis"><button class="btn" data-pl="استمع إلى السورة">استمع إلى السورة</button> ${SAWT.nq(s) ? '<button class="btn" data-nq>بصوت نامق مصطفى</button> ' : ""}<a class="btn" href="#ts-${tf}-${s}">تفسير السورة كاملة</a></p><p class="mid wqh">تريد أن تختم القرآن؟ <a class="lnk" href="#khatma">افتح صفحة الختمة</a>، تجد وردك جاهزًا كل يوم.</p>${s !== 1 && s !== 9 ? `<p class="bsm">${esc(Q[0].a[0])}</p>` : ""}<p class="mus">${x.a.map((t, i) => `<a id="a${i + 1}" href="#q-${s}-${i + 1}">${esc(t)} <span class="no">\u06DD${ar(i + 1)}</span></a>`).join(" ")}</p><div class="nx">${go(s - 1, "→")}${go(s + 1, "←")}</div>`;
       signs(); if (!a) scrollTo(0, 0);
     }
     if (a && a <= Q[s - 1].a.length) open(a); else shut();

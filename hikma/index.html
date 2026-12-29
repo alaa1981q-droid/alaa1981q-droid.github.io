@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; img-src 'self' data: blob:; media-src 'self' https://everyayah.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; script-src 'self' 'sha256-1+1jlGebKXLphPIWWUzXwts9rtr+VHhul+pS/Kxwbok='" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; img-src 'self' data: blob:; media-src 'self' https://everyayah.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.github.com; script-src 'self' 'sha256-1+1jlGebKXLphPIWWUzXwts9rtr+VHhul+pS/Kxwbok='" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>مكتبة سراج الألباب: القرآن والتفاسير والحديث وكتب الشيخ علاء المطوري</title>
   <meta name="description" content="مكتبة سراج الألباب الإلكترونية: ابحث عن رواية ومصدرها، أو كلمة في القرآن، أو موضوع في 21 كتابًا. تفاسير وكتب حديث ونهج البلاغة وكتب الشيخ علاء المطوري، مجانًا." />
@@ -12,9 +12,9 @@
   <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Library","name":"مكتبة سراج الألباب","alternateName":"سراج الألباب","url":"https://alaa1981q-droid.github.io/hikma/","image":"https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg","inLanguage":"ar"}</script>
   <link rel="icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=91" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=92" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=91" />
+  <link rel="stylesheet" href="styles.css?v=92" />
 </head>
 <body>
   <header id="bar">
@@ -125,8 +125,9 @@
     <div class="dlb" id="tfD" hidden></div>
     <input id="sq" type="search" enterkeyhint="search" placeholder="اسم سورة، أو كلمة، أو آية" aria-label="ابحث عن سورة أو آية" autocomplete="off" />
     <p class="mid" id="sqh">اكتب أي كلمة، مثل: النار، ليظهر عددها ومواضعها. أو اكتب: الكهف، أو: البقرة ٢٥٥</p>
+    <details id="nqL" hidden><summary>سور بصوت القارئ نامق مصطفى حسين</summary><div class="ch"></div></details>
     <div id="suras"></div><div id="qay"></div>
-    <p class="src">التلاوات من <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a>. العدد يشمل الكلمة وحدها ومع الحروف المتصلة قبلها (و، ف، ب، ك، ل)، بحسب الرسم الإملائي وترقيم المصحف. نص القرآن من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>.</p>
+    <p class="src">التلاوات من <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a>، وتلاوات نامق مصطفى من يوتيوب. العدد يشمل الكلمة وحدها ومع الحروف المتصلة قبلها (و، ف، ب، ك، ل)، بحسب الرسم الإملائي وترقيم المصحف. نص القرآن من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>.</p>
   </main>
   <main class="wrap" data-v="tafasir" hidden>
     <a class="back" href="#">→ رجوع إلى الرئيسية</a>
@@ -344,28 +345,29 @@
     });
   }
   </script>
-  <script src="khatt.js?v=91"></script>
-  <script src="data.js?v=91"></script>
-  <script src="funun.js?v=91"></script>
-  <script src="quran.js?v=91"></script>
-  <script src="nahj.js?v=91"></script>
-  <script src="hadith.js?v=91"></script>
-  <script src="mawdu.js?v=91"></script>
-  <script src="ahlam.js?v=91"></script>
-  <script src="tawrat.js?v=91"></script>
-  <script src="tafaul.js?v=91"></script>
-  <script src="maana.js?v=91"></script>
-  <script src="taqwim.js?v=91"></script>
-  <script src="wird.js?v=91"></script>
-  <script src="musalli.js?v=91"></script>
-  <script src="ashhur.js?v=91"></script>
-  <script src="mutaa.js?v=91"></script>
-  <script src="munaja.js?v=91"></script>
-  <script src="majlis.js?v=91"></script>
-  <script src="idara/idara.js?v=91"></script>
-  <script src="fihris.js?v=91"></script>
-  <script src="fahm.js?v=91"></script>
-  <script src="script.js?v=91"></script>
+  <script src="khatt.js?v=92"></script>
+  <script src="data.js?v=92"></script>
+  <script src="funun.js?v=92"></script>
+  <script src="sawt.js?v=92"></script>
+  <script src="quran.js?v=92"></script>
+  <script src="nahj.js?v=92"></script>
+  <script src="hadith.js?v=92"></script>
+  <script src="mawdu.js?v=92"></script>
+  <script src="ahlam.js?v=92"></script>
+  <script src="tawrat.js?v=92"></script>
+  <script src="tafaul.js?v=92"></script>
+  <script src="maana.js?v=92"></script>
+  <script src="taqwim.js?v=92"></script>
+  <script src="wird.js?v=92"></script>
+  <script src="musalli.js?v=92"></script>
+  <script src="ashhur.js?v=92"></script>
+  <script src="mutaa.js?v=92"></script>
+  <script src="munaja.js?v=92"></script>
+  <script src="majlis.js?v=92"></script>
+  <script src="idara/idara.js?v=92"></script>
+  <script src="fihris.js?v=92"></script>
+  <script src="fahm.js?v=92"></script>
+  <script src="script.js?v=92"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>
