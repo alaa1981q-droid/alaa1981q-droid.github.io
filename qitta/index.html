@@ -7,8 +7,16 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#d9cdb
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #go{position:fixed;inset:0;width:100%;border:0;background:#d9cdb8;color:#22304a;font:700 30px/1.6 "Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px}
 #go span{background:#22304a;color:#fff;border-radius:22px;padding:14px 46px}#go small{font-size:18px;font-weight:400}
+#go[hidden],#al[hidden]{display:none}
+#al{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:#22304a;color:#fff;font:600 19px/1.6 "Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;padding:max(18px,env(safe-area-inset-top)) 16px 40px;text-align:center}
+#al button{font:inherit;border:0;border-radius:14px;padding:12px 22px;background:#d9cdb8;color:#22304a;cursor:pointer;min-height:48px}
+#al h1{font-size:26px;margin-bottom:12px}#al p{margin:10px 0 18px;font-weight:400;font-size:16px}
+#ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}#ph figure{background:#ffffff14;border-radius:18px;overflow:hidden}#ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+#ph div{display:flex;gap:10px;padding:12px}#ph div button{flex:1;padding:10px}#ph .x{background:#ffffff22;color:#fff}
 </style></head><body><canvas id="c"></canvas>
-<button id="go">فارة للقطة<span>ابدأ</span><small>خلّي الجهاز بالگاع وعلّي الصوت</small></button>
+<button id="go">فارة للقطة<span>ابدأ</span><small id="say">خلّي الجهاز بالگاع وعلّي الصوت.<br>الكاميرا تصوّر القطة من تضرب الفارة، والصور تبقى بجهازك بس.<br>حتى تشوف الصور: خلّي إصبعك 2 ثانية على الزاوية فوگ باليمين.<br>بالحاسبة: الكيبورد ينقفل وقت اللعب، وتطلع بضغطة طويلة على زر Esc.</small></button>
+<div id="al" hidden><h1>📸 صور قطتك</h1><button id="more">▶️ كمّل اللعب</button><p id="none"></p><div id="ph"></div></div>
+<video id="v" playsinline muted style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none"></video>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),go=document.getElementById('go');
 let W,H,L,on=false,ac,last=0;                       // L = mouse body length in px
@@ -31,7 +39,7 @@ function aim(){let n=0;do{m.tx=R(L*.7,W-L*.7);m.ty=R(L*.7,H-L*.7);
     if(Math.random()<.55){const k=Math.floor(R(0,4)),e=L*.55;if(k===0)m.tx=e;else if(k===1)m.tx=W-e;else if(k===2)m.ty=e;else m.ty=H-e}}  // real mice keep to the walls
   while(Math.hypot(m.tx-m.x,m.ty-m.y)<Math.min(W,H)*.35&&n++<30);m.st='run';m.top=L*R(3,6)}
 function flee(px,py){let a=Math.atan2(m.y-py,m.x-px);if(Math.hypot(m.x-px,m.y-py)<4)a=m.a;a+=R(-.5,.5);
-  const far=W+H;m.tx=m.x+Math.cos(a)*far;m.ty=m.y+Math.sin(a)*far;m.st='flee';m.top=L*9;squeak(4,.3)}
+  const far=W+H;m.tx=m.x+Math.cos(a)*far;m.ty=m.y+Math.sin(a)*far;m.st='flee';m.top=L*9;squeak(4,.3);snap()}
 function step(d){m.t-=d;
   if(m.st==='hide'){if(m.t<=0)enter();return}
   if(m.st==='sniff'){m.v=0;m.bend+=(m.look-m.bend)*Math.min(1,d*9);if((m.lt-=d)<=0){m.look=R(-.5,.5);m.lt=R(.15,.6)}
@@ -93,15 +101,46 @@ function draw(now){g.fillStyle=floor;g.fillRect(0,0,W,H);if(m.st==='hide')return
   const sc=L/Q,br=m.v>8?1+Math.sin(m.leg*2)*.025:1+Math.sin(now/95)*.012,nod=m.v>8?0:Math.sin(now/38)*.004;
   for(let i=0;i<N;i++){const x0=Math.floor(i*CW/N),x1=Math.min(CW,Math.floor((i+1)*CW/N)+4),uc=((x0+x1)/2-X0)/Q,q=at(cl(uc,-.5,.55)+(uc>.3?nod:0)),ex=uc-cl(uc,-.5,.55);
     g.save();g.translate(q[0]+Math.cos(q[2])*ex*L,q[1]+Math.sin(q[2])*ex*L);g.rotate(q[2]);g.scale(1,uc<.1?br:1);g.drawImage(coat,x0,0,x1-x0,CH,-(x1-x0)/2*sc,-Y0*sc,(x1-x0)*sc,CH*sc);g.restore()}}
-function loop(now){const d=Math.min(.05,(now-last)/1000||0);last=now;step(d);draw(now);requestAnimationFrame(loop)}
+function loop(now){if(!on)return;const d=Math.min(.05,(now-last)/1000||0);last=now;step(d);draw(now);requestAnimationFrame(loop)}
 
+// ---- the cat walks on the keyboard: no key does anything while the mouse is out ----
+// In full screen Chrome and Edge also hand us Esc, the Windows key, Alt+Tab and Ctrl+W; a 2-second Esc still leaves (the browser guarantees it).
+const lockKeys=()=>{try{navigator.keyboard&&navigator.keyboard.lock&&navigator.keyboard.lock().catch(()=>{})}catch{}},freeKeys=()=>{try{navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch{}};
+for(const n of['keydown','keypress','keyup'])addEventListener(n,e=>{if(on){e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('wheel',e=>{if(on)e.preventDefault()},{passive:false});
+addEventListener('beforeunload',e=>{if(on)e.preventDefault()});
 // ---- the paw ----
+// ---- camera: two shots at every hit, kept in this browser only (IndexedDB), newest 40 ----
+const $=i=>document.getElementById(i),v=$('v');let cam=null,camOk=null,lastShot=0,dbp;
+async function camera(){if(cam&&cam.getVideoTracks()[0].readyState==='live')return;
+  try{cam=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}}});v.srcObject=cam;await v.play();camOk=true}catch{cam=null;camOk=false}}
+function camOff(){if(cam)cam.getTracks().forEach(t=>t.stop());cam=null;v.srcObject=null}
+const db=()=>dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open('qitta',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph',{autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=no}));
+const tx=async(mode,f)=>{const t=(await db()).transaction('ph',mode),q=f(t.objectStore('ph'));return new Promise((ok,no)=>{t.oncomplete=()=>ok(q&&q.result);t.onerror=no})};
+function shoot(){if(!cam||!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  c.toBlob(async b=>{if(!b)return;try{await tx('readwrite',o=>o.add(b));const k=await tx('readonly',o=>o.getAllKeys());if(k.length>40)await tx('readwrite',o=>{k.slice(0,k.length-40).forEach(x=>o.delete(x))})}catch{}},'image/jpeg',.9)}
+function snap(){const n=Date.now();if(n-lastShot<1200)return;lastShot=n;shoot();setTimeout(shoot,350)}
+let urls=[];
+async function album(){on=false;camOff();freeKeys();$('al').hidden=false;$('al').scrollTop=0;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});await new Promise(r=>setTimeout(r,400));
+  urls.forEach(URL.revokeObjectURL);urls=[];const K=await tx('readonly',o=>o.getAllKeys()),B=await tx('readonly',o=>o.getAll());$('ph').replaceChildren();
+  const say=n=>$('none').textContent=n?'احفظ اللي تعجبك. تبقى هنا آخر 40 صورة.':camOk===false?'الكاميرا ما اشتغلت. اسمح إلها من إعدادات المتصفح وجرّب مرة ثانية.':'بعد ماكو صور. تطلع هنا من تضرب القطة الفارة.';let left=K.length;say(left);
+  for(let i=K.length-1;i>=0;i--){const u=URL.createObjectURL(B[i]);urls.push(u);const f=document.createElement('figure');f.innerHTML='<img alt="صورة القطة"><div><button class="s">⬇️ احفظ</button><button class="x">🗑️ امسح</button></div>';f.querySelector('img').src=u;
+    f.querySelector('.s').onclick=async()=>{const file=new File([B[i]],'qitta-'+K[i]+'.jpg',{type:'image/jpeg'});
+      if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+      const l=document.createElement('a');l.href=u;l.download=file.name;l.click()};
+    f.querySelector('.x').onclick=async()=>{await tx('readwrite',o=>o.delete(K[i]));f.remove();say(--left)};$('ph').append(f)}}
+// the owner's way out: hold the top-right corner for 2 seconds (a paw never stays that long), or leave full screen
+let hold;addEventListener('pointerdown',e=>{if(on&&e.clientX>innerWidth-80&&e.clientY<80){clearTimeout(hold);hold=setTimeout(()=>on&&album(),2000)}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>clearTimeout(hold));
+document.addEventListener('fullscreenchange',()=>{if(on&&!document.fullscreenElement)album()});
 addEventListener('pointerdown',e=>{if(on){e.preventDefault();hit(e.clientX,e.clientY,Math.max(e.width||0,e.height||0)/2)}},{passive:false});
 addEventListener('pointermove',e=>{if(on)hit(e.clientX,e.clientY,0)},{passive:false});
 for(const n of['touchstart','touchmove','touchend','contextmenu','gesturestart','dblclick'])document.addEventListener(n,e=>{if(on)e.preventDefault()},{passive:false});
 let wl;const awake=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch{}};
-document.addEventListener('visibilitychange',()=>{if(on&&!document.hidden){awake();ac&&ac.resume()}});
-go.onclick=async()=>{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();go.remove();awake();
-  try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch{}
-  size();on=true;last=performance.now();requestAnimationFrame(loop)};
+document.addEventListener('visibilitychange',()=>{if(on&&!document.hidden){awake();camera();ac&&ac.resume()}});
+async function start(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const first=camOk===null;await camera();awake();
+  let full=true;const el=document.documentElement;if(el.requestFullscreen&&!document.fullscreenElement)try{await el.requestFullscreen({navigationUI:'hide'})}catch{full=false}
+  if(first&&!full){$('say').textContent=camOk?'الكاميرا جاهزة ✓ اضغط ابدأ':'بلا كاميرا. اضغط ابدأ والفارة تشتغل عادي';return}   // the permission question used up the tap; one more opens full screen
+  lockKeys();if(document.activeElement)document.activeElement.blur();go.hidden=$('al').hidden=true;size();m.st='hide';m.t=.3;on=true;last=performance.now();requestAnimationFrame(loop)}
+go.onclick=start;$('more').onclick=start;
 </script></body></html>
