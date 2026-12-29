@@ -137,7 +137,7 @@ def quran(t,Q): # الآية في النسخة مشكولة بلا أقواس: �
         if j>i:
             e=re.search(r'[،.؛:»)؟!]*$',W[j-1])[0];x=' '.join(W[i:j]);R.append('﴿'+(x[:-len(e)] if e else x)+'﴾'+e);i=j
         else: R.append(W[i]);i+=1
-    return ' '.join(R)
+    return re.sub(r'﴿([^﴾]{20,60}?) (الحمد لله رب.?)﴾',r'﴿\1﴾ \2',' '.join(R)) # حمد المؤلف بعد البسملة ليس من الآية
 def book4(n,a,V,big,head):
     Q=' '+re.sub(' +',' ',_n(' '.join(x for S in json.load(open('hikma/quran/i.json',encoding='utf8')) for x in S)))+' '
     L=[];prev='.';H=0;A=0

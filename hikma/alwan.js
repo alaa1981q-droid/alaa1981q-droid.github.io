@@ -33,9 +33,43 @@ const ALWAN = (() => {
     "mazar-146": [["قال: قلت: فما لمن زار أحدا منكم؟ قال: كمن زار رسول الله صلى الله عليه وآله.", "bihar-3314-93", "بحار الأنوار"]],
   };
   const N = { f: "الأجر والثواب", r: "الرواية والتمهيد", d: "ماذا تفعل", z: "النص الذي تقرؤه" };
+  // كتب المقتل: ألوان تلقائية (طلب الشيخ 2026-12-29). من الباب، ومن الفقرة، ولون السرد: z المقتل، r روايات، "" بلا لون
+  const Q = {
+    muqarram: [[0, 0, ""], [22, 0, "z"], [168, 0, ""]], khwarizmi: [[0, 0, "r"], [14, 0, "z"], [21, 0, "r"], [21, 16, "z"], [26, 0, "r"]],
+    luhuf: [[0, 0, ""], [1, 0, "z"]], muthir: [[0, 0, ""], [1, 0, "z"]], ashura: [[0, 0, "z"]], arbain: [[0, 0, "z"]],
+  };
+  const NQ = { r: "الرواية وسندها", z: "المقتل", v: "الأبيات", a: "القرآن الكريم" }, H = /[\u064B-\u0652]/;
+  const VR = (t) => t.length < 110 && t.split(" … ").length === 2 && !/[:؟]/.test(t);
+  const RW = /^[\s«]*(?:\d+\s*[-–]\s*)?(?:قال:?\s+)?[وف]?(?:أخبرن[اي]|حدثن[اي]|أنبأن[اي]|بهذا الإسناد|روى |روي|رويت |ذكر |حكى |حكي |نقل |في رواية|في «|عن )/;
+  const CH = /[،,]\s*(?:قال:?\s*)?[وف]?(?:أخبرن[اي]|حدثن[اي]|أنبأن[اي]|سمعت|عن(?= )|ما أخبرنا)|(?:قال|قالا|قالوا):?\s+(?:أخبرن[اي]|حدثن[اي]|أنبأن[اي])/g;
+  // آخر السند: بعد آخر راوٍ في السلسلة، عند «قال» أو النقطتين؛ وصفر إن لم يكن هناك سند طويل
+  function sanad(t) {
+    const at = []; let u = ""; for (let i = 0; i < t.length; i++) if (!H.test(t[i])) { u += t[i]; at.push(i); }
+    if (!RW.test(u)) return -1;
+    let e = 0, c = 0; for (const m of u.matchAll(CH)) { if (m.index - e > (c ? 170 : 260)) break; e = m.index + m[0].length; c++; }
+    if (!c) return 0;
+    const m = /(?:^|[،,\s])(?:قال|قالت|قالا|يقول)(?:\s*:|\s)|:\s/.exec(u.slice(e, e + 220)); if (!m) return 0;
+    const j = e + m.index + m[0].length; return j > 40 && u.length - j > 15 ? at[j] : 0;
+  }
+  function maqtal(b, i, T, p, esc, pg) {
+    const L = Q[b]; if (!L) return null;
+    let n = -1, O = ""; const used = {}, E = (s) => esc(s).replace(/﴿[^﴾]*﴾/g, (x) => { used.a = 1; return `<span class="al-a">${x}</span>`; });
+    const put = (s, k, on, c = "") => { if (!s.trim()) return; if (k) used[k] = 1; O += `<p class="${k ? "al al-" + k + c : ""}${on ? " on" : ""}">${E(s.trim())}</p>`; };
+    T.forEach((t) => {
+      if (typeof t === "number") { O += pg(t); return; }
+      n++; const z = L.filter((x) => x[0] < i || (x[0] === i && x[1] <= n)).pop()[2], on = n === p;
+      if (VR(t)) return put(t, "v", on);
+      if (t.startsWith("المصدر:")) return put(t, "", on);
+      const j = sanad(t); if (j < 0) return put(t, z, on);
+      if (!j) return put(t, "r", on);
+      put(t.slice(0, j), "r", on, " al-s"); put(t.slice(j), z || "r", 0);
+    });
+    const K = ["r", "z", "v", "a"].filter((x) => used[x]); if (!K.length) return null;
+    return `<div class="alK" aria-label="دليل الألوان">${K.map((x) => `<span class="al-${x}">${NQ[x]}</span>`).join("")}</div>${O}`;
+  }
   // يعيد صفحة القراءة ملوّنة، أو null إن لم يكن للباب ألوان. T: الفقرات وأرقام الصفحات، p: الفقرة المطلوبة
   function html(id, T, p, esc, pg) {
-    const L = M[id]; if (!L) return null;
+    const L = M[id], d = id.lastIndexOf("-"); if (!L) return maqtal(id.slice(0, d), +id.slice(d + 1), T, p, esc, pg);
     let n = -1, m = 0, k = "", was = "", H = "", used = {};
     T.forEach((t) => {
       if (typeof t === "number") { H += pg(t); return; }
@@ -50,5 +84,5 @@ const ALWAN = (() => {
     const f = F[id], K = ["f", "r", "d", "z"].filter((x) => x === "f" ? f : used[x]);
     return `<div class="alK" aria-label="دليل الألوان">${K.map((x) => `<span class="al-${x}">${N[x]}</span>`).join("")}</div>${f ? `<aside class="alF al-f"><b>${N.f}</b>${f.map(([q, h, s]) => `<q>${esc(q)}</q><a href="#h-${h}">${s} ←</a>`).join("")}</aside>` : ""}${H}`;
   }
-  return { html, M, F };
+  return { html, M, F, Q };
 })();

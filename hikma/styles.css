@@ -453,5 +453,8 @@ body[data-at=minbar]{overflow:hidden}body[data-at=minbar] :is(#bar,#pl,#foot,#ci
 #hT .al.on{margin-inline:0;padding:8px 14px;box-shadow:0 0 0 2px var(--c)}
 #hT .alB,#hT .alH{margin:22px 0 10px;text-align:center;font:700 clamp(19px,2.2vw,23px)/1.5 var(--serif);color:#8f2632}
 #hT .alB{padding:9px 14px;border-radius:12px;background:#8f2632;color:#fff;font-size:clamp(22px,2.8vw,28px)}[data-bg=d] #hT .alH{color:#e9a3a9}
+#hT .al-v{--c:#8a5a00;--b:#f7edd2;--t:#4a3200}#hT .al-a{color:#1d6b3a}[data-bg=d] #hT .al-v{--c:#e0b24a;--b:#2a2413;--t:#f1dfae}[data-bg=d] #hT .al-a{color:#7fd39a}
+#hT p.al-v{margin:0;padding-block:5px;border-radius:0;text-align:center;line-height:1.9}#hT p.al-v+p:not(.al-v){margin-top:8px}#hT .al-s{font-size:.86em;margin-bottom:0;border-end-start-radius:0;border-end-end-radius:0}
+.alK .al-a{--c:#1d6b3a;--b:transparent}[data-bg=d] .alK .al-a{--c:#7fd39a}#hT .alK .al-a{color:var(--c)}
 .alK{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 16px}.alK span{padding:4px 11px;border:1px solid var(--c);border-radius:9px;background:var(--b);color:var(--t);font:600 15px/1.6 var(--sans)}
 .alF{display:grid;gap:4px;margin:0 0 18px;padding:12px 16px;border:2px solid var(--c);border-radius:14px;background:var(--b);color:var(--t)}.alF b{text-align:center;font:700 22px/1.5 var(--serif);color:var(--c)}[data-bg=l] .alF b{color:#7a4f00}.alF q{quotes:none;font:clamp(20px,1.9vw,23px)/1.9 "Amiri",serif}.alF a{justify-self:end;min-height:34px;font:600 15px/2.2 var(--sans);color:var(--t);text-decoration:underline}
