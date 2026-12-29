@@ -19,7 +19,7 @@ EVERY reply to the owner — including short progress notes while working — is
 Owner: الشيخ علاء المطوري (Iraq). Talk to him in Iraqi Arabic, simply, step by step with exact taps/clicks (he is not a programmer; ask for screenshots when stuck, one step at a time — he asked «وحده وحده وياي»).
 
 ## 📱 برامج الشيخ (قائمة وحدة؛ أي برنامج جديد ينضاف هنا)
-- جنّتي الصغيرة (مستودع usool-deeni) · ميادين النصر (usool-deeni/maydan) · إدارة المدارس (madrasa، madrasa-zuhr، hashd) · بيع بالأقساط (aqsat) · أنا مسافر (musafir) · قاصتي (qasati) · ارسم خارطة بيتك (kharita) · مكتبة سراج الألباب (hikma) · عالمي (alami) · **الكاشير (kashir، موقع + تطبيق أندرويد android-kashir) — سجّله الشيخ 2026-12-27**.
+- جنّتي الصغيرة (مستودع usool-deeni) · ميادين النصر (usool-deeni/maydan) · إدارة المدارس (madrasa، madrasa-zuhr، hashd) · بيع بالأقساط (aqsat) · أنا مسافر (musafir) · قاصتي (qasati) · ارسم خارطة بيتك (kharita) · مكتبة سراج الألباب (hikma) · عالمي (alami) · **الكاشير (kashir، موقع + تطبيق أندرويد android-kashir) — سجّله الشيخ 2026-12-27** · أمبير لإدارة المولدات (ampere، بلا ختم بكلمة الشيخ 2026-12-29؛ أي تعديل يحتاج رفع رقم C داخل ampere/sw.js).
 
 This repo has two things:
 - `index.html` — landing page of the owner's kids app «جنّتي الصغيرة» (the app itself is the `usool-deeni` repo).
