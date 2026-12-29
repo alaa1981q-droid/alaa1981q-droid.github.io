@@ -20,9 +20,9 @@ window.SAWT = (() => {
     ["دعاء الصباح", "k7YL-Y_p8A4"], ["دعاء الأمان", "54BSuZLm38s"], ["دعاء البهاء", "-a0jtP54UU8"], ["المناجاة المنظومة", "6u6cYFZXzdM"], ["حديث الكساء", "tPuD2H6g4Ec"],
     ["زيارة أمير المؤمنين", "FUWWQw6S7g8"], ["زيارة العباس", "6BP4Gcgg1h0"], ["زيارة الرسول الأعظم", "sMunO5jqF68"]
   ], MK = "بصوت الشيخ فاضل المالكي";
-  // الشيخ عبد الزهراء الكعبي (رحمه الله): المقتل كاملًا
+  // الشيخ عبد الزهراء الكعبي (رحمه الله): المقتل كاملًا. زراه في صفحة «مجلسي» وحدها، لا في كتب المقتل ولا المشاهد (طلب الشيخ)
   const MQ = { ashura: ["المقتل يوم عاشوراء", "XLfpJCFBDC4"], arbain: ["مسير السبايا والأربعين", "hTMyUjdT8R0"] }, KB = "بصوت الشيخ عبد الزهراء الكعبي";
-  const maqtal = (k) => { const L = k ? [k].filter((x) => MQ[x]) : Object.keys(MQ); return L.length ? `<div class="lis">${L.map((x) => `<button class="btn gold" data-mq="${x}">استمع: ${MQ[x][0]}<small>${KB}</small></button>`).join("")}</div>` : ""; };
+  const maqtal = () => `<div class="lis">${Object.keys(MQ).map((x) => `<button class="btn gold" data-mq="${x}">استمع: ${MQ[x][0]}<small>${KB}</small></button>`).join("")}</div>`;
   const stop = () => document.querySelectorAll(".ytb").forEach((e) => e.remove());
   // el: يوضع المشغّل بعده
   function play(el, id, name, note) {
@@ -36,7 +36,6 @@ window.SAWT = (() => {
   addEventListener("hashchange", () => { if (of() !== was) stop(); was = of(); }); was = of();
   // صفحة نص الدعاء: زر الاستماع فوق أوله
   function page(W) {
-    const m = location.hash.match(/^#h-(ashura|arbain)-/); if (m) return W.querySelector("h3").insertAdjacentHTML("afterend", maqtal(m[1]));
     const d = DU.find((x) => x[2] === location.hash); if (!d) return;
     const e = W.querySelector("p.on") || W.querySelector("h3").nextElementSibling, B = document.createElement("div"); B.className = "lis";
     B.innerHTML = `<button class="btn gold">استمع ${MK}</button><small>قد يختلف لفظ القراءة قليلًا عن النص المكتوب هنا.</small>`; B.firstChild.onclick = () => play(B, d[1], d[0], MK); e.before(B);
