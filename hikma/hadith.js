@@ -116,10 +116,10 @@
       if (!x || x[4] < 0) { W.innerHTML = '<p class="wait">هذا الباب غير موجود.</p>'; return; }
       const T = (await get(`${dir(k)}${k}/${x[4]}.json`))[x[5]]; if (location.hash !== here) return;
       const c = kit(I, i), near = (d) => { let j = i + d; while (I[j] && I[j][4] < 0) j += d; return I[j] ? `<a class="btn" href="#h-${k}-${j}">${d < 0 ? "→ السابق" : "التالي ←"}</a>` : "<span></span>"; };
-      $("#hR").href = `#hb-${k}-${c}`; let n = -1;
-      W.innerHTML = `<h2>${esc(ar(name(I, i)))}</h2><h3>${b[1]}${c !== i ? "، " + esc(ar(I[c][1])) : ""}${x[3] ? "، " + vp(x[2], x[3]) : ""}</h3>${T.map((t) => typeof t === "number" ? `<p class="pg">صفحة ${ar(t)}</p>` : `<p${++n === p ? ' class="on"' : ""}>${esc(t)}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
+      $("#hR").href = `#hb-${k}-${c}`; let n = -1; const pg = (t) => `<p class="pg">صفحة ${ar(t)}</p>`;
+      W.innerHTML = `<h2>${esc(ar(name(I, i)))}</h2><h3>${b[1]}${c !== i ? "، " + esc(ar(I[c][1])) : ""}${x[3] ? "، " + vp(x[2], x[3]) : ""}</h3>${ALWAN.html(k + "-" + i, T, p, esc, pg) || T.map((t) => typeof t === "number" ? pg(t) : `<p${++n === p ? ' class="on"' : ""}>${esc(t)}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
       document.title = `${name(I, i)} — ${b[1]} — مكتبة سراج الألباب`;
-      W.classList.remove("nai"); MAJLIS.naiBar(); SAWT.page(W); const o = W.querySelector(".lis") && W.querySelector(".on") ? W.querySelector(".lis") : W.querySelector(".on"); if (o) scrollBy(0, o.getBoundingClientRect().top - $("#bar").offsetHeight - 40);
+      W.classList.remove("nai"); MAJLIS.naiBar(); SAWT.page(W); const o = W.querySelector(".lis") && W.querySelector(".on") ? W.querySelector(".lis") : W.querySelector("h4:has(+ .on)") || W.querySelector(".on"); if (o) { const go = () => scrollBy(0, o.getBoundingClientRect().top - $("#bar").offsetHeight - 40); let hand = 0; go(); for (const v of ["pointerdown", "wheel", "keydown"]) addEventListener(v, () => { hand = 1; }, { once: true, passive: true }); document.fonts.ready.then(() => { if (o.isConnected && !hand) go(); }); }
     } catch (e) { if (location.hash === here) W.innerHTML = ERR; }
   }
 

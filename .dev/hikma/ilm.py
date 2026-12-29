@@ -207,7 +207,7 @@ if __name__=='__main__':
                 if x[4]<0 or h not in T: continue
                 S=[y for y in J(f"{'../hadith/' if k=='bihar' else ''}{k}/{x[4]}")[x[5]] if isinstance(y,str)]
                 j=next((j for j,y in enumerate(S) if t in y),None)
-                if j is not None: hit=f'#h-{k}-{i}'+(f'-{j}' if j else '');break
+                if j is not None: hit=f'#h-{k}-{i}'+(f'-{j}' if j or n=='دعاء يستشير' else '');break
             assert hit,n
             r.append([n,hit]);print(n,hit,T[:50])
         R.append([g,r]+([1] if len(r)==15 else []))

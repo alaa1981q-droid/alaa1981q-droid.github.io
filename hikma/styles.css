@@ -443,3 +443,15 @@ body[data-at=minbar]{overflow:hidden}body[data-at=minbar] :is(#bar,#pl,#foot,#ci
 #sura .ytb a.lnk{color:var(--gold2)}#hbL .ytb a.lnk{display:inline;min-height:0;padding:0;border:0;background:none}#sura .lis .btn{margin:4px 2px}
 #nD .fg{text-align:center}.fg img{width:100%;max-width:640px;border-radius:10px;background:#fff}.mnj .drs{padding:0 14px 16px}
 #nD .tb{width:100%;border-collapse:collapse;margin:18px 0;font-family:var(--serif);font-size:calc(19px*var(--z,1));line-height:1.7}.tb td,.tb th{border:1px solid #b8914a;padding:7px 9px;text-align:center}.tb th{background:#e9d5a3;color:#3b2a08}
+
+/* ألوان الزيارات والأدعية (alwan.js) */
+#hT .al-f{--c:#8a5a00;--b:#fbe7ae;--t:#4a3200}#hT .al-r{--c:#5a6f97;--b:#e6ecf6;--t:#27344e}#hT .al-d{--c:#2f7a47;--b:#e0f0e1;--t:#173f25}#hT .al-z{--c:#9c2f3a;--b:#fffdf8;--t:#1d1608}
+[data-bg=d] #hT .al-f{--c:#e0b24a;--b:#3a2f12;--t:#f6e6bb}[data-bg=d] #hT .al-r{--c:#8fa6d6;--b:#1b2844;--t:#cfdaf0}[data-bg=d] #hT .al-d{--c:#6fc389;--b:#15321f;--t:#cdeed6}[data-bg=d] #hT .al-z{--c:#e08a92;--b:#0d1526;--t:#f3ecdc}
+#hT .al{margin:0 0 8px;padding:8px 14px;border-inline-start:5px solid var(--c);border-radius:8px;background:var(--b);color:var(--t)}
+#hT .al-r,#hT .al-d{line-height:1.8}
+#hT .al0:is(.al-r,.al-d)::before{content:"الرواية والتمهيد";display:block;font:600 15px/1.7 var(--sans);color:var(--c)}#hT .al0.al-d::before{content:"ماذا تفعل"}
+#hT .al.on{margin-inline:0;padding:8px 14px;box-shadow:0 0 0 2px var(--c)}
+#hT .alB,#hT .alH{margin:22px 0 10px;text-align:center;font:700 clamp(19px,2.2vw,23px)/1.5 var(--serif);color:#8f2632}
+#hT .alB{padding:9px 14px;border-radius:12px;background:#8f2632;color:#fff;font-size:clamp(22px,2.8vw,28px)}[data-bg=d] #hT .alH{color:#e9a3a9}
+.alK{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 16px}.alK span{padding:4px 11px;border:1px solid var(--c);border-radius:9px;background:var(--b);color:var(--t);font:600 15px/1.6 var(--sans)}
+.alF{display:grid;gap:4px;margin:0 0 18px;padding:12px 16px;border:2px solid var(--c);border-radius:14px;background:var(--b);color:var(--t)}.alF b{text-align:center;font:700 22px/1.5 var(--serif);color:var(--c)}[data-bg=l] .alF b{color:#7a4f00}.alF q{quotes:none;font:clamp(20px,1.9vw,23px)/1.9 "Amiri",serif}.alF a{justify-self:end;min-height:34px;font:600 15px/2.2 var(--sans);color:var(--t);text-decoration:underline}

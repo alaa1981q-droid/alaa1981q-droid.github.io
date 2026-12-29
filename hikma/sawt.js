@@ -38,7 +38,7 @@ window.SAWT = (() => {
   function page(W) {
     const d = DU.find((x) => x[2] === location.hash); if (!d) return;
     const e = W.querySelector("p.on") || W.querySelector("h3").nextElementSibling, B = document.createElement("div"); B.className = "lis";
-    B.innerHTML = `<button class="btn gold">استمع ${MK}</button><small>قد يختلف لفظ القراءة قليلًا عن النص المكتوب هنا.</small>`; B.firstChild.onclick = () => play(B, d[1], d[0], MK); e.before(B);
+    B.innerHTML = `<button class="btn gold">استمع ${MK}</button><small>قد يختلف لفظ القراءة قليلًا عن النص المكتوب هنا.</small>`; B.firstChild.onclick = () => play(B, d[1], d[0], MK); (e.previousElementSibling.matches("h4") ? e.previousElementSibling : e).before(B);
   }
   // صفحة الأدعية: قائمة المسموع
   const duas = () => `<details class="mnj" id="duS"><summary>أدعية وزيارات مسموعة<small>${MK}</small></summary><div class="du">${DU.map((x, i) => x[2] ? `<a href="${x[2]}">${x[0]}</a>` : `<button data-du="${i}">${x[0]}</button>`).join("")}</div></details>`;
