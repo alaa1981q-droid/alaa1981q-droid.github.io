@@ -439,3 +439,4 @@ body[data-at=minbar]{overflow:hidden}body[data-at=minbar] :is(#bar,#pl,#foot,#ci
 .lis small{display:block;margin-top:4px;opacity:.75}
 #hbL [data-mq] small,[data-mq] small{font-size:.8em;margin:0;color:inherit}[data-mq]{flex-direction:column;gap:0}.mjb .lis,#hbL .lis,#hT .lis{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}#hT .lis>small{flex-basis:100%;text-align:center;margin:0}#hbL>.lis,#hbL>.ytb{grid-column:1/-1}
 #sura .ytb a.lnk{color:var(--gold2)}#hbL .ytb a.lnk{display:inline;min-height:0;padding:0;border:0;background:none}#sura .lis .btn{margin:4px 2px}
+#nD .fg{text-align:center}.fg img{width:100%;max-width:640px;border-radius:10px;background:#fff}.mnj .drs{padding:0 14px 16px}
