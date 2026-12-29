@@ -203,11 +203,11 @@
     const u = $("#kalI").src, save = () => { const a = document.createElement("a"); a.href = u; a.download = "kalimat-alshaykh.jpg"; a.click(); };
     try { const f = new File([await (await fetch(u)).blob()], "kalimat-alshaykh.jpg", { type: "image/jpeg" }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: "كلمة الشيخ" }); else save(); } catch (e) { if (e.name !== "AbortError") save(); }
   };
-  // داخل التطبيق: زر «تحديث» في الشريط العلوي بدل زر التنزيل، وفحص تلقائي عند الرجوع إلى التطبيق (الشيخ: «شنو ينزل بالرابط ينزل عندي»)
+  // داخل التطبيق: زر «تحديث» في آخر الواجهة بدل زر التنزيل، وفحص تلقائي عند الرجوع إلى التطبيق (الشيخ: «شنو ينزل بالرابط ينزل عندي»)
   if (window.HikmaApp) {
     $("#appB").remove(); $("#appM").remove();
     const mine = V.replace(/\D/g, ""); let tm = 0;
-    $("#mnB").insertAdjacentHTML("beforebegin", '<button type="button" id="upB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M19.500 10A8 8 0 0 0 5.500 7.500M4.500 14a8 8 0 0 0 14 2.500"/></svg><span>تحديث</span></button><p id="upM" role="status" hidden></p>');
+    $("#foot [data-khatm]").insertAdjacentHTML("beforebegin", '<button type="button" id="upB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M19.500 10A8 8 0 0 0 5.500 7.500M4.500 14a8 8 0 0 0 14 2.500"/></svg><span>تحديث</span></button><p id="upM" role="status" hidden></p>');
     // رقم آخر إصدار من ملف خارج مجلد المكتبة، فلا تأتي نسخته المخزونة في الهاتف أبدًا. kitab.js يكتبه
     const last = async () => { const c = new AbortController(); setTimeout(() => c.abort(), 12e3); const r = await fetch("/hikma-v.txt?c=" + Date.now(), { cache: "no-store", signal: c.signal }), t = (await r.text()).trim(); if (!r.ok || !/^\d+$/.test(t)) throw 0; return t; };
     const bring = window.HKFULL; // في index.html: ينزّل الإصدار كاملًا ويتأكد من كل ملف
