@@ -11,11 +11,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #al{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:#22304a;color:#fff;font:600 19px/1.6 "Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;padding:max(18px,env(safe-area-inset-top)) 16px 40px;text-align:center}
 #al button{font:inherit;border:0;border-radius:14px;padding:12px 22px;background:#d9cdb8;color:#22304a;cursor:pointer;min-height:48px}
 #al h1{font-size:26px;margin-bottom:12px}#al p{margin:10px 0 18px;font-weight:400;font-size:16px}
-#ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}#ph figure{background:#ffffff14;border-radius:18px;overflow:hidden}#ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+#ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}#ph figure{background:#ffffff14;border-radius:18px;overflow:hidden}#ph video{width:100%;aspect-ratio:4/3;object-fit:contain;background:#000;display:block}#ph p{margin:10px 0 0}#ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 #ph div{display:flex;gap:10px;padding:12px}#ph div button{flex:1;padding:10px}#ph .x{background:#ffffff22;color:#fff}
 </style></head><body><canvas id="c"></canvas>
-<button id="go">فارة للقطة<span>ابدأ</span><small id="say">خلّي الجهاز بالگاع وعلّي الصوت.<br>الكاميرا تصوّر القطة من تضرب الفارة، والصور تبقى بجهازك بس.<br>حتى تشوف الصور: خلّي إصبعك 2 ثانية على الزاوية فوگ باليمين.<br>بالحاسبة: الكيبورد ينقفل وقت اللعب، وتطلع بضغطة طويلة على زر Esc.</small></button>
-<div id="al" hidden><h1>📸 صور قطتك</h1><button id="more">▶️ كمّل اللعب</button><p id="none"></p><div id="ph"></div></div>
+<button id="go">فارة للقطة<span>ابدأ</span><small id="say">خلّي الجهاز بالگاع وعلّي الصوت.<br>الكاميرا تسجّل فيديو للقطة طول اللعب، وتصوّرها من تضرب الفارة. كلها تبقى بجهازك بس.<br>حتى تشوف الفيديو والصور: خلّي إصبعك 2 ثانية على الزاوية فوگ باليمين.<br>بالحاسبة: الكيبورد ينقفل وقت اللعب، وتطلع بضغطة طويلة على زر Esc.</small></button>
+<div id="al" hidden><h1>📸 فيديو وصور قطتك</h1><button id="more">▶️ كمّل اللعب</button><p id="none"></p><div id="ph"></div></div>
 <video id="v" playsinline muted style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none"></video>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),go=document.getElementById('go');
@@ -113,22 +113,38 @@ addEventListener('beforeunload',e=>{if(on)e.preventDefault()});
 // ---- camera: two shots at every hit, kept in this browser only (IndexedDB), newest 40 ----
 const $=i=>document.getElementById(i),v=$('v');let cam=null,camOk=null,lastShot=0,dbp;
 async function camera(){if(cam&&cam.getVideoTracks()[0].readyState==='live')return;
-  try{cam=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}}});v.srcObject=cam;await v.play();camOk=true}catch{cam=null;camOk=false}}
+  try{cam=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}}});v.srcObject=cam;await v.play();camOk=true;if(on)recStart()}catch{cam=null;camOk=false}}
 function camOff(){if(cam)cam.getTracks().forEach(t=>t.stop());cam=null;v.srcObject=null}
-const db=()=>dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open('qitta',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph',{autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=no}));
-const tx=async(mode,f)=>{const t=(await db()).transaction('ph',mode),q=f(t.objectStore('ph'));return new Promise((ok,no)=>{t.oncomplete=()=>ok(q&&q.result);t.onerror=no})};
+const db=()=>dbp||(dbp=new Promise((ok,no)=>{const q=indexedDB.open('qitta',2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('ph'))d.createObjectStore('ph',{autoIncrement:true});d.createObjectStore('vc')};q.onsuccess=()=>ok(q.result);q.onerror=no}));
+const tx=async(mode,f,st='ph')=>{const t=(await db()).transaction(st,mode),q=f(t.objectStore(st));return new Promise((ok,no)=>{t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=no})};
 function shoot(){if(!cam||!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
   c.toBlob(async b=>{if(!b)return;try{await tx('readwrite',o=>o.add(b));const k=await tx('readonly',o=>o.getAllKeys());if(k.length>40)await tx('readwrite',o=>{k.slice(0,k.length-40).forEach(x=>o.delete(x))})}catch{}},'image/jpeg',.9)}
 function snap(){const n=Date.now();if(n-lastShot<1200)return;lastShot=n;shoot();setTimeout(shoot,350)}
+// ---- video of the whole game: written to IndexedDB every 2 s (keys [start time, piece]), so nothing is lost if the cat closes the page; newest 5 kept ----
+let rec=null,recDone=Promise.resolve(),full=false;
+const vidRange=id=>IDBKeyRange.bound([id],[id,Infinity]),vidIds=K=>[...new Set(K.map(k=>k[0]))];
+function recStart(){if(!cam||!window.MediaRecorder||rec&&rec.state!=='inactive')return;
+  const type=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),id=Date.now();let n=0,w=Promise.resolve(),q;
+  try{q=new MediaRecorder(cam,{mimeType:type,videoBitsPerSecond:2e6,videoKeyFrameIntervalDuration:1000})}catch{return}
+  rec=q;full=false;
+  q.ondataavailable=e=>{if(!e.data.size)return;const k=[id,n++];w=w.then(()=>full||tx('readwrite',o=>o.put(e.data,k),'vc')).catch(()=>{full=true;if(q.state!=='inactive')q.stop()})};
+  recDone=new Promise(ok=>q.onstop=()=>w.then(ok));
+  q.addEventListener('stop',()=>{if(on&&!full&&n)setTimeout(()=>{if(on&&cam&&cam.getVideoTracks()[0].readyState==='live')recStart()},300)});   // e.g. the phone was turned
+  q.start(2000);
+  tx('readonly',o=>o.getAllKeys(),'vc').then(K=>vidIds(K).filter(x=>x!==id).slice(0,-4).forEach(x=>tx('readwrite',o=>o.delete(vidRange(x)),'vc'))).catch(()=>{})}
+async function recStop(){if(rec&&rec.state!=='inactive')rec.stop();await Promise.race([recDone,new Promise(r=>setTimeout(r,4000))])}
 let urls=[];
-async function album(){on=false;camOff();freeKeys();$('al').hidden=false;$('al').scrollTop=0;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});await new Promise(r=>setTimeout(r,400));
-  urls.forEach(URL.revokeObjectURL);urls=[];const K=await tx('readonly',o=>o.getAllKeys()),B=await tx('readonly',o=>o.getAll());$('ph').replaceChildren();
-  const say=n=>$('none').textContent=n?'احفظ اللي تعجبك. تبقى هنا آخر 40 صورة.':camOk===false?'الكاميرا ما اشتغلت. اسمح إلها من إعدادات المتصفح وجرّب مرة ثانية.':'بعد ماكو صور. تطلع هنا من تضرب القطة الفارة.';let left=K.length;say(left);
-  for(let i=K.length-1;i>=0;i--){const u=URL.createObjectURL(B[i]);urls.push(u);const f=document.createElement('figure');f.innerHTML='<img alt="صورة القطة"><div><button class="s">⬇️ احفظ</button><button class="x">🗑️ امسح</button></div>';f.querySelector('img').src=u;
-    f.querySelector('.s').onclick=async()=>{const file=new File([B[i]],'qitta-'+K[i]+'.jpg',{type:'image/jpeg'});
+async function album(){on=false;const saved=recStop();camOff();freeKeys();$('al').hidden=false;$('al').scrollTop=0;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});await Promise.all([saved,new Promise(r=>setTimeout(r,400))]);if(on)return;
+  urls.forEach(URL.revokeObjectURL);urls=[];const K=await tx('readonly',o=>o.getAllKeys()),B=await tx('readonly',o=>o.getAll()),VK=await tx('readonly',o=>o.getAllKeys(),'vc'),VB=await tx('readonly',o=>o.getAll(),'vc');$('ph').replaceChildren();
+  const say=n=>$('none').textContent=full?'ذاكرة الجهاز امتلت، فالتسجيل وگف. احفظ الفيديوهات وامسحها من هنا.':n?'احفظ اللي يعجبك. تبقى هنا آخر 5 فيديوهات و40 صورة.':camOk===false?'الكاميرا ما اشتغلت. اسمح إلها من إعدادات المتصفح وجرّب مرة ثانية.':'بعد ماكو شي. الفيديو يطلع هنا بعد اللعب، والصور من تضرب القطة الفارة.';const V=vidIds(VK).reverse();let left=K.length+V.length;say(left);
+  const card=(blob,name,html,del)=>{const u=URL.createObjectURL(blob);urls.push(u);const f=document.createElement('figure');f.innerHTML=html+'<div><button class="s">⬇️ احفظ</button><button class="x">🗑️ امسح</button></div>';f.firstElementChild.src=u;
+    f.querySelector('.s').onclick=async()=>{const file=new File([blob],name,{type:blob.type});
       if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
-      const l=document.createElement('a');l.href=u;l.download=file.name;l.click()};
-    f.querySelector('.x').onclick=async()=>{await tx('readwrite',o=>o.delete(K[i]));f.remove();say(--left)};$('ph').append(f)}}
+      const l=document.createElement('a');l.href=u;l.download=name;l.click()};
+    f.querySelector('.x').onclick=async()=>{await del();f.remove();full=false;say(--left)};$('ph').append(f)};
+  for(const id of V){const parts=VB.filter((_,i)=>VK[i][0]===id),type=parts[0].type.split(';')[0]||'video/mp4',d=new Date(id);
+    card(new Blob(parts,{type}),'qitta-'+id+(type.includes('webm')?'.webm':'.mp4'),'<video controls playsinline preload="metadata"></video><p>🎬 '+d.getDate()+'/'+(d.getMonth()+1)+' الساعة '+(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')+'</p>',()=>tx('readwrite',o=>o.delete(vidRange(id)),'vc'))}
+  for(let i=K.length-1;i>=0;i--)card(B[i],'qitta-'+K[i]+'.jpg','<img alt="صورة القطة">',()=>tx('readwrite',o=>o.delete(K[i])))}
 // the owner's way out: hold the top-right corner for 2 seconds (a paw never stays that long), or leave full screen
 let hold;addEventListener('pointerdown',e=>{if(on&&e.clientX>innerWidth-80&&e.clientY<80){clearTimeout(hold);hold=setTimeout(()=>on&&album(),2000)}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,()=>clearTimeout(hold));
@@ -141,6 +157,6 @@ document.addEventListener('visibilitychange',()=>{if(on&&!document.hidden){awake
 async function start(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const first=camOk===null;await camera();awake();
   let full=true;const el=document.documentElement;if(el.requestFullscreen&&!document.fullscreenElement)try{await el.requestFullscreen({navigationUI:'hide'})}catch{full=false}
   if(first&&!full){$('say').textContent=camOk?'الكاميرا جاهزة ✓ اضغط ابدأ':'بلا كاميرا. اضغط ابدأ والفارة تشتغل عادي';return}   // the permission question used up the tap; one more opens full screen
-  lockKeys();if(document.activeElement)document.activeElement.blur();go.hidden=$('al').hidden=true;size();m.st='hide';m.t=.3;on=true;last=performance.now();requestAnimationFrame(loop)}
+  lockKeys();if(document.activeElement)document.activeElement.blur();go.hidden=$('al').hidden=true;size();m.st='hide';m.t=.3;on=true;recStart();last=performance.now();requestAnimationFrame(loop)}
 go.onclick=start;$('more').onclick=start;
 </script></body></html>
