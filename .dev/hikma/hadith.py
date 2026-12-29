@@ -101,7 +101,7 @@ def parse(k,s,bare):
     for l,t,Q in reversed(out):
         for q in reversed(Q):
             if q[1]: nxt=q[1][0]
-            q.append(nxt or ((0,0) if k in('isaghuji','sullam') else (1,1)))
+            q.append(nxt or ((0,0) if k in('isaghuji','sullam','ashura','arbain') else (1,1)))
     NM={('faqih',1):'أبواب الطهارة',('tahdhib',0):'أبواب الطهارة',('tahdhib',1):'تتمة أبواب الصلاة'};R=[];c=0
     for i,x in enumerate(out): # كتاب بلا عنوان في الأصل: يأخذ عنوان أول باب فيه
         if k=='kafi' and x[0]==1: x[1]=re.sub(' من كتاب الكافي.*','',x[1])
@@ -149,7 +149,9 @@ def parse(k,s,bare):
     d1=src-got;return k,len([x for x in I if x[0]==1]),len([x for x in I if x[0]]),fn,U,sum(d1.values()),sum((got-src).values()),sum(src.values()),d1.most_common(12)
 def run(K,full):
     os.makedirs(D,exist_ok=True)
-    with Pool(4) as p: R=p.map(book,K,chunksize=1)
+    if os.name=='nt': R=[book(k) for k in K] # ويندوز لا ينقل SRC وPUB إلى العمليات الأخرى
+    else:
+        with Pool(4) as p: R=p.map(book,K,chunksize=1)
     base={};N=0;post={}
     for k,a,b,fn,U,l,g,t,mc in R:
         print(k,'كتب',a,'أقسام',b,'ملفات',fn,'فقرات',len(U),'كلمات',t,'مفقود',l,'زائد',g,mc)

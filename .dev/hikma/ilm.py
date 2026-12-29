@@ -40,6 +40,7 @@ B={
 'makarim':('0548IbnHasanTabarsi.MakarimAkhlaq.Shia001340',[(1,f'الباب {OR}|مقدمة المؤلف'),(2,f'الفصل {OR}')],0,0),
 'jamic':('1209MuhammadMahdiNaraqi.JamicSacadat.Shia004042Vols',[(1,f'(?:الباب|المقام) {OR}|بسم الله الرحمن الرحيم مقدمة'),(2,r'فصل|وصل|\(?(?:تتميم|تذنيب|تنبيه)')],0,'# هذا آخر ما كتبه المصنف')}
 B.update({'nassar':('Nassariyyat',[],0,0),'anwar':('AnwarMukhtar',[],0,0),'abuhubb':('AbuHubb',[],0,0),'muthir':('MuthirAhzan',[],0,0)}) # النعي والمراثي، من nai.py
+B.update({'ashura':('',[],0,0),'arbain':('',[],0,0)}) # المقتلان، من maqtal.py: يُجمعان من كتب المكتبة المنشورة نفسها
 POEM=('nassar','anwar','abuhubb')
 SA=('muthir','nassar','anwar','abuhubb','sira','shamail','yacqubi','luhuf','tahdhibakh','adab')
 DU=('sahifa','kafcami','iqbal','mazar','adhkar')
@@ -185,9 +186,10 @@ def prep(k):
     i=next(i for i,x in enumerate(out) if not re.fullmatch('# '+PG,x));return '\n'.join(out[i:])
 if __name__=='__main__':
     K=sys.argv[2:] or list(B)
-    has=lambda k:any(not x.endswith('.yml') for x in glob.glob(f'{O}/*/data/*/*/{B[k][0]}*'))
+    import maqtal;MQ=('ashura','arbain')
+    has=lambda k:k in MQ or any(not x.endswith('.yml') for x in glob.glob(f'{O}/*/data/*/*/{B[k][0]}*'))
     if len(K)==len(B): H.PUB={k for k in K if not has(k)};assert all(os.path.exists(f'{H.D}/{k}.json') for k in H.PUB) # المصدر غائب: يبقى كما نُشر
-    H.SRC.update({k:prep(k) for k in K if k not in H.PUB});H.B={k:0 for k in B};H.run(K,len(K)==len(B))
+    H.SRC.update({k:maqtal.src(k) if k in MQ else prep(k) for k in K if k not in H.PUB});H.B={k:0 for k in B};H.run(K,len(K)==len(B))
     # أشهر الأدعية والزيارات: رابط أول فقرة فيها النص المميز، بشرط العنوان
     import json
     A=[['أدعية مشهورة',[('دعاء كميل','kafcami','دعاء كميل',''),('الجوشن الكبير','kafcami','دعاء الجوشن الكبير',''),('دعاء أبي حمزة الثمالي','kafcami','دعاء السحر دعاء أبي حمزة',''),('دعاء الافتتاح','kafcami','دعاء الافتتاح','أفتتح الثناء'),('دعاء السمات','kafcami','','بدعاء السمات آخر ساعة'),('دعاء المشلول','kafcami','دعاء المشلول',''),('دعاء المجير','kafcami','دعاء المجير',''),('دعاء العهد','kafcami','دعاء العهد',''),('دعاء الندبة','mazar','الدعاء للندبة',''),('دعاء الحسين يوم عرفة','iqbal','','ليس لقضائه دافع'),('المناجاة الشعبانية','iqbal','مروي عن ابن خالويه',''),('مكارم الأخلاق','sahifa','مكارم الاخلاق',''),('الجوشن الصغير','bihar','','إلهي كم من عدو انتضى علي سيف عداوته'),('دعاء يستشير','kafcami','','المدبر بلا وزير ولا خلق')]],

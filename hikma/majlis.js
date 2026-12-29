@@ -63,24 +63,34 @@
   const undo = (was, t) => { note("", 0, `${t} <button class="btn" data-undo>تراجع</button>`); clearTimeout(nt); nt = setTimeout(() => (NT.hidden = true), 12000); NT.querySelector("[data-undo]").onclick = () => { const h = page.slice(7); D = clean(JSON.parse(was)); save(); if (page) { if (h.length > 3 && !get(h) && page.startsWith("majlis-") && page !== "majlis-jadwal" && page !== "majlis-sijil") location.hash = "majlis"; else draw(); } setTimeout(() => note("رجع كل شيء كما كان."), 60); }; };
   const G = document.createElement("dialog"); G.id = "mjA"; document.body.append(G); let X = null, last = "";
   // كتب النعي داخل «مجلسي»: القصيدة منها تنزل في قسم «النعي» رأسًا، وكتابا المقتل لقسم «المصيبة»
-  const NB = [["nassar", "النصاريات"], ["abuhubb", "مراثي أبو الحب"], ["anwar", "الأنوار القدسية"]], MB = [["muthir", "مثير الأحزان"], ["luhuf", "اللهوف"]], isN = (h) => /^#h-(?:nassar|anwar|abuhubb)-/.test(h || "");
+  const NB = [["nassar", "النصاريات"], ["abuhubb", "مراثي أبو الحب"], ["anwar", "الأنوار القدسية"]], MB = [["ashura", "المقتل يوم عاشوراء"], ["arbain", "مقتل الأربعين"], ["muthir", "مثير الأحزان"], ["luhuf", "اللهوف"]], isN = (h) => /^#h-(?:nassar|anwar|abuhubb)-/.test(h || ""), isQ = (h) => /^#h-(?:ashura|arbain)-/.test(h || "");
   const bks = (B) => `<div class="acts nbk">${B.map(([k, n]) => `<a class="btn" href="#hb-${k}">${n}</a>`).join("")}</div>`;
   const tgt = () => get(last) || [...D.m].sort((a, b) => b.u - a.u)[0];
   const secOf = (m, n) => { let s = m.s.find((y) => y.n === n); if (!s) { s = { n, i: [] }; const j = n === "النعي" ? m.s.findIndex((y) => y.n === "المصيبة") : -1; j < 0 ? m.s.push(s) : m.s.splice(j + 1, 0, s); } return s; };
   function direct(x) {
-    const was = JSON.stringify(D), m = tgt(), s = secOf(m, "النعي"), go = `<a href="#majlis-${m.id}">افتح المجلس</a>`; last = m.id; getSelection().removeAllRanges();
-    if (s.i.some((y) => y.x === x.t)) { D = clean(JSON.parse(was)); return note("", 0, `هذه الأبيات موجودة في «${esc(m.t)}» من قبل. ${go}`); }
-    s.i.push({ x: x.t, s: x.s, h: x.h, q: 0 }); if (touch(m)) undo(was, `نزل في «${esc(m.t)}»، قسم النعي. ${go}`); else D = clean(JSON.parse(was));
+    const was = JSON.stringify(D), m = tgt(), n = isQ(x.h) ? "المصيبة" : "النعي", s = secOf(m, n), go = `<a href="#majlis-${m.id}">افتح المجلس</a>`; last = m.id; getSelection().removeAllRanges();
+    if (s.i.some((y) => y.x === x.t)) { D = clean(JSON.parse(was)); return note("", 0, `${isQ(x.h) ? "هذا النص موجود" : "هذه الأبيات موجودة"} في «${esc(m.t)}» من قبل. ${go}`); }
+    s.i.push({ x: x.t, s: x.s, h: x.h, q: 0 }); if (touch(m)) undo(was, `نزل في «${esc(m.t)}»، قسم ${n}. ${go}`); else D = clean(JSON.parse(was));
   }
-  // في صفحة القصيدة: يلمس الخطيب الأبيات، أو يأخذ القصيدة كاملة
+  // المقتل كاملًا: كل مشهد نص مستقل في «المصيبة» مع مصدره، بترتيبه. الموجود لا يتكرر
+  const cut = (T) => ({ t: T.filter((x) => !x.startsWith("المصدر: ")).join("\n"), s: (T.find((x) => x.startsWith("المصدر: ")) || "").slice(8) });
+  async function whole(k) {
+    let I, F; try { I = (await HADITH.get(`../ilm/${k}.json`)).map((x, i) => [x, i]).filter(([x]) => x[4] >= 0); F = await Promise.all([...new Set(I.map(([x]) => x[4]))].map((n) => HADITH.get(`../ilm/${k}/${n}.json`))); } catch (e) { return note("تعذّر التحميل. تأكد من الإنترنت ثم حاول من جديد.", 1); }
+    const was = JSON.stringify(D), b = MB.find((x) => x[0] === k)[1], m = tgt() || make(b), s = secOf(m, "المصيبة"), go = `<a href="#majlis-${m.id}">افتح المجلس</a>`; last = m.id;
+    const L = I.map(([x, i]) => { const p = cut(F[x[4]][x[5]].filter((y) => typeof y === "string")); return { x: p.t, s: `${b}، ${x[1]}. ${p.s}`.slice(0, 300), h: `#h-${k}-${i}`, q: 0 }; }), mine = (y) => L.some((z) => z.x === y.x), at = s.i.findIndex(mine), c = L.filter((z) => !s.i.some((y) => y.x === z.x)).length;
+    if (!c) { D = clean(JSON.parse(was)); return note("", 0, `«${b}» كله موجود في «${esc(m.t)}» من قبل. ${go}`); }
+    s.i = s.i.filter((y) => !mine(y)); s.i.splice(at < 0 ? s.i.length : at, 0, ...L);
+    if (touch(m)) undo(was, `نزل في «${esc(m.t)}»، قسم المصيبة: ${N(c, ["مشهد واحد", "مشهدان", "مشاهد", "مشهدًا"])}. ${go}`); else D = clean(JSON.parse(was));
+  }
+  // في صفحة القصيدة أو المشهد: يلمس الخطيب الأبيات، أو يأخذ القصيدة كاملة
   function naiBar() {
-    const W = $("#hT"); if (!isN(location.hash)) return; const E = document.createElement("div"); E.id = "naiB"; W.append(E); W.classList.add("nai");
-    const V = () => [...W.querySelectorAll("p:not(.pg):not(.wait)")], K = () => V().filter((p) => p.classList.contains("pk"));
-    const paint = () => { const n = K().length, m = tgt(); E.innerHTML = `<small>${n ? "" : "المس الأبيات التي تريدها، أو خذ القصيدة كاملة. "}${m ? `إلى «${esc(m.t)}»، قسم النعي` : "إلى مجلس جديد"}</small><div class="acts"><button class="btn gold" data-n="go">${n ? `أضف ${N(n, ["بيتًا واحدًا", "بيتين", "أبيات", "بيتًا"])} إلى مجلسي` : "القصيدة كاملة إلى مجلسي"}</button>${n ? '<button class="btn" data-n="no">ألغِ الاختيار</button>' : ""}${D.m.length > 1 ? '<button class="btn" data-n="other">مجلس آخر</button>' : ""}</div>`; };
-    const pick = () => { const k = K(), L = k.length ? k : V(), h = W.querySelector("h2").textContent, H = W.querySelector("h3").textContent; let g = L[0]; while (g && g.className !== "pg") g = g.previousElementSibling; const pg = g ? "، ص " + g.textContent.replace(/\D*([٠-٩]+).*/, "$1") : (H.match(/، ص [٠-٩]+/) || [""])[0]; return { t: L.map((p) => p.textContent).join("\n"), s: `${H.split("، ")[0]}، ${h}${pg}`, h: location.hash.split("-").slice(0, 3).join("-") + (k.length ? "-" + V().indexOf(L[0]) : ""), q: 0 }; };
+    const W = $("#hT"); const Q = isQ(location.hash); if (!Q && !isN(location.hash)) return; const E = document.createElement("div"); E.id = "naiB"; W.append(E); W.classList.add("nai"); if (Q) W.querySelectorAll("p").forEach((p) => p.textContent.startsWith("المصدر: ") && p.classList.add("src"));
+    const V = () => [...W.querySelectorAll("p:not(.pg):not(.wait):not(.src)")], K = () => V().filter((p) => p.classList.contains("pk"));
+    const paint = () => { const n = K().length, m = tgt(); E.innerHTML = `<small>${n ? "" : Q ? "المس الفقرات التي تريدها، أو خذ المشهد أو المقتل كله. " : "المس الأبيات التي تريدها، أو خذ القصيدة كاملة. "}${m ? `إلى «${esc(m.t)}»، قسم ${Q ? "المصيبة" : "النعي"}` : "إلى مجلس جديد"}</small><div class="acts"><button class="btn gold" data-n="go">${n ? `أضف ${N(n, Q ? ["فقرة واحدة", "فقرتين", "فقرات", "فقرة"] : ["بيتًا واحدًا", "بيتين", "أبيات", "بيتًا"])} إلى مجلسي` : Q ? "المشهد إلى مجلسي" : "القصيدة كاملة إلى مجلسي"}</button>${Q && !n ? '<button class="btn" data-n="all">المقتل كله</button>' : ""}${n ? '<button class="btn" data-n="no">ألغِ الاختيار</button>' : ""}${D.m.length > 1 ? '<button class="btn" data-n="other">مجلس آخر</button>' : ""}</div>`; };
+    const pick = () => { const k = K(), L = k.length ? k : V(), h = W.querySelector("h2").textContent, H = W.querySelector("h3").textContent; let g = L[0]; while (g && g.className !== "pg") g = g.previousElementSibling; const pg = g ? "، ص " + g.textContent.replace(/\D*([٠-٩]+).*/, "$1") : (H.match(/، ص [٠-٩]+/) || [""])[0]; return { t: L.map((p) => p.textContent).join("\n"), s: `${H.split("، ")[0]}، ${h}${Q ? ". " + W.querySelector(".src").textContent.slice(8) : pg}`.slice(0, 300), h: location.hash.split("-").slice(0, 3).join("-") + (k.length ? "-" + V().indexOf(L[0]) : ""), q: 0 }; };
     const clear = () => { K().forEach((p) => p.classList.remove("pk")); paint(); };
     W.onclick = (e) => {
-      if (!E.isConnected) return; const p = e.target.closest("#hT > p:not(.pg)"), b = e.target.closest("[data-n]"); if (b) { const n = b.dataset.n; if (n === "no") return clear(); const x = pick(); if (n === "other") return choose(x, 1); choose(x); return clear(); }
+      if (!E.isConnected) return; const p = e.target.closest("#hT > p:not(.pg):not(.src)"), b = e.target.closest("[data-n]"); if (b) { const n = b.dataset.n; if (n === "no") return clear(); if (n === "all") return whole(location.hash.split("-")[1]); const x = pick(); if (n === "other") return choose(x, 1); choose(x); return clear(); }
       if (p && !document.body.classList.contains("mnon") && String(getSelection()).trim().length < 2) { p.classList.toggle("pk"); paint(); }
     }; paint();
   }
@@ -92,8 +102,8 @@
     if (touch(m)) { open = m.s.indexOf(s); keep(); undo(was, `نزل في قسم النعي: ${esc(NAI[j].t)}.`); } else D = clean(JSON.parse(was));
   }
   function choose(x, ask) {
-    if (!x || !x.t) return note("اختر آية أو نصًا أولًا.", 1); if (isN(x.h) && D.m.length && !ask) return direct(x); X = x; if (!get(last)) last = D.m[0] ? D.m[0].id : "";
-    const sug = x.q ? "الآية" : /^#h-(?:bukhari|muslim|abudawud|tirmidhi|nasai|majah|kafi|faqih|tahdhib|istibsar|bihar)/.test(x.h) ? "الرواية" : isN(x.h) ? "النعي" : /^#h-(?:muthir|luhuf)-/.test(x.h) ? "المصيبة" : "", list = () => { const m = get($("#mjAm") ? $("#mjAm").value : last), s = m ? m.s : SEC.map((n) => ({ n, i: [] })); $("#mjAs").innerHTML = s.map((y, i) => `<button class="btn${y.n === sug ? " gold" : ""}" data-s="${i}">${esc(y.n)}</button>`).join(""); };
+    if (!x || !x.t) return note("اختر آية أو نصًا أولًا.", 1); if ((isN(x.h) || isQ(x.h)) && D.m.length && !ask) return direct(x); X = x; if (!get(last)) last = D.m[0] ? D.m[0].id : "";
+    const sug = x.q ? "الآية" : /^#h-(?:bukhari|muslim|abudawud|tirmidhi|nasai|majah|kafi|faqih|tahdhib|istibsar|bihar)/.test(x.h) ? "الرواية" : isN(x.h) ? "النعي" : /^#h-(?:ashura|arbain|muthir|luhuf)-/.test(x.h) ? "المصيبة" : "", list = () => { const m = get($("#mjAm") ? $("#mjAm").value : last), s = m ? m.s : SEC.map((n) => ({ n, i: [] })); $("#mjAs").innerHTML = s.map((y, i) => `<button class="btn${y.n === sug ? " gold" : ""}" data-s="${i}">${esc(y.n)}</button>`).join(""); };
     G.innerHTML = `<div class="mh"><h3>أضفه إلى مجلسي</h3><button class="btn" data-x aria-label="أغلق">✕</button></div><blockquote${x.q ? ' class="mus"' : ""}>${esc(x.t.length > 260 ? x.t.slice(0, x.t.lastIndexOf(" ", 260)) + "…" : x.t)}</blockquote><small>${esc(x.s)}</small>
       <label><span>المجلس</span>${D.m.length ? `<select id="mjAm">${D.m.map((m) => `<option value="${m.id}"${m.id === last ? " selected" : ""}>${esc(m.t)}</option>`).join("")}<option value="">مجلس جديد…</option></select>` : ""}<input id="mjAn" maxlength="80" placeholder="اسم المجلس الجديد، مثل: ليلة ٧ محرم"${D.m.length ? " hidden" : ""} /></label>
       <p>اختر القسم، فيُضاف النص مع مصدره:</p><div class="op" id="mjAs"></div>`;
@@ -199,13 +209,13 @@
       ${n ? `<section class="mjn"><small>موعدك القادم</small><b>${esc(n.p || "بلا مكان")}</b><span>${line(n)}</span>${get(n.m) ? `<a class="btn" href="#majlis-${n.m}">${esc(get(n.m).t)}</a>` : ""}</section>` : ""}
       ${D.m.length ? `<div class="mjl">${[...D.m].sort((a, b) => b.u - a.u).map((m) => { const f = full(m).length, r = D.r.filter((x) => x.m === m.id).length; return `<div class="mjc"><a class="mjo" href="#majlis-${m.id}"><b>${esc(m.t)}</b><span>${m.k ? esc(m.k) + "، " : ""}${f ? N(f, ["قسم واحد جاهز", "قسمان جاهزان", "أقسام جاهزة", "قسمًا جاهزًا"]) : "لم يُكتب فيه شيء بعد"}${r ? `، قرأته ${N(r, ["مرة واحدة", "مرتين", "مرات", "مرة"])}` : ""}</span></a>${f ? `<a class="btn gold" href="#minbar-${m.id}">اصعد المنبر</a>` : ""}<button class="btn mjdel" data-a="hdel" data-i="${m.id}" aria-label="احذف المجلس: ${esc(m.t)}">${sure === m.id ? "اضغط مرة ثانية للحذف" : "احذف المجلس"}</button></div>`; }).join("")}</div>`
         : `<ol class="stp"><li>اضغط «مجلس جديد» واكتب اسمه، مثل: ليلة ٧ محرم.</li><li>افتح أي كتاب في المكتبة، وحدّد النص، ثم اضغط «أضفه إلى مجلسي».</li><li>وقت المجلس اضغط «اصعد المنبر».</li></ol>`}
-      <section class="mjb"><h3>كتب النعي والمقتل</h3><p>افتح القصيدة والمس أبياتها، ثم «أضف إلى مجلسي»، فتنزل في قسم النعي.</p>${bks([...NB, ...MB])}</section>
+      <section class="mjb"><h3>كتب النعي والمقتل</h3><p>افتح القصيدة أو المشهد، والمس ما تريده منه، ثم «أضف إلى مجلسي». تنزل القصيدة في قسم النعي، والمقتل في قسم المصيبة.</p>${bks([...NB, ...MB])}</section>
       <section class="mjb"><h3>نسخة احتياطية</h3><p>مجالسك محفوظة في هذا الجهاز وحده، وتزول إذا حُذف التطبيق أو مُسحت بيانات المتصفح. أرسل نسخة منها إلى نفسك بالواتساب.</p><div class="acts"><button class="btn gold" data-a="out"${D.m.length + D.r.length + D.b.length ? "" : " disabled"}>أرسل نسخة</button><button class="btn" data-a="in">استرجع نسخة</button></div><div id="mjI"></div></section>`;
   }
 
   const secs = (m) => m.s.map((s, j) => `<details class="mjs" data-j="${j}"${j === open ? " open" : ""}><summary><b>${esc(s.n)}</b><small>${s.i.length ? N(s.i.length, ["نص واحد", "نصان", "نصوص", "نصًا"]) : "فارغ"}</small></summary><div>
       ${s.i.map((i, k) => `<div class="mji">${i.q ? `<p class="mus">${esc(i.x)}</p>` : `<textarea data-f="x" data-k="${k}" rows="3" aria-label="النص">${esc(i.x)}</textarea>`}${i.s ? `<small>${i.h ? `<a href="${esc(i.h)}">${esc(i.s)}</a>` : esc(i.s)}</small>` : ""}<div class="acts"><button class="btn" data-a="up" data-k="${k}"${k ? "" : " disabled"}>قدّم</button><button class="btn" data-a="down" data-k="${k}"${k < s.i.length - 1 ? "" : " disabled"}>أخّر</button><button class="btn" data-a="idel" data-k="${k}">${sure === j + "-" + k ? "اضغط مرة ثانية للحذف" : "احذف هذا النص"}</button></div></div>`).join("")}
-      ${s.n === "النعي" ? `<p class="nbt">اختر قصيدة من كتب النعي، فتنزل هنا وحدها:</p>${bks(NB)}<button class="btn gold" data-a="auto">اختر لي نعيًا يناسب المصيبة</button>` : s.n === "المصيبة" ? `<p class="nbt">اختر من كتب المقتل:</p>${bks(MB)}` : ""}
+      ${s.n === "النعي" ? `<p class="nbt">اختر قصيدة من كتب النعي، فتنزل هنا وحدها:</p>${bks(NB)}<button class="btn gold" data-a="auto">اختر لي نعيًا يناسب المصيبة</button>` : s.n === "المصيبة" ? `<p class="nbt">اختر من كتب المقتل، فينزل المشهد هنا:</p>${bks(MB)}` : ""}
       <button class="btn gold" data-a="write">اكتب نصًا هنا</button>
       <div class="acts mjsm"><button class="btn" data-a="sup"${j ? "" : " disabled"}>ارفع القسم</button><button class="btn" data-a="sdown"${j < m.s.length - 1 ? "" : " disabled"}>أنزل القسم</button><button class="btn" data-a="sname">غيّر اسمه</button><button class="btn" data-a="sdel">${sure === "s" + j ? "اضغط مرة ثانية للحذف" : "احذف القسم"}</button></div><div class="mjx"></div></div></details>`).join("");
   function one(m) {
