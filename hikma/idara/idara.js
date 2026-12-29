@@ -21,7 +21,7 @@
       const r = await call({ a: "admin" });
       if (r.er) return r.er === "key" ? ($("#adm").hidden = $("#ph").hidden = true, document.body.classList.remove("isadm"), key("هذا الرابط لم يعد صالحًا. انسخ آخر رابط وصل إلى بريد المكتبة.")) : msg("تعذّر التحميل. اضغط «حدّث».");
       $("#kf").hidden = true;
-      B = r.b; C = (r.c || []).filter((m) => m.b !== "hijri"); draw(); day(); dl();
+      B = r.b; C = (r.c || []).filter((m) => m.b !== "hijri"); draw(); day(); dl(); msa();
       // رسالة تاريخ من زائر: تُحذف وحدها، حتى لا تحجب بريد الرسائل
       for (const m of r.c || []) if (m.b === "hijri" && m.st === "wait") call({ a: "msg", id: m.id, st: "no" }).catch(() => 0);
     } catch (e) { msg("تعذّر الاتصال. تأكد من الإنترنت ثم اضغط «حدّث»."); }
@@ -100,6 +100,21 @@
       const sum = (t) => L.filter((r) => t.test(r.tag_name)).reduce((n, r) => n + +((r.body || "").match(/<!-- n=(\d+) -->/) || [0, 0])[1] + r.assets.reduce((m, a) => m + a.download_count, 0), 0), k = sum(/^kutub-\d+$/);
       D.innerHTML = `<span>مرات تنزيل تطبيق المكتبة</span><b>${f(sum(/^hikma-app$/))}</b>${k ? `<span>ومرات تنزيل الكتب المرفوعة: ${f(k)}</span>` : ""}`;
     } catch (e) { D.innerHTML = "<span>تعذّر جلب عدد التنزيلات الآن. اضغط «حدّث» بعد قليل.</span>"; }
+  }
+  // مساحة الموقع من GitHub: مجموع أحجام الملفات المنشورة، والحد 1000 ميغابايت. المجلدات التي تبدأ بنقطة لا تُنشر. تُحسب كل ست ساعات
+  async function msa() {
+    const D = $("#msA"), f = (n) => Math.round(n).toLocaleString("ar-IQ", { useGrouping: false }), K = "hikma_msa", MAX = 1000; D.hidden = false;
+    try {
+      let o = null; try { o = JSON.parse(localStorage.getItem(K)); } catch (e) {}
+      if (!o || !(Date.now() - o.t < 216e5)) {
+        const T = await fetch("https://api.github.com/repos/alaa1981q-droid/alaa1981q-droid.github.io/git/trees/main?recursive=1").then((r) => { if (!r.ok) throw 0; return r.json(); });
+        if (T.truncated || !Array.isArray(T.tree)) throw 0;
+        const sum = (t) => T.tree.reduce((n, x) => n + (x.type === "blob" && t.test(x.path) ? x.size : 0), 0) / 1048576;
+        o = { t: Date.now(), a: sum(/^[^.]/), h: sum(/^hikma\//) }; localStorage.setItem(K, JSON.stringify(o));
+      }
+      const w = o.a >= 850 ? 2 : o.a >= 700 ? 1 : 0; D.className = "w" + w;
+      D.innerHTML = `<span>مساحة الموقع المستعملة</span><b>${f(o.a)} من ${f(MAX)} ميغابايت</b><progress max="${MAX}" value="${Math.round(o.a)}"></progress><span>${["المساحة بخير", "انتبه: المساحة بدأت تقلّ", "تنبيه: المساحة تكاد تنتهي"][w]}. الباقي ${f(Math.max(0, MAX - o.a))}، والمكتبة وحدها ${f(o.h)} ميغابايت.</span><span>الكتب التي يرفعها الناس لا تُحسب من هذه المساحة.</span>`;
+    } catch (e) { D.className = ""; D.innerHTML = "<span>تعذّر حساب المساحة الآن. اضغط «حدّث» بعد قليل.</span>"; }
   }
   document.querySelector("#tabs").onclick = (e) => { const t = e.target.dataset.t; if (t) { tab = t; draw(); } };
   $("#re").onclick = (e) => { e.preventDefault(); load(); };
