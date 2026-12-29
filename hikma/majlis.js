@@ -107,11 +107,11 @@
     G.innerHTML = `<div class="mh"><h3>أضفه إلى مجلسي</h3><button class="btn" data-x aria-label="أغلق">✕</button></div><blockquote${x.q ? ' class="mus"' : ""}>${esc(x.t.length > 260 ? x.t.slice(0, x.t.lastIndexOf(" ", 260)) + "…" : x.t)}</blockquote><small>${esc(x.s)}</small>
       <label><span>المجلس</span>${D.m.length ? `<select id="mjAm">${D.m.map((m) => `<option value="${m.id}"${m.id === last ? " selected" : ""}>${esc(m.t)}</option>`).join("")}<option value="">مجلس جديد…</option></select>` : ""}<input id="mjAn" maxlength="80" placeholder="اسم المجلس الجديد، مثل: ليلة ٧ محرم"${D.m.length ? " hidden" : ""} /></label>
       <p>اختر القسم، فيُضاف النص مع مصدره:</p><div class="op" id="mjAs"></div>`;
-    const v = x.q && /^#q-(\d+)-(\d+)$/.exec(x.h || ""); if (v) G.querySelector("small").insertAdjacentHTML("afterend", '<p class="cen"><button class="btn gold big" data-prep>حضّر لي مجلسًا كاملًا من هذه الآية</button></p>'), (X.v = [+v[1], +v[2]]);
+    const v = x.q && /^#q-(\d+)-(\d+)$/.exec(x.h || ""); if (v) G.querySelector("small").insertAdjacentHTML("afterend", '<p class="cen"><button class="btn gold big" data-prep>حضّر لي مجلسًا كاملًا من هذه الآية</button> <button class="btn" data-prep="more">أختار نصوصه بنفسي</button></p>'), (X.v = [+v[1], +v[2]]);
     G.className = ""; list(); if ($("#mjAm")) $("#mjAm").onchange = (e) => { $("#mjAn").hidden = !!e.target.value; list(); if (!e.target.value) $("#mjAn").focus(); }; if (!G.open) G.showModal();
   }
   G.onclick = (e) => {
-    if (e.target === G || e.target.closest("[data-x]")) return G.close(); if (e.target.closest("[data-prep]")) return prep(X.v, $("#mjAm") ? $("#mjAm").value : ""); const b = e.target.closest("[data-s]"); if (!b || !X) return;
+    if (e.target === G || e.target.closest("[data-x]")) return G.close(); const g = e.target.closest("[data-prep]"); if (g) return prep(X.v, $("#mjAm") ? $("#mjAm").value : "", !g.dataset.prep); const b = e.target.closest("[data-s]"); if (!b || !X) return;
     const was = JSON.stringify(D), m = get($("#mjAm") && $("#mjAm").value) || make($("#mjAn").value.trim()), s = m.s[+b.dataset.s]; if (!s) return;
     s.i.push({ x: X.t, s: X.s, h: X.h || "", q: X.q ? 1 : 0 }); last = m.id; X = null; G.close(); getSelection().removeAllRanges();
     if (touch(m)) undo(was, `أُضيف إلى «${esc(m.t)}»، قسم ${esc(s.n)}. <a href="#majlis-${m.id}">افتح المجلس</a>`); else D = clean(JSON.parse(was));
@@ -122,31 +122,36 @@
   const KIN = [["q", "القصة", "قصص"], ["b", "الأبيات", "أبيات"], ["m", "المصيبة", "مصائب"], ["n", "النعي", "نعي"]]; let P = null, T20, FH, QS, NAI;
   // النعي بحسب المعصوم لا الموضوع (nai.json).
   const src = (k) => (k === "n" ? NAI : T20), whom = (i) => whomT(i >= 0 && T20[i].m[0] ? T20[i].m[0][0] : ""), whomT = (t) => { const g = NAI.map((x, j) => [x.w.split("|").map((w) => t.indexOf(w)).filter((p) => p >= 0).sort((a, b) => a - b)[0], j]).filter((x) => x[0] >= 0).sort((a, b) => a[0] - b[0])[0]; return g ? g[1] : NAI.findIndex((x) => /الحسين/.test(x.t)); };
-  async function prep(v, to) {
-    const me = (P = { v, to: to || "", nm: "", t: "", own: "", tf: QURAN.T.some((t) => t[0] === mem()) ? mem() : "jalalayn", on: new Set(), man: new Set(), g: {}, mine: "", taf: null });
+  const topicOf = (m) => { if (!m || !m.k) return ""; const i = T20.findIndex((x) => x.t === m.k && x.v.length), f = FH.findIndex((x) => x[0] === m.k); return i >= 0 ? "t" + i : f >= 0 ? "f" + f : ""; };
+  const load4 = async () => { [T20, FH, QS, NAI] = await Promise.all([HADITH.get("../majlis20.json"), HADITH.get("../fahm.json"), HADITH.get("../quran/q.json").then((x) => x.s), HADITH.get("../nai.json")]); };
+  // auto: يختار الموضوع بضغطة فينزل المجلس كاملًا. وبدونها تفتح لوحة الاختيار المفصّلة
+  async function prep(v, to, auto) {
+    const me = (P = { v, auto: !!auto, to: to || "", nm: "", t: "", own: "", tf: QURAN.T.some((t) => t[0] === mem()) ? mem() : "jalalayn", on: new Set(), man: new Set(), g: {}, mine: "", taf: null });
     G.className = "prep"; G.innerHTML = `${hd}<p>جارٍ التحضير…</p>`; if (!G.open) G.showModal();
-    try { [T20, FH, QS, NAI] = await Promise.all([HADITH.get("../majlis20.json"), HADITH.get("../fahm.json"), HADITH.get("../quran/q.json").then((x) => x.s), HADITH.get("../nai.json")]); } catch (e) { if (P === me) G.innerHTML = `${hd}<p>تعذّر التحميل. تأكد من الإنترنت ثم حاول من جديد.</p><button class="btn gold" data-pr="again">حاول من جديد</button>`; return; }
+    try { await load4(); } catch (e) { if (P === me) G.innerHTML = `${hd}<p>تعذّر التحميل. تأكد من الإنترنت ثم حاول من جديد.</p><button class="btn gold" data-pr="again">حاول من جديد</button>`; return; }
     if (P !== me || !G.open) return; let how = "";
     // من داخل مجلس: نبدأ بموضوعه وآيته ليكتمل ما ينقصه، والموجود لا يتكرر
-    const m = !v && get(P.to), kt = m && m.k ? (T20.findIndex((x) => x.t === m.k && x.v.length) + 1 ? "t" + T20.findIndex((x) => x.t === m.k && x.v.length) : FH.findIndex((x) => x[0] === m.k) + 1 ? "f" + FH.findIndex((x) => x[0] === m.k) : "") : "";
+    const m = !v && get(P.to), kt = topicOf(m);
     if (kt) { const q = m.s.flatMap((s) => s.i).map((i) => /^#q-(\d+)-(\d+)$/.exec(i.h || "")).find(Boolean); P.t = kt; if (q && QS[q[1] - 1] && QS[q[1] - 1].a[q[2] - 1]) { P.v = [+q[1], +q[2]]; P.mv = 1; } }
     else if (v) {
       const [s, a] = v, at = (L) => L.findIndex((y) => y[0] === s && y[1] === a), best = (L, f) => L.map((x, i) => [at(f(x)), i]).filter((x) => x[0] >= 0).sort((x, y) => x[0] - y[0])[0], tx = QS[s - 1].a[a - 1].replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
       const i = best(T20, (x) => x.v), w = i ? null : T20.map((x, j) => [x.w && new RegExp(x.w[1]).test(tx) ? x.w[0] : -1, j]).filter((x) => x[0] >= 0).sort((x, y) => x[0] - y[0])[0], f = i || w ? null : best(FH, (x) => x[3]);
       P.t = i || w ? "t" + (i || w)[1] : f ? "f" + f[1] : ""; how = i ? "" : w ? "اقترحنا هذا الموضوع من لفظ الآية، فغيّره إن كان غيره أنسب." : "";
       if (!P.t) how = "لم نجد لهذه الآية موضوعًا جاهزًا. اختر موضوعًا من القائمة، أو اكتب موضوعك.";
-    } else P.t = "t0";
-    P.how = how; topic();
+    } else P.t = auto ? "" : "t0";
+    P.how = how; if (!auto) topic(); else if (P.t) build(); else pickT();
   }
+  const pickT = () => { G.innerHTML = `${hd}${P.how ? '<p class="mjw">لم نجد لهذه الآية موضوعًا جاهزًا، فاختر أقرب موضوع إليها.</p>' : ""}<p>اختر الموضوع، فينزل المجلس كاملًا:</p><div class="mjk">${T20.map((x, i) => (x.v.length ? `<button class="btn" data-tp="t${i}">${esc(x.t)}</button>` : "")).join("")}</div><p class="cen"><button class="btn" data-pr="more">موضوع آخر، أو أختار النصوص بنفسي</button></p>`; G.scrollTop = 0; };
+  async function build() { const me = P; G.innerHTML = `${hd}<p>جارٍ التحضير…</p>`; await topic(); if (P === me && G.open) put(); }
   const mem = () => { try { return JSON.parse(localStorage.getItem("hikma_q_t")) || ""; } catch (e) { return ""; } };
-  const hd = '<div class="mh"><h3>مجلس كامل من المكتبة</h3><button class="btn" data-x aria-label="أغلق">✕</button></div>';
+  const hd = '<div class="mh"><h3>حضّر مجلسًا</h3><button class="btn" data-x aria-label="أغلق">✕</button></div>';
   const tp = () => (P.t[0] === "t" ? T20[+P.t.slice(1)] : null), fh = () => (P.t[0] === "f" ? [FH[+P.t.slice(1)]] : tp() ? FH.filter((x) => tp().f.includes(x[0])) : []), tn = () => (P.t === "own" ? P.own.trim() : tp() ? tp().t : fh()[0] ? fh()[0][0] : "");
   // آيات الموضوع: آية الخطيب أولًا ثم ثلاث من آياته
   const vs = () => { const L = P.v ? [P.v] : [], o = tp() ? tp().v : fh()[0] ? fh()[0][3] : []; o.forEach((y) => { if (L.length < (P.v ? 4 : 6) && !L.some((z) => z[0] === y[0] && z[1] === y[1])) L.push(y); }); return L; };
   const vk = (y) => `v:${y[0]}:${y[1]}`, vsrc = ([s, a]) => `سورة ${QS[s - 1].n}، الآية ${ar(a)}`, v1 = () => vs().find((y) => P.on.has(vk(y)));
   function topic() {
     const i = P.t[0] === "t" ? +P.t.slice(1) : -1, L = vs(); P.on = new Set(P.man); if (L[0]) P.on.add(vk(L[0])); P.on.add("taf"); if (fh()[0] && fh()[0][4][0]) P.on.add("h:0");
-    KIN.forEach(([k]) => { if (k === "n") { const j = (P.g.n = NAI.length ? whom(i) : -1); if (j >= 0) P.on.add(`n:${j}:0`); return; } P.g[k] = i; if (i >= 0 && T20[i][k][0]) P.on.add(`${k}:${i}:0`); }); tafsir(); paint();
+    KIN.forEach(([k]) => { if (k === "n") { const j = (P.g.n = NAI.length ? whom(i) : -1); if (j >= 0) P.on.add(`n:${j}:0`); return; } P.g[k] = i; if (i >= 0 && T20[i][k][0]) P.on.add(`${k}:${i}:0`); }); const W = tafsir(); if (!P.auto) paint(); return W;
   }
   async function tafsir() {
     const y = v1(), p = P, k = P.tf; P.taf = null; if (!y) return; const key = (P.tk = k + y); let L = null, u = k, why = "";
@@ -184,10 +189,30 @@
   const count = () => { const b = G.querySelector("[data-pr=go]"); if (!b) return; const n = picks().length, w = P.on.has("taf") && v1() && !P.taf; b.disabled = !n || w; b.textContent = w ? "جارٍ تحميل التفسير…" : n ? `أضف المختار: ${N(n, ["نص واحد", "نصان", "نصوص", "نصًا"])}` : "لم تختر شيئًا"; };
   function put() {
     const L = picks(); if (!L.length) return; const was = JSON.stringify(D), m = get(P.to) || make((P.nm.trim() || tn()).slice(0, 80)); let n = 0;
-    L.forEach(([i, x]) => { const s = secOf(m, SEC[i]); if (!s.i.some((y) => y.x === x.x)) { s.i.push(x); n++; } }); if (!m.k) m.k = tn().slice(0, 80); last = m.id; G.close(); getSelection().removeAllRanges();
-    if (touch(m)) { open = -1; if (page === "majlis-" + m.id) draw(); else location.hash = "majlis-" + m.id; setTimeout(() => (n ? undo(was, `نزل في «${esc(m.t)}» ${N(n, ["نص واحد", "نصان", "نصوص", "نصًا"])}، كل نص في قسمه.`) : note("هذه النصوص موجودة في المجلس من قبل.")), 60); } else D = clean(JSON.parse(was));
+    L.forEach(([i, x]) => { const s = secOf(m, SEC[i]); if (P.auto && s.i.length) return; if (!s.i.some((y) => y.x === x.x)) { s.i.push(x); n++; } }); if (!m.k) m.k = tn().slice(0, 80); last = m.id; G.close(); getSelection().removeAllRanges();
+    if (touch(m)) { open = -1; if (page === "majlis-" + m.id) draw(); else location.hash = "majlis-" + m.id; const say = !P.auto ? `نزل في «${esc(m.t)}» ${N(n, ["نص واحد", "نصان", "نصوص", "نصًا"])}، كل نص في قسمه.` : `المجلس جاهز.${P.taf && P.taf.e ? " إلا التفسير، فقد تعذّر تحميله." : ""}`, no = P.auto ? "ليس عندنا نص معدّ للأقسام الفارغة." : "هذه النصوص موجودة في المجلس من قبل."; setTimeout(() => (n ? undo(was, say) : note(no)), 60); } else D = clean(JSON.parse(was));
   }
-  G.addEventListener("click", (e) => { const b = e.target.closest("[data-pr]"); if (!b || !P) return; const a = b.dataset.pr; if (a === "again") prep(P.v, P.to); if (a === "taf") { tafsir(); $("#mjpT").innerHTML = tafH(); } if (a === "go") put(); });
+  // «بدّله بغيره»: النص التالي من الموضوع نفسه. والآية يتبدّل معها تفسيرها
+  async function swap(m, j, k) {
+    const s = m.s[j], i = s.i[k]; try { await load4(); } catch (e) { return note("تعذّر التحميل. تأكد من الإنترنت ثم حاول من جديد.", 1); }
+    if (s.i[k] !== i) return; const was = JSON.stringify(D), t = topicOf(m), kn = (KIN.find((x) => x[1] === s.n) || [])[0], no = () => note("ليس عندنا غيره معدًّا لهذا الموضوع."), ti = t[0] === "t" ? +t.slice(1) : -1;
+    const next = (L, x) => { const at = L.findIndex((y) => y.x === x); for (let n = 1; n <= L.length; n++) { const y = L[(at + n) % L.length]; if (!s.i.some((z) => z.x === y.x)) return y; } }, taf = async (v, tf) => { P = { v, tf, t: "", auto: true, on: new Set([vk(v), "taf"]), man: new Set(), g: {}, mine: "", taf: null }; await tafsir(); return P.taf && P.taf.x ? { x: P.taf.x, s: P.taf.s, h: P.taf.h, q: 0, why: P.taf.why } : null; };
+    let y, more = "";
+    if (kn) { const X = src(kn), g = X.findIndex((o) => o[kn].some((z) => z[1] === i.x)), a = g >= 0 ? g : kn === "n" ? whom(ti) : ti; if (a < 0) return no(); y = next(X[a][kn].map((z) => ({ x: z[1], s: ((kn === "b" || kn === "n" ? z[0] + "، " : "") + z[2]).slice(0, 300), h: z[3], q: 0 })), i.x); }
+    else if (s.n === "الرواية") { P = { t }; let L = fh(); if (!L.some((f) => f[4].some((h) => h[1] === i.x))) { const f = FH.find((f) => f[4].some((h) => h[1] === i.x)); if (f) L = [f]; } y = next(L.flatMap((f) => f[4]).map((h) => ({ x: h[1], s: h[2].slice(0, 300), h: h[0], q: 0 })), i.x); }
+    else if (s.n === "الآية") {
+      const o = /^#q-(\d+)-(\d+)$/.exec(i.h || ""), at = (L) => o && L.some((z) => z[0] === +o[1] && z[1] === +o[2]); P = { t }; let L = tp() ? tp().v : fh()[0] ? fh()[0][3] : []; if (!L.length) L = (T20.find((z) => at(z.v)) || {}).v || (FH.find((f) => at(f[3])) || [])[3] || [];
+      y = next(L.map(([a, b]) => ({ x: QS[a - 1].a[b - 1], s: vsrc([a, b]), h: `#q-${a}-${b}`, q: 1, v: [a, b] })), i.x);
+      if (y && o) for (const z of m.s) for (let n = 0; n < z.i.length; n++) { const c = /^#ts-(\w+)-(\d+)-(\d+)$/.exec(z.i[n].h || ""); if (c && c[2] === o[1] && c[3] === o[2]) { const T = await taf(y.v, c[1]); if (T) { delete T.why; z.i[n] = T; more = " ومعها تفسيرها"; } else more = "، وبقي التفسير القديم لأن الجديد تعذّر تحميله"; } }
+      if (y) delete y.v;
+    } else {
+      const c = /^#ts-(\w+)-(\d+)-(\d+)$/.exec(i.h || ""); if (!c) return no(); const n0 = QURAN.T.findIndex((z) => z[0] === c[1]);
+      for (let n = 1; n < QURAN.T.length && !y; n++) { const T = await taf([+c[2], +c[3]], QURAN.T[(n0 + n) % QURAN.T.length][0]); if (T && !T.why && !s.i.some((z) => z.x === T.x)) { delete T.why; y = T; more = "، من " + esc(T.s.split("، ")[0]); } }
+    }
+    if (!y) return no(); if (s.i[k] !== i || cur() !== m) { D = clean(JSON.parse(was)); return; }
+    s.i[k] = y; if (touch(m)) { open = j; keep(); undo(was, `تبدّل النص${more}.`); } else D = clean(JSON.parse(was));
+  }
+  G.addEventListener("click", (e) => { const w = e.target.closest("[data-tp]"); if (w && P) { P.t = w.dataset.tp; return build(); } const b = e.target.closest("[data-pr]"); if (!b || !P) return; const a = b.dataset.pr; if (a === "more") { P.auto = false; if (!P.t && !P.v) P.t = "t0"; topic(); G.scrollTop = 0; } if (a === "again") prep(P.v, P.to, P.auto); if (a === "taf") { tafsir(); $("#mjpT").innerHTML = tafH(); } if (a === "go") put(); });
   G.addEventListener("change", (e) => {
     const t = e.target; if (!P || !G.classList.contains("prep")) return;
     if (t.dataset.k) { const k = t.dataset.k, was = String(v1()); if (t.checked) { P.on.add(k); if (/^[qbmn]:/.test(k)) P.man.add(k); } else { P.on.delete(k); P.man.delete(k); } if (k[0] === "v" && String(v1()) !== was) { tafsir(); $("#mjpT").innerHTML = tafH(); } return count(); }
@@ -197,7 +222,7 @@
   G.addEventListener("input", (e) => { const t = e.target; if (!P) return; if (t.id === "mjpB") { P.mine = t.value; count(); } if (t.id === "mjpO") { P.own = t.value; const I = $("#mjpN"); if (I) I.placeholder = P.own.trim() || "اسم المجلس"; } if (t.id === "mjpN") P.nm = t.value; });
 
   /* الصفحات */
-  let page = "", open = -1, sure = "", form = null, tab = "next";
+  let page = "", open = -1, more = -1, sure = "", form = null, tab = "next";
   const R = () => $("#mj");
   const tabs = (k) => `<div class="mjt" role="group" aria-label="أقسام مجلسي">${[["majlis", "مجالسي"], ["majlis-jadwal", "المواعيد"], ["majlis-sijil", "ما قرأته"]].map(([h, n]) => `<a class="btn${h === k ? " gold" : ""}" href="#${h}"${h === k ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</div>`;
   const card = (b, C) => { const m = get(b.m), c = clash(b, C), w = m ? bSay(m, b.p) : ""; return `<div class="mjc"><b>${esc(b.p || "بلا مكان")}</b><span>${line(b)}، ${N(b.n, ["دقيقة", "دقيقتان", "دقائق", "دقيقة"])}</span>${m ? `<a href="#majlis-${m.id}">${esc(m.t)}</a>` : ""}${b.o ? `<small>${esc(b.o)}</small>` : ""}${c.map((x) => `<p class="mjw">${esc(cSay(x))}</p>`).join("")}${w ? `<p class="mjw">${esc(w)}</p>` : ""}<div class="acts"><button class="btn" data-a="bed" data-i="${b.id}">عدّل</button>${m ? `<button class="btn" data-a="done" data-m="${m.id}" data-i="${b.id}">قرأته</button>` : ""}<button class="btn" data-a="bdel" data-i="${b.id}">${sure === b.id ? "اضغط مرة ثانية للحذف" : "احذف"}</button></div></div>`; };
@@ -205,24 +230,26 @@
 
   function home() {
     const n = coming()[0];
-    return tabs("majlis") + `<p class="mid">حضّر مجلسك من كتب المكتبة، ثم اقرأه على المنبر بخط كبير.</p><p class="cen"><button class="btn gold big" data-a="new">مجلس جديد</button> <button class="btn big" data-a="prep">حضّر مجلسًا من موضوع</button></p>
+    return tabs("majlis") + `<p class="cen"><button class="btn gold big" data-a="quick">حضّر لي مجلسًا</button></p><p class="cen"><button class="btn" data-a="new">مجلس فارغ أكتبه بنفسي</button></p>
       ${n ? `<section class="mjn"><small>موعدك القادم</small><b>${esc(n.p || "بلا مكان")}</b><span>${line(n)}</span>${get(n.m) ? `<a class="btn" href="#majlis-${n.m}">${esc(get(n.m).t)}</a>` : ""}</section>` : ""}
       ${D.m.length ? `<div class="mjl">${[...D.m].sort((a, b) => b.u - a.u).map((m) => { const f = full(m).length, r = D.r.filter((x) => x.m === m.id).length; return `<div class="mjc"><a class="mjo" href="#majlis-${m.id}"><b>${esc(m.t)}</b><span>${m.k ? esc(m.k) + "، " : ""}${f ? N(f, ["قسم واحد جاهز", "قسمان جاهزان", "أقسام جاهزة", "قسمًا جاهزًا"]) : "لم يُكتب فيه شيء بعد"}${r ? `، قرأته ${N(r, ["مرة واحدة", "مرتين", "مرات", "مرة"])}` : ""}</span></a>${f ? `<a class="btn gold" href="#minbar-${m.id}">اصعد المنبر</a>` : ""}<button class="btn mjdel" data-a="hdel" data-i="${m.id}" aria-label="احذف المجلس: ${esc(m.t)}">${sure === m.id ? "اضغط مرة ثانية للحذف" : "احذف المجلس"}</button></div>`; }).join("")}</div>`
-        : `<ol class="stp"><li>اضغط «مجلس جديد» واكتب اسمه، مثل: ليلة ٧ محرم.</li><li>افتح أي كتاب في المكتبة، وحدّد النص، ثم اضغط «أضفه إلى مجلسي».</li><li>وقت المجلس اضغط «اصعد المنبر».</li></ol>`}
-      <section class="mjb"><h3>كتب النعي والمقتل</h3><p>افتح القصيدة أو المشهد، والمس ما تريده منه، ثم «أضف إلى مجلسي». تنزل القصيدة في قسم النعي، والمقتل في قسم المصيبة.</p>${bks([...NB, ...MB])}${SAWT.maqtal()}</section>
+        : `<ol class="stp"><li>اضغط «حضّر لي مجلسًا» واختر الموضوع، فينزل المجلس كاملًا.</li><li>إن لم يعجبك نص فاضغط «بدّله بغيره».</li><li>وقت المجلس اضغط «اصعد المنبر».</li></ol>`}
+      <section class="mjb"><h3>كتب النعي والمقتل</h3><p>افتح القصيدة أو المشهد، والمس ما تريده منه، ثم «أضف إلى مجلسي». تنزل القصيدة في قسم النعي، والمقتل في قسم المصيبة. ومن أي كتاب آخر: حدّد النص ثم «أضفه إلى مجلسي».</p>${bks([...NB, ...MB])}${SAWT.maqtal()}</section>
       <section class="mjb"><h3>نسخة احتياطية</h3><p>مجالسك محفوظة في هذا الجهاز وحده، وتزول إذا حُذف التطبيق أو مُسحت بيانات المتصفح. أرسل نسخة منها إلى نفسك بالواتساب.</p><div class="acts"><button class="btn gold" data-a="out"${D.m.length + D.r.length + D.b.length ? "" : " disabled"}>أرسل نسخة</button><button class="btn" data-a="in">استرجع نسخة</button></div><div id="mjI"></div></section>`;
   }
 
   const secs = (m) => m.s.map((s, j) => `<details class="mjs" data-j="${j}"${j === open ? " open" : ""}><summary><b>${esc(s.n)}</b><small>${s.i.length ? N(s.i.length, ["نص واحد", "نصان", "نصوص", "نصًا"]) : "فارغ"}</small></summary><div>
-      ${s.i.map((i, k) => `<div class="mji">${i.q ? `<p class="mus">${esc(i.x)}</p>` : `<textarea data-f="x" data-k="${k}" rows="3" aria-label="النص">${esc(i.x)}</textarea>`}${i.s ? `<small>${i.h ? `<a href="${esc(i.h)}">${esc(i.s)}</a>` : esc(i.s)}</small>` : ""}<div class="acts"><button class="btn" data-a="up" data-k="${k}"${k ? "" : " disabled"}>قدّم</button><button class="btn" data-a="down" data-k="${k}"${k < s.i.length - 1 ? "" : " disabled"}>أخّر</button><button class="btn" data-a="idel" data-k="${k}">${sure === j + "-" + k ? "اضغط مرة ثانية للحذف" : "احذف هذا النص"}</button></div></div>`).join("")}
+      ${s.i.map((i, k) => `<div class="mji">${i.s ? `<small>${i.h ? `<a href="${esc(i.h)}">${esc(i.s)}</a>` : esc(i.s)}</small>` : ""}<div class="acts">${i.h && SEC.includes(s.n) ? `<button class="btn gold" data-a="swap" data-k="${k}">بدّله بغيره</button>` : ""}${s.i.length > 1 ? `<button class="btn" data-a="up" data-k="${k}"${k ? "" : " disabled"}>قدّم</button><button class="btn" data-a="down" data-k="${k}"${k < s.i.length - 1 ? "" : " disabled"}>أخّر</button>` : ""}<button class="btn" data-a="idel" data-k="${k}">${sure === j + "-" + k ? "اضغط مرة ثانية للحذف" : "احذف هذا النص"}</button></div>${i.q ? `<p class="mus">${esc(i.x)}</p>` : `<textarea data-f="x" data-k="${k}" rows="3" aria-label="النص">${esc(i.x)}</textarea>`}</div>`).join("")}
       ${s.n === "النعي" ? `<p class="nbt">اختر قصيدة من كتب النعي، فتنزل هنا وحدها:</p>${bks(NB)}<button class="btn gold" data-a="auto">اختر لي نعيًا يناسب المصيبة</button>` : s.n === "المصيبة" ? `<p class="nbt">اختر من كتب المقتل، فينزل المشهد هنا:</p>${bks(MB)}` : ""}
-      <button class="btn gold" data-a="write">اكتب نصًا هنا</button>
-      <div class="acts mjsm"><button class="btn" data-a="sup"${j ? "" : " disabled"}>ارفع القسم</button><button class="btn" data-a="sdown"${j < m.s.length - 1 ? "" : " disabled"}>أنزل القسم</button><button class="btn" data-a="sname">غيّر اسمه</button><button class="btn" data-a="sdel">${sure === "s" + j ? "اضغط مرة ثانية للحذف" : "احذف القسم"}</button></div><div class="mjx"></div></div></details>`).join("");
+      <button class="btn" data-a="write">اكتب نصًا هنا</button>
+      <details class="mjmo"${more === j ? " open" : ""}><summary>خيارات القسم</summary><div class="acts mjsm"><button class="btn" data-a="sup"${j ? "" : " disabled"}>ارفع القسم</button><button class="btn" data-a="sdown"${j < m.s.length - 1 ? "" : " disabled"}>أنزل القسم</button><button class="btn" data-a="sname">غيّر اسمه</button><button class="btn" data-a="sdel">${sure === "s" + j ? "اضغط مرة ثانية للحذف" : "احذف القسم"}</button></div><div class="mjx"></div></details></div></details>`).join("");
   function one(m) {
     const f = full(m).length, L = D.r.filter((r) => same(m, r)).sort((a, b) => (a.g < b.g ? 1 : -1)), w = full(m).reduce((n, s) => n + s.i.reduce((a, i) => a + i.x.split(/\s+/).filter(Boolean).length, 0), 0);
-    return `<label class="mjf"><span>اسم المجلس</span><input data-f="t" maxlength="80" value="${esc(m.t)}" /></label><div class="mj2"><label class="mjf"><span>موضوعه (اختياري)</span><input data-f="k" maxlength="80" value="${esc(m.k)}" placeholder="مثل: الصبر" /></label><label class="mjf"><span>مدته بالدقائق</span><input data-f="d" inputmode="numeric" maxlength="3" value="${ar(m.d)}" /></label></div>
-      <p class="cen">${f ? `<a class="btn gold big" href="#minbar-${m.id}">اصعد المنبر</a>` : ""}</p>${w ? `<p class="mid" id="mjW">النص المكتوب ${N(w, ["كلمة واحدة", "كلمتان", "كلمات", "كلمة"])}، وقراءته بلا شرح نحو ${N(Math.max(1, Math.round(w / 110)), ["دقيقة واحدة", "دقيقتين", "دقائق", "دقيقة"])}.</p>` : `<p class="mid">افتح أي قسم واكتب فيه، أو أضف إليه من كتب المكتبة. والقسم الفارغ لا يظهر على المنبر.</p>`}
-      <p class="cen"><button class="btn" data-a="prep">أضف نصوصًا من موضوع</button></p><div id="mjS">${secs(m)}</div><p class="cen"><button class="btn" data-a="sadd">أضف قسمًا آخر</button></p><div id="mjSN"></div>
+    const gap = SEC.some((n) => !m.s.some((s) => s.n === n && s.i.some((i) => i.x.trim())));
+    return `<p class="cen">${f ? `<a class="btn gold big" href="#minbar-${m.id}">اصعد المنبر</a>` : ""}${gap ? ` <button class="btn${f ? "" : " gold big"}" data-a="fill">${f ? "املأ الأقسام الفارغة" : "املأه لي من موضوع"}</button>` : ""}</p>
+      <details class="mjmo mjnm"${f ? "" : " open"}><summary>اسم المجلس ومدته</summary><label class="mjf"><span>اسم المجلس</span><input data-f="t" maxlength="80" value="${esc(m.t)}" /></label><div class="mj2"><label class="mjf"><span>موضوعه (اختياري)</span><input data-f="k" maxlength="80" value="${esc(m.k)}" placeholder="مثل: الصبر" /></label><label class="mjf"><span>مدته بالدقائق</span><input data-f="d" inputmode="numeric" maxlength="3" value="${ar(m.d)}" /></label></div></details>
+      ${w ? `<p class="mid">افتح أي قسم لتقرأه أو تبدّله.</p><p class="mid" id="mjW">النص المكتوب ${N(w, ["كلمة واحدة", "كلمتان", "كلمات", "كلمة"])}، وقراءته بلا شرح نحو ${N(Math.max(1, Math.round(w / 110)), ["دقيقة واحدة", "دقيقتين", "دقائق", "دقيقة"])}.</p>` : `<p class="mid">افتح أي قسم واكتب فيه، أو أضف إليه من كتب المكتبة. والقسم الفارغ لا يظهر على المنبر.</p>`}
+      <div id="mjS">${secs(m)}</div><p class="cen"><button class="btn" data-a="prep">أضف نصوصًا من موضوع</button> <button class="btn" data-a="sadd">أضف قسمًا آخر</button></p><div id="mjSN"></div>
       <section class="mjb"><h3>بعد المجلس</h3><div class="acts"><button class="btn gold" data-a="done" data-m="${m.id}">قرأته</button><button class="btn" data-a="book" data-m="${m.id}">حدّد له موعدًا</button><button class="btn" data-a="send">أرسله نصًا</button><button class="btn" data-a="copy">اصنع نسخة منه</button><button class="btn mjdel" data-a="mdel">${sure === "m" ? "اضغط مرة ثانية للحذف" : "احذف المجلس"}</button></div><div id="mjD"></div>${L.length ? `<h4>قرأت هذا الموضوع في</h4><ul class="mjr">${L.map((r) => `<li><b>${esc(r.p || "بلا مكان")}</b><span>${both(r.g)}</span></li>`).join("")}</ul>` : ""}</section>`;
   }
 
@@ -314,13 +341,13 @@
     if (!/del$/.test(a)) sure = ""; if (s) open = j;
     const mv = (L, x, y) => { if (L[y]) { [L[x], L[y]] = [L[y], L[x]]; touch(m); } };
     if (a === "new") { const n = make(""); if (save()) { open = 0; location.hash = "majlis-" + n.id; setTimeout(() => { const I = R().querySelector("[data-f=t]"); if (I) { I.focus(); I.select(); } }, 120); } }
-    if (a === "auto") auto(m); if (a === "prep") prep(null, m ? m.id : ""); if (a === "out") out(); if (a === "in") inn(); if (a === "send") send(m);
+    if (a === "auto") auto(m); if (a === "prep") prep(null, m ? m.id : ""); if (a === "quick") prep(null, "", true); if (a === "fill") prep(null, m.id, true); if (a === "swap") swap(m, j, k); if (a === "out") out(); if (a === "in") inn(); if (a === "send") send(m);
     if (a === "write") { s.i.push({ x: "", s: "", h: "", q: 0 }); touch(m); keep(); const T = R().querySelectorAll(`[data-j="${j}"] textarea`); if (T.length) T[T.length - 1].focus(); }
     if (a === "up") { mv(s.i, k, k - 1); keep(); } if (a === "down") { mv(s.i, k, k + 1); keep(); }
     if (a === "idel") { if (!s.i[k].x.trim()) { s.i.splice(k, 1); touch(m); keep(); } else twice(j + "-" + k, () => { s.i.splice(k, 1); touch(m); keep(); }); }
-    if (a === "sup") { mv(m.s, j, j - 1); open = j - 1; keep(); } if (a === "sdown") { mv(m.s, j, j + 1); open = j + 1; keep(); }
-    if (a === "sname") ask(b.closest("details").querySelector(".mjx"), "اسم القسم", s.n, "غيّره", (v) => { s.n = v.slice(0, 40); touch(m); keep(); });
-    if (a === "sdel") { const go = () => { m.s.splice(j, 1); open = -1; touch(m); keep(); }; s.i.length ? twice("s" + j, go) : go(); }
+    if (a === "sup") { mv(m.s, j, j - 1); open = more = j - 1; keep(); } if (a === "sdown") { mv(m.s, j, j + 1); open = more = j + 1; keep(); }
+    if (a === "sname") ask(b.closest(".mjs").querySelector(".mjx"), "اسم القسم", s.n, "غيّره", (v) => { s.n = v.slice(0, 40); touch(m); keep(); });
+    if (a === "sdel") { const go = () => { m.s.splice(j, 1); open = more = -1; touch(m); keep(); }; s.i.length ? twice("s" + j, go) : go(); }
     if (a === "sadd") ask($("#mjSN"), "اسم القسم الجديد", "", "أضفه", (v) => { m.s.push({ n: v.slice(0, 40), i: [] }); open = m.s.length - 1; touch(m); keep(); });
     if (a === "copy") { const n = JSON.parse(JSON.stringify(m)); n.id = id(); n.t = (m.t + "، نسخة").slice(0, 80); D.m.unshift(n); if (touch(n)) { location.hash = "majlis-" + n.id; note("هذه نسخة جديدة، غيّر فيها ما تشاء."); } }
     if (a === "mdel" || a === "hdel") { const x = a === "mdel" ? m : get(i); if (x) twice(a === "mdel" ? "m" : i, () => { const was = JSON.stringify(D); D.m = D.m.filter((y) => y !== x); if (!save()) { D = clean(JSON.parse(was)); return keep(); } if (a === "mdel") location.hash = "majlis"; else keep(); setTimeout(() => undo(was, `حُذف مجلس «${esc(x.t)}».`), 60); }); }
@@ -332,7 +359,7 @@
   });
   document.addEventListener("submit", (e) => { if (e.target.id !== "mjF") return; e.preventDefault(); const L = readF(); if (!L.length) return note("اختر التاريخ.", 1); if (!L[0].p) { e.target.elements.p.focus(); return note("اكتب المكان.", 1); } const old = D.b; D.b = D.b.filter((x) => x.id !== form.id).concat(L); if (!save()) { D.b = old; return; } form = null; tab = day(L[0]) < iso(new Date()) ? "old" : "next"; draw(); note(L.length > 1 ? `أُضيفت ${ar(L.length)} مواعيد.` : "حُفظ الموعد."); });
   document.addEventListener("change", (e) => { if (e.target.closest("#mjF")) checkF(); });
-  document.addEventListener("toggle", (e) => { const d = e.target; if (d.matches && d.matches("#mj .mjs") && d.open) { open = +d.dataset.j; R().querySelectorAll(".mjs[open]").forEach((x) => { if (x !== d) x.open = false; }); grow(); } }, true);
+  document.addEventListener("toggle", (e) => { const d = e.target; if (d.matches && d.matches("#mj .mjs .mjmo")) more = d.open ? +d.closest("[data-j]").dataset.j : -1; if (d.matches && d.matches("#mj .mjs") && d.open) { open = +d.dataset.j; R().querySelectorAll(".mjs[open]").forEach((x) => { if (x !== d) x.open = false; }); grow(); } }, true);
   let st = 0; const late = (m) => { clearTimeout(st); st = setTimeout(() => touch(m), 250); };
   document.addEventListener("input", (e) => {
     const t = e.target; if (t.closest("#mjF")) return checkF(); if (t.id === "mjQ") { const q = nrm(t.value); R().querySelectorAll(".mjg").forEach((x) => (x.hidden = !x.dataset.q.includes(q))); return; }
@@ -380,7 +407,7 @@
   window.MAJLIS = {
     has: (h) => /^majlis(?:-[a-z0-9]+)?$/.test(h), up: (h) => { const m = h.match(/^minbar-([a-z0-9]+)$/); return !!(m && get(m[1])); }, choose, due, naiBar,
     title: (h) => { const m = get(h.slice(7)); return m ? m.t : "مجلسي"; },
-    open(h) { if (page !== h) { open = -1; sure = ""; if (h !== "majlis-jadwal") form = null; } page = h; draw(); }, rise: (h) => rise(get(h.slice(7))), leave(v) { if (v !== "minbar") down(); if (v !== "majlis") { page = ""; form = null; } },
+    open(h) { if (page !== h) { open = more = -1; sure = ""; if (h !== "majlis-jadwal") form = null; } page = h; draw(); }, rise: (h) => rise(get(h.slice(7))), leave(v) { if (v !== "minbar") down(); if (v !== "majlis") { page = ""; form = null; } },
     _: { gOf, day, clash, unpack, pack, get data() { return D; } },
   };
 })();
