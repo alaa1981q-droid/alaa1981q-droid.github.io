@@ -41,8 +41,10 @@ B={
 'jamic':('1209MuhammadMahdiNaraqi.JamicSacadat.Shia004042Vols',[(1,f'(?:الباب|المقام) {OR}|بسم الله الرحمن الرحيم مقدمة'),(2,r'فصل|وصل|\(?(?:تتميم|تذنيب|تنبيه)')],0,'# هذا آخر ما كتبه المصنف')}
 B.update({'nassar':('Nassariyyat',[],0,0),'anwar':('AnwarMukhtar',[],0,0),'abuhubb':('AbuHubb',[],0,0),'muthir':('MuthirAhzan',[],0,0)}) # النعي والمراثي، من nai.py
 B.update({'ashura':('',[],0,0),'arbain':('',[],0,0)}) # المقتلان، من maqtal.py: يُجمعان من كتب المكتبة المنشورة نفسها
+B.update({'muqarram':('1391Muqarram.MaqtalHusayn.Ablibrary',[],0,0),'khwarizmi':('0568Khwarizmi.MaqtalHusayn.Ablibrary',[],0,0)}) # من ab.py، وفقراتهما موصولة هناك
+MAQ=('muqarram','khwarizmi')
 POEM=('nassar','anwar','abuhubb')
-SA=('muthir','nassar','anwar','abuhubb','sira','shamail','yacqubi','luhuf','tahdhibakh','adab')
+SA=('muqarram','khwarizmi','muthir','nassar','anwar','abuhubb','sira','shamail','yacqubi','luhuf','tahdhibakh','adab')
 DU=('sahifa','kafcami','iqbal','mazar','adhkar')
 CUT={'jamic':r'(?:[إا]?علم|قد|لما|لا ريب|لا شك|ما عرفت|إذا|كل|قال|كان|كما|ثم|من تمكن|سبب|اعلم|من عرف|لو|الظاهر|لا تظن|ينبغي|للمزاج|ولا تظن|هو|وهو|وهي|هي|إن) ','makarim':r'(?:من (?:كتاب|طب|أمالي|صحيفة|روضة|مسموعات|مجموع|جوامع)|عن|روي|روى|قال|سأل|في الحديث|سئل|كان|وهو|هذا الباب|وفيه|إن|لمولاي|برواية)[ :]'} # نهاية العنوان في نسخة بلا أسطر عناوين
 VOL={1:4,2:1,3:7,4:3,5:9,6:5,7:2,8:6,9:8} # مجلدات الأسفار مبعثرة في المدوّنة، وهذا ترتيبها الصحيح
@@ -103,7 +105,7 @@ def prep(k):
         if not t or t=='¶': continue
         if P and P[-1][0]==0 and (re.fullmatch(PG,t) or P[-1][2]): # علامة الصفحة تتبع ما قبلها، والرقم يتبعه بنده
             P[-1][1]+=' '+t;P[-1][2]=P[-1][2] and bool(re.fullmatch(PG,t));continue
-        if k not in('alfiyya','sullam')+POEM and P and not (k=='caqil' and '…' in P[-1][1][-90:]) and P[-1][0]==0 and re.search(PG+'$',P[-1][1]) and not re.search(r'[.:؟!»"]$',re.sub(rf'(\s*{PG})+$','',P[-1][1])) and not (HD and any(re.match(h,t) for _,h in HD)): P[-1][1]+=' '+t;continue
+        if k not in('alfiyya','sullam')+POEM+MAQ and P and not (k=='caqil' and '…' in P[-1][1][-90:]) and P[-1][0]==0 and re.search(PG+'$',P[-1][1]) and not re.search(r'[.:؟!»"]$',re.sub(rf'(\s*{PG})+$','',P[-1][1])) and not (HD and any(re.match(h,t) for _,h in HD)): P[-1][1]+=' '+t;continue
         P.append([0,t,0])
     if k=='asfar':
         P=[p for p in P if not re.search('عنينا بتصحيح|ولا يخفى على ذوي البصائر وأهل النظر انه قلما|^تم المجلد الثالث من كتاب',p[1])]
@@ -144,6 +146,7 @@ def prep(k):
         if l==9: continue
         _l=l
         # أرقام الحواشي
+        if k in MAQ and not l: put(0,one(t));continue # أرقام الهوامش حُذفت في ab.py، والأعداد الباقية من المتن
         if not l: t=re.sub(r'\((\d+)\)','',t);t=re.sub(r'(?<=[\u0621-\u064A"»)\]}.،؛:])\d{1,3}(?![\d\]])','',t);t=re.sub(r'(?<=["»)}]) \d{1,2}(?=[ .،]|$)','',t)
         t=re.sub(r'\[\s*\]|(?<=[\u0621-\u064A]) \d{1,2}(?= [\u0621-\u064A])(?! -)','',t)
         t=one(t)
