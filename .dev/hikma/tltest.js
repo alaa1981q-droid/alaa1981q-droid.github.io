@@ -7,7 +7,7 @@ await p.route(/everyayah/,r=>net?r.fulfill({contentType:'audio/wav',body:wav}):r
 if(app)await p.addInitScript((V)=>{localStorage.hikma_full=V;window.L=[];window.HikmaApp={ver:()=>'4',tilawa:(a,t,w)=>L.push([a,t,w])}},V);
 const st=()=>p.evaluate(()=>window.L?L[L.length-1][0]:{none:-1,paused:0,playing:1}[navigator.mediaSession.playbackState]),at=()=>p.textContent('#pl b');
 await p.goto('http://localhost:8811/hikma/#q-112');await p.waitForSelector('#sura [data-pl]');await z(400);await p.click('#sura [data-pl]');await z(500);ck(n+'بدأت',await st()===1);const a0=await at();await z(1600);ck(n+'انتقلت وحدها',await at()!==a0,a0);
-if(app)ck(n+'لا «إيقاف» بين الآيات',await p.evaluate(()=>L.every(x=>x[0]===1)&&/الإخلاص/.test(L[0][1])),await p.evaluate(()=>L));
+if(app)ck(n+'لا «إيقاف» بين الآيات',await p.evaluate(()=>(l=>l.length>1&&l.every(x=>x[0]===1&&/الإخلاص/.test(x[1])))(L.slice(L.findIndex(x=>x[0]===1)))),await p.evaluate(()=>L));
 await p.evaluate(()=>TILAWA(0));await z(300);const a1=await at();ck(n+'إيقاف',await st()===0);await z(1500);ck(n+'بقيت واقفة',await at()===a1);await p.evaluate(()=>TILAWA(1));await z(300);ck(n+'تشغيل',await st()===1);await z(6000);ck(n+'نهاية السورة تغلقها',await st()===-1&&await p.isHidden('#pl'));
 net=false;await p.click('#sura [data-pl]');await z(700);ck(n+'بلا إنترنت',await st()===0&&/الإنترنت/.test(await at()),await at());net=true;await p.evaluate(()=>TILAWA(1));await z(500);ck(n+'رجع الإنترنت',await st()===1);await p.evaluate(()=>TILAWA(-1));await z(200);ck(n+'إغلاق',await st()===-1&&await p.isHidden('#pl'))}
 console.log('bad='+bad);process.exit()});
