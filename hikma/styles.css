@@ -460,3 +460,5 @@ body[data-at=minbar]{overflow:hidden}body[data-at=minbar] :is(#bar,#pl,#foot,#ci
 .alK .al-a{--c:#1d6b3a;--b:transparent}[data-bg=d] .alK .al-a{--c:#7fd39a}#hT .alK .al-a{color:var(--c)}
 .alK{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 16px}.alK span{padding:4px 11px;border:1px solid var(--c);border-radius:9px;background:var(--b);color:var(--t);font:600 15px/1.6 var(--sans)}
 .alF{display:grid;gap:4px;margin:0 0 18px;padding:12px 16px;border:2px solid var(--c);border-radius:14px;background:var(--b);color:var(--t)}.alF b{text-align:center;font:700 22px/1.5 var(--serif);color:var(--c)}[data-bg=l] .alF b{color:#7a4f00}.alF q{quotes:none;font:clamp(20px,1.9vw,23px)/1.9 "Amiri",serif}.alF a{justify-self:end;min-height:34px;font:600 15px/2.2 var(--sans);color:var(--t);text-decoration:underline}
+/* رقم الهامش في الدروس يبقى داخل السطر (اسمه fn مثل شبكة المكتبات المتنوعة) */
+sup.fn{display:inline}

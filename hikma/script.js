@@ -35,7 +35,7 @@
     FAHM.stop();
     $("#askB").hidden = true;
     const words = norm($("#q").value).split(/\s+/).filter(Boolean);
-    $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2]).length); document.querySelectorAll("[data-oth]").forEach((e) => (e.hidden = !S.others.length));
+    $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2] && b.cat !== "مقالات").length); document.querySelectorAll("[data-oth]").forEach((e) => (e.hidden = !S.others.length));
     if (tab === "riw" || tab === "mwd" || tab === "hlm") {
       ["cats", "invite", "auth", "sam", "pcat", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; $("#shelf").innerHTML = $("#ayat").innerHTML = $("#kalam").innerHTML = "";
       $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى الرئيسية"; HADITH.stop(); clearTimeout(rT); AHLAM.stop(); if (tab === "hlm") { MAWDU.stop(); rT = setTimeout(() => AHLAM.find($("#q").value, $("#riw"), norm), words.length ? 350 : 0); return; } if (tab === "mwd") { rT = setTimeout(() => MAWDU.find($("#q").value, $("#riw"), all.filter((b) => /^#k-/.test(b.href || "#k-")), norm), 350); return; } MAWDU.stop(); return riw(words.join(" "));
@@ -63,10 +63,10 @@
       return (cat === "الكل" || b.cat === cat) && words.every((w) => t.includes(w));
     });
     const row = shelf, kh = words.length && words.join("").length > 2 && cat === "الكل" ? MUNAJA.find(words, norm) : [];
-    // مكتبة الشيخ قسمان: الكتب الدينية والفكرية، ثم القصص
-    const tale = (b) => b.cat === "قصص وروايات";
+    // مكتبة الشيخ: الكتب الدينية والفكرية، ثم المقالات، ثم القصص
+    const tale = (b) => b.cat === "قصص وروايات", maq = (b) => b.cat === "مقالات";
     const some = list.filter((b) => !G.some((x) => x[0] === b.author));
-    $("#shelf").innerHTML = tab === "mine" && !words.length ? [["الكتب الدينية والفكرية", list.filter((b) => !tale(b))], ["القصص", list.filter(tale)]].map(([h, l]) => l.length ? `<h3>${h}</h3>` + row(l) : "").join("") + (cat === "الكل" ? MUNAJA.list(MUNAJA.all()) : "")
+    $("#shelf").innerHTML = tab === "mine" && !words.length ? [["الكتب الدينية والفكرية", list.filter((b) => !tale(b) && !maq(b))], ["مقالات", list.filter(maq)], ["القصص", list.filter(tale)]].map(([h, l]) => l.length ? `<h3>${h}</h3>` + row(l) : "").join("") + (cat === "الكل" ? MUNAJA.list(MUNAJA.all()) : "")
       : tab === "others" && !words.length ? (some.length ? "<h2>كتب متفرقة</h2>" + S.cats.map((c) => { const l = some.filter((b) => b.cat === c); return l.length ? `<h3>${esc(FUNUN.label(c))}</h3>` + row(l) : ""; }).join("") : "") : row(list) + MUNAJA.list(kh);
     if (words.length && !list.length && cat === "الكل") $("#cats").hidden = true; $("#noF").innerHTML = ""; $("#none").hidden = !!(list.length + kh.length) || !words.length;
     ayat(words.join(" "), list.length + kh.length, list.some((b) => norm(b.title).includes(words.join(" "))));
@@ -124,10 +124,10 @@
     TAF.klam(b);
   }
   // دروس الشيخ المكتوبة: ‎#aqida-3‎ و‎#tafsir-5‎ (الروابط نفسها التي كانت في موقعه القديم، وتستعملها صفحة الأهل في جنّتي)
-  const lesson = (x) => { const m = x.match(/^(aqida|tafsir|mantiq|nafs)-(\d+)$/), b = m && S.books.find((y) => y.les && y.les[0] === m[1]); return b && b.les[2][m[2] - 1] ? [b, +m[2]] : null; };
+  const lesson = (x) => { const m = x.match(/^(aqida|tafsir|mantiq|nafs|afkar)-(\d+)$/), b = m && S.books.find((y) => y.les && y.les[0] === m[1]); return b && b.les[2][m[2] - 1] ? [b, +m[2]] : null; };
   async function durs(b, i) {
     const [k, , L] = b.les, A = $("#nD"), go = (n, t) => L[n - 1] ? `<a class="btn" href="#${k}-${n}">${t}</a>` : "<span></span>";
-    $("#dB2").href = "#k-" + b.id; A.innerHTML = `<h2>${esc(L[i - 1])}</h2><h3>${esc(b.title)}، ${k === "aqida" ? "الفصل" : "الدرس"} ${ar(i)}</h3><div id="dX"><p class="wait">جارٍ التحميل…</p></div><div class="pn">${go(i - 1, "السابق")}${go(i + 1, "التالي")}</div>`;
+    $("#dB2").href = "#k-" + b.id; A.innerHTML = `<h2>${esc(L[i - 1])}</h2><h3>${b.cat === "مقالات" ? esc(b.by) : `${esc(b.title)}، ${k === "aqida" ? "الفصل" : "الدرس"} ${ar(i)}`}</h3><div id="dX"><p class="wait">جارٍ التحميل…</p></div><div class="pn">${go(i - 1, "السابق")}${go(i + 1, "التالي")}</div>`;
     try { const x = await fetch(`durus/${k}-${i}.html${V}`); if (!x.ok) throw 0; const t = await x.text(); if (location.hash === `#${k}-${i}`) $("#dX").innerHTML = t; } catch (e) { $("#dX").innerHTML = '<p class="wait">تعذّر التحميل. تأكد من الإنترنت.</p>'; }
   }
   $("#aboutT").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");
