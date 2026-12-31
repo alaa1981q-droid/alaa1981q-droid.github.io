@@ -102,12 +102,21 @@
 
   /* التلاوة: تُبث من everyayah.com آية بعد آية، وتحتاج إلى الإنترنت */
   const RD = [["Abdul_Basit_Murattal_64kbps", "عبد الباسط عبد الصمد"], ["Minshawy_Murattal_128kbps", "محمد صديق المنشاوي"], ["Husary_64kbps", "محمود خليل الحصري"], ["Alafasy_64kbps", "مشاري العفاسي"]];
+  // والشاشة مطفأة: التطبيق يبقيها بخدمة Tilawa.java، والمتصفح بـ mediaSession
   const AU = new Audio(), N3 = (n) => String(n).padStart(3, "0"), src = (s, a) => `https://everyayah.com/data/${RD[rd][0]}/${N3(s)}${N3(a)}.mp3`;
   let rd = RD[mem("rd")] ? mem("rd") : 0, P = null, nxt = null; // P = [السورة، الآية]، والآية 0 هي البسملة
   const PL = document.createElement("div"); PL.id = "pl"; PL.hidden = true; PL.setAttribute("role", "group"); PL.setAttribute("aria-label", "التلاوة"); document.body.append(PL);
   PL.innerHTML = `<button class="btn gold" data-p="t"></button><b></b><button class="btn" data-p="r" aria-pressed="false">كرّر</button><select aria-label="القارئ">${RD.map((r, i) => `<option value="${i}">${r[1]}</option>`).join("")}</select><button class="btn" data-p="x" aria-label="أوقف التلاوة">✕</button>`;
   const rep = PL.querySelector("[data-p=r]"), sel = PL.querySelector("select"); sel.value = rd;
   const ico = () => { const on = !AU.paused; PL.querySelector("[data-p=t]").textContent = on ? "إيقاف" : "تشغيل"; document.querySelectorAll("[data-pl]").forEach((b) => (b.textContent = P && on ? "إيقاف التلاوة" : b.dataset.pl)); };
+  // أزرار شاشة القفل والسماعة: 1 تشغيل، 0 إيقاف، -1 إغلاق
+  window.TILAWA = (n) => { if (!P) return; if (n < 0) return quiet(); if (!n) return AU.pause(); if (AU.paused) AU.error ? say(...P) : AU.play().catch(fail); };
+  const MS = navigator.mediaSession, bg = (n) => {
+    const t = P ? `سورة ${Q[P[0] - 1].n}` : "", who = RD[rd][1];
+    if (window.HikmaApp && HikmaApp.tilawa) HikmaApp.tilawa(n, t, who);
+    else if (MS && window.MediaMetadata) { MS.metadata = P ? new MediaMetadata({ title: t, artist: who, album: "سراج الألباب" }) : null; MS.playbackState = n < 0 ? "none" : n ? "playing" : "paused"; }
+  };
+  if (MS) [["play", 1], ["pause", 0], ["stop", -1]].forEach(([k, n]) => { try { MS.setActionHandler(k, () => TILAWA(n)); } catch (e) { /* متصفح قديم */ } });
   function say(s, a) {
     SAWT.stop(); P = [s, a]; PL.hidden = false; document.body.classList.add("plon"); PL.querySelector("b").textContent = a ? `${Q[s - 1].n} ${ar(a)}` : "البسملة";
     document.querySelectorAll(".mus .pl").forEach((e) => e.classList.remove("pl"));
@@ -118,9 +127,11 @@
     if (at) { if (at !== a) { history.replaceState(null, "", `#q-${s}-${a}`); open(a); } return; }
     const r = el.getBoundingClientRect(); if (r.top < $("#bar").offsetHeight + 10 || r.bottom > innerHeight - 90) scrollBy({ top: r.top - $("#bar").offsetHeight - 40, behavior: "smooth" });
   }
-  const quiet = () => { AU.pause(); P = null; PL.hidden = true; document.body.classList.remove("plon"); document.querySelectorAll(".mus .pl").forEach((e) => e.classList.remove("pl")); ico(); };
-  const fail = () => { AU.pause(); PL.querySelector("b").textContent = "التلاوة تحتاج إلى الإنترنت"; };
-  AU.onplay = AU.onpause = ico; AU.onerror = () => P && fail();
+  const quiet = () => { AU.pause(); P = null; PL.hidden = true; document.body.classList.remove("plon"); document.querySelectorAll(".mus .pl").forEach((e) => e.classList.remove("pl")); ico(); bg(-1); };
+  const fail = () => { AU.pause(); bg(0); PL.querySelector("b").textContent = "التلاوة تحتاج إلى الإنترنت"; };
+  AU.onplay = () => { ico(); bg(1); };
+  AU.onpause = () => { ico(); if (P && !AU.ended) bg(0); }; // نهاية الآية ليست إيقافًا، فالآية التالية آتية
+  AU.onerror = () => P && fail();
   AU.onended = () => { if (!P) return; const [s, a] = P; if (a && rep.getAttribute("aria-pressed") === "true") return say(s, a); if (a < Q[s - 1].a.length) say(s, a + 1); else quiet(); };
   const from = (s, a) => { if (P && !AU.paused) return AU.pause(); if (P && P[0] === s && P[1] === a) return say(s, a); say(s, a === 1 && s !== 1 && s !== 9 ? 0 : a); };
   PL.onclick = (e) => { const k = e.target.dataset.p; if (k === "x") quiet(); if (k === "r") rep.setAttribute("aria-pressed", rep.getAttribute("aria-pressed") !== "true"); if (k === "t") { if (!AU.paused) AU.pause(); else if (P) AU.error ? say(...P) : AU.play().catch(fail); } };

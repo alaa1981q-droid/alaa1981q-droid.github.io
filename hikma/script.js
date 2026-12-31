@@ -224,7 +224,7 @@
     // فحص تلقائي: بعد الفتح، وعند الرجوع إلى التطبيق، وكل دقيقة ما دام مفتوحًا، وكل عشر ثوانٍ إذا فشل الإنترنت.
     // الجديد يُفتح فورًا في الواجهة؛ ومن يقرأ أو يرفع كتابًا لا تُقطع صفحته، بل يُفتح عند رجوعه إلى الواجهة
     let ready = "", work = false, wait = 0;
-    const calm = () => !window.HKBUSY && (Date.now() - born < 15e3 && document.body.dataset.at !== "up" || document.body.dataset.at === "gate" && !$("#q").value), born = Date.now();
+    const calm = () => !window.HKBUSY && !document.body.classList.contains("plon") && (Date.now() - born < 15e3 && document.body.dataset.at !== "up" || document.body.dataset.at === "gate" && !$("#q").value), born = Date.now();
     const open = () => { if (ready && calm()) load(ready); };
     const auto = async () => {
       if (document.hidden || work) return;

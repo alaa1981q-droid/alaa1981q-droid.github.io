@@ -1,0 +1,13 @@
+// فحص التلاوة في الصفحة: الانتقال بين الآيات، أزرار شاشة القفل، والجسر مع التطبيق. لازم bad=0
+const http=require('http'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'../..'),{chromium}=require('playwright');let bad=0;const ck=(n,c,x)=>{if(!c)bad++;console.log(c?'ok ':'BAD',n,c?'':JSON.stringify(x))};
+const V=fs.readFileSync(R+'/hikma-v.txt','utf8').trim(),N=8000,wav=Buffer.alloc(44+N);wav.write('RIFF');wav.writeUInt32LE(36+N,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(8000,28);wav.writeUInt16LE(1,32);wav.writeUInt16LE(8,34);wav.write('data',36);wav.writeUInt32LE(N,40);wav.fill(128,44);
+http.createServer((q,r)=>{let p=path.join(R,decodeURI(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';try{const b=fs.readFileSync(p);r.setHeader('content-type',{html:'text/html',js:'text/javascript',css:'text/css'}[p.split('.').pop()]||'application/octet-stream');r.end(b)}catch(e){r.statusCode=404;r.end()}}).listen(8811,async()=>{const b=await chromium.launch();
+for(const app of [true,false]){const p=await b.newPage({viewport:{width:412,height:860}}),n=app?'التطبيق: ':'المتصفح: ',z=t=>p.waitForTimeout(t);p.on('pageerror',e=>ck(n+e.message,false));let net=true;
+await p.route(/everyayah/,r=>net?r.fulfill({contentType:'audio/wav',body:wav}):r.abort());
+if(app)await p.addInitScript((V)=>{localStorage.hikma_full=V;window.L=[];window.HikmaApp={ver:()=>'4',tilawa:(a,t,w)=>L.push([a,t,w])}},V);
+const st=()=>p.evaluate(()=>window.L?L[L.length-1][0]:{none:-1,paused:0,playing:1}[navigator.mediaSession.playbackState]),at=()=>p.textContent('#pl b');
+await p.goto('http://localhost:8811/hikma/#q-112');await p.waitForSelector('#sura [data-pl]');await z(400);await p.click('#sura [data-pl]');await z(500);ck(n+'بدأت',await st()===1);const a0=await at();await z(1600);ck(n+'انتقلت وحدها',await at()!==a0,a0);
+if(app)ck(n+'لا «إيقاف» بين الآيات',await p.evaluate(()=>L.every(x=>x[0]===1)&&/الإخلاص/.test(L[0][1])),await p.evaluate(()=>L));
+await p.evaluate(()=>TILAWA(0));await z(300);const a1=await at();ck(n+'إيقاف',await st()===0);await z(1500);ck(n+'بقيت واقفة',await at()===a1);await p.evaluate(()=>TILAWA(1));await z(300);ck(n+'تشغيل',await st()===1);await z(6000);ck(n+'نهاية السورة تغلقها',await st()===-1&&await p.isHidden('#pl'));
+net=false;await p.click('#sura [data-pl]');await z(700);ck(n+'بلا إنترنت',await st()===0&&/الإنترنت/.test(await at()),await at());net=true;await p.evaluate(()=>TILAWA(1));await z(500);ck(n+'رجع الإنترنت',await st()===1);await p.evaluate(()=>TILAWA(-1));await z(200);ck(n+'إغلاق',await st()===-1&&await p.isHidden('#pl'))}
+console.log('bad='+bad);process.exit()});

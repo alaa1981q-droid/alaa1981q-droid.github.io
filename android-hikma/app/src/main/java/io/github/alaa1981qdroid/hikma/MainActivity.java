@@ -79,7 +79,9 @@ public class MainActivity extends ComponentActivity {
             }
         });
         web.addJavascriptInterface(new Object() {
-            @JavascriptInterface public String ver() { return "3"; }
+            @JavascriptInterface public String ver() { return "4"; }
+            /** حال التلاوة من الصفحة: 1 تشغيل، 0 إيقاف، -1 إغلاق */
+            @JavascriptInterface public void tilawa(int n, String title, String who) { runOnUiThread(() -> Tilawa.set(MainActivity.this, n, title, who)); }
             @JavascriptInterface public void text(String t) { send(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t)); }
             /** وضع المنبر: الشاشة لا تنطفئ ما دام مفتوحًا */
             @JavascriptInterface public void awake(boolean on) {
@@ -213,7 +215,7 @@ public class MainActivity extends ComponentActivity {
     void goBack() {
         web.evaluateJavascript("(function(){var b=document.body;if(b.classList.contains('mn')){document.getElementById('mnB').click();return 'm'}var e=b.dataset.at==='minbar'&&document.querySelector('#mb a');if(e){e.click();return 'm'}return b.dataset.at==='gate'?'g':'b'})()", v -> {
             if (v != null && v.contains("m")) return;
-            if (v != null && v.contains("g") || !web.canGoBack()) finish(); else web.goBack();
+            if (v != null && v.contains("g") || !web.canGoBack()) { if (Tilawa.on()) moveTaskToBack(true); else finish(); } else web.goBack();
         });
     }
 
@@ -225,6 +227,7 @@ public class MainActivity extends ComponentActivity {
         pick = null;
     }
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
-    @Override protected void onPause() { super.onPause(); web.onPause(); }
+    @Override protected void onPause() { super.onPause(); if (!Tilawa.on()) web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onDestroy() { Tilawa.close(this); web.destroy(); super.onDestroy(); }
 }
