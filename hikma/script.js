@@ -56,14 +56,14 @@
     }
     clearTimeout(rT); HADITH.stop(); MAWDU.stop(); AHLAM.stop(); $("#riw").innerHTML = "";
     const src = words.length || tab === "all" ? all : tab === "mine" ? S.books : tab === "sam" ? S.samarrai : tab === "tbt" ? S.tabatabai : tab === "hyd" ? S.haydari : tab === "cat" ? S.others.concat(all.filter((b) => !S.others.includes(b))).filter((b) => b.cat === top) : tab === "auth" ? S.others.filter((b) => b.author === top) : S.others;
-    const cats = ["الكل", ...S.cats.filter((c) => src.some((b) => b.cat === c))];
+    const cats = ["الكل", ...["مقالات", ...S.cats].filter((c) => src.some((b) => b.cat === c))];
     $("#cats").hidden = !src.length || tab === "cat";
     $("#invite").hidden = $("#auth").hidden = !!words.length || tab !== "others";
     const G = big(); if (tab === "others") { document.querySelectorAll("#auth .own").forEach((e) => e.remove()); $("#auth").insertAdjacentHTML("beforeend", G.map(([a, n]) => `<a class="own" href="#m-${enc(a)}"><small>مكتبة</small><b>${esc(a)}</b><em>${nB(n)}</em></a>`).join("")); }
     $("#sam").hidden = !!words.length || tab !== "sam";
     $("#pcat").hidden = !!words.length || tab !== "cat"; if (tab === "cat") $("#pcat").firstElementChild.textContent = src.length ? "عندك كتاب في هذا العلم؟ ارفعه، وبعد موافقة الإدارة يظهر هنا." : "هذه المكتبة تنتظر أول كتاب. ارفع كتابك، وبعد موافقة الإدارة يظهر هنا.";
     const up = tab === "auth"; $("#lib .back").href = up ? "#ukhra" : "#aqsam"; $("#lib .back").textContent = up ? "→ رجوع إلى مكتبات المؤلفين" : "→ رجوع إلى المكتبات"; if (!up && tab !== "cat") home($("#lib .back"));
-    $("#cats").innerHTML = cats.map((c) => `<button data-cat="${esc(c)}" aria-pressed="${c === cat}">${esc(FUNUN.label(c))}</button>`).join("");
+    $("#cats").innerHTML = cats.map((c) => `<button data-cat="${esc(c)}" aria-pressed="${c === cat}">${c === "مقالات" ? "المقالات" : esc(FUNUN.label(c))}</button>`).join("");
     const list = src.filter((b) => {
       const t = norm([b.title, b.by, b.cat, b.desc, ...b.parts.map((p) => p[0])].join(" "));
       return (cat === "الكل" || b.cat === cat) && words.every((w) => t.includes(w));
@@ -116,7 +116,7 @@
   $("#sq").oninput = () => QURAN.list(norm);
   $("#tq").oninput = () => QURAN.look($("#tq").value, $("#tqR"), norm);
   $("#riw").addEventListener("click", (e) => { const w = e.target.dataset.dw; if (w) { $("#q").value = w; draw(); } });
-  $("#cats").onclick = (e) => { const c = e.target.dataset.cat; if (c) { cat = c; draw(); } };
+  $("#cats").onclick = (e) => { const c = e.target.dataset.cat; if (c) { cat = c; draw(); const y = $("#shelf").getBoundingClientRect().top; if (PH.matches && c !== "الكل" && y > innerHeight * 0.6) scrollTo({ top: y + scrollY - 90, behavior: "smooth" }); } };
   $("#noF").onclick = (e) => { const g = e.target.dataset.go; if (g) FAHM.go($("#noF").dataset.f, g); };
   FAHM.go = (w, m = "t") => { $("#q").value = w; keepQ = true; from = null; location.hash = MH[m]; scrollTo(0, 0); };
   $("#clear").onclick = () => { $("#q").value = ""; cat = "الكل"; draw(); };
