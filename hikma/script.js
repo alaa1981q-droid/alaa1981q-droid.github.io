@@ -10,7 +10,7 @@
   let all = LIB.concat(S.books, S.samarrai, S.tabatabai, S.haydari, S.others);
   // زر «رجوع» أعلى الصفحات: إلى الباب الذي فُتحت منه في قائمة الهاتف، وإلا فإلى الرئيسية
   const PH = matchMedia("(max-width:620px)"); let bab = "";
-  const home = (a) => { const q = PH.matches ? bab : ""; a.href = a.dataset.b = "#" + q; a.textContent = "→ رجوع إلى " + (q ? $(`#${q} h2`).textContent : "الرئيسية"); };
+  const home = (a) => { const q = PH.matches ? bab : ""; a.href = a.dataset.b = "#" + q; a.textContent = "→ رجوع إلى " + (q ? $(`#${q} h2 span`).textContent : "الرئيسية"); };
   const cover = (b) => b.cover ? `<img src="${b.cover}" alt="" loading="lazy">` : jild(b.n ?? [...b.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), esc(b.title), esc(b.author || b.by), b.small);
   $("#soon").hidden = !!S.upload;
   $("#upF button").disabled = !S.upload;
@@ -160,6 +160,11 @@
     const d = DAY[Math.floor((Date.now() + 108e5) / 864e5) % DAY.length], D = $("#day");
     fetch("quran/q.json" + V).then((r) => r.json()).then((q) => { const s = q.s[d[0] - 1]; D.querySelector("p").textContent = s.a[d[1] - 1]; const a = D.querySelector("a"); a.href = `#q-${d[0]}-${d[1]}`; a.textContent = `سورة ${s.n}، الآية ${ar(d[1])}: اقرأ تفسيرها`; D.hidden = false; $("#dayI").onclick = (e) => MUTAA.card({ t: s.a[d[1] - 1], s: `سورة ${s.n}، الآية ${ar(d[1])}`, q: 1 }, e.target); }).catch(() => {});
   }
+  // الباب في الهاتف نافذة: زر ✕ أو لمسة خارجها أو زر الرجوع يسدّها
+  let overGate = false;
+  document.querySelectorAll("[data-v=bab] h2").forEach((e) => { const t = e.textContent; e.innerHTML = `<span>${t}</span>${PH.matches ? '<button type="button" class="bx" aria-label="إغلاق">✕</button>' : ""}`; });
+  $("main[data-v=bab]").onclick = (e) => { if (PH.matches && (e.target === e.currentTarget || e.target.closest(".bx"))) { if (overGate) history.back(); else location.hash = ""; } };
+  if (PH.matches) { $("#bab-quran").append($("#day")); $("#bab-about").append($("#fresh")); }
   // الصفحات بعنوان الرابط، فزر الرجوع في الهاتف يعمل خطوة خطوة
   let keepQ = false; const TT = document.title; let was = "", from = null; const Y = {};
   function show() {
@@ -198,11 +203,12 @@
     document.querySelectorAll("#menu a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.n.split(" ").some((x) => x === vv || x === h) || (v === "book" && a.hash === $("#bk").hash)));
     // باب من قائمة الهاتف: صفحته، وما يُفتح منه يرجع إليه
     if (bb) { document.querySelectorAll('[data-v=bab]>section').forEach((e) => (e.hidden = e !== bb)); bab = h; } else if (v === "gate") bab = "";
-    document.body.dataset.bab = bb ? h.slice(4) : "";
+    if (bb) { $("#ttl").textContent = "سراج الألباب"; $("#q").value = ""; if (was !== "gate") MUTAA.show("gate"); else overGate = true; }
+    if (v !== "gate" && !bb) overGate = false;
     const bk = !bb && document.querySelector(`main[data-v~="${v}"]:not(#dar) .back`);
     if (bk && (bk.getAttribute("href") === "#" || bk.getAttribute("href") === bk.dataset.b)) home(bk);
     if (v === "gate" || bb) dar();
-    if (v !== "minbar") document.title = v === "gate" ? TT : (bb ? bb.querySelector("h2").textContent + " — " : ls ? ls[0].les[2][ls[1] - 1] + " — " : b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tfull" ? "تفسير السورة كاملة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "khatira" ? MUNAJA.has(h).title + " — " : v === "wird" ? (h === "hifz" ? "حفظ القرآن — " : "ختمة القرآن — ") : v === "musalli" ? MUSALLI.title(h) + " — " : v === "ashhur" ? ASHHUR.title(h) + " — " : v === "majlis" ? MAJLIS.title(h) + " — " : v === "kalima" ? "كلمة الشيخ — " : v === "muallifun" ? "فهرس المؤلفين — " : v === "taqwim" ? "التاريخ الهجري والمناسبات — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة سراج الألباب";
+    if (v !== "minbar") document.title = v === "gate" ? TT : (bb ? bb.querySelector("h2 span").textContent + " — " : ls ? ls[0].les[2][ls[1] - 1] + " — " : b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tfull" ? "تفسير السورة كاملة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "khatira" ? MUNAJA.has(h).title + " — " : v === "wird" ? (h === "hifz" ? "حفظ القرآن — " : "ختمة القرآن — ") : v === "musalli" ? MUSALLI.title(h) + " — " : v === "ashhur" ? ASHHUR.title(h) + " — " : v === "majlis" ? MAJLIS.title(h) + " — " : v === "kalima" ? "كلمة الشيخ — " : v === "muallifun" ? "فهرس المؤلفين — " : v === "taqwim" ? "التاريخ الهجري والمناسبات — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة سراج الألباب";
     if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || ((was === "sura" || ((was === "nitem" || was === "hread" || was === "ditem" || was === "dbook" || was === "wread" || was === "durs") && v !== was) || (was === "hbook" && v === "hadith")) && v !== "gate") ? Y[v] || 0 : 0);
     was = v; if (v === "minbar") MAJLIS.rise(h);
     if (v === "hbook") { if (was !== "hbook") $("#hbF input").value = ""; HADITH.book(hb[1], hb[2] || ""); }
