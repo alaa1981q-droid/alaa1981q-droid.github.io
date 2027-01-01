@@ -12,7 +12,7 @@
   $("#soon").hidden = !!S.upload;
   $("#upF button").disabled = !S.upload;
 
-  const file = (k) => !k ? {} : /^https:/.test(k) ? { shop: k } : /^kutub-/.test(k) ? { get: S.gh + k } : k[0] === "/" ? { read: k, get: k } : { read: `https://drive.google.com/file/d/${k}/view`, get: `https://drive.google.com/uc?export=download&id=${k}` };
+  const file = (k) => !k ? {} : /^https:/.test(k) ? { shop: k } : /^kutub-/.test(k) ? { get: S.gh + k, here: "/hikma/kutub/z/" + k.split("/")[1] } : k[0] === "/" ? { read: k, get: k } : { read: `https://drive.google.com/file/d/${k}/view`, get: `https://drive.google.com/uc?export=download&id=${k}` };
   const count = (b) => { const n = b.parts.length, v = /مجلّد/.test(b.parts[0][0]); return n === 1 ? "" : n === 2 ? (v ? "مجلّدان" : "جزءان") : ar(n) + (v ? " مجلّدات" : " أجزاء"); };
 
   // المكتبات: كل مكتبة لها عنوان في الرابط، والبحث يشمل الكل
@@ -125,6 +125,9 @@
     $("#book").innerHTML = `<div class="bk">${cover(b)}<div><h2>${esc(b.title)}</h2><p class="by">${esc(b.by)}</p>${/^https:/.test(b.parts[0][2]) ? '<p class="tr">تعريف فقط: حقوق هذا الكتاب محفوظة، فلا يُقرأ هنا.</p>' : ""}<p>${esc(b.desc)}</p></div></div>
       <ul class="parts">${b.parts.map((p) => { const f = file(p[2]); return `<li><div><b>${ar(p[0])}</b><small>${ar(p[1])}</small></div>${f.get || f.shop ? "<span>" : ""}${f.shop ? `<a class="btn gold" href="${f.shop}" target="_blank" rel="noopener">${/google/.test(f.shop) ? "ابحث عنه في گوگل" : "اطلبه من الناشر"}</a></span></li>` : ""}${f.shop ? "" : !f.get ? "</li>" : `${f.read ? `<a class="btn gold" href="${f.read}" target="_blank" rel="noopener">اقرأ</a>` : ""}<a class="btn${f.read ? "" : " gold"}" href="${f.get}"${p[2][0] === "/" ? " download" : ' target="_blank" rel="noopener"'}>حمّل</a></span></li>`}`; }).join("")}</ul>${b.les ? `<h3 class="rh">${b.les[1]}</h3>${MUTAA.last(b.les[0]) ? `<p class="on2">${MUTAA.goOn(MUTAA.last(b.les[0]))}<small>${esc(MUTAA.last(b.les[0]).s)}</small></p>` : ""}${lesL(b)}` : ""}${TAF.data(b, count(b))}`;
     TAF.klam(b);
+    // كتاب الزائر: زر «اقرأ» يظهر متى وصلت نسخته إلى الموقع (tools/qiraa.mjs)
+    const { here } = file(b.parts[0][2]), dl = $("#book .parts a");
+    if (here) fetch(here, { method: "HEAD" }).then((r) => { if (r.ok) { dl.classList.remove("gold"); dl.insertAdjacentHTML("beforebegin", `<a class="btn gold" href="${here}" target="_blank" rel="noopener">اقرأ</a>`); } }).catch(() => {});
   }
   // دروس الشيخ المكتوبة: ‎#aqida-3‎ و‎#tafsir-5‎ (الروابط نفسها التي كانت في موقعه القديم، وتستعملها صفحة الأهل في جنّتي)
   const lesson = (x) => { const m = x.match(/^(aqida|tafsir|mantiq|nafs|afkar)-(\d+)$/), b = m && S.books.find((y) => y.les && y.les[0] === m[1]); return b && b.les[2][m[2] - 1] ? [b, +m[2]] : null; };

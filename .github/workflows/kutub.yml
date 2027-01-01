@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 concurrency: kutub
 jobs:
   kutub:
@@ -15,7 +16,13 @@ jobs:
           sparse-checkout: |
             hikma/data.js
             tools/kutub.mjs
+            tools/qiraa.mjs
+            hikma/kutub/z/
           sparse-checkout-cone-mode: false
       - run: node tools/kutub.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node tools/qiraa.mjs
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
