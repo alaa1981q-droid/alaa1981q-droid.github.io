@@ -8,7 +8,7 @@ try{await Promise.all([[340,640],[360,740,1],[412,800,1],[412,800],[620,900],[80
  const fit=(t)=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#babs b,.bl b,#bar a,#bar button')].filter(e=>e.offsetParent).every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().left>=0)).then(x=>ck(N+' داخل الشاشة '+t,x));await fit('الواجهة');
  const z=await p.evaluate(()=>[document.documentElement.scrollHeight,document.querySelector('#babs').getBoundingClientRect().bottom|0]);console.log(N,'الطول والقائمة',z.join(),'من',H);
  ck(N+' القائمة '+(ph?'ظاهرة':'مخفية'),await p.locator('#babs').isVisible()===ph&&await p.locator('#libs').isVisible()===!ph);
- if(!ph)return;if(w>350)ck(N+' القائمة كلها بلا تمرير',z[1]<=H);ck(N+' الختم',await p.locator('#foot [data-khatm]').isVisible());
+ if(!ph)return;if(w>350)ck(N+' القائمة كلها بلا تمرير',z[1]<=H);if(w>350)ck(N+' الواجهة كلها بلا تمرير '+z[0],z[0]<=H+70);ck(N+' الختم',await p.locator('#foot [data-khatm]').isVisible());
  const L=await p.evaluate(()=>[...document.querySelectorAll('#babs a[href^="#bab-"]')].map(a=>a.hash)),seen=new Set();
  for(const x of L){await p.goto(U);await p.click(`#babs a[href="${x}"]`);await p.waitForTimeout(250);await fit(x);if(w===412&&app)await p.screenshot({path:O+x.slice(1)+'.png'});
   const t=await p.textContent(x+' h2'),I=await p.evaluate(x=>[...document.querySelectorAll(x+' a')].filter(a=>a.offsetParent&&a.getAttribute('href')[0]==='#').map(a=>a.getAttribute('href')),x);ck(N+' '+x+' فيه '+I.length,I.length>1);
