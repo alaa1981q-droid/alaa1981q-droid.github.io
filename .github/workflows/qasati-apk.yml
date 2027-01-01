@@ -18,7 +18,7 @@ jobs:
       - name: Put the app files inside the APK
         run: |
           mkdir -p android-qasati/app/src/main/assets/qasati
-          cp qasati/index.html qasati/manifest.json qasati/*.png android-qasati/app/src/main/assets/qasati/
+          cp qasati/index.html qasati/manifest.json qasati/*.png qasati/*.woff2 android-qasati/app/src/main/assets/qasati/
       - name: Build
         working-directory: android-qasati
         env:

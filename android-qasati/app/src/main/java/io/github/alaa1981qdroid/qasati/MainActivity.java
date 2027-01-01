@@ -30,13 +30,14 @@ public class MainActivity extends ComponentActivity {
     static final String START = "https://" + HOST + "/assets/qasati/index.html";
     WebView web;
     ValueCallback<Uri[]> pick;
+    Uri shot;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (Build.VERSION.SDK_INT >= 21) getWindow().setStatusBarColor(Color.parseColor("#1740c8"));
+        if (Build.VERSION.SDK_INT >= 21) getWindow().setStatusBarColor(Color.parseColor("#14264d"));
         web = new WebView(this);
         android.widget.FrameLayout box = new android.widget.FrameLayout(this);
-        box.setBackgroundColor(Color.parseColor("#1740c8"));
+        box.setBackgroundColor(Color.parseColor("#14264d"));
         box.addView(web);
         setContentView(box);
         box.setOnApplyWindowInsetsListener((v, ins) -> {
@@ -63,17 +64,33 @@ public class MainActivity extends ComponentActivity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (pick != null) pick.onReceiveValue(null);
-                pick = cb;
+                pick = cb; shot = null;
+                boolean img = false;
+                for (String m : p.getAcceptTypes()) if (m != null && m.startsWith("image/")) img = true;
+                // صورة الوصل: الكاميرا مباشرة (أندرويد 10 وفوق)، وإذا ما نفعت يفتح الصور
+                if (img && p.isCaptureEnabled() && Build.VERSION.SDK_INT >= 29) {
+                    try {
+                        ContentValues cv = new ContentValues();
+                        cv.put(MediaStore.Images.Media.DISPLAY_NAME, "qasati-" + System.currentTimeMillis() + ".jpg");
+                        cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                        shot = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                        Intent c = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                        c.putExtra(MediaStore.EXTRA_OUTPUT, shot);
+                        c.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivityForResult(c, 8);
+                        return true;
+                    } catch (Exception e) { dropShot(); }
+                }
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("*/*");
-                try { startActivityForResult(Intent.createChooser(i, "اختر ملف النسخة"), 7); }
+                i.setType(img ? "image/*" : "*/*");
+                try { startActivityForResult(Intent.createChooser(i, img ? "اختر صورة الوصل" : "اختر ملف النسخة"), 7); }
                 catch (Exception e) { pick = null; return false; }
                 return true;
             }
         });
         web.addJavascriptInterface(new Object() {
-            @JavascriptInterface public String ver() { return "1"; }
+            @JavascriptInterface public String ver() { return "2"; }
             /** يحفظ النسخة الاحتياطية بمجلد التنزيلات (Download). */
             @JavascriptInterface public boolean save(String name, String txt) {
                 try {
@@ -109,11 +126,21 @@ public class MainActivity extends ComponentActivity {
 
     @Override protected void onActivityResult(int req, int res, Intent d) {
         super.onActivityResult(req, res, d);
+        if (req == 8) { // رجع من الكاميرا
+            if (res != RESULT_OK) dropShot();
+            if (pick != null) pick.onReceiveValue(shot == null ? null : new Uri[]{shot});
+            pick = null; shot = null;
+        }
         if (req == 7 && pick != null) {
             Uri u = (res == RESULT_OK && d != null) ? d.getData() : null;
             pick.onReceiveValue(u == null ? null : new Uri[]{u});
             pick = null;
         }
+    }
+
+    void dropShot() {
+        if (shot != null) try { getContentResolver().delete(shot, null, null); } catch (Exception ignored) {}
+        shot = null;
     }
 
     boolean outside(Uri u) {
