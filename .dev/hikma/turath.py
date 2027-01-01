@@ -141,6 +141,7 @@ def src(k,O):
                 if new: A(h(2,one(re.sub(PG,'',a)).strip(' ،.:؟!')));new=0
                 A('# '+a+' … '+b)
             else: A(*('# '+g for g in re.findall(PG,t)))
+    o=cut(k,o)
     R=[] # الفقرة المقطوعة بين صفحتين تُوصل
     for x in o:
         p=R[-1] if R else '#'
@@ -149,6 +150,17 @@ def src(k,O):
             if re.fullmatch('# '+PG,x) or (b!=p and '…' not in p[-90:]+x[:120] and not re.search(r'[.:؟!»"}]$',b) and not re.match(r'# \d+ - ',x)): R[-1]+=' '+x[2:];continue
         R.append(x)
     return '\n'.join(R)
+def cut(k,o): # مواضع تُركت بقرار الشيخ (2027-01-01): المطاعن والتكفير في كشف المراد، وتعداد الفرق في لمعة الاعتقاد
+    def drop(a,end): # من السطر الذي يبدأ بـ a إلى ما قبل أول سطر يبدأ بأحد end، وتبقى علامة آخر صفحة
+        i=[j for j,x in enumerate(o) if x.startswith(a)];assert len(i)==1,(a,i);i=i[0]
+        z=next(j for j in range(i+1,len(o)) if o[j].startswith(end));g=re.findall(PG,' '.join(o[i:z]));o[i:z]=['# '+g[-1]] if g else []
+    if k=='kashf':
+        drop('### || المسألة السادسة في الأدلة الدالة على عدم إمامة','### ');drop('### || المسألة التاسعة في أحكام المخالفين','### ')
+        drop('# قال: ولسبق كفر غيره',('# قال:','### '));drop('# قال: ولانتفاء سبق كفره',('# قال:','### '))
+    if k=='lumcat':
+        i=next(j for j,x in enumerate(o) if 'وكل متسم بغير الإسلام والسنة مبتدع' in x);a=f'{o[i]} {o[i+1][2:]}' # تمتد بين صفحتين
+        b=re.sub(rf'، وكل متسم بغير الإسلام.*?({PG}).*?أعاذنا الله منها ?\.',r'. \1',a);assert b!=a;o[i:i+2]=[b]
+    return o
 def HQ(L,i): # سطر يقدّم قصيدة للمتنبي: يليه بيت
     l=L[i]
     if '...' in l or not l.startswith('# ') or i+1>=len(L): return False
