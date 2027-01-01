@@ -462,3 +462,5 @@ body[data-at=minbar]{overflow:hidden}body[data-at=minbar] :is(#bar,#pl,#foot,#ci
 .alF{display:grid;gap:4px;margin:0 0 18px;padding:12px 16px;border:2px solid var(--c);border-radius:14px;background:var(--b);color:var(--t)}.alF b{text-align:center;font:700 22px/1.5 var(--serif);color:var(--c)}[data-bg=l] .alF b{color:#7a4f00}.alF q{quotes:none;font:clamp(20px,1.9vw,23px)/1.9 "Amiri",serif}.alF a{justify-self:end;min-height:34px;font:600 15px/2.2 var(--sans);color:var(--t);text-decoration:underline}
 /* رقم الهامش في الدروس يبقى داخل السطر (اسمه fn مثل شبكة المكتبات المتنوعة) */
 sup.fn{display:inline}
+/* تقسيم الرفوف بالمذهب */
+#shelf h4{grid-column:1/-1;margin:0 0 -24px;padding-inline-start:12px;border-inline-start:4px solid var(--gold2);font:700 24px/1.4 var(--serif);color:var(--ink)}#shelf h3+h4{margin-top:-6px}.mzh{margin:12px 0 6px;font:700 20px var(--serif);color:var(--gold2)}

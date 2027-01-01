@@ -34,12 +34,13 @@
       const C = Object.fromEntries([...cut(U, m.src, m.n), ...cut(V, H.B.map((b) => [b[0], M.base[b[0]]]).sort((a, b) => a[1] - b[1]), M.n)]);
       const nj = ["k", "r", "h"].flatMap((c) => C["nahj-" + c].map((u) => ["nahj-" + c, u])), hd = new Set(H.B.map((b) => b[0])), one = (k) => C[k].map((u) => [k, u]);
       const R = [["القرآن الكريم", "", one("quran")], ["نهج البلاغة", "جمع الشريف الرضي", nj], ...QURAN.T.map((t) => [t[1], "تفسير، " + t[2], one(t[0])]), ...H.B.map((b) => [b[1], "حديث، " + b[2], one(b[0])])].filter((r) => r[2].length);
-      const G = [R.filter((r) => !r[1] || r[0] === "نهج البلاغة"), R.filter((r) => r[1].startsWith("تفسير")), R.filter((r) => r[1].startsWith("حديث"))];
+      const mz = (r) => { const t = QURAN.T.find((x) => x[0] === r[2][0][0]); return t ? t[4] : H.mz(r[2][0][0]); };
+      const G = [["القرآن ونهج البلاغة", R.filter((r) => !r[1] || r[0] === "نهج البلاغة")], ...[["تفسير", "تفاسير "], ["حديث", "كتب الحديث، "]].flatMap(([c, h]) => H.MZ.map(([v, n]) => [h + n, R.filter((r) => r[1].startsWith(c) && mz(r) === v)]))];
       const nw = K.map((w) => w.replace(/^ال(?=..)/, "")), own = books.filter((b) => { const t = norm([b.title, b.cat, b.desc, ...b.parts.map((p) => p[0])].join(" ")); return nw.every((w) => t.includes(w)); });
       const q = esc(raw.trim()), S = new Set(K.flatMap(forms));
       A.innerHTML = (R.length ? `<h3>«${q}» في ${nn(R.length, "كتاب واحد", "كتابين", "كتب", "كتابًا")}</h3><p class="mid0">${K.length > 1 ? "المواضع التي اجتمعت فيها الكلمات. " : ""}اضغط على الكتاب لتظهر مواضعه.</p><br>` : "")
         + (own.length ? `<h3>كتب عنوانها أو قسمها عن الموضوع</h3>${own.map((b) => `<a href="#k-${b.id}"><span>${esc(b.title)}</span><small>${esc(b.author || b.by)}، ${esc(b.cat)}</small></a>`).join("")}` : "")
-        + G.map((g, i) => g.length ? `<h3>${["القرآن ونهج البلاغة", "التفاسير", "كتب الحديث"][i]}</h3>${g.map((r) => `<details class="tp" data-i="${R.indexOf(r)}"><summary><b>${r[0]}</b><em>${nM(r[2].length)}</em>${r[1] ? `<small>${r[1]}</small>` : ""}</summary></details>`).join("")}` : "").join("")
+        + G.map(([h, g]) => g.length ? `<h3>${h}</h3>${g.map((r) => `<details class="tp" data-i="${R.indexOf(r)}"><summary><b>${r[0]}</b><em>${nM(r[2].length)}</em>${r[1] ? `<small>${r[1]}</small>` : ""}</summary></details>`).join("")}` : "").join("")
         || '<p class="wait">لم نجد هذا الموضوع. جرّب كلمة أخرى قريبة منه.</p>';
       A.querySelectorAll(".tp").forEach((D) => {
         const L = R[D.dataset.i][2]; let at = 0;

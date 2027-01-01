@@ -17,7 +17,10 @@
     ["tahdhib", "تهذيب الأحكام", "الشيخ الطوسي", "ت ٤٦٠ هـ", 0, "دار الكتب الإسلامية"],
     ["istibsar", "الاستبصار", "الشيخ الطوسي", "ت ٤٦٠ هـ", 0, "دار الكتب الإسلامية"],
     ["bihar", "بحار الأنوار", "العلامة المجلسي", "ت ١١١١ هـ", 0, "مؤسسة الوفاء، ١٤٠٣ هـ", "المجلدات ١ إلى ١٠٧، عدا المجلد ١٠٣ فهو غير موجود في المصدر، والباقي فهارس."]];
-  // كل الرفوف بحسب سنة الوفاة، بلا تقسيم بحسب المذهب
+  // التقسيم بالمذهب في كل الأقسام (طلب الشيخ ٢٠٢٧-٠١-٠١)، ثم بسنة الوفاة داخل كل مذهب. كتاب جديد لمؤلف جعفري يُضاف مفتاحه هنا
+  const MZ = [[1, "المذهب الجعفري"], [0, "المذاهب الأخرى"]], JF = new Set("kafi faqih tahdhib istibsar bihar lumca sharaic makasib kifaya usul sahifa mazar iqbal kafcami yacqubi irshad luhuf ashura arbain muqarram muthir nassar abuhubb anwar tahdhibakh makarim jamic asfar mabda mashacir shawahid kasr sadratafsir".split(" "));
+  // ١ جعفري، ٠ غيره، null للنحو والمنطق فلا مذهب لهما
+  const mz = (k) => { const b = X.find((x) => x[0] === k); return b && (b[4] === 0 || b[4] === 3) ? null : +JF.has(k); };
   const yr = (d) => +d.replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).match(/\d+/) || 0, byY = (L) => [...L].sort((a, b) => yr(a[3]) - yr(b[3]));
   // كتب ليست من الحديث: [المفتاح، العنوان، المؤلف، الوفاة، الرف، الطبعة، ملاحظة، القسم]. ما قبل S من الرفوف لطلبة العلم
   const XG = ["النحو", "متون الفقه", "أصول الفقه", "المنطق", "كتب ملا صدرا", "كتب الأدعية والزيارات", "السيرة والتاريخ", "الأخلاق", "النعي والمراثي"], FQ = "فقه وأصوله";
@@ -88,7 +91,7 @@
   const name = (I, i) => { let j = i; while (j && !I[j][0]) j--; return I[j][1] + (j < i ? " (تابع)" : ""); };
   const kit = (I, i) => { while (i && I[i][0] !== 1) i--; return i; };
 
-  $("#hdL").innerHTML = `<div class="tg">${byY(B).map((b) => `<a class="book" href="#hb-${b[0]}">${jild(B.indexOf(b), b[1], b[2], b[3])}</a>`).join("")}</div>`;
+  $("#hdL").innerHTML = MZ.map(([g, n]) => `<h3>كتب ${n}</h3><div class="tg">${byY(B).filter((b) => mz(b[0]) === g).map((b) => `<a class="book" href="#hb-${b[0]}">${jild(B.indexOf(b), b[1], b[2], b[3])}</a>`).join("")}</div>`).join("");
 
   // نبذة المؤلف، وافق الشيخ على نصها
   const NB = {
@@ -177,10 +180,10 @@
       const S = new Set(K), ph = " " + tok(q).join(" ") + " ", row = (r) => `<div class="rw"><a href="${r.href}"><span>${show1(ar(r.t), S)}</span><small>${esc(r.src)}</small></a><button class="btn" data-cp="${esc(r.t + "\n[" + r.src + "]")}">انسخ مع المصدر</button></div>`;
       let at = 0; const load = async (n) => { const R = await Promise.all(L.slice(at, at += n).map((u) => unit(u, m))); if (tok(q).length > 1) R.forEach((r) => (r.x = (" " + tok(r.t).join(" ") + " ").includes(ph) ? 1 : 0)); return R.sort((a, b) => (b.x || 0) - (a.x || 0)).map(row).join(""); };
       const h = U.length ? await load(24) : "", ex = extra ? await extra() : ""; if (me !== st.n) return;
-      A.innerHTML = (U.length ? `<h3>${near ? "لم ترد كل الكلمات معًا، وهذه أقرب المواضع" : "وردت في " + nM(U.length)}</h3><div class="ch">${L0.filter((b) => by[b[0]]).map((b) => `<button data-b="${b[0]}" aria-pressed="${st.k === b[0]}">${b[1]} <i>${ar(by[b[0]].length)}</i></button>`).join("")}</div><div id="rwL">${h}</div>${L.length > at ? '<button class="btn gold" id="rwM">اعرض المزيد</button>' : ""}` : ex ? "" : `<p class="wait">${lib ? "لم ترد هذه الكلمات في هذه الكتب. جرّب كلمة واحدة أو كلمتين." : "لم نجد رواية بهذه الكلمات. جرّب كلمتين أو ثلاثًا من نصها."}</p>`) + (st.k ? "" : ex);
+      A.innerHTML = (U.length ? `<h3>${near ? "لم ترد كل الكلمات معًا، وهذه أقرب المواضع" : "وردت في " + nM(U.length)}</h3>${[...MZ, [null, ""]].map(([g, n]) => { const l = L0.filter((b) => by[b[0]] && mz(b[0]) === g); return l.length ? `${n ? `<p class="mzh">${n}</p>` : ""}<div class="ch">${l.map((b) => `<button data-b="${b[0]}" aria-pressed="${st.k === b[0]}">${b[1]} <i>${ar(by[b[0]].length)}</i></button>`).join("")}</div>` : ""; }).join("")}<div id="rwL">${h}</div>${L.length > at ? '<button class="btn gold" id="rwM">اعرض المزيد</button>' : ""}` : ex ? "" : `<p class="wait">${lib ? "لم ترد هذه الكلمات في هذه الكتب. جرّب كلمة واحدة أو كلمتين." : "لم نجد رواية بهذه الكلمات. جرّب كلمتين أو ثلاثًا من نصها."}</p>`) + (st.k ? "" : ex);
       const more = $("#rwM"); if (more) more.onclick = async () => { more.disabled = true; try { const t = await load(24); if (me === st.n) $("#rwL").insertAdjacentHTML("beforeend", t); } catch (e) {} more.disabled = false; if (at >= L.length) more.remove(); };
       A.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.b) { st.k = st.k === b.dataset.b ? "" : b.dataset.b; find(q, A, extra, lib); } if (b.dataset.cp) navigator.clipboard.writeText(b.dataset.cp).then(() => { b.textContent = "✓ نُسخت"; }, () => { b.textContent = "تعذّر النسخ"; }); };
     } catch (e) { if (me === st.n) A.innerHTML = ERR; }
   }
-  window.HADITH = { B, X: byY(X), XG, libOf, post, unit, tok, show1, get, book, read, find, has: (k) => !!bk(k), name: (k) => bk(k)[1], only(k) { st.k = k; st.keep = 1; }, stop() { st.n++; } };
+  window.HADITH = { MZ, mz, B, X: byY(X), XG, libOf, post, unit, tok, show1, get, book, read, find, has: (k) => !!bk(k), name: (k) => bk(k)[1], only(k) { st.k = k; st.keep = 1; }, stop() { st.n++; } };
 })();
