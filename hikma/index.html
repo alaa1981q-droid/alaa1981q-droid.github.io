@@ -12,9 +12,9 @@
   <meta property="og:image" content="https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Library","name":"مكتبة سراج الألباب","alternateName":"سراج الألباب","url":"https://alaa1981q-droid.github.io/hikma/","image":"https://alaa1981q-droid.github.io/hikma/images/qaa-wide.jpg","inLanguage":"ar"}</script>
   <link rel="icon" href="/favicon.ico" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=106" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=107" />
   <meta name="theme-color" content="#0b1730" />
-  <link rel="stylesheet" href="styles.css?v=106" />
+  <link rel="stylesheet" href="styles.css?v=107" />
 </head>
 <body>
   <header id="bar">
@@ -32,6 +32,16 @@
       <form class="search" id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="اكتب سؤالك أو كتابًا أو آية" aria-label="ابحث في المكتبة" /><button class="btn gold">ابحث</button></form>
       <a id="goOn" hidden><span>أكمل:</span><b></b></a>
       <div id="cats"></div>
+      <nav id="babs" aria-label="قائمة المكتبة">
+        <a href="#bab-quran"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6c5-2 8-1 12 2 4-3 7-4 12-2v18c-5-2-8-1-12 2-4-3-7-4-12-2zM16 8v18"/><path d="m8 30 8-4 8 4"/></svg><span><b>القرآن الكريم</b><small>المصحف والتفاسير والختمة والحفظ</small></span></a>
+        <a href="#bab-hadith"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C16 5 9 12 7 25c8-1 15-6 20-21zM7 25l-3 4M8 22c4-5 8-9 13-12"/></svg><span><b>الحديث ونهج البلاغة</b><small>كتب الحديث، ورواية ومصدرها</small></span></a>
+        <a href="#bab-salat"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28V15c0-5 5-6 8-11 3 5 8 6 8 11v13zM9 28v-7a3 3 0 0 1 6 0v7M25 28V10l1.500-4L28 10v18M2 28h28"/></svg><span><b>الصلاة والأدعية</b><small>المصلّي والزيارات وأعمال الأشهر</small></span></a>
+        <a href="#bab-kutub"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h10v10H4zM18 5h10v10H18zM4 19h10v10H4zM18 19h10v10H18z"/></svg><span><b>المكتبات والعلوم</b><small>الفقه والسيرة والشعر وغيرها</small></span></a>
+        <a href="#bab-ulama"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="5"/><path d="M5 28c1-8 6-10 11-10s10 2 11 10z"/></svg><span><b>العلماء والمؤلفون</b><small>البخاري، الطبري، ملا صدرا</small></span></a>
+        <a href="#maktaba"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 27h24M6 27V13M26 27V13M4 13h24L16 5zM12 27v-9M20 27v-9"/></svg><span><b>مكتبة الشيخ علاء</b><small>كتبه ومقالاته وقصصه</small></span></a>
+        <a href="#bab-mine"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v24l-7-6-7 6zM13 10h6"/></svg><span><b>مجلسي ومحفوظاتي</b><small>ما حفظته، واستراحة القارئ</small></span></a>
+        <a class="hf gd" href="#raf"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V5M10 11l6-6 6 6M5 20v7h22v-7"/></svg><span><b>ارفع كتابًا</b></span></a><a class="hf" href="#bab-about"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M16 15v8M16 9.500v.5"/></svg><span><b>عن المكتبة</b></span></a>
+      </nav>
       <nav id="aut" aria-label="من علماء المكتبة">
         <a href="#hb-bukhari"><b><span>الإمام </span>البخاري</b><small>صحيح البخاري</small></a>
         <a href="#t-tabari"><b><span>الإمام </span>الطبري</b><small>جامع البيان</small></a>
@@ -83,7 +93,17 @@
   </div>
   </main>
 
-  <main data-v="gate" id="dar" hidden>
+  <main class="wrap" data-v="bab" hidden>
+    <a class="back" href="#">→ رجوع إلى الرئيسية</a>
+    <section id="bab-quran"><h2 class="big">القرآن الكريم</h2><nav class="bl"><a href="#quran"><b>المصحف</b><small>١١٤ سورة، قراءة واستماع وبحث</small></a><a href="#tafasir"><b>التفاسير</b><small>٨ تفاسير، وتفسير كل آية</small></a><a href="#khatma"><b>ختمة القرآن</b><small>وردك جاهز كل يوم</small></a><a href="#hifz"><b>حفظ القرآن</b><small>خطة يومية حتى تحفظه كاملًا</small></a><a href="#qamus"><b>معاني الكلمات</b><small>اكتب كلمة واعرف معناها</small></a></nav></section>
+    <section id="bab-hadith"><h2 class="big">الحديث ونهج البلاغة</h2><nav class="bl"><a href="#hadith"><b>كتب الحديث</b><small>١١ كتابًا</small></a><a href="#riwaya"><b>رواية ومصدرها</b><small>اكتب كلمات منها لتعرف كتابها</small></a><a href="#nahj"><b>نهج البلاغة</b><small>خطب ورسائل وحكم</small></a></nav></section>
+    <section id="bab-salat"><h2 class="big">الصلاة والأدعية</h2><nav class="bl"><a href="#musalli"><b>المصلّي</b><small>تعليم الوضوء والصلاة والنوافل</small></a><a href="#musalli-z"><b>تسبيح الزهراء</b><small>مسبحة تعدّ معك</small></a><a href="#musalli-k"><b>قضاء الصلاة</b><small>احسب ما عليك وكم تصلي كل يوم</small></a><a href="#adiya"><b>الأدعية والزيارات</b><small>كميل، عاشوراء، أذكار اليوم</small></a><a href="#ashhur"><b>الأشهر المباركة</b><small>أعمال رجب وشعبان ورمضان</small></a><a href="#taqwim"><b>التقويم والمناسبات</b><small>التاريخ الهجري والمناسبات القادمة</small></a></nav></section>
+    <section id="bab-kutub"><h2 class="big">المكتبات والعلوم</h2><nav class="bl"><a href="#talaba"><b>طلبة العلم</b><small>النحو والفقه والأصول والمنطق</small></a><a href="#sira"><b>السيرة والأخلاق</b><small>ومعها الشعر والمراثي</small></a><a href="#tawrat"><b>التوراة والإنجيل</b><small>٩ أسفار</small></a><a href="#ahlam"><b>تفسير الأحلام</b><small>كتابان قديمان، وبحث بالكلمة</small></a><a href="#aqsam"><b>مكتبات متنوعة</b><small>كل الأقسام بحسب العلم</small></a></nav></section>
+    <section id="bab-ulama"><h2 class="big">العلماء والمؤلفون</h2><nav class="bl"><a href="#hb-bukhari"><b>الإمام البخاري</b><small>صحيح البخاري</small></a><a href="#t-tabari"><b>الإمام الطبري</b><small>جامع البيان</small></a><a href="#t-qurtubi"><b>الإمام القرطبي</b><small>أحكام القرآن</small></a><a href="#hb-minhaj"><b>الإمام النووي</b><small>منهاج الطالبين</small></a><a href="#sadra"><b>ملا صدرا</b><small>الأسفار الأربعة</small></a><a href="#tabatabai"><b>السيد الطباطبائي</b><small>تفسير الميزان</small></a><a href="#samarrai"><b>الدكتور السامرائي</b><small>معاني النحو</small></a><a href="#haydari"><b>السيد كمال الحيدري</b><small>الحكمة المتعالية</small></a><a href="#ukhra" data-oth hidden><b>مؤلفون آخرون</b><small>كتب نشرها أصحابها هنا</small></a><a href="#muallifun"><b>فهرس المؤلفين</b><small>كل مؤلف وكتبه</small></a></nav></section>
+    <section id="bab-mine"><h2 class="big">مجلسي ومحفوظاتي</h2><nav class="bl"><a href="#majlis"><b>مجلسي</b><small>تحضير المجالس ووضع المنبر</small></a><a href="#mahfuz"><b>المحفوظات</b><small>ما حفظته من آيات ونصوص</small></a><a href="#raha"><b>استراحة القارئ</b><small>من أي سورة؟ وحكمة لك</small></a></nav></section>
+    <section id="bab-about"><h2 class="big">عن المكتبة</h2><nav class="bl"><a href="#rasil" data-say hidden><b>اسأل أو اقترح</b><small>راسل إدارة المكتبة</small></a><a href="#kalima"><b>كلمة الشيخ</b><small>كلمة في فضل العلم والكتاب</small></a><a href="#sheikh"><b>عن الشيخ</b><small>تعريف بالشيخ علاء المطوري</small></a><a href="kitab/"><b>قائمة الكتب</b><small>كل كتب الشيخ والأقسام</small></a><a href="https://github.com/alaa1981q-droid/alaa1981q-droid.github.io/releases/download/hikma-app/hikma.apk" id="appL"><b>تطبيق الهاتف</b><small>لهواتف أندرويد</small></a><a href="khususiya.html"><b>الخصوصية وشروط النشر</b><small>ما نحفظه وما لا نحفظه</small></a></nav></section>
+  </main>
+  <main data-v="gate bab" id="dar" hidden>
     <section id="fresh" aria-label="جديد المكتبة" hidden></section>
     <section class="stats dkt"><div><b>٦٢٣٦</b><span>آية مع تفسيرها</span></div><div><b>٨</b><span>تفاسير كاملة</span></div><div><b>١١</b><span>كتابًا في الحديث</span></div><div><b>٧٩٦</b><span>نصًا من النهج</span></div></section>
     <section class="sec dkt"><h2>ابحث في الكتب كلها</h2>
@@ -293,6 +313,7 @@
     <div id="kalT" class="vh"><p class="b">بسم الله الرحمن الرحيم</p><p>الحمد لله الذي هيّأ الأسباب، وفتح لطالب العلم الأبواب، وقرّب البعيد إلى قلوب الطلاب.</p><p>ولقد تفكّرت فيمن ترك في قلب المؤمن أثرًا، وأبقى له من العلم ذخرًا، فرأيت من الواجب أن أقدّم لله حمدًا وشكرًا.</p><p>ووددت أن أهدي هذا العمل إلى أرواح العلماء العظماء، الذين كتبوا للعالم منهجًا وضياء، فهم أعمدة الدين، وقدوة الطالبين. فنشرت من آثارهم ما تيسّر، ونشرت لكل من كتب للدين وسطّر.</p><p>وأرجو أن يشاركني المؤمنون في هذا العمل الصالح، وأن ينشروا كل كتاب نافع وقول ناصح، ففي ذلك خير للأمة وصلاح، وهداية لها وفلاح.</p><p>اللهم تقبّل منا هذا العمل، وحقّق لنا فيه الأمل، فغدًا نقف بين يديك، ونُعرض بأعمالنا عليك. يا رب، هذا ما قدّمناه، والأمر لك فيما قصدناه، فنسألك الرحمة والرضوان، والعفو والغفران، ومحو الذنوب والعصيان.</p><p>اللهم بحق كل من قرأ كتابًا صالحًا أو نشره، اعفُ عمّن شارك في هذه المكتبة وآزره، وعمّن قرأ فيها كتابًا أو ذكره، وعمّن أعان على تأسيسها ويسّره.</p><p class="s">الشيخ علاء المطوري</p></div>
   </main>
   <main class="wrap narrow" data-v="about" hidden>
+    <a class="back" href="#">→ رجوع إلى الرئيسية</a>
     <h2>الشيخ علاء المطوري</h2>
     <p class="by">أستاذ وباحث في العلوم العقلية</p>
     <div id="aboutT"></div>
@@ -345,30 +366,30 @@
     });
   }
   </script>
-  <script src="khatt.js?v=106"></script>
-  <script src="data.js?v=106"></script>
-  <script src="funun.js?v=106"></script>
-  <script src="sawt.js?v=106"></script>
-  <script src="quran.js?v=106"></script>
-  <script src="nahj.js?v=106"></script>
-  <script src="alwan.js?v=106"></script>
-  <script src="hadith.js?v=106"></script>
-  <script src="mawdu.js?v=106"></script>
-  <script src="ahlam.js?v=106"></script>
-  <script src="tawrat.js?v=106"></script>
-  <script src="tafaul.js?v=106"></script>
-  <script src="maana.js?v=106"></script>
-  <script src="taqwim.js?v=106"></script>
-  <script src="wird.js?v=106"></script>
-  <script src="musalli.js?v=106"></script>
-  <script src="ashhur.js?v=106"></script>
-  <script src="mutaa.js?v=106"></script>
-  <script src="munaja.js?v=106"></script>
-  <script src="majlis.js?v=106"></script>
-  <script src="idara/idara.js?v=106"></script>
-  <script src="fihris.js?v=106"></script>
-  <script src="fahm.js?v=106"></script>
-  <script src="script.js?v=106"></script>
+  <script src="khatt.js?v=107"></script>
+  <script src="data.js?v=107"></script>
+  <script src="funun.js?v=107"></script>
+  <script src="sawt.js?v=107"></script>
+  <script src="quran.js?v=107"></script>
+  <script src="nahj.js?v=107"></script>
+  <script src="alwan.js?v=107"></script>
+  <script src="hadith.js?v=107"></script>
+  <script src="mawdu.js?v=107"></script>
+  <script src="ahlam.js?v=107"></script>
+  <script src="tawrat.js?v=107"></script>
+  <script src="tafaul.js?v=107"></script>
+  <script src="maana.js?v=107"></script>
+  <script src="taqwim.js?v=107"></script>
+  <script src="wird.js?v=107"></script>
+  <script src="musalli.js?v=107"></script>
+  <script src="ashhur.js?v=107"></script>
+  <script src="mutaa.js?v=107"></script>
+  <script src="munaja.js?v=107"></script>
+  <script src="majlis.js?v=107"></script>
+  <script src="idara/idara.js?v=107"></script>
+  <script src="fihris.js?v=107"></script>
+  <script src="fahm.js?v=107"></script>
+  <script src="script.js?v=107"></script>
   <script src="/khatm/khatm.js" data-home defer></script>
 </body>
 </html>

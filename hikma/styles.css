@@ -467,3 +467,21 @@ sup.fn{display:inline}
 
 .dg{display:block;width:fit-content;margin-top:6px;padding:1px 12px;border:1px solid var(--line);border-radius:99px;color:#7a5513!important;font:700 15px/1.8 var(--sans,inherit)!important}
 @media(max-width:620px){.fnT button:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* قائمة الهاتف الواحدة (الشيخ 2027-01-01): الواجهة شاشة واحدة، وكل باب يفتح صفحته. الحاسبة واللوح لا يتغيّران */
+#babs{display:none}
+.bl{display:grid;gap:9px;max-width:640px;margin:18px auto 0}.bl a{position:relative;display:grid;align-content:center;min-height:66px;padding:6px 18px 6px 44px;border:1px solid var(--gold);border-radius:14px;background:var(--panel);box-shadow:0 3px 0 var(--deep)}.bl b{font:700 23px/1.45 var(--serif);color:var(--gold2)}.bl small{font-size:15px;line-height:1.5;color:var(--soft)}
+.bl a::after,#babs a:not(.hf)::after{content:"";position:absolute;inset-inline-end:20px;top:50%;width:9px;height:9px;margin-top:-5px;border:solid var(--gold);border-width:0 0 2px 2px;transform:rotate(45deg)}.bl a:active{transform:translateY(3px);box-shadow:none}
+[data-at=bab] #dar>*{display:none!important}[data-bab=quran] #dar>#day:not([hidden]){display:block!important}[data-bab=about] #dar>#fresh:not([hidden]){display:grid!important}
+[data-at=bab] #dar{padding-bottom:40px}[data-v=bab]{padding-bottom:16px}
+@media(max-width:620px){
+[data-at=gate] :is(#aut,#libs,#mnB),[data-at=gate] #dar>:not(#foot),#foot>:is(nav,div:first-child){display:none!important}
+[data-at=gate] #hero h1{font-size:clamp(36px,min(13vw,5.6svh),54px);margin-bottom:8px}[data-at=gate] #hero{padding-top:calc(var(--bh) + 4px)}[data-at=gate] .search{padding-block:3px}[data-at=gate] #mode{padding:2px;margin-bottom:6px}[data-at=gate] #goOn:not([hidden]){min-height:34px;margin-top:6px}[data-at=gate] #goOn~#babs{margin-top:8px}
+[data-bab=about] #fresh a{grid-template-columns:1fr!important}
+[data-at=gate] #babs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#babs a{position:relative;grid-column:1/-1;display:flex;align-items:center;gap:14px;min-height:clamp(46px,6.1svh,58px);padding:0 14px;border:1px solid #d6ac5599;border-radius:13px;background:#0d1b3be8;box-shadow:0 2px 0 var(--deep);text-align:start}#babs a:active{transform:translateY(2px);box-shadow:none}
+#babs svg{flex:none;width:28px;fill:none;stroke:var(--gold2);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}#babs span{min-width:0;display:grid}
+#babs b{font:700 20px/1.2 var(--serif);color:var(--ink)}#babs small{overflow:hidden;font-size:13px;line-height:1.4;color:var(--gold2);white-space:nowrap;text-overflow:ellipsis}
+#babs a.hf{grid-column:auto;justify-content:center;gap:9px;padding-inline:6px}#babs svg{height:28px}#babs .gd{background:linear-gradient(var(--gold2),var(--gold));border-color:var(--gold)}#babs .gd b{color:#241a05}#babs .gd svg{stroke:#241a05}
+#foot{display:flex;align-items:center;justify-content:center;gap:22px;padding:8px 16px}#foot #upB{min-height:42px;padding:4px 20px;font-size:16px}
+}

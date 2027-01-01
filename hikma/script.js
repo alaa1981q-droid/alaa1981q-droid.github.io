@@ -8,6 +8,9 @@
   const own = (n, id, title, author, cat, desc, small) => ({ id: "l" + n, n, title, author, by: author, cat, desc, small, href: "#" + id, parts: [["", "", "x"]] });
   const LIB = [own(0, "quran", "القرآن الكريم", "", "علوم القرآن", "المصحف كاملًا", "١١٤ سورة"), ...QURAN.T.map((t, i) => own(i + 1, "t-" + t[0], t[1], t[2], "تفسير", "", ar(t[3]))), ...HADITH.B.map((b, i) => own(i + 10, "hb-" + b[0], b[1], b[2], "حديث", "", b[3])), own(24, "nahj", "نهج البلاغة", "جمع الشريف الرضي", "أدب وشعر", "خطب ورسائل وحكم الإمام علي", "ت ٤٠٦ هـ"), ...AHLAM.B.map((b, i) => own(i + 25, "db-" + b[0], b[1], b[2], "تفسير الأحلام", "تفسير الاحلام والرؤيا", ar(b[3]))), ...HADITH.X.map((b, i) => own(i + 30, "hb-" + b[0], b[1], b[2], b[7], HADITH.libOf(b[0]) === "talaba" ? "طلبه العلم الحوزه " + HADITH.XG[b[4]] : HADITH.libOf(b[0]) === "sadra" ? "صدر المتالهين" : HADITH.XG[b[4]], b[3])), ...[["التوراة", "الأسفار الخمسة", "توراه العهد القديم تكوين خروج لاويين عدد تثنيه"], ["الإنجيل", "الأناجيل الأربعة", "انجيل اناجيل العهد الجديد متى مرقس لوقا يوحنا"]].map((b, i) => own(i + 90, "tawrat", b[0], b[1], "كتب سماوية", b[2] + " الكتاب المقدس", "ترجمة ١٨٦٥"))];
   let all = LIB.concat(S.books, S.samarrai, S.tabatabai, S.haydari, S.others);
+  // زر «رجوع» أعلى الصفحات: إلى الباب الذي فُتحت منه في قائمة الهاتف، وإلا فإلى الرئيسية
+  const PH = matchMedia("(max-width:620px)"); let bab = "";
+  const home = (a) => { const q = PH.matches ? bab : ""; a.href = a.dataset.b = "#" + q; a.textContent = "→ رجوع إلى " + (q ? $(`#${q} h2`).textContent : "الرئيسية"); };
   const cover = (b) => b.cover ? `<img src="${b.cover}" alt="" loading="lazy">` : jild(b.n ?? [...b.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), esc(b.title), esc(b.author || b.by), b.small);
   $("#soon").hidden = !!S.upload;
   $("#upF button").disabled = !S.upload;
@@ -41,12 +44,12 @@
     $("#nMine").textContent = nB(S.books.filter((b) => b.parts[0][2] && b.cat !== "مقالات").length); document.querySelectorAll("[data-oth]").forEach((e) => (e.hidden = !S.others.length));
     if (tab === "riw" || tab === "mwd" || tab === "hlm") {
       ["cats", "invite", "auth", "sam", "pcat", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; $("#shelf").innerHTML = $("#ayat").innerHTML = $("#kalam").innerHTML = "";
-      $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى الرئيسية"; HADITH.stop(); clearTimeout(rT); AHLAM.stop(); if (tab === "hlm") { MAWDU.stop(); rT = setTimeout(() => AHLAM.find($("#q").value, $("#riw"), norm), words.length ? 350 : 0); return; } if (tab === "mwd") { rT = setTimeout(() => MAWDU.find($("#q").value, $("#riw"), all.filter((b) => /^#k-/.test(b.href || "#k-")), norm), 350); return; } MAWDU.stop(); return riw(words.join(" "));
+      home($("#lib .back")); HADITH.stop(); clearTimeout(rT); AHLAM.stop(); if (tab === "hlm") { MAWDU.stop(); rT = setTimeout(() => AHLAM.find($("#q").value, $("#riw"), norm), words.length ? 350 : 0); return; } if (tab === "mwd") { rT = setTimeout(() => MAWDU.find($("#q").value, $("#riw"), all.filter((b) => /^#k-/.test(b.href || "#k-")), norm), 350); return; } MAWDU.stop(); return riw(words.join(" "));
     }
     $("#askB").hidden = !!words.length || tab !== "mine"; $("#dua").hidden = !!words.length || tab !== "dua"; ["tal", "sdr", "tbt", "hyd"].forEach((i) => ($("#p" + i).hidden = !!words.length || tab !== (i === "tal" ? "ilm" : i)));
     if (LX[tab]) {
       ["cats", "invite", "auth", "sam", "pcat", "none"].forEach((i) => ($("#" + i).hidden = true)); run++; clearTimeout(rT); HADITH.stop(); MAWDU.stop(); AHLAM.stop(); $("#ayat").innerHTML = $("#kalam").innerHTML = "";
-      const l = LX[tab], q = $("#q").value; $("#lib .back").href = "#"; $("#lib .back").textContent = "→ رجوع إلى الرئيسية";
+      const l = LX[tab], q = $("#q").value; home($("#lib .back"));
       if (words.join("").length > 1) { $("#shelf").innerHTML = ""; rT = setTimeout(() => HADITH.find(q, $("#riw"), 0, l), 350); return; }
       $("#riw").innerHTML = ""; const L = lx(l); if (l === "adiya" && !$("#dua").innerHTML) HADITH.get("../ilm/adiya.json").then((A) => { $("#dua").innerHTML = `<div class="ch"><a href="#ashhur">أعمال رجب وشعبان ورمضان، يومًا يومًا</a><a href="#musalli-z">مسبحة تسبيح الزهراء</a></div>` + SAWT.duas() + A.map(([g, r, c]) => { const d = `<div class="du">${r.map(([n, a]) => `<a href="${a}">${esc(n)}</a>`).join("")}</div>`; return c ? `<details class="mnj"><summary>${g}<small>${ar(r.length)} مناجاة</small></summary>${d}</details>` : `<h3>${g}</h3>${d}`; }).join(""); }).catch(() => {});
       $("#shelf").innerHTML = HADITH.XG.map((g, i) => { const k = HADITH.X.filter((b) => b[4] === i).map((b) => "#hb-" + b[0]), r = L.filter((b) => k.includes(b.href)); return r.length ? `<h3>${g}</h3>` + byMz(r, "h4") : ""; }).join(""); return;
@@ -59,7 +62,7 @@
     const G = big(); if (tab === "others") { document.querySelectorAll("#auth .own").forEach((e) => e.remove()); $("#auth").insertAdjacentHTML("beforeend", G.map(([a, n]) => `<a class="own" href="#m-${enc(a)}"><small>مكتبة</small><b>${esc(a)}</b><em>${nB(n)}</em></a>`).join("")); }
     $("#sam").hidden = !!words.length || tab !== "sam";
     $("#pcat").hidden = !!words.length || tab !== "cat"; if (tab === "cat") $("#pcat").firstElementChild.textContent = src.length ? "عندك كتاب في هذا العلم؟ ارفعه، وبعد موافقة الإدارة يظهر هنا." : "هذه المكتبة تنتظر أول كتاب. ارفع كتابك، وبعد موافقة الإدارة يظهر هنا.";
-    const up = tab === "auth"; $("#lib .back").href = up ? "#ukhra" : tab === "cat" ? "#aqsam" : "#"; $("#lib .back").textContent = up ? "→ رجوع إلى مكتبات المؤلفين" : tab === "cat" ? "→ رجوع إلى المكتبات" : "→ رجوع إلى الرئيسية";
+    const up = tab === "auth"; $("#lib .back").href = up ? "#ukhra" : "#aqsam"; $("#lib .back").textContent = up ? "→ رجوع إلى مكتبات المؤلفين" : "→ رجوع إلى المكتبات"; if (!up && tab !== "cat") home($("#lib .back"));
     $("#cats").innerHTML = cats.map((c) => `<button data-cat="${esc(c)}" aria-pressed="${c === cat}">${esc(FUNUN.label(c))}</button>`).join("");
     const list = src.filter((b) => {
       const t = norm([b.title, b.by, b.cat, b.desc, ...b.parts.map((p) => p[0])].join(" "));
@@ -142,7 +145,8 @@
 
   // القائمة في الهاتف
   const menu = (on) => { document.body.classList.toggle("mn", !!on); $("#mnB").setAttribute("aria-expanded", !!on); $("#mnB").textContent = on ? "إغلاق" : "القائمة"; };
-  $("#mnB").onclick = () => menu(!document.body.classList.contains("mn"));
+  // في الهاتف قائمة واحدة هي الواجهة نفسها، فالزر يرجع إليها
+  $("#mnB").onclick = () => (PH.matches ? (location.hash = "") : menu(!document.body.classList.contains("mn")));
   document.addEventListener("click", (e) => { if (!e.target.closest("#bar")) menu(0); });
   $("#menu").onclick = (e) => { if (e.target.closest("a")) menu(0); };
   // أقسام الواجهة تحت البحث
@@ -161,7 +165,7 @@
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
     const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115, ni = h.match(/^n-([mkrh])-(\d+)$/), hb = h.match(/^hb-(\w+?)(?:-(\d+))?$/), hr = h.match(/^h-(\w+)-(\d+)(?:-(\d+))?$/), hk = (x) => x && HADITH.has(x[1]), db = h.match(/^db-(\w+)$/), wr = h.match(/^w-([A-Z]{3})(?:-(\d+))?(?:-(\d+))?$/), di = h.match(/^d-(\w+?)-(\d+)(?:-(\d+))?$/), dk = (x) => x && AHLAM.has(x[1]);
-    const ls = lesson(h), v = b ? "book" : ls ? "durs" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tawrat" ? "tawrat" : wr && TAWRAT.has(wr[1]) ? "wread" : dk(db) ? "dbook" : dk(di) ? "ditem" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "muallifun", "rasil", "idara", "raha", "mahfuz", "kalima", "taqwim"].includes(h) ? h : h === "khatma" || h === "hifz" ? "wird" : MUSALLI.has(h) ? "musalli" : ASHHUR.has(h) ? "ashhur" : MUNAJA.has(h) ? "khatira" : MAJLIS.up(h) ? "minbar" : MAJLIS.has(h) || h.startsWith("minbar-") ? "majlis" : h === "tafasir" ? "tafasir" : QURAN.isFull(h) ? "tfull" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
+    const ls = lesson(h), bb = /^bab-\w+$/.test(h) && document.getElementById(h), v = bb ? "bab" : b ? "book" : ls ? "durs" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tawrat" ? "tawrat" : wr && TAWRAT.has(wr[1]) ? "wread" : dk(db) ? "dbook" : dk(di) ? "ditem" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "muallifun", "rasil", "idara", "raha", "mahfuz", "kalima", "taqwim"].includes(h) ? h : h === "khatma" || h === "hifz" ? "wird" : MUSALLI.has(h) ? "musalli" : ASHHUR.has(h) ? "ashhur" : MUNAJA.has(h) ? "khatira" : MAJLIS.up(h) ? "minbar" : MAJLIS.has(h) || h.startsWith("minbar-") ? "majlis" : h === "tafasir" ? "tafasir" : QURAN.isFull(h) ? "tfull" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
     if (b) { book(b); $("#bk").href = "#" + (from && at(from) ? from : S.samarrai.includes(b) ? "samarrai" : S.tabatabai.includes(b) ? "tabatabai" : S.haydari.includes(b) ? "haydari" : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو
@@ -192,8 +196,13 @@
     document.body.dataset.at = v; menu(0);
     const xl = (hb || hr) && HADITH.libOf((hb || hr)[1]), vv = xl || v;
     document.querySelectorAll("#menu a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.n.split(" ").some((x) => x === vv || x === h) || (v === "book" && a.hash === $("#bk").hash)));
-    if (v === "gate") dar();
-    if (v !== "minbar") document.title = v === "gate" ? TT : (ls ? ls[0].les[2][ls[1] - 1] + " — " : b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tfull" ? "تفسير السورة كاملة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "khatira" ? MUNAJA.has(h).title + " — " : v === "wird" ? (h === "hifz" ? "حفظ القرآن — " : "ختمة القرآن — ") : v === "musalli" ? MUSALLI.title(h) + " — " : v === "ashhur" ? ASHHUR.title(h) + " — " : v === "majlis" ? MAJLIS.title(h) + " — " : v === "kalima" ? "كلمة الشيخ — " : v === "muallifun" ? "فهرس المؤلفين — " : v === "taqwim" ? "التاريخ الهجري والمناسبات — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة سراج الألباب";
+    // باب من قائمة الهاتف: صفحته، وما يُفتح منه يرجع إليه
+    if (bb) { document.querySelectorAll('[data-v=bab]>section').forEach((e) => (e.hidden = e !== bb)); bab = h; } else if (v === "gate") bab = "";
+    document.body.dataset.bab = bb ? h.slice(4) : "";
+    const bk = !bb && document.querySelector(`main[data-v~="${v}"]:not(#dar) .back`);
+    if (bk && (bk.getAttribute("href") === "#" || bk.getAttribute("href") === bk.dataset.b)) home(bk);
+    if (v === "gate" || bb) dar();
+    if (v !== "minbar") document.title = v === "gate" ? TT : (bb ? bb.querySelector("h2").textContent + " — " : ls ? ls[0].les[2][ls[1] - 1] + " — " : b ? b.title + " — " : v === "nahj" ? "نهج البلاغة — " : v === "tfull" ? "تفسير السورة كاملة — " : v === "tawrat" ? "التوراة والإنجيل — " : v === "khatira" ? MUNAJA.has(h).title + " — " : v === "wird" ? (h === "hifz" ? "حفظ القرآن — " : "ختمة القرآن — ") : v === "musalli" ? MUSALLI.title(h) + " — " : v === "ashhur" ? ASHHUR.title(h) + " — " : v === "majlis" ? MAJLIS.title(h) + " — " : v === "kalima" ? "كلمة الشيخ — " : v === "muallifun" ? "فهرس المؤلفين — " : v === "taqwim" ? "التاريخ الهجري والمناسبات — " : v === "hadith" || (v === "hbook" && !HADITH.libOf(hb[1])) ? "كتب الحديث — " : "") + (v === "lib" && h !== "bahth" ? at(h)[1] + " — " : "") + "مكتبة سراج الألباب";
     if (v !== "sura" || was !== "sura") scrollTo(0, was === "book" || ((was === "sura" || ((was === "nitem" || was === "hread" || was === "ditem" || was === "dbook" || was === "wread" || was === "durs") && v !== was) || (was === "hbook" && v === "hadith")) && v !== "gate") ? Y[v] || 0 : 0);
     was = v; if (v === "minbar") MAJLIS.rise(h);
     if (v === "hbook") { if (was !== "hbook") $("#hbF input").value = ""; HADITH.book(hb[1], hb[2] || ""); }
@@ -213,7 +222,7 @@
   };
   // داخل التطبيق: زر «تحديث» في آخر الواجهة بدل زر التنزيل، وفحص تلقائي عند الرجوع إلى التطبيق (الشيخ: «شنو ينزل بالرابط ينزل عندي»)
   if (window.HikmaApp) {
-    $("#appB").remove(); $("#appM").remove();
+    $("#appB").remove(); $("#appM").remove(); $("#appL").remove();
     const mine = V.replace(/\D/g, ""); let tm = 0;
     $("#foot [data-khatm]").insertAdjacentHTML("beforebegin", '<button type="button" id="upB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M19.500 10A8 8 0 0 0 5.500 7.500M4.500 14a8 8 0 0 0 14 2.500"/></svg><span>تحديث</span></button><p id="upM" role="status" hidden></p>');
     // رقم آخر إصدار من ملف خارج مجلد المكتبة، فلا تأتي نسخته المخزونة في الهاتف أبدًا. kitab.js يكتبه
