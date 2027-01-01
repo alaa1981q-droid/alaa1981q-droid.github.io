@@ -23,7 +23,7 @@ sec('mawdu','البحث بالموضوع في كتب الدين','mawdu','اكت
 const page=(t,m,url,ld,body,img,up)=>`<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${e(t)}</title><meta name="description" content="${e(m)}"><link rel="canonical" href="${url}">
-<meta property="og:title" content="${e(t)}"><meta property="og:description" content="${e(m)}"><meta property="og:image" content="${H}${img||'images/qaa-wide.jpg'}"><link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="${e(t)}"><meta property="og:description" content="${e(m)}"><meta property="og:image" content="${H}${img||'images/qaa2-wide.jpg'}"><link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="${up}fonts/fonts.css${V}"><link rel="stylesheet" href="${up}styles.css${V}">
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...ld}).replace(/</g,'\\u003c')}</script></head>
 <body><header id="bar"><div class="brand"><a class="home" href="${up}">مكتبة سراج الألباب</a><a class="btn" href="${H}kitab/">الكتب</a></div></header><main class="wrap pg1">${body}</main></body></html>

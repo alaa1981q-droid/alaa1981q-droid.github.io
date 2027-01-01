@@ -139,8 +139,6 @@
     $("#dB2").href = "#k-" + b.id; A.innerHTML = `<h2>${esc(L[i - 1])}</h2><h3>${b.cat === "مقالات" ? esc(b.by) : `${esc(b.title)}، ${k === "aqida" ? "الفصل" : "الدرس"} ${ar(i)}`}</h3><div id="dX"><p class="wait">جارٍ التحميل…</p></div><div class="pn">${go(i - 1, "السابق")}${go(i + 1, "التالي")}</div>`;
     try { const x = await fetch(`durus/${k}-${i}.html${V}`); if (!x.ok) throw 0; const t = await x.text(); if (location.hash === `#${k}-${i}`) $("#dX").innerHTML = t; } catch (e) { $("#dX").innerHTML = '<p class="wait">تعذّر التحميل. تأكد من الإنترنت.</p>'; }
   }
-  $("#aboutT").innerHTML = S.about.map((p) => `<p>${esc(p)}</p>`).join("");
-  $("#links").innerHTML = S.links.map(([n, h]) => `<a class="btn" href="${h}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
   $("#uCat").innerHTML = '<option value="">اختر القسم</option>' + FUNUN.options("", "<option>قسم آخر</option>");
 
   // القائمة في الهاتف
@@ -170,7 +168,7 @@
   function show() {
     const h = location.hash.slice(1), b = h.startsWith("k-") && all.find((x) => x.id === h.slice(2));
     const sr = h.match(/^q-(\d+)(?:-(\d+))?$/), tk = h.match(/^t-(\w+)$/), ok = sr && sr[1] > 0 && sr[1] < 115, ni = h.match(/^n-([mkrh])-(\d+)$/), hb = h.match(/^hb-(\w+?)(?:-(\d+))?$/), hr = h.match(/^h-(\w+)-(\d+)(?:-(\d+))?$/), hk = (x) => x && HADITH.has(x[1]), db = h.match(/^db-(\w+)$/), wr = h.match(/^w-([A-Z]{3})(?:-(\d+))?(?:-(\d+))?$/), di = h.match(/^d-(\w+?)-(\d+)(?:-(\d+))?$/), dk = (x) => x && AHLAM.has(x[1]);
-    const ls = lesson(h), bb = /^bab-\w+$/.test(h) && document.getElementById(h), v = bb ? "bab" : b ? "book" : ls ? "durs" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tawrat" ? "tawrat" : wr && TAWRAT.has(wr[1]) ? "wread" : dk(db) ? "dbook" : dk(di) ? "ditem" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "muallifun", "rasil", "idara", "raha", "mahfuz", "kalima", "taqwim"].includes(h) ? h : h === "khatma" || h === "hifz" ? "wird" : MUSALLI.has(h) ? "musalli" : ASHHUR.has(h) ? "ashhur" : MUNAJA.has(h) ? "khatira" : MAJLIS.up(h) ? "minbar" : MAJLIS.has(h) || h.startsWith("minbar-") ? "majlis" : h === "tafasir" ? "tafasir" : QURAN.isFull(h) ? "tfull" : at(h) ? "lib" : h === "sheikh" ? "about" : h === "raf" ? "up" : "gate";
+    const ls = lesson(h), bb = /^bab-\w+$/.test(h) && document.getElementById(h), v = bb ? "bab" : b ? "book" : ls ? "durs" : ok ? "sura" : h === "quran" || tk ? "quran" : h === "tawrat" ? "tawrat" : wr && TAWRAT.has(wr[1]) ? "wread" : dk(db) ? "dbook" : dk(di) ? "ditem" : hk(hb) ? "hbook" : hk(hr) ? "hread" : h === "hadith" ? "hadith" : ni ? "nitem" : h === "nahj" ? "nahj" : ["aqsam", "muallifun", "rasil", "idara", "raha", "mahfuz", "kalima", "taqwim"].includes(h) ? h : h === "khatma" || h === "hifz" ? "wird" : MUSALLI.has(h) ? "musalli" : ASHHUR.has(h) ? "ashhur" : MUNAJA.has(h) ? "khatira" : MAJLIS.up(h) ? "minbar" : MAJLIS.has(h) || h.startsWith("minbar-") ? "majlis" : h === "tafasir" ? "tafasir" : QURAN.isFull(h) ? "tfull" : at(h) ? "lib" : h === "raf" ? "up" : "gate";
     if (was) Y[was] = scrollY;
     if (b) { book(b); $("#bk").href = "#" + (from && at(from) ? from : S.samarrai.includes(b) ? "samarrai" : S.tabatabai.includes(b) ? "tabatabai" : S.haydari.includes(b) ? "haydari" : S.others.includes(b) ? "ukhra" : "maktaba"); }
     // دخول مكتبة أو الرجوع إلى الواجهة يبدأ من جديد، والرجوع من كتاب يبقي البحث كما هو

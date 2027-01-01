@@ -96,10 +96,10 @@
     try { await Promise.all([document.fonts.load(`40px ${f}`, x.t), document.fonts.load("700 40px Amiri", "ا")]); } catch (e) {}
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, c1); bg.addColorStop(1, c2); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.strokeStyle = g.fillStyle = gold;
-    const star = (X, Y, r, n = 8, k = 0.55, fill) => { g.beginPath(); for (let i = 0; i < 2 * n; i++) { const a = Math.PI * i / n - Math.PI / 2, q = i % 2 ? r * k : r; g.lineTo(X + q * Math.cos(a), Y + q * Math.sin(a)); } g.closePath(); fill ? g.fill() : g.stroke(); };
+    const star = (X, Y, r, n = 8, k = 0.55, fill) => { g.beginPath(); if (n === 8) { for (let i = 0; i <= 96; i++) { const a = Math.PI * i / 48, q = r * (r < 20 ? 0.66 : 0.8 + 0.2 * Math.cos(8 * a)); g.lineTo(X + q * Math.sin(a), Y - q * Math.cos(a)); } g.closePath(); return fill ? g.fill() : g.stroke(); } for (let i = 0; i < 2 * n; i++) { const a = Math.PI * i / n - Math.PI / 2, q = i % 2 ? r * k : r; g.lineTo(X + q * Math.cos(a), Y + q * Math.sin(a)); } g.closePath(); fill ? g.fill() : g.stroke(); };
     const rose = (X, Y, r) => { g.lineWidth = 3; star(X, Y, r); star(X, Y, r * 0.66, 8, 0.7); g.beginPath(); g.arc(X, Y, r * 0.2, 0, 7); g.fill(); };
     g.lineWidth = 5; g.strokeRect(38, 38, W - 76, H - 76); g.lineWidth = 2; g.strokeRect(92, 92, W - 184, H - 184);
-    // إطار من نجوم بين الخطين، وزوايا مزخرفة
+    // إطار من ورود مدوّرة (بلا نجوم: الشيخ 2027-01-01) بين الخطين، وزوايا مزخرفة
     for (let k = 1; k < 20; k++) { const X = 65 + k * 47.5; if (k > 1 && k < 19) { star(X, 65, 15, 8, 0.6, k % 2); star(X, H - 65, 15, 8, 0.6, k % 2); } }
     for (let k = 1; k < 25; k++) { const Y = 65 + k * 48.8; if (k > 1 && k < 24) { star(65, Y, 15, 8, 0.6, k % 2); star(W - 65, Y, 15, 8, 0.6, k % 2); } }
     for (const [X, Y, sx, sy] of [[92, 92, 1, 1], [W - 92, 92, -1, 1], [92, H - 92, 1, -1], [W - 92, H - 92, -1, -1]]) {

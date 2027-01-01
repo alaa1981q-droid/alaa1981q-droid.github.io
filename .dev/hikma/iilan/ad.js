@@ -5,7 +5,7 @@ const H=`http://localhost:${s.address().port}`,b=await chromium.launch();
 const c=await b.newContext({viewport:{width:412,height:880},deviceScaleFactor:3,hasTouch:true,isMobile:true,serviceWorkers:'block'}),g=await c.newPage();
 for(const [n,h,w] of [['home','',1500],['q','#q-2-255',2500]]){await g.goto(`${H}/hikma/${h}`);await g.waitForTimeout(w);await g.screenshot({path:`${O}/${n}.png`})}
 const card=(w,h,cls)=>`<!doctype html><html dir=rtl lang=ar><meta charset=utf-8><link rel=stylesheet href="/hikma/fonts/fonts.css"><script src="${process.env.QR}"></script><style>
-*{box-sizing:border-box;margin:0}body{display:flow-root;width:${w}px;height:${h}px;overflow:hidden;position:relative;background:#071022 url(/hikma/images/qaa-tall.jpg) center/cover;color:#f3f1ea;font-family:"IBM Plex Sans Arabic"}
+*{box-sizing:border-box;margin:0}body{display:flow-root;width:${w}px;height:${h}px;overflow:hidden;position:relative;background:#071022 url(/hikma/images/qaa2-tall.jpg) center/cover;color:#f3f1ea;font-family:"IBM Plex Sans Arabic"}
 body::before{content:"";position:absolute;inset:0;background:linear-gradient(#071022e8,#07102270 34%,#071022a0 60%,#071022f5 84%)}body>*{position:relative}
 .fr{position:absolute;inset:26px;border:3px solid #d6ac55;border-radius:34px}.fr::after{content:"";position:absolute;inset:8px;border:1px solid #d6ac5590;border-radius:26px}
 .k{display:block;width:max-content;margin:0 auto;padding:6px 34px;border-radius:40px;background:linear-gradient(#f0d694,#d6ac55);color:#1c1406;font-weight:600;font-size:36px}
