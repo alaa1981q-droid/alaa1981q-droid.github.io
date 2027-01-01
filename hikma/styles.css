@@ -502,3 +502,5 @@ main[data-v=bab]:not([hidden]){position:fixed;inset:0;z-index:20;display:grid;pl
 #bab-ulama .bl{grid-template-columns:1fr 1fr}#bab-ulama .bl a{padding-inline:8px;text-align:center}#bab-ulama .bl a::after{display:none}#bab-ulama .bl b{font-size:19px}
 [data-v=bab] #day{margin:12px 0 0;padding:14px 12px;border:1px solid var(--gold);border-radius:16px}[data-v=bab] #day .mus{font-size:22px;line-height:2;margin:4px 0 10px}[data-v=bab] #fresh{margin:12px 0 0!important}[data-v=bab] #fresh a{grid-template-columns:1fr!important}
 }
+/* كتاب الصابئة المندائيين تحت التوراة والإنجيل */
+.dnS{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,190px));gap:40px var(--g);--g:24px;overflow-x:clip;margin:26px 0 30px}@media(max-width:619px){.dnS{grid-template-columns:1fr 1fr}}

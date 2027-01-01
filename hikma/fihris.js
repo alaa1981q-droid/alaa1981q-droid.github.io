@@ -11,7 +11,7 @@
   let L = null, let1 = "";
   function people(all) {
     const M = new Map();
-    all.forEach((b) => { const n = who(b); if (!n || !b.parts[0][2] || b.href === "#tawrat") return; if (!M.has(n)) M.set(n, []); M.get(n).push(b); });
+    all.forEach((b) => { const n = who(b); if (!n || !b.parts[0][2] || b.href === "#tawrat" || /^ترجمة /.test(n)) return; if (!M.has(n)) M.set(n, []); M.get(n).push(b); });
     return [...M].map(([n, B]) => [n, B, key(n)]).sort((a, b) => a[2].localeCompare(b[2], "ar"));
   }
   function list(norm) {

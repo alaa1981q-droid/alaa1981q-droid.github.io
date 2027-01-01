@@ -14,7 +14,7 @@
   const ERR = '<p class="wait">تعذّر التحميل. تأكد من الإنترنت ثم أعد المحاولة.</p>', WAIT = '<p class="wait">جارٍ التحميل…</p>';
   let run = 0, flat = null, tm = 0;
 
-  const books = () => G.map((g, i) => `<h3>${g}</h3><div class="wb">${B.filter((b) => b[3] === i).map((b) => `<a href="#w-${b[0]}"><b>${b[1]}</b><small>${nC(b[2])}</small></a>`).join("")}</div>`).join("");
+  const books = () => G.map((g, i) => `<h3>${g}</h3><div class="wb">${B.filter((b) => b[3] === i).map((b) => `<a href="#w-${b[0]}"><b>${b[1]}</b><small>${nC(b[2])}</small></a>`).join("")}</div>`).join("") + `<h3>كتاب الصابئة المندائيين</h3><div class="dnS">${SHELF(SITE.dian)}</div>`;
   async function find() {
     const L = $("#wL"), me = ++run, W = [...new Set(cl($("#wq").value).split(" ").filter((w) => w.length > 1))];
     if (!W.length) { L.innerHTML = books(); return; }
