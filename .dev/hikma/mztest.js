@@ -6,7 +6,7 @@ const G=async(h,s)=>{await p.goto(U+'?'+ ++n+'#'+h);await p.waitForSelector(s+' 
  return p.$$eval(`${s} h3,${s} h4,${s} .book`,E=>{const o=[];let a='',c='';for(const e of E){if(e.tagName==='H3'){a=e.textContent;c=''}else if(e.tagName==='H4')c=e.textContent;else o.push([a,c,(e.querySelector('b')||e).textContent.trim()])}return o})};
 const has=(L,t,g)=>L.some(x=>x[2].includes(t)&&(x[1]||x[0]).includes(g)),J='الجعفري',O='الأخرى';
 let L=await G('hadith','#hdL');ck(w+' الحديث ٥ و٦',L.length===11&&L.filter(x=>x[0].includes(J)).length===5&&L.filter(x=>x[0].includes(O)).length===6&&has(L,'الكافي',J)&&has(L,'مسلم',O));
-L=await G('talaba','#shelf');if(w===1366)console.log(L.map(x=>x.join(' | ')).join('\n'));ck(w+' طلبة العلم',L.length===25&&has(L,'اللمعة الدمشقية',J)&&has(L,'مختصر القدوري',O)&&L.filter(x=>x[0]==='النحو'||x[0]==='المنطق').every(x=>!x[1]));
+L=await G('talaba','#shelf');if(w===1366)console.log(L.map(x=>x.join(' | ')).join('\n'));ck(w+' طلبة العلم',L.length===36&&has(L,'اللمعة الدمشقية',J)&&has(L,'مختصر القدوري',O)&&L.filter(x=>x[0]==='النحو'||x[0]==='المنطق').every(x=>!x[1]));
 L=await G('adiya','#shelf');ck(w+' الأدعية',L.length===5&&has(L,'الأذكار',O)&&has(L,'الصحيفة',J));
 L=await G('sira','#shelf');if(w===1366)console.log(L.map(x=>x.join(' | ')).join('\n'));ck(w+' السيرة',has(L,'الإرشاد',J)&&has(L,'الخوارزمي',O)&&has(L,'المقرّم',J));
 for(const c of['حديث','تفسير','فقه وأصوله','سيرة وتاريخ','أخلاق وتربية','نعي ومراثٍ','أدعية وزيارات','منطق','لغة ونحو','علوم القرآن','عقيدة','فلسفة']){L=await G('qism-'+encodeURIComponent(c),'#shelf');if(w===1366)console.log(c,L.map(x=>x[0]+': '+x[2]).join(' / '))}

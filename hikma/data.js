@@ -10,7 +10,7 @@ const SITE = {
   // أحدث ما أُضيف من الكتب، الأجد أولًا (مفاتيحها في hadith.js)
   // كتاب نُشر قبل أن يصير التاريخ تلقائيًا (idara.js)
   dates: { "2f9a387573bf434e": "2026-12-28" },
-  fresh: ["muqarram", "khwarizmi", "ashura", "arbain", "nassar", "anwar", "abuhubb", "muthir", "kasr", "shawahid", "qawacid"],
+  fresh: ["ictiqadat", "tashih", "kashf", "tahawi", "lumcat", "asbab", "itqan", "haqaiq", "najashi", "fihrist", "taqrib", "mutanabbi", "radi", "muqarram", "khwarizmi", "ashura", "arbain", "nassar", "anwar", "abuhubb", "muthir", "kasr", "shawahid", "qawacid"],
   books: [
     { id: "tawhid", title: "في كلّ شيء توحيد", by: "تأليف الشيخ علاء المطوري", cat: "عقيدة", cover: "images/book1.jpg",
       desc: "تأملات في دلالة الأشياء على الواحد.",

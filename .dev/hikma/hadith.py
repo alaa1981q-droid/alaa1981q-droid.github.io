@@ -101,7 +101,7 @@ def parse(k,s,bare):
     for l,t,Q in reversed(out):
         for q in reversed(Q):
             if q[1]: nxt=q[1][0]
-            q.append(nxt or ((0,0) if k in('isaghuji','sullam','ashura','arbain') else (1,1)))
+            q.append(nxt or ((0,0) if k in('isaghuji','sullam','ashura','arbain','taqrib') else (1,1)))
     NM={('faqih',1):'أبواب الطهارة',('tahdhib',0):'أبواب الطهارة',('tahdhib',1):'تتمة أبواب الصلاة'};R=[];c=0
     for i,x in enumerate(out): # كتاب بلا عنوان في الأصل: يأخذ عنوان أول باب فيه
         if k=='kafi' and x[0]==1: x[1]=re.sub(' من كتاب الكافي.*','',x[1])
@@ -127,7 +127,7 @@ def parse(k,s,bare):
             if not R: R.append([1,'المجلد 1',[]])
             R.append(x)
         out=R
-    I=[];F=[];sz=0;fn=0;d=f'{D}/{k}';shutil.rmtree(d,ignore_errors=True);os.makedirs(d);U=[];last=(1,1);got=Counter()
+    I=[];F=[];sz=0;fn=0;d=f'{D}/{k}';shutil.rmtree(d,ignore_errors=True);os.makedirs(d);U=[];last=next((q[2] for x in out for q in x[2]),(1,1));got=Counter()
     def fl():
         nonlocal F,sz,fn
         if F: json.dump(F,open(f'{d}/{fn}.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'));fn+=1

@@ -42,6 +42,8 @@ B={
 B.update({'nassar':('Nassariyyat',[],0,0),'anwar':('AnwarMukhtar',[],0,0),'abuhubb':('AbuHubb',[],0,0),'muthir':('MuthirAhzan',[],0,0)}) # النعي والمراثي، من nai.py
 B.update({'ashura':('',[],0,0),'arbain':('',[],0,0)}) # المقتلان، من maqtal.py: يُجمعان من كتب المكتبة المنشورة نفسها
 B.update({'muqarram':('1391Muqarram.MaqtalHusayn.Ablibrary',[],0,0),'khwarizmi':('0568Khwarizmi.MaqtalHusayn.Ablibrary',[],0,0)}) # من ab.py، وفقراتهما موصولة هناك
+import turath
+B.update({k:(turath.F[k],[],0,0) for k in turath.F}) # العقيدة وعلوم القرآن والرجال والشعر، من turath.py
 MAQ=('muqarram','khwarizmi')
 POEM=('nassar','anwar','abuhubb')
 SA=('muqarram','khwarizmi','muthir','nassar','anwar','abuhubb','sira','shamail','yacqubi','luhuf','tahdhibakh','adab')
@@ -192,7 +194,7 @@ if __name__=='__main__':
     import maqtal;MQ=('ashura','arbain')
     has=lambda k:k in MQ or any(not x.endswith('.yml') for x in glob.glob(f'{O}/*/data/*/*/{B[k][0]}*'))
     if len(K)==len(B): H.PUB={k for k in K if not has(k)};assert all(os.path.exists(f'{H.D}/{k}.json') for k in H.PUB) # المصدر غائب: يبقى كما نُشر
-    H.SRC.update({k:maqtal.src(k) if k in MQ else prep(k) for k in K if k not in H.PUB});H.B={k:0 for k in B};H.run(K,len(K)==len(B))
+    H.SRC.update({k:maqtal.src(k) if k in MQ else turath.src(k,O) if k in turath.F else prep(k) for k in K if k not in H.PUB});H.B={k:0 for k in B};H.run(K,len(K)==len(B))
     # أشهر الأدعية والزيارات: رابط أول فقرة فيها النص المميز، بشرط العنوان
     import json
     A=[['أدعية مشهورة',[('دعاء كميل','kafcami','دعاء كميل',''),('الجوشن الكبير','kafcami','دعاء الجوشن الكبير',''),('دعاء أبي حمزة الثمالي','kafcami','دعاء السحر دعاء أبي حمزة',''),('دعاء الافتتاح','kafcami','دعاء الافتتاح','أفتتح الثناء'),('دعاء السمات','kafcami','','بدعاء السمات آخر ساعة'),('دعاء المشلول','kafcami','دعاء المشلول',''),('دعاء المجير','kafcami','دعاء المجير',''),('دعاء العهد','kafcami','دعاء العهد',''),('دعاء الندبة','mazar','الدعاء للندبة',''),('دعاء الحسين يوم عرفة','iqbal','','ليس لقضائه دافع'),('المناجاة الشعبانية','iqbal','مروي عن ابن خالويه',''),('مكارم الأخلاق','sahifa','مكارم الاخلاق',''),('الجوشن الصغير','bihar','','إلهي كم من عدو انتضى علي سيف عداوته'),('دعاء يستشير','kafcami','','المدبر بلا وزير ولا خلق')]],

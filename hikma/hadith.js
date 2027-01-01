@@ -18,12 +18,12 @@
     ["istibsar", "الاستبصار", "الشيخ الطوسي", "ت ٤٦٠ هـ", 0, "دار الكتب الإسلامية"],
     ["bihar", "بحار الأنوار", "العلامة المجلسي", "ت ١١١١ هـ", 0, "مؤسسة الوفاء، ١٤٠٣ هـ", "المجلدات ١ إلى ١٠٧، عدا المجلد ١٠٣ فهو غير موجود في المصدر، والباقي فهارس."]];
   // التقسيم بالمذهب في كل الأقسام (طلب الشيخ ٢٠٢٧-٠١-٠١)، ثم بسنة الوفاة داخل كل مذهب. كتاب جديد لمؤلف جعفري يُضاف مفتاحه هنا
-  const MZ = [[1, "المذهب الجعفري"], [0, "المذاهب الأخرى"]], JF = new Set("kafi faqih tahdhib istibsar bihar lumca sharaic makasib kifaya usul sahifa mazar iqbal kafcami yacqubi irshad luhuf ashura arbain muqarram muthir nassar abuhubb anwar tahdhibakh makarim jamic asfar mabda mashacir shawahid kasr sadratafsir".split(" "));
-  // ١ جعفري، ٠ غيره، null للنحو والمنطق فلا مذهب لهما
-  const mz = (k) => { const b = X.find((x) => x[0] === k); return b && (b[4] === 0 || b[4] === 3) ? null : +JF.has(k); };
+  const MZ = [[1, "المذهب الجعفري"], [0, "المذاهب الأخرى"]], JF = new Set("kafi faqih tahdhib istibsar bihar lumca sharaic makasib kifaya usul sahifa mazar iqbal kafcami yacqubi irshad luhuf ashura arbain muqarram muthir nassar abuhubb anwar tahdhibakh makarim jamic asfar mabda mashacir shawahid kasr sadratafsir ictiqadat tashih kashf haqaiq najashi fihrist".split(" "));
+  // ١ جعفري، ٠ غيره، null للنحو والمنطق والشعر فلا مذهب لها
+  const mz = (k) => { const b = X.find((x) => x[0] === k); return b && [0, 3, 12].includes(b[4]) ? null : +JF.has(k); };
   const yr = (d) => +d.replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).match(/\d+/) || 0, byY = (L) => [...L].sort((a, b) => yr(a[3]) - yr(b[3]));
-  // كتب ليست من الحديث: [المفتاح، العنوان، المؤلف، الوفاة، الرف، الطبعة، ملاحظة، القسم]. ما قبل S من الرفوف لطلبة العلم
-  const XG = ["النحو", "متون الفقه", "أصول الفقه", "المنطق", "كتب ملا صدرا", "كتب الأدعية والزيارات", "السيرة والتاريخ", "الأخلاق", "النعي والمراثي"], FQ = "فقه وأصوله";
+  // كتب ليست من الحديث: [المفتاح، العنوان، المؤلف، الوفاة، الرف، الطبعة، ملاحظة، القسم]. المكتبة التي يظهر فيها الرف في SL
+  const XG = ["النحو", "متون الفقه", "أصول الفقه", "المنطق", "كتب ملا صدرا", "كتب الأدعية والزيارات", "السيرة والتاريخ", "الأخلاق", "النعي والمراثي", "العقيدة", "علوم القرآن", "رجال الحديث", "الشعر"], FQ = "فقه وأصوله";
   const X = [
     ["lumca", "اللمعة الدمشقية", "الشهيد الأول", "ت ٧٨٦ هـ", 1, "", "", FQ],
     ["sharaic", "شرائع الإسلام", "المحقق الحلي", "ت ٦٧٦ هـ", 1, "", "", FQ],
@@ -77,9 +77,23 @@
     ["mashacir", "المشاعر", "ملا صدرا الشيرازي", "ت ١٠٥٠ هـ", 4, "", "", "فلسفة"],
     ["shawahid", "الشواهد الربوبية", "ملا صدرا الشيرازي", "ت ١٠٥٠ هـ", 4, "", "", "فلسفة"],
     ["kasr", "كسر أصنام الجاهلية", "ملا صدرا الشيرازي", "ت ١٠٥٠ هـ", 4, "", "ردّ فيه المؤلف على من يدّعون التصوف وهم يجهلون الشريعة.", "فلسفة"],
-    ["sadratafsir", "تفسير القرآن الكريم", "ملا صدرا الشيرازي", "ت ١٠٥٠ هـ", 4, "", "فسّر المؤلف سورًا وآيات مختارة، ولم يفسّر القرآن كله.", "تفسير"]];
-  const S6 = 4, XD = "../ilm/", isX = (k) => X.some((b) => b[0] === k), dir = (k) => isX(k) ? XD : "";
-  const libOf = (k) => { const b = X.find((x) => x[0] === k); return b ? (b[4] < S6 ? "talaba" : b[4] === S6 ? "sadra" : b[4] > 5 ? "sira" : "adiya") : ""; };
+    ["sadratafsir", "تفسير القرآن الكريم", "ملا صدرا الشيرازي", "ت ١٠٥٠ هـ", 4, "", "فسّر المؤلف سورًا وآيات مختارة، ولم يفسّر القرآن كله.", "تفسير"],
+    ["ictiqadat", "الاعتقادات", "الشيخ الصدوق", "ت ٣٨١ هـ", 9, "", "عرض فيه عقائد الإمامية بابًا بابًا، ثم علّق عليه تلميذه الشيخ المفيد في «تصحيح الاعتقاد».", "عقيدة"],
+    ["tashih", "تصحيح الاعتقاد", "الشيخ المفيد", "ت ٤١٣ هـ", 9, "", "شرح وتصحيح لكتاب «الاعتقادات» للشيخ الصدوق.", "عقيدة"],
+    ["kashf", "كشف المراد في شرح تجريد الاعتقاد", "العلامة الحلي", "ت ٧٢٦ هـ", 9, "مؤسسة النشر الإسلامي، قم", "ما بعد «قال» متن «تجريد الاعتقاد» لنصير الدين الطوسي (ت ٦٧٢ هـ)، وما بعد «أقول» شرح العلامة الحلي.", "عقيدة"],
+    ["tahawi", "العقيدة الطحاوية", "أبو جعفر الطحاوي", "ت ٣٢١ هـ", 9, "المكتب الإسلامي", "", "عقيدة"],
+    ["lumcat", "لمعة الاعتقاد", "ابن قدامة المقدسي", "ت ٦٢٠ هـ", 9, "", "", "عقيدة"],
+    ["haqaiq", "حقائق التأويل", "الشريف الرضي", "ت ٤٠٦ هـ", 10, "", "في متشابه القرآن. لم يصل إلينا من الكتاب إلا جزؤه الخامس، وهو في آيات من آل عمران والنساء.", "علوم القرآن"],
+    ["asbab", "أسباب النزول", "أبو الحسن الواحدي", "ت ٤٦٨ هـ", 10, "دار الإصلاح، الدمام", "", "علوم القرآن"],
+    ["itqan", "الإتقان في علوم القرآن", "جلال الدين السيوطي", "ت ٩١١ هـ", 10, "الهيئة المصرية العامة للكتاب", "ثمانون نوعًا من علوم القرآن.", "علوم القرآن"],
+    ["najashi", "رجال النجاشي", "أحمد بن علي النجاشي", "ت ٤٥٠ هـ", 11, "", "تراجم المصنّفين من أصحاب الأئمة عليهم السلام ومن بعدهم، مع بيان الثقة منهم والضعيف.", "تراجم وأنساب"],
+    ["fihrist", "الفهرست", "الشيخ الطوسي", "ت ٤٦٠ هـ", 11, "", "أسماء المصنّفين وكتبهم وطرق روايتها.", "تراجم وأنساب"],
+    ["taqrib", "تقريب التهذيب", "ابن حجر العسقلاني", "ت ٨٥٢ هـ", 11, "", "رواة الكتب الستة ومرتبة كل راوٍ. معاني الرموز في مقدمة المؤلف، وقد سقط أولها من النسخة الرقمية، وهي بلا أرقام صفحات.", "تراجم وأنساب"],
+    ["mutanabbi", "ديوان المتنبي بشرح معجز أحمد", "أبو الطيب المتنبي", "ت ٣٥٤ هـ", 12, "", "الشرح منسوب إلى أبي العلاء المعري (ت ٤٤٩ هـ)، وفي نسبته إليه خلاف. تُركت قصيدة هجاء واحدة لألفاظها النابية.", "أدب وشعر"],
+    ["radi", "ديوان الشريف الرضي", "الشريف الرضي", "ت ٤٠٦ هـ", 12, "دار الجيل، مجلدان", "مرتّب على القوافي، وعنوان كل قصيدة مطلعها.", "أدب وشعر"]];
+  const SL = ["talaba", "talaba", "talaba", "talaba", "sadra", "adiya", "sira", "sira", "sira", "talaba", "talaba", "talaba", "sira"];
+  const XD = "../ilm/", isX = (k) => X.some((b) => b[0] === k), dir = (k) => isX(k) ? XD : "";
+  const libOf = (k) => { const b = X.find((x) => x[0] === k); return b ? SL[b[4]] : ""; };
   const bk = (k) => B.find((b) => b[0] === k) || X.find((b) => b[0] === k);
   const vp = (v, p) => !p ? "" : (v ? `ج ${ar(v)} ` : "") + `ص ${ar(p)}`;
   const V = document.currentScript.src.split("?")[1] || "", box = {};
@@ -103,7 +117,7 @@
   async function book(k, c) {
     const b = bk(k), here = location.hash, L = $("#hbL");
     $("#hbT").textContent = b[1]; $("#hbS").textContent = b[2] + (b[3] ? "، " + b[3] : ""); $("#hbA").textContent = NB[b[2]] || ""; $("#hbA").hidden = c !== "" || !NB[b[2]]; const lb = libOf(k); $("#hbB").href = c === "" ? "#" + (lb || "hadith") : "#hb-" + k;
-    $("#hbB").textContent = c === "" ? (lb === "talaba" ? "→ رجوع إلى مكتبة طلبة العلم" : lb === "adiya" ? "→ رجوع إلى الأدعية والزيارات" : lb === "sira" ? "→ رجوع إلى السيرة والأخلاق" : lb ? "→ رجوع إلى مكتبة ملا صدرا" : "→ رجوع إلى كتب الحديث") : `→ رجوع إلى ${b[1]}`; $("#hbF").hidden = c !== ""; $("#hbF").dataset.k = k;
+    $("#hbB").textContent = c === "" ? (lb === "talaba" ? "→ رجوع إلى مكتبة طلبة العلم" : lb === "adiya" ? "→ رجوع إلى الأدعية والزيارات" : lb === "sira" ? "→ رجوع إلى السيرة والأخلاق والشعر" : lb ? "→ رجوع إلى مكتبة ملا صدرا" : "→ رجوع إلى كتب الحديث") : `→ رجوع إلى ${b[1]}`; $("#hbF").hidden = c !== ""; $("#hbF").dataset.k = k;
     $("#hbN").textContent = !b[3] ? `${b[6]} عناوين المشاهد وضعها الموقع، والنص حرفي من الكتب المذكورة، ومصدر كل مشهد وصفحته في آخره. للنقل العلمي ارجع إلى الطبعة المحقّقة.` : `${b[5] === "ويكي مصدر" ? "النص من ويكي مصدر، بلا أرقام صفحات." : b[5] ? `الترقيم على طبعة ${b[5]}.` : "الترقيم على الطبعة التي أُخذ منها النص الرقمي."} ${b[6] || ""}${lb ? " المتن وحده بلا حواشي المحققين" + (b[5] === "ويكي مصدر" ? "." : b[2].includes("المظفر") || ["qawacid", "shawahid", "kasr", "muqarram", "khwarizmi"].includes(k) ? "، من مكتبة أهل البيت ablibrary.net." : "، من مدوّنة OpenITI.") + " العناوين المنتهية بنقاط مختصرة من أول الفصل. للنقل العلمي ارجع إلى الطبعة المحقّقة." : ""}`; L.innerHTML = WAIT;
     try {
       const I = await idx(k); if (location.hash !== here) return;
@@ -115,6 +129,9 @@
     } catch (e) { if (location.hash === here) L.innerHTML = ERR; }
   }
 
+  // حكم الترمذي على حديثه، منقول من كلامه في آخر الحديث نفسه
+  const DG = /(?:^|\s)حديث ((?:حسن|صحيح|غريب|جيد)(?: (?:حسن|صحيح|غريب|جيد))*|ليس إسناده ب(?:القوي|ذاك|المتصل|القائم))(?=\s|$)/;
+  const deg = (k, t) => { const m = k === "tirmidhi" && t.match(DG); return m ? "قال الترمذي: حديث " + m[1] : ""; };
   // صفحة القراءة
   async function read(k, i, p) {
     const W = $("#hT"), here = location.hash, b = bk(k); W.innerHTML = WAIT; $("#hR").href = "#hb-" + k;
@@ -124,7 +141,7 @@
       const T = (await get(`${dir(k)}${k}/${x[4]}.json`))[x[5]]; if (location.hash !== here) return;
       const c = kit(I, i), near = (d) => { let j = i + d; while (I[j] && I[j][4] < 0) j += d; return I[j] ? `<a class="btn" href="#h-${k}-${j}">${d < 0 ? "→ السابق" : "التالي ←"}</a>` : "<span></span>"; };
       $("#hR").href = `#hb-${k}-${c}`; let n = -1; const pg = (t) => `<p class="pg">صفحة ${ar(t)}</p>`;
-      W.innerHTML = `<h2>${esc(ar(name(I, i)))}</h2><h3>${b[1]}${c !== i ? "، " + esc(ar(I[c][1])) : ""}${x[3] ? "، " + vp(x[2], x[3]) : ""}</h3>${ALWAN.html(k + "-" + i, T, p, esc, pg) || T.map((t) => typeof t === "number" ? pg(t) : `<p${++n === p ? ' class="on"' : ""}>${esc(t)}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
+      W.innerHTML = `<h2>${esc(ar(name(I, i)))}</h2><h3>${b[1]}${c !== i ? "، " + esc(ar(I[c][1])) : ""}${x[3] ? "، " + vp(x[2], x[3]) : ""}</h3>${ALWAN.html(k + "-" + i, T, p, esc, pg) || T.map((t) => typeof t === "number" ? pg(t) : `<p${++n === p ? ' class="on"' : ""}>${esc(t)}${deg(k, t) ? `<small class="dg">${deg(k, t)}</small>` : ""}</p>`).join("")}<div class="nx">${near(-1)}${near(1)}</div>`;
       document.title = `${name(I, i)} — ${b[1]} — مكتبة سراج الألباب`;
       W.classList.remove("nai"); MAJLIS.naiBar(); SAWT.page(W); const o = W.querySelector(".lis") && W.querySelector(".on") ? W.querySelector(".lis") : W.querySelector("h4:has(+ .on)") || W.querySelector(".on"); if (o) { const go = () => scrollBy(0, o.getBoundingClientRect().top - $("#bar").offsetHeight - 40); let hand = 0; go(); for (const v of ["pointerdown", "wheel", "keydown"]) addEventListener(v, () => { hand = 1; }, { once: true, passive: true }); document.fonts.ready.then(() => { if (o.isConnected && !hand) go(); }); }
     } catch (e) { if (location.hash === here) W.innerHTML = ERR; }
@@ -149,7 +166,7 @@
     const T = (await get(`${dir(k)}${k}/${I[a][4]}.json`))[I[a][5]]; let pg = I[a][3], j = -1, t = "";
     for (const x of T) if (typeof x === "number") pg = x; else if (++j === n - I.from[a]) { t = x; break; }
     const c = kit(I, a);
-    return { k, t, href: `#h-${k}-${a}-${j}`, src: [bk(k)[1], c === a ? "" : ar(I[c][1]), ar(name(I, a)), vp(I[a][2], pg)].filter(Boolean).join("، ") };
+    return { k, t, href: `#h-${k}-${a}-${j}`, src: [bk(k)[1], c === a ? "" : ar(I[c][1]), ar(name(I, a)), vp(I[a][2], pg)].filter(Boolean).join("، "), dg: deg(k, t) };
   }
   const st = { q: "", k: "", n: 0 };
   // اقتطاع النص الطويل حول أول كلمة، وتلوين الكلمات بنصها الأصلي
@@ -177,7 +194,7 @@
       if (st.k && !by[st.k]) st.k = "";
       // دور على الكتب، حتى تظهر الرواية بمصادرها المختلفة أولًا
       const L = [], G = st.k ? [by[st.k]] : L0.map((b) => by[b[0]]).filter(Boolean); for (let i = 0; L.length < (st.k ? by[st.k] : U).length; i++) G.forEach((g) => { if (g[i] !== undefined) L.push(g[i]); });
-      const S = new Set(K), ph = " " + tok(q).join(" ") + " ", row = (r) => `<div class="rw"><a href="${r.href}"><span>${show1(ar(r.t), S)}</span><small>${esc(r.src)}</small></a><button class="btn" data-cp="${esc(r.t + "\n[" + r.src + "]")}">انسخ مع المصدر</button></div>`;
+      const S = new Set(K), ph = " " + tok(q).join(" ") + " ", row = (r) => `<div class="rw"><a href="${r.href}"><span>${show1(ar(r.t), S)}</span><small>${esc(r.src)}</small>${r.dg ? `<small class="dg">${r.dg}</small>` : ""}</a><button class="btn" data-cp="${esc(r.t + "\n[" + r.src + "]" + (r.dg ? "\n" + r.dg : ""))}">انسخ مع المصدر</button></div>`;
       let at = 0; const load = async (n) => { const R = await Promise.all(L.slice(at, at += n).map((u) => unit(u, m))); if (tok(q).length > 1) R.forEach((r) => (r.x = (" " + tok(r.t).join(" ") + " ").includes(ph) ? 1 : 0)); return R.sort((a, b) => (b.x || 0) - (a.x || 0)).map(row).join(""); };
       const h = U.length ? await load(24) : "", ex = extra ? await extra() : ""; if (me !== st.n) return;
       A.innerHTML = (U.length ? `<h3>${near ? "لم ترد كل الكلمات معًا، وهذه أقرب المواضع" : "وردت في " + nM(U.length)}</h3>${[...MZ, [null, ""]].map(([g, n]) => { const l = L0.filter((b) => by[b[0]] && mz(b[0]) === g); return l.length ? `${n ? `<p class="mzh">${n}</p>` : ""}<div class="ch">${l.map((b) => `<button data-b="${b[0]}" aria-pressed="${st.k === b[0]}">${b[1]} <i>${ar(by[b[0]].length)}</i></button>`).join("")}</div>` : ""; }).join("")}<div id="rwL">${h}</div>${L.length > at ? '<button class="btn gold" id="rwM">اعرض المزيد</button>' : ""}` : ex ? "" : `<p class="wait">${lib ? "لم ترد هذه الكلمات في هذه الكتب. جرّب كلمة واحدة أو كلمتين." : "لم نجد رواية بهذه الكلمات. جرّب كلمتين أو ثلاثًا من نصها."}</p>`) + (st.k ? "" : ex);

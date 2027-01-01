@@ -59,10 +59,10 @@ window.FUNUN = (() => {
     // الصفحة: بالحاسبة كل المجموعات، وبالهاتف مجموعة واحدة تختارها من الأزرار
     draw(box, all, nB) {
       const n = (c) => all.filter((b) => b.cat === c).length, O = own().filter(n);
-      const R = [...G.map(([g, L]) => [g, L.map((x) => x[0])]), ...(O.length ? [["مكتبات أخرى", O]] : [])];
+      const R = [...G.map(([g, L]) => [g, L.map((x) => x[0]).filter(n)]), ...(O.length ? [["مكتبات أخرى", O]] : [])].filter(([, L]) => L.length); // المكتبة الفارغة لا تُعرض حتى يصلها كتاب، وتبقى في قائمة الرفع
       const go = () => box.querySelectorAll("[data-g]").forEach((e) => (e.tagName === "BUTTON" ? e.setAttribute("aria-pressed", +e.dataset.g === at) : e.classList.toggle("on", +e.dataset.g === at)));
       if (at >= R.length) at = 0;
-      box.innerHTML = `<div class="fnT">${R.map(([g], i) => `<button type="button" data-g="${i}">${g}</button>`).join("")}</div>` + R.map(([g, L], i) => `<section class="fnG" data-g="${i}"><h3>${g}</h3><div class="fn">${L.map((c) => `<a href="#qism-${encodeURIComponent(c)}"${n(c) ? "" : ' class="mt"'}>${icon(c)}<b>${esc(label(c))}</b><small>${n(c) ? nB(n(c)) : "تنتظر أول كتاب"}</small></a>`).join("")}</div></section>`).join("");
+      box.innerHTML = `<div class="fnT">${R.map(([g], i) => `<button type="button" data-g="${i}">${g}</button>`).join("")}</div>` + R.map(([g, L], i) => `<section class="fnG" data-g="${i}"><h3>${g}</h3><div class="fn">${L.map((c) => `<a href="#qism-${encodeURIComponent(c)}">${icon(c)}<b>${esc(label(c))}</b><small>${nB(n(c))}</small></a>`).join("")}</div></section>`).join("");
       box.onclick = (e) => { const b = e.target.closest("button[data-g]"); if (b) { at = +b.dataset.g; go(); } };
       go();
     },

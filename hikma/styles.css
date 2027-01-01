@@ -464,3 +464,6 @@ body[data-at=minbar]{overflow:hidden}body[data-at=minbar] :is(#bar,#pl,#foot,#ci
 sup.fn{display:inline}
 /* تقسيم الرفوف بالمذهب */
 #shelf h4{grid-column:1/-1;margin:0 0 -24px;padding-inline-start:12px;border-inline-start:4px solid var(--gold2);font:700 24px/1.4 var(--serif);color:var(--ink)}#shelf h3+h4{margin-top:-6px}.mzh{margin:12px 0 6px;font:700 20px var(--serif);color:var(--gold2)}
+
+.dg{display:block;width:fit-content;margin-top:6px;padding:1px 12px;border:1px solid var(--line);border-radius:99px;color:#7a5513!important;font:700 15px/1.8 var(--sans,inherit)!important}
+@media(max-width:620px){.fnT button:last-child:nth-child(odd){grid-column:1/-1}}
