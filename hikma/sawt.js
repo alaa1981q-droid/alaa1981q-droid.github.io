@@ -13,7 +13,7 @@ window.SAWT = (() => {
   const nq = (s) => NQ.find((x) => x[0].includes(s));
   // الشيخ فاضل المالكي: [الدعاء، المقطع، رابط نصه في المكتبة]. اختاره الشيخ صوتًا واحدًا لكل الأدعية
   const DU = [
-    ["دعاء كميل", "QvV9MmPvt3Y", "#h-kafcami-802"], ["الجوشن الكبير", "LdGaavNqqW4", "#h-kafcami-166"], ["الجوشن الصغير", "nY_M8Iwb2ec", "#h-bihar-3019-3"],
+    ["دعاء كميل", "QvV9MmPvt3Y", "#h-kafcami-802"], ["الجوشن الكبير", "LdGaavNqqW4", "#h-kafcami-166"], ["الجوشن الصغير", "nY_M8Iwb2ec", "#h-jawshan-0-1"],
     ["دعاء أبي حمزة الثمالي", "oWIQeHXqc0o", "#h-kafcami-812"], ["دعاء الافتتاح", "brQoqVPeiYU", "#h-kafcami-810-1"], ["دعاء السمات", "Isy6nliORGQ", "#h-kafcami-490-16"],
     ["دعاء المجير", "nt8pNI_bYNA", "#h-kafcami-171"], ["دعاء الندبة", "nf87TZIidyA", "#h-mazar-166"], ["دعاء الحسين يوم عرفة", "fgevEfhhJ_c", "#h-iqbal-192-31"],
     ["دعاء أهل الثغور", "J5LdrvUkAeU", "#h-sahifa-27"], ["زيارة وارث", "mIT3t_VItfE", "#h-mazar-127-22"], ["زيارة الأربعين", "VN31zBX9cdQ", "#h-mazar-143"], ["زيارة أمين الله", "5HOV5k0Pa-4", "#h-kafcami-733"],

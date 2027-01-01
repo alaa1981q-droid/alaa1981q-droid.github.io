@@ -7,7 +7,7 @@ const G=async(h,s)=>{await p.goto(U+'?'+ ++n+'#'+h);await p.waitForSelector(s+' 
 const has=(L,t,g)=>L.some(x=>x[2].includes(t)&&(x[1]||x[0]).includes(g)),J='الجعفري',O='الأخرى';
 let L=await G('hadith','#hdL');ck(w+' الحديث ٥ و٦',L.length===11&&L.filter(x=>x[0].includes(J)).length===5&&L.filter(x=>x[0].includes(O)).length===6&&has(L,'الكافي',J)&&has(L,'مسلم',O));
 L=await G('talaba','#shelf');if(w===1366)console.log(L.map(x=>x.join(' | ')).join('\n'));ck(w+' طلبة العلم',L.length===36&&has(L,'اللمعة الدمشقية',J)&&has(L,'مختصر القدوري',O)&&L.filter(x=>x[0]==='النحو'||x[0]==='المنطق').every(x=>!x[1]));
-L=await G('adiya','#shelf');ck(w+' الأدعية',L.length===5&&has(L,'الأذكار',O)&&has(L,'الصحيفة',J));
+L=await G('adiya','#shelf');ck(w+' الأدعية',L.length===6&&has(L,'الأذكار',O)&&has(L,'الصحيفة',J));
 L=await G('sira','#shelf');if(w===1366)console.log(L.map(x=>x.join(' | ')).join('\n'));ck(w+' السيرة',has(L,'الإرشاد',J)&&has(L,'الخوارزمي',O)&&has(L,'المقرّم',J));
 for(const c of['حديث','تفسير','فقه وأصوله','سيرة وتاريخ','أخلاق وتربية','نعي ومراثٍ','أدعية وزيارات','منطق','لغة ونحو','علوم القرآن','عقيدة','فلسفة']){L=await G('qism-'+encodeURIComponent(c),'#shelf');if(w===1366)console.log(c,L.map(x=>x[0]+': '+x[2]).join(' / '))}
 await p.goto(U+'?r#mawdu');await p.fill('#q','الصبر');await p.waitForSelector('#riw .tp');const H=await p.locator('#riw h3').allTextContents();ck(w+' الموضوع '+H.join('/'),H.filter(x=>x.includes(J)).length===2&&H.filter(x=>x.includes(O)).length===2);await p.screenshot({path:`${D}/mz-t-${w}.png`,fullPage:true});

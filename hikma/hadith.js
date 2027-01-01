@@ -18,7 +18,7 @@
     ["istibsar", "الاستبصار", "الشيخ الطوسي", "ت ٤٦٠ هـ", 0, "دار الكتب الإسلامية"],
     ["bihar", "بحار الأنوار", "العلامة المجلسي", "ت ١١١١ هـ", 0, "مؤسسة الوفاء، ١٤٠٣ هـ", "المجلدات ١ إلى ١٠٧، عدا المجلد ١٠٣ فهو غير موجود في المصدر، والباقي فهارس."]];
   // التقسيم بالمذهب في كل الأقسام (طلب الشيخ ٢٠٢٧-٠١-٠١)، ثم بسنة الوفاة داخل كل مذهب. كتاب جديد لمؤلف جعفري يُضاف مفتاحه هنا
-  const MZ = [[1, "المذهب الجعفري"], [0, "المذاهب الأخرى"]], JF = new Set("kafi faqih tahdhib istibsar bihar lumca sharaic makasib kifaya usul sahifa mazar iqbal kafcami yacqubi irshad luhuf ashura arbain muqarram muthir nassar abuhubb anwar tahdhibakh makarim jamic asfar mabda mashacir shawahid kasr sadratafsir ictiqadat tashih kashf haqaiq najashi fihrist".split(" "));
+  const MZ = [[1, "المذهب الجعفري"], [0, "المذاهب الأخرى"]], JF = new Set("kafi faqih tahdhib istibsar bihar lumca sharaic makasib kifaya usul sahifa mazar iqbal kafcami yacqubi irshad luhuf ashura arbain muqarram muthir nassar abuhubb anwar tahdhibakh makarim jamic asfar mabda mashacir shawahid kasr sadratafsir ictiqadat tashih kashf haqaiq najashi fihrist jawshan".split(" "));
   // ١ جعفري، ٠ غيره، null للنحو والمنطق والشعر فلا مذهب لها
   const mz = (k) => { const b = X.find((x) => x[0] === k); return b && [0, 3, 12].includes(b[4]) ? null : +JF.has(k); };
   const yr = (d) => +d.replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).match(/\d+/) || 0, byY = (L) => [...L].sort((a, b) => yr(a[3]) - yr(b[3]));
@@ -90,7 +90,8 @@
     ["fihrist", "الفهرست", "الشيخ الطوسي", "ت ٤٦٠ هـ", 11, "", "أسماء المصنّفين وكتبهم وطرق روايتها.", "تراجم وأنساب"],
     ["taqrib", "تقريب التهذيب", "ابن حجر العسقلاني", "ت ٨٥٢ هـ", 11, "", "رواة الكتب الستة ومرتبة كل راوٍ. معاني الرموز في مقدمة المؤلف، وقد سقط أولها من النسخة الرقمية، وهي بلا أرقام صفحات.", "تراجم وأنساب"],
     ["mutanabbi", "ديوان المتنبي بشرح معجز أحمد", "أبو الطيب المتنبي", "ت ٣٥٤ هـ", 12, "", "الشرح منسوب إلى أبي العلاء المعري (ت ٤٤٩ هـ)، وفي نسبته إليه خلاف. تُركت قصيدة هجاء واحدة لألفاظها النابية.", "أدب وشعر"],
-    ["radi", "ديوان الشريف الرضي", "الشريف الرضي", "ت ٤٠٦ هـ", 12, "دار الجيل، مجلدان", "مرتّب على القوافي، وعنوان كل قصيدة مطلعها.", "أدب وشعر"]];
+    ["radi", "ديوان الشريف الرضي", "الشريف الرضي", "ت ٤٠٦ هـ", 12, "دار الجيل، مجلدان", "مرتّب على القوافي، وعنوان كل قصيدة مطلعها.", "أدب وشعر"],
+    ["jawshan", "دعاء الجوشن الصغير", "من مفاتيح الجنان، الشيخ عباس القمي", "ت ١٣٥٩ هـ", 5, "ويكي مصدر", "نقله مؤلف المفاتيح عن «البلد الأمين» للكفعمي.", "أدعية"]];
   const SL = ["talaba", "talaba", "talaba", "talaba", "sadra", "adiya", "sira", "sira", "sira", "talaba", "talaba", "talaba", "sira"];
   const XD = "../ilm/", isX = (k) => X.some((b) => b[0] === k), dir = (k) => isX(k) ? XD : "";
   const libOf = (k) => { const b = X.find((x) => x[0] === k); return b ? SL[b[4]] : ""; };
