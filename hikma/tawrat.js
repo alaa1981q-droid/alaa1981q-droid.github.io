@@ -31,7 +31,7 @@
   $("#wq").oninput = () => { clearTimeout(tm); tm = setTimeout(find, 300); };
 
   async function read(k, c, v) {
-    const W = $("#wT"), b = of(k), here = location.hash; $("#wB").href = c ? "#w-" + k : "#tawrat"; $("#wB").textContent = c ? "→ رجوع إلى " + b[1] : "→ رجوع إلى التوراة والإنجيل";
+    const W = $("#wT"), b = of(k), here = location.hash; $("#wB").href = c ? "#w-" + k : "#tawrat"; $("#wB").textContent = c ? "→ رجوع إلى " + b[1] : "→ رجوع إلى كتب الأديان الأخرى";
     if (!c) { W.innerHTML = `<h2>${b[1]}</h2><h3>${G[b[3]]}، اختر الأصحاح</h3><div class="wc">${Array.from({ length: b[2] }, (_, i) => `<a href="#w-${k}-${i + 1}">${ar(i + 1)}</a>`).join("")}</div>`; document.title = `${b[1]} — مكتبة سراج الألباب`; return; }
     W.innerHTML = WAIT;
     try {

@@ -17,7 +17,7 @@
   function list(norm) {
     const q = norm($("#muQ").value.trim()), R = L.filter((x) => q ? norm(x[0]).includes(q) || x[1].some((b) => norm(b.title).includes(q)) : !let1 || x[2][0] === let1);
     $("#muH").innerHTML = [...new Set(L.map((x) => x[2][0]))].map((c) => `<button type="button" data-c="${c}" aria-pressed="${!q && c === let1}">${c === "ا" ? "أ" : c}</button>`).join("");
-    $("#muL").innerHTML = R.map(([n, B]) => `<details${R.length === 1 ? " open" : ""}><summary><b>${esc(n)}</b><small>${nB(B.length)}</small></summary>${B.map((b) => `<a href="${url(b)}">${esc(b.title)}<small>${/^https:/.test(b.parts[0][2]) ? "تعريف فقط" : esc(b.cat)}</small></a>`).join("")}</details>`).join("") || '<p class="wait">لم نجد مؤلفًا بهذا الاسم.</p>';
+    $("#muL").innerHTML = R.map(([n, B]) => `<details${R.length === 1 ? " open" : ""}><summary><b>${esc(n)}</b><small>${nB(B.length)}</small></summary>${B.map((b) => `<a href="${url(b)}">${esc(b.title)}<small>${/^https:/.test(b.parts[0][2]) ? "تعريف فقط" : esc(FUNUN.label(b.cat))}</small></a>`).join("")}</details>`).join("") || '<p class="wait">لم نجد مؤلفًا بهذا الاسم.</p>';
   }
 
   // الجديد: مفاتيح SITE.fresh، وقبلها أحدث ما نشرته الإدارة من كتب الزوار
